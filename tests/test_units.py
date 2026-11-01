@@ -1202,6 +1202,125 @@ def test_slip10_legs_all_high_probability():
     assert 9.0 <= float(rows[0]["slip_total_odds"]) <= 11.0, rows
 
 
+def _slip_fixture(td, day, specs):
+    """Tulis market_compare + prediksi sintetis berisi leg DC 1X.
+
+    specs: list (home, away, p_dc_1x, o_1xbet). Mengembalikan dict
+    path untuk di-monkeypatch ke modul slip_recommender."""
+    import csv
+
+    mc = os.path.join(td, "market_compare.csv")
+    pr = os.path.join(td, "predictions_upcoming.csv")
+    pc = os.path.join(td, "predictions_cups_upcoming.csv")
+    with open(mc, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["date", "home", "away",
+                                          "competition", "market", "line",
+                                          "selection", "o_1xbet",
+                                          "p_implied", "game_id"])
+        w.writeheader()
+        for home, away, _p, o in specs:
+            w.writerow({"date": day, "home": home, "away": away,
+                        "market": "DC", "selection": "1X",
+                        "o_1xbet": str(o)})
+    with open(pr, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["date", "home", "away",
+                                          "p_dc_1x"])
+        w.writeheader()
+        for home, away, p, _o in specs:
+            w.writerow({"date": day, "home": home, "away": away,
+                        "p_dc_1x": str(p)})
+    with open(pc, "w", newline="", encoding="utf-8") as f:
+        csv.DictWriter(f, fieldnames=["date", "home", "away",
+                                      "p_dc_1x"]).writeheader()
+    return {"MARKET_COMPARE": mc, "PRED_LEAGUE": pr, "PRED_CUP": pc}
+
+
+def _run_product(sr, fn, day, paths, out_attr):
+    import csv
+    import tempfile
+
+    out = os.path.join(tempfile.mkdtemp(), "out.csv")
+    saved = {k: getattr(sr, k) for k in
+             ("MARKET_COMPARE", "PRED_LEAGUE", "PRED_CUP", out_attr)}
+    for k, v in paths.items():
+        setattr(sr, k, v)
+    setattr(sr, out_attr, out)
+    try:
+        s = fn(day)
+    finally:
+        for k, v in saved.items():
+            setattr(sr, k, v)
+    with open(out, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    return s, rows
+
+
+def test_slip2_legs_all_high_probability():
+    # Keputusan user 2026-11-01: slip2 memakai lantai yang sama
+    # (0.65). Fixture: 4 leg p=0.70 @1.20 (4 leg -> 2.0736 in-band,
+    # joint 0.2401) vs pasangan jebakan p=0.60 @1.45 (2 leg -> 2.1025
+    # in-band, joint 0.36) yang menang di lantai lama 0.50.
+    import tempfile
+
+    import slip_recommender as sr
+
+    day = "2026-11-01"
+    specs = [(f"high{i}", f"opp{i}", 0.70, 1.20) for i in range(4)]
+    specs += [("mid1", "opp5", 0.60, 1.45), ("mid2", "opp6", 0.60, 1.45)]
+    with tempfile.TemporaryDirectory() as td:
+        paths = _slip_fixture(td, day, specs)
+        s, rows = _run_product(sr, sr.recommend_slip2, day, paths,
+                               "OUT_SLIP")
+    assert s["in_band"] and s["n_legs"] == 4, s
+    assert rows and all(float(r["p_model"]) >= 0.65 for r in rows), rows
+    assert not {r["home"] for r in rows} & {"mid1", "mid2"}, rows
+
+
+def test_slip5_produced_from_high_probability_legs():
+    # Slip odds ±5 (2026-11-01): 6 leg p=0.80 @1.38 -> 5 leg = 5.005
+    # in-band (joint 0.3277). Jebakan p=0.55 @2.60: di lantai lama ia
+    # menang (jebakan + 2 leg = 4.95 in-band, joint 0.352); lantai
+    # 0.65 harus menolaknya.
+    import tempfile
+
+    import slip_recommender as sr
+
+    day = "2026-11-01"
+    specs = [(f"team{i}", f"opp{i}", 0.80, 1.38) for i in range(6)]
+    specs += [("coinflip", "trap", 0.55, 2.60)]
+    with tempfile.TemporaryDirectory() as td:
+        paths = _slip_fixture(td, day, specs)
+        s, rows = _run_product(sr, sr.recommend_slip5, day, paths,
+                               "OUT_SLIP5")
+    assert s["in_band"] and s["n_legs"] == 5, s
+    assert rows and all(float(r["p_model"]) >= 0.65 for r in rows), rows
+    assert "coinflip" not in {r["home"] for r in rows}, rows
+    assert 4.5 <= float(rows[0]["slip_total_odds"]) <= 5.5, rows
+
+
+def test_slip100_produced_from_high_probability_legs():
+    # Slip odds ±100 (2026-11-01): 14 leg p=0.78 @1.42 -> tepat 13 leg
+    # = 95.6 in-band (12 leg = 67.3 di bawah, 14 leg = 135.7 di atas;
+    # joint murni 0.0395). Jebakan p=0.64 @2.05: di lantai lama ia
+    # menang (jebakan + 11 leg = 97.1 in-band, joint 0.0415); lantai
+    # 0.65 harus menolaknya.
+    import tempfile
+
+    import slip_recommender as sr
+
+    day = "2026-11-01"
+    specs = [(f"team{i}", f"opp{i}", 0.78, 1.42) for i in range(14)]
+    specs += [("coinflip", "trap", 0.64, 2.05)]
+    with tempfile.TemporaryDirectory() as td:
+        paths = _slip_fixture(td, day, specs)
+        s, rows = _run_product(sr, sr.recommend_slip100, day, paths,
+                               "OUT_SLIP100")
+    assert s["in_band"] and s["n_legs"] == 13, s
+    assert rows and all(float(r["p_model"]) >= 0.65 for r in rows), rows
+    assert "coinflip" not in {r["home"] for r in rows}, rows
+    assert 90.0 <= float(rows[0]["slip_total_odds"]) <= 110.0, rows
+
+
 def test_ta_key_name_folds_alias_variants():
     # C12-1: ejaan Understat dan TipsterArea untuk klub yang sama
     # harus bertemu di kunci yang sama.
@@ -2510,7 +2629,9 @@ def _shadow_env(pred_status):
          recommend=lambda: calls.append("recommend") or {
              "single": {"pick": "x", "ev": 0},
              "slip2": {"n_legs": 0, "total_odds": 0, "in_band": False},
-             "slip10": {"n_legs": 0, "total_odds": 0, "in_band": False}})
+             "slip5": {"n_legs": 0, "total_odds": 0, "in_band": False},
+             "slip10": {"n_legs": 0, "total_odds": 0, "in_band": False},
+             "slip100": {"n_legs": 0, "total_odds": 0, "in_band": False}})
     stub("grade_recommendations", main=lambda: calls.append("grade") or 0)
     stub("resolve_and_monitor", main=rec("resolve"))
 

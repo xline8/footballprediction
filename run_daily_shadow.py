@@ -395,7 +395,7 @@ def main():
         print(f"[11/16] FAILED best_picks: {e!r}")
 
     # [12/16] Rekomendasi harian deterministik (dari market_compare.csv):
-    # single bet + slip odds ±2 + slip odds ±10, semua untuk tanggal laporan.
+    # single bet + slip odds ±2/±5/±10/±100, semua dari tanggal laporan.
     # Kegagalan tidak menggagalkan pipeline; file diarsipkan di langkah 14.
     try:
         if not pred_ok:
@@ -405,10 +405,15 @@ def main():
         print(f"[12/16] single: {rc['single']['pick']} "
               f"(EV {rc['single']['ev']}) | slip2: {rc['slip2']['n_legs']} "
               f"kaki, total {rc['slip2']['total_odds']}, "
-              f"in_band={rc['slip2']['in_band']} | slip10: "
-              f"{rc['slip10']['n_legs']} kaki, total "
-              f"{rc['slip10']['total_odds']}, in_band={rc['slip10']['in_band']}")
-        _tr = [nm for nm in ("slip2", "slip10")
+              f"in_band={rc['slip2']['in_band']} | slip5: "
+              f"{rc['slip5']['n_legs']} kaki, total "
+              f"{rc['slip5']['total_odds']}, in_band={rc['slip5']['in_band']} "
+              f"| slip10: {rc['slip10']['n_legs']} kaki, total "
+              f"{rc['slip10']['total_odds']}, in_band={rc['slip10']['in_band']} "
+              f"| slip100: {rc['slip100']['n_legs']} kaki, total "
+              f"{rc['slip100']['total_odds']}, "
+              f"in_band={rc['slip100']['in_band']}")
+        _tr = [nm for nm in ("slip2", "slip5", "slip10", "slip100")
                if rc[nm].get("search_truncated")]
         if _tr:
             print(f"[12/16] PERINGATAN: pencarian {'/'.join(_tr)} "
@@ -422,7 +427,7 @@ def main():
               f"(lanjut pipeline, tapi run ditandai gagal)")
 
     # [13/16] Grading harian produk rekomendasi (pick teraman/single/slip2/
-    # slip10) dari arsip <= kemarin -> histori kalibrasi. Bisa hasil-nya belum
+    # slip5/slip10/slip100) dari arsip <= kemarin -> histori kalibrasi. Bisa hasil-nya belum
     # tersedia -> pending, dinilai run berikutnya. Gagal tidak menggagalkan.
     try:
         import grade_recommendations

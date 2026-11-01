@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """slip_recommender.py — rekomendasi harian deterministik dari odds 1xBet nyata.
 
-Tiga produk, semua di-scope ke TANGGAL LAPORAN (keputusan user 2026-10-29;
-perilaku lama yang mencari di seluruh jendela +4 hari dicabut):
+Lima produk, semua berawal dari TANGGAL LAPORAN (keputusan user 2026-10-29;
+perilaku lama yang mencari di seluruh jendela +4 hari dicabut untuk
+single/slip2; slip5/slip10/slip100 boleh memperluas pool hari demi hari):
 
   1. recommended_single.csv — single bet: leg tanggal itu dengan EV
      tertinggi (p_model * o_1xbet - 1) di antara yang lolos lantai
@@ -10,10 +11,13 @@ perilaku lama yang mencari di seluruh jendela +4 hari dicabut):
      Bila tak ada yang lolos, lantai longgar (0.40 / 1.30) dipakai dan baris
      ditandai below_floor=true.
   2. recommended_slip.csv — slip odds ±2: 2-4 leg dari tanggal itu,
-     p_model >= 0.50, o_1xbet >= 1.20, total odds di band 1.85-2.15, joint
+     p_model >= 0.65, o_1xbet >= 1.20, total odds di band 1.85-2.15, joint
      probability tertinggi (tie-break total EV). Tanpa in-band: kombinasi
      tanggal itu yang totalnya terdekat ke 2.0, in_band=false.
-  3. recommended_slip10.csv — slip odds ±10: 3-8 leg, p_model >= 0.65,
+  3. recommended_slip5.csv — slip odds ±5: 3-8 leg, p_model >= 0.65,
+     o_1xbet >= 1.30, total odds di band 4.5-5.5, joint tertinggi; pool
+     melebar seperti slip10. Tanpa in-band: terdekat ke 5.0.
+  4. recommended_slip10.csv — slip odds ±10: 3-8 leg, p_model >= 0.65,
      o_1xbet >= 1.30, total odds di band 9.0-11.0, joint tertinggi. Pool
      mulai dari tanggal laporan; bila band tak tercapai, pool diperluas
      hari demi hari (maks +4) — tiap leg membawa tanggalnya sendiri dan
@@ -21,12 +25,17 @@ perilaku lama yang mencari di seluruh jendela +4 hari dicabut):
      in_band=false. Lantai 0.65 + maks 8 leg adalah keputusan user
      2026-11-01 (leg selalu berprobabilitas tinggi, pita dicapai dengan
      banyak laga; tanpa syarat EV — lihat komentar di konstanta S10).
+  5. recommended_slip100.csv — slip odds ±100: 6-16 leg, p_model >= 0.65,
+     o_1xbet >= 1.30, total odds di band 90.0-110.0, joint tertinggi;
+     pool melebar seperti slip10. Tanpa in-band: terdekat ke 100.0.
 
 Sumber leg: market_compare.csv (odds o_1xbet) di-join ke probabilitas model
 (predictions_upcoming.csv / predictions_cups_upcoming.csv). Pasar: 1X2 / DC /
 OU / BTS (tanpa corner — tidak ada odds-nya di market_compare). Satu leg per
-pertandingan di semua produk. Ketiga file diarsipkan harian oleh
-market_orchestration.archive_snapshots.
+pertandingan di semua produk. Kelima file produk rekomendasi diarsipkan
+harian oleh market_orchestration.archive_snapshots. Seluruh logika slip
+berprobabilitas-tinggi ini LOKAL di mesin ini saja (keputusan user
+2026-11-01; PR #41 ditutup, tidak di-merge ke GitHub).
 
 Run: python slip_recommender.py [--date YYYY-MM-DD]
 """
@@ -42,7 +51,9 @@ PRED_LEAGUE = os.path.join(HERE, "predictions_upcoming.csv")
 PRED_CUP = os.path.join(HERE, "predictions_cups_upcoming.csv")
 OUT_SLIP = os.path.join(HERE, "recommended_slip.csv")
 OUT_SINGLE = os.path.join(HERE, "recommended_single.csv")
+OUT_SLIP5 = os.path.join(HERE, "recommended_slip5.csv")
 OUT_SLIP10 = os.path.join(HERE, "recommended_slip10.csv")
+OUT_SLIP100 = os.path.join(HERE, "recommended_slip100.csv")
 
 MARKETS = ("1X2", "DC", "OU", "BTS")
 
@@ -50,7 +61,10 @@ MARKETS = ("1X2", "DC", "OU", "BTS")
 SINGLE_MIN_PM, SINGLE_MIN_ODDS = 0.45, 1.40
 SINGLE_LOOSE_PM, SINGLE_LOOSE_ODDS = 0.40, 1.30
 # Slip odds ±2
-S2_MIN_PM, S2_MIN_ODDS = 0.50, 1.20
+# Lantai leg disamakan ke 0.65 (keputusan user 2026-11-01: logika yang
+# sama dengan slip10 — setiap leg berprobabilitas tinggi, tanpa syarat
+# EV). Slip2 tetap khusus tanggal laporan, 2-4 leg.
+S2_MIN_PM, S2_MIN_ODDS = 0.65, 1.20
 S2_LO, S2_HI, S2_TARGET = 1.85, 2.15, 2.0
 S2_MIN_LEGS, S2_MAX_LEGS = 2, 4
 # Slip odds ±10
@@ -67,6 +81,17 @@ S10_MIN_PM, S10_MIN_ODDS = 0.65, 1.30
 S10_LO, S10_HI, S10_TARGET = 9.0, 11.0, 10.0
 S10_MIN_LEGS, S10_MAX_LEGS = 3, 8
 S10_MAX_EXPAND_DAYS = 4
+# Slip odds ±5 dan ±100 (ditambahkan 2026-11-01, keputusan user):
+# logika identik slip10 — lantai leg 0.65, tanpa syarat EV, pool
+# melebar harian sampai S10_MAX_EXPAND_DAYS. Slip100 butuh leg jauh
+# lebih banyak (odds leg tipikal 1.35-1.65 -> 10-14 leg untuk band
+# 90-110), jadi batas legnya 16.
+S5_MIN_PM, S5_MIN_ODDS = 0.65, 1.30
+S5_LO, S5_HI, S5_TARGET = 4.5, 5.5, 5.0
+S5_MIN_LEGS, S5_MAX_LEGS = 3, 8
+S100_MIN_PM, S100_MIN_ODDS = 0.65, 1.30
+S100_LO, S100_HI, S100_TARGET = 90.0, 110.0, 100.0
+S100_MIN_LEGS, S100_MAX_LEGS = 6, 16
 
 # Batas node pencarian (audit K5): tanpa batas, pool besar bisa membuat
 # pencarian berjalan sangat lama dan menggantung seluruh rantai harian
@@ -87,6 +112,8 @@ SLIP_COLS = ["date", "home", "away", "competition", "market", "line",
 SINGLE_COLS = ["date", "home", "away", "competition", "market", "line",
                "selection", "o_1xbet", "p_model", "ev", "below_floor"]
 SLIP10_COLS = SLIP_COLS + ["pool_expanded_to"]
+SLIP5_COLS = SLIP10_COLS
+SLIP100_COLS = SLIP10_COLS
 
 
 def _read(path):
@@ -504,9 +531,12 @@ def recommend_slip2(day):
     return s
 
 
-def recommend_slip10(day):
-    """Produk 3: slip odds ±10; pool diperluas hari demi hari bila perlu."""
-    cands = _candidates(S10_MIN_PM, S10_MIN_ODDS)
+def _recommend_expanding(day, label, min_pm, min_odds, min_legs, max_legs,
+                         lo, hi, target, out_path, cols):
+    """Mesin bersama slip berpool melebar (slip5/slip10/slip100):
+    pool mulai dari tanggal laporan, diperluas hari demi hari (maks
+    S10_MAX_EXPAND_DAYS) sampai band odds tercapai."""
+    cands = _candidates(min_pm, min_odds)
     base = date.fromisoformat(day)
     best = None
     inb = False
@@ -518,8 +548,8 @@ def recommend_slip10(day):
                  for j in range(k + 1)}
         by = _by_match(cands, dates)
         stats = {}
-        b_in, b_near = _search(by, S10_MIN_LEGS, S10_MAX_LEGS,
-                               S10_LO, S10_HI, S10_TARGET, stats=stats)
+        b_in, b_near = _search(by, min_legs, max_legs,
+                               lo, hi, target, stats=stats)
         any_truncated = any_truncated or bool(stats.get("truncated"))
         expanded_to = upto
         if b_in is not None:
@@ -529,10 +559,10 @@ def recommend_slip10(day):
         # yang membesar tidak pernah menghasilkan near yang lebih buruk;
         # DENGAN pemotongan itu bisa terjadi, jadi tahap berikutnya hanya
         # menggantikan bila jaraknya ke target tidak lebih besar.
-        if b_near is not None and (best is None or abs(b_near[0] - S10_TARGET)
-                                   <= abs(best[0] - S10_TARGET)):
+        if b_near is not None and (best is None or abs(b_near[0] - target)
+                                   <= abs(best[0] - target)):
             best = b_near
-    rows = _write_slip(OUT_SLIP10, SLIP10_COLS, best, inb,
+    rows = _write_slip(out_path, cols, best, inb,
                        extra={"pool_expanded_to": expanded_to,
                               "search_truncated": str(any_truncated).lower()})
     s = {"n_legs": len(rows),
@@ -540,10 +570,32 @@ def recommend_slip10(day):
          "joint_prob": round(best[1], 4) if best else None,
          "in_band": bool(best and inb), "pool_expanded_to": expanded_to,
          "search_truncated": any_truncated}
-    print(f"slip10 {day}: {s['n_legs']} kaki | total={s['total_odds']} "
+    print(f"{label} {day}: {s['n_legs']} kaki | total={s['total_odds']} "
           f"joint={s['joint_prob']} in_band={s['in_band']} "
-          f"pool_expanded_to={expanded_to} -> {OUT_SLIP10}")
+          f"pool_expanded_to={expanded_to} -> {out_path}")
     return s
+
+
+def recommend_slip5(day):
+    """Produk 3: slip odds ±5; pool diperluas hari demi hari bila perlu."""
+    return _recommend_expanding(day, "slip5", S5_MIN_PM, S5_MIN_ODDS,
+                                S5_MIN_LEGS, S5_MAX_LEGS, S5_LO, S5_HI,
+                                S5_TARGET, OUT_SLIP5, SLIP5_COLS)
+
+
+def recommend_slip10(day):
+    """Produk 4: slip odds ±10; pool diperluas hari demi hari bila perlu."""
+    return _recommend_expanding(day, "slip10", S10_MIN_PM, S10_MIN_ODDS,
+                                S10_MIN_LEGS, S10_MAX_LEGS, S10_LO, S10_HI,
+                                S10_TARGET, OUT_SLIP10, SLIP10_COLS)
+
+
+def recommend_slip100(day):
+    """Produk 5: slip odds ±100; pool diperluas hari demi hari bila perlu."""
+    return _recommend_expanding(day, "slip100", S100_MIN_PM, S100_MIN_ODDS,
+                                S100_MIN_LEGS, S100_MAX_LEGS, S100_LO,
+                                S100_HI, S100_TARGET, OUT_SLIP100,
+                                SLIP100_COLS)
 
 
 def recommend(day=None):
@@ -553,7 +605,9 @@ def recommend(day=None):
     out = {"date": day,
            "single": recommend_single(day),
            "slip2": recommend_slip2(day),
-           "slip10": recommend_slip10(day)}
+           "slip5": recommend_slip5(day),
+           "slip10": recommend_slip10(day),
+           "slip100": recommend_slip100(day)}
     # kunci kompatibilitas untuk pemanggil lama (run_daily_shadow):
     out.update({"n_legs": out["slip2"]["n_legs"],
                 "total_odds": out["slip2"]["total_odds"],

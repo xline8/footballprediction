@@ -44,9 +44,16 @@ PRODUCT_FILES = {
     "best_picks_today.csv": "pick_teraman",
     "recommended_single.csv": "single",
     "recommended_slip.csv": "slip2",
+    "recommended_slip5.csv": "slip5",
     "recommended_slip10.csv": "slip10",
+    "recommended_slip100.csv": "slip100",
 }
-SLIP_PRODUCTS = ("slip2", "slip10")
+SLIP_PRODUCTS = ("slip2", "slip5", "slip10", "slip100")
+
+# Batas ukuran subset pemulihan unit yatim per produk = batas leg
+# generatornya (slip_recommender). Unit ber-leg lebih dari itu hanya
+# bisa lahir dari file korup dan memang tidak dicari.
+MAX_UNIT_LEGS = {"slip2": 4, "slip5": 8, "slip10": 8, "slip100": 16}
 
 BANDS = [(0.50, 0.60), (0.60, 0.70), (0.70, 0.80),
          (0.80, 0.90), (0.90, 1.00)]
@@ -397,7 +404,7 @@ def _grade_archive(archive_date, store, res_idx, cor_idx, now, seen=None):
                 store[k] = g
                 changed += 1
             leg_statuses.append(g["status"])
-        # unit slip (slip2/slip10): satu unit per produk per tanggal arsip
+        # unit slip (slip2/slip5/slip10/slip100): satu unit per produk per tanggal arsip
         if product in SLIP_PRODUCTS:
             unit_status = settle_slip_unit(leg_statuses)
             unit_g = {
@@ -489,9 +496,10 @@ def _leg_row_from_store(g):
 def _find_unit_legs(unit, cand_keys, store):
     """Kembalikan tuple kunci leg penyusun `unit`, atau None.
 
-    Ukuran subset dibatasi 6 = batas generator (slip_recommender:
-    slip2 ≤ 4 leg, slip10 ≤ 6 leg); unit ber-leg lebih dari itu
-    hanya bisa lahir dari file korup dan memang tidak dicari.
+    Ukuran subset dibatasi per produk = batas leg generatornya
+    (MAX_UNIT_LEGS: slip2 ≤ 4, slip5/slip10 ≤ 8, slip100 ≤ 16);
+    unit ber-leg lebih dari itu hanya bisa lahir dari file korup
+    dan memang tidak dicari.
     Kecocokan hash pertama langsung dipakai — dua himpunan leg
     berbeda yang berbagi sidik md5-48 yang sama bukan ambiguitas
     realistis, dan versi enumerasi-penuh ronde 15 membayar biaya
@@ -538,8 +546,8 @@ def _find_unit_legs(unit, cand_keys, store):
         found = []
 
         def dfs(start, chosen, odds_prod, p_prod, size):
-            # Ukuran subset dijelajahi menaik (1..6) seperti
-            # enumerasi versi lama: DFS sedalam-dalamnya lebih
+            # Ukuran subset dijelajahi menaik (1..batas produk)
+            # seperti enumerasi versi lama: DFS sedalam-dalamnya lebih
             # dulu akan menghabiskan anggaran node pada subset
             # berawalan kandidat awal sebelum sempat mencoba
             # kombinasi kecil di akhir daftar.
@@ -569,7 +577,8 @@ def _find_unit_legs(unit, cand_keys, store):
                 if found or budget[0] <= 0:
                     return
 
-        for size in (1, 2, 3, 4, 5, 6):
+        max_size = MAX_UNIT_LEGS.get(unit.get("product"), 6)
+        for size in range(1, max_size + 1):
             if size > len(items):
                 break
             dfs(0, [], 1.0, 1.0, size)
@@ -634,8 +643,8 @@ def _regrade_orphans(store, seen, res_idx, cor_idx, now):
                 or not (g["selection"] or "").startswith("unit:")):
             continue
         try:
-            # Jendela harus menampung ekspansi pool slip10 yang sah:
-            # leg bisa jatuh sampai tanggal unit + S10_MAX_EXPAND_DAYS
+            # Jendela harus menampung ekspansi pool slip melebar yang sah:
+            # leg bisa jatuh sampai tanggal unit + S10_MAX_EXPAND_DAYS (dipakai bersama slip5/slip10/slip100)
             # (4 hari, slip_recommender) — audit-diri ronde 15, L1.
             last = (date.fromisoformat(g["date"])
                     + timedelta(days=4)).isoformat()
@@ -712,7 +721,8 @@ def _build_summary(store):
 
     # by_product
     by_product = {}
-    for p in ("pick_teraman", "single", "slip2", "slip10"):
+    for p in ("pick_teraman", "single", "slip2", "slip5", "slip10",
+              "slip100"):
         pl = [g for g in legs if g["product"] == p]
         entry = {"leg": _stats(pl)}
         if p in SLIP_PRODUCTS:

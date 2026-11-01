@@ -406,7 +406,8 @@ ARCHIVE_FILES = ["predictions_upcoming.csv", "predictions_corners_upcoming.csv",
                  "predictions_cups_upcoming.csv", "predictions_corners_cups.csv",
                  "best_picks_today.csv", "market_compare.csv",
                  "recommended_single.csv", "recommended_slip.csv",
-                 "recommended_slip10.csv"]
+                 "recommended_slip5.csv", "recommended_slip10.csv",
+                 "recommended_slip100.csv"]
 
 
 def _has_data_rows(path):
@@ -428,7 +429,14 @@ def _has_data_rows(path):
 
 
 PRODUCT_DATE_FILES = ("best_picks_today.csv", "recommended_single.csv",
-                      "recommended_slip.csv", "recommended_slip10.csv")
+                      "recommended_slip.csv", "recommended_slip5.csv",
+                      "recommended_slip10.csv", "recommended_slip100.csv")
+
+# File slip yang pool-nya boleh melebar ke hari berikutnya
+# (pool_expanded_to): untuk file ini arsip hanya salah generasi bila
+# leg PALING AWAL pun sesudah tanggal folder.
+EXPANDING_SLIP_FILES = ("recommended_slip5.csv", "recommended_slip10.csv",
+                        "recommended_slip100.csv")
 
 
 def _product_date_mismatch(path, folder_iso):
@@ -440,9 +448,9 @@ def _product_date_mismatch(path, folder_iso):
     ke folder yang salah oleh run sore untuk pratinjau. Write-once
     lalu membekukan generasi yang salah itu. Tiga file produk lain
     (best_picks_today, single, slip2) menurut konstruksinya hanya
-    memuat baris bertanggal laporan itu sendiri; slip10 boleh
-    melebar ke hari berikutnya (pool_expanded_to) tetapi tidak
-    boleh MULAI sesudah tanggal folder. File tanpa baris data atau
+    memuat baris bertanggal laporan itu sendiri; slip5/slip10/
+    slip100 boleh melebar ke hari berikutnya (pool_expanded_to)
+    tetapi tidak boleh MULAI sesudah tanggal folder. File tanpa baris data atau
     tanpa tanggal yang bisa dibaca tidak dinilai di sini (jalur
     header-only L-2 yang memutuskan).
     """
@@ -455,7 +463,7 @@ def _product_date_mismatch(path, folder_iso):
     dates = [d for d in dates if d]
     if not dates:
         return False
-    if os.path.basename(path) == "recommended_slip10.csv":
+    if os.path.basename(path) in EXPANDING_SLIP_FILES:
         return dates[0] > folder_iso
     return any(d != folder_iso for d in dates)
 
