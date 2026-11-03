@@ -1650,6 +1650,31 @@ def test_slip2_legs_all_high_probability():
     assert not {r["home"] for r in rows} & {"mid1", "mid2"}, rows
 
 
+def test_single_slip2_anchor_to_nearest_matchday():
+    # Keputusan user 2026-11-03: setiap laporan wajib membawa
+    # rekomendasi. Bila tanggal laporan tak punya laga, single dan
+    # slip2 berjangkar ke tanggal kandidat terdekat sesudahnya
+    # (hari pertandingan yang disajikan laporan), bukan kosong.
+    import tempfile
+
+    import slip_recommender as sr
+
+    day = "2026-11-01"       # tanggal laporan: tidak ada laga
+    matchday = "2026-11-04"  # hari pertandingan terdekat
+    specs = [(f"team{i}", f"opp{i}", 0.70, 1.45) for i in range(4)]
+    with tempfile.TemporaryDirectory() as td:
+        paths = _slip_fixture(td, matchday, specs)
+        s2, rows2 = _run_product(sr, sr.recommend_slip2, day, paths,
+                                 "OUT_SLIP")
+        s1, rows1 = _run_product(sr, sr.recommend_single, day, paths,
+                                 "OUT_SINGLE")
+    assert s2["anchor_date"] == matchday, s2
+    assert s2["in_band"] and s2["n_legs"] == 2, s2
+    assert rows2 and {r["date"] for r in rows2} == {matchday}, rows2
+    assert s1["anchor_date"] == matchday, s1
+    assert s1["n_legs"] == 1 and rows1[0]["date"] == matchday, (s1, rows1)
+
+
 def test_slip5_produced_from_high_probability_legs():
     # Slip odds ±5 (2026-11-01): 6 leg p=0.80 @1.38 -> 5 leg = 5.005
     # in-band (joint 0.3277). Jebakan p=0.55 @2.60: di lantai lama ia
