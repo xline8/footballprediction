@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **16**
+- Leagues fully completed (all buildable candidates through gates): **17**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -26,7 +26,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   SE-Allsvenskan — 3 PASS (T-A clean; S-X4, C-X7 provisional) / 2 FAIL.
   NO-Eliteserien — 3 PASS (K clean; C, T-A provisional) / 2 FAIL.
   BE-FirstDivisionA — 2 PASS (K clean; S-RS provisional) / 3 FAIL.
-  ENG-Championship — 2 PASS provisional (S-RS, C) / 3 FAIL.**
+  ENG-Championship — 2 PASS provisional (S-RS, C) / 3 FAIL.
+  PT-LigaPortugal — 0 PASS / 5 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -37,7 +38,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
-- HEARTBEAT: 2026-11-09 18:22 WIB — coordinator active, NO quota-wait in effect; **16 leagues complete, 34 passing markets; runner 11 leagues / 29 markets**; building: PT, DE-2BL (continuation), MX, ISL, KR + joins NO-v2, ENG-Ch. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 18:33 WIB — coordinator active, NO quota-wait in effect; **17 leagues complete (Batch 1 tuntas), 34 passing markets; runner 11 leagues / 29 markets**; building: DE-2BL (continuation), MX, ISL, KR + joins NO-v2, ENG-Ch. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -169,7 +170,7 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 | Austria Bundesliga | 38 | 1,047 | 100% | 100% | **DONE — 0 PASS / 5 FAIL** (merged f59df10). G-AT + K-AT FAIL at dev gate (virgins unread); S-AT/C-AT/T-AT FAIL virgin calibration — 2025/2026 ran cold on every count stat (calib +5,3…+7,7pp). X7 beta=0 replicated; K-AT's X8 dev gain (+0,0093 LL) moot under the frozen rule. **League complete.** |
 | Denmark Superligaen | 46 | 1,049 | 100% | 100% | **DONE — 2 PASS provisional / 3 FAIL** (merged 709d0cf). C-DK corners Gate Zero PASS; **T-DK total shots arm C (E9 trailing-r) PASS** — first variant-arm win of the program (by 0,00013 LL). G-DK/S-DK FAIL dev (virgins unread); K-DK FAIL virgin leg (i) despite full referee coverage. SHRINK arm degenerate under season-blocked fitting (recorded). **League complete.** Joins runner pending extension (below). |
 | Netherlands Eredivisie | 57 | 1,659 | 100% | 100% | **DONE — 2 PASS provisional / 3 FAIL** (merged 75a085e). S-NL SOT Gate Zero PASS; T-NL total shots arm A PASS. G-NL FAIL dev (OU leg); C-NL FAIL dev — prereg-text vs port baseline discrepancy judged as frozen (fix = new prereg); K-NL FAIL dev by 0,00004 LL on the X8 arm. G/C/K virgin windows BURNED by labelled fallback reads (recorded in verdicts); 2026/2027 untouched. **League complete.** Joins runner after the DK extension (same world path). |
-| Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | BUILDING — Wave C1, branch build/pt-liga, wt-pt-liga |
+| Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | **COMPLETE 2026-11-09: 0 PASS / 5 FAIL** (merged 685451f). G-PT FAIL virgin OU kalibrasi −5,58pp vs 1 SE 5,01pp (kaki yang sama dgn G-J1; virgin lari panas-tandang). S-PT FAIL leg (i) virgin sebesar 0,0019 LL (naive 0,6734 vs GZ 0,6753; kalibrasi bersih −0,98pp). C-PT FAIL di dev (virgin tak dibaca; baseline terkalibrasi baik, dispersi referensi meratakan probabilitas). K-PT FAIL: X8 satu-satunya arm lolos dev + LL virgin terbaik, mati di kalibrasi +9,57pp (level kartu virgin jatuh). T-PT FAIL legs (i)+(ii) (virgin shot-hot). Tanpa pasar lolos → tidak join runner. **Batch 1 TUNTAS 8/8** |
 | USA MLS | 130 | 3,054 | 100% | 100% | **DONE — 3 PASS / 2 FAIL** (merged e026d3a). S-US GZ PASS provisional; C-US GZ PASS provisional; **T-US arm C PASS CLEAN** (second arm-C win; A also passed all legs, C ships on lower LL). G-US FAIL dev — climatology beat DC even on 1X2 (1,0579 vs 1,0671), a program first; K-US FAIL dev (GZ leg; X8 moot). G/K virgins unread. Virgin n=540, the program's largest. **League complete.** Joins runner queued behind AU join (below). |
 | Australia A-League | 113 | 857 | 100% | 99.9% | **DONE — 4 PASS / 1 FAIL** (merged f838d62). S-AU RS ships (provisional); C-AU Gate Zero PASS CLEAN (calibration −0,01pp, tightest in program); K-AU Gate Zero PASS (provisional; single-arm by design — X8 referee trait is NOISE here, r=0,06); T-AU arm A PASS CLEAN. G-AU FAIL dev (OU leg). Smallest pools (dev 508 / virgin 163) — SEs ~3,8–4,0pp noted. **League complete.** Joins runner pending cards adapter + RS prior (below). |
 | Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | **DONE — 1 PASS provisional / 4 FAIL** (merged 1f29a1e). C-AR corners X7-as-fitted PASS (its box-touch beta is 0 as everywhere; the win came from GZ's big-chance beta hurting on the virgin — recorded honestly). G-AR FAIL dev; S-AR/K-AR FAIL virgin calibration (virgin ran hot on attack, cold on cards); T-AR FAIL — naive beat every arm (virgin shots 26,75 vs dev 24,15). Cards feed artefact caught pre-fitting (stats key undercounts; event-unified target). Virgin = complete 2026-Clausura group (n=240). **League complete.** Joins runner queued (below). |
@@ -236,6 +237,17 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 18:31 — **PT-LigaPortugal COMPLETE: 0 PASS / 5
+  FAIL** (merged 685451f) — **BATCH 1 FULLY DONE (8/8)**.
+  Coordinator-side catch-up, recorded honestly: the PT builder
+  had in fact committed its completion at 15:45 WIB (b03c337)
+  but its completion handoff never reached the coordinator's
+  active context (lost across a context compaction), so the
+  league sat built-but-unmerged for ~2.5 hours while the
+  ledger said BUILDING. The work itself was never at risk
+  (committed on its branch); the gap was in coordinator
+  bookkeeping, found by a branch-state sweep. Counter: 17
+  leagues, 34 passing markets (PT adds none).
 - 2026-11-09 18:20 — **BE-FirstDivisionA JOINED THE DAILY
   RUNNER** (merged 88314c7) — 11 leagues / 29 markets.
   South Korea K League 1 launched into the freed slot.
