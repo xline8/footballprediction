@@ -195,3 +195,33 @@ the primary OU 2.5 line from home_goals/away_goals, 1H/2H via the frozen
 runner's first arm-B support: the v2 level layer, league level cell from the
 engine's fitted params applied over the arm-A base ensemble, replayed
 date-grouped like arm C).
+
+DE-2Bundesliga has joined with SOT only (arm RS, primary 9.5, halves
+share 0.443). Its SOT engine takes the runner's `ratio_prior` argument
+exactly like the AU engine (20000 for RS); no-arg behaviour is unchanged.
+Its data builder's count assertion compares the built rows to the world
+index itself (`len(out) == len(rows)` for league_id 146), so daily
+rebuilds needed no floor change, and it encodes missing values as empty
+fields (no `nan` strings in any column the adapters read). Cards (arm
+X8, the program's first referee-arm ship) did NOT join: it was stopped
+at an operational gate. The X8 engine reproduces its harness exactly
+when the appointed referee is known (max difference 0.0 over all 306
+virgin predictions), and with an unknown referee it falls back to
+exactly Gate Zero by its frozen prereg rule. But the referee is not
+available pre-match in the runner's data flow: the FotMob `leagues`
+payload that supplies upcoming fixtures carries no referee field at
+all, and `matchDetails` — fetched by the runner only for finished
+matches — holds `content.matchFacts.infoBox.Referee.text` empty for
+every nearest upcoming DE-2 fixture probed on 2026-11-09 (the next
+matchday, 2026-11-20/21, 11 days out). The virgin gate had graded a
+mostly-real X8 product: 230 of 306 virgin predictions (75.2%) carried
+an active referee multiplier, 40 fell back on thin referee history and
+36 on unknown identity, and X8's virgin advantage (LL@4.5 0.6734 vs
+Gate Zero 0.6807) comes only from the multiplier rows. A daily run
+predicting all 207 remaining fixtures would therefore ship Gate Zero
+under the X8 label — a different product from the one that passed the
+gate — so cards stays out until referee appointments are available
+pre-match in the pull. (Its settlement would have needed no override:
+the gate graded the stats-feed columns, and the builder's
+`yellow_home`/`yellow_away` equal `yellow_cards_home`/`yellow_cards_away`
+on all 1,629 matches, matching the runner's default cards actuals.)
