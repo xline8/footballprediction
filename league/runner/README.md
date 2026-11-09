@@ -941,3 +941,65 @@ first run-2 attempt was lost to a VM reboot at 18:37 UTC after
 key-deduped and the daily CSV writes are deterministic) and was
 rerun in full; the completed runs took about 58 and 66 minutes
 of wall time under that contention.
+
+EG-PremierLeague has joined with corners (arm `gate_zero`, PROVISIONAL
+PASS in `reports/C_EG_VERDICT.md`: virgin LL 0.6938 at the primary 8.5
+line, calibration +1.82pp within 1 SE of 2.79pp — the X7 arm tied Gate
+Zero exactly on the virgin, its box-touch beta fitting to 0.0, so the
+prereg tie clause ships Gate Zero) and total shots (arm A, PASS clean
+in `reports/T_EG_VERDICT.md`: virgin LL 0.65757 at 22.5, calibration
+-0.44pp); goals, SOT, and cards failed their gates and are excluded.
+Corners configuration is primary 8.5, ladder 7.5/8.5/9.5, halves share
+0.4604, 1H ladder 3.5/4.5/5.5, and 2H ladder 4.5/5.5/6.5; total shots
+is primary 22.5, ladder 21.5/22.5/23.5, halves share 0.4459, 1H ladder
+9.5/10.5/11.5, and 2H ladder 11.5/12.5/13.5 — all read from the
+league's frozen preregs and cross-checked against the shipped virgin
+predictions (322 rows each; the corners file's arm is `gate_zero` on
+every row with 1H share exactly 0.4604, the total-shots file's arm is
+`A` with share exactly 0.4459). Total shots arm A reads its
+lambda/r/ladder/half-split from the engine's `fitted_params.json`
+(lambda 300, r_A 43.6266, half split 0.4459/0.5541); its preregistered
+halves ladders differ from the runner's arm-A defaults, so they are
+explicit in the configuration, as for SA-ProLeague. No engine,
+builder, or adapter change was needed: the data builder carries no
+count assertion at all (it prints its counts only — a live rebuild
+returns 1,545 matches and 3,090 team rows), both engines match the
+runner adapters' call signatures exactly (the `ratio_prior` trap is
+SOT-only, and EG has no SOT market), the corners core's fit grid
+hard-codes the 8.5 primary exactly as the reference cores do, and the
+builder keeps FotMob's stat-key capitalisation (`BallPossesion`,
+`big_chance`, `touches_opp_box`), so the CO-PrimeraA lower-case trap
+does not arise. Missing values are empty fields — there are no `nan`
+strings in either CSV (corners and total shots are empty on 12 rows,
+`touches_opp_box_*` on 304, feeding only the unshipped X7 arm), so the
+corners adapter's AR `nan` rule is a no-op here. Egypt's format
+changed twice in three seasons (18-team double round robin, then a
+9+9 split at 225 matches, then a 21-team split at 322); phases are
+pooled in every fit with no phase feature, mirroring the shipped
+behaviour, and listed fixtures are predicted as listed. It is a world
+league (Egypt, `Premier League`, FotMob id 519) with seasons
+2021/2022–2026/2027; its 2026/2027 season is in progress (80 played),
+and at the join FotMob listed 110 unplayed fixtures (from
+2026-11-23), all predicted in both markets with zero errors, and
+nothing settled (every ledger entry is a future fixture; the EG
+ledger holds 220 entries with no duplicate (market, match_id,
+run_date) key). The first fixture of each market (El Gouna FC–Zamalek
+SC, 2026-11-23) was recomputed through EG's own engines in a separate
+process with every field float-exact (max difference 0.0, twelve
+fields per market; corners live fit gamma 0.15, r 1.1892, beta
+[0.0, 0.0], fit_n 1,522, against the virgin fit's r 1.1846), and a
+synthetic settlement on Wadi Degla FC–ZED FC (2026-08-21) graded
+corners actual 3.0 and total-shots actual 10.0 from the match CSV,
+settled each market exactly once, and left the artifacts md5-clean.
+Two end-to-end proof runs (runner date 2026-11-09; 26 leagues, 63
+markets) each produced 8,994 predictions with zero errors; the second
+run fetched nothing new anywhere and every output was bit-identical
+between the runs (195 files, md5 sets equal) — the only run-log
+difference is NO-Eliteserien's single fetched match in the first run.
+The proof ran through the parallel-join storm on this box: three
+attempts were lost (two OOM kills at the AR-LigaProfesional rebuild
+and one VM reboot at NO-Eliteserien) before the first run completed
+in about 60 minutes, the second run's first attempt was lost to a
+second VM reboot at US-MLS, and its retry completed in about 33
+minutes; every partial run's rewrites were bit-identical to the
+completed runs' outputs, as the final md5 comparison shows.
