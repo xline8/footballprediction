@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **21**
+- Leagues fully completed (all buildable candidates through gates): **22**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -31,7 +31,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   DE-2Bundesliga — 2 PASS provisional (S-RS, K-X8) / 3 FAIL.
   IN-ISL — 2 PASS provisional (S, C — Gate Zero) / 3 FAIL.
   KR-KLeague1 — 1 PASS provisional (K) / 4 FAIL.
-  SA-ProLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.**
+  SA-ProLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.
+  BG-SecondLeague — 0 PASS / 1 FAIL (G-BG2 dev) + 4 not-buildable.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -44,7 +45,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 18:37 WIB — **BULGARIA SOLE WAVE FOCUS; wind-down nearly done.** SA recorded (21 leagues, 42 markets). In flight: BG-2 (wave), MX + TR builds, ENG-Ch + DE-2 joins. Held: GE/IL/ES at checkpoints. Frozen: ISL/KR/SA joins, DE-3Liga, IT/PY/PT-2/CO. Everything else PAUSED.
+- HEARTBEAT: 2026-11-09 18:40 WIB — **BULGARIA DONE (FAIL, recorded); tonight wave RESUMED in order.** Building: GE (continuation), IL (continuation), ES (continuation), IT-SerieC + wind-down MX, TR, ENG-Ch join, DE-2 join. Wave queue: PY, PT-2, CO. Frozen (non-wave): ISL/KR/SA joins, DE-3Liga. Everything else PAUSED.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -256,6 +257,16 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 18:38 — **BULGARIA COMPLETE: G-BG2 FAIL (dev OU
+  leg) — verdict landed BEFORE tonight's 19:30 WIB kickoff,
+  but a FAIL ships nothing: no runner join, no prediction for
+  tonight's fixture.** (merged 042fa9d). GZ beat climatology on
+  1X2/RPS, lost OU 0,6774 vs 0,6739; virgin unread by the
+  frozen rule; S/C/K/T not buildable (stats 0%). Counter: 22
+  leagues, 42 passing markets. **Tonight wave RESUMES in
+  order** (per the escalation): GE + IL + ES relaunched as
+  continuations from their hold checkpoints, IT-SerieC
+  launched; PY/PT-2/CO follow as slots free.
 - 2026-11-09 18:36 — **WIND-DOWN: SA-ProLeague COMPLETE: 3 PASS
   provisional / 2 FAIL** (merged 18739ae) — counter 21 leagues,
   42 passing markets. SA join frozen in queue. Wave HOLD
