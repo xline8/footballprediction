@@ -25,7 +25,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:54 WIB — coordinator active; NL DONE (2 PASS provisional), completed = 6; building: PT, MLS, A-League, Argentina + runner-DK extension; queued: Brazil.
+- HEARTBEAT: 2026-11-09 16:01 WIB — coordinator active; **DK LIVE in the daily runner** (extension merged + coordinator-verified run); building: PT, MLS, A-League, Argentina, Brazil (Batch 1 last) + NL runner-join.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -49,8 +49,8 @@ runner first goes live.
 | League | First PASS (candidate, date) | Joined daily runner |
 |---|---|---|
 | J1 | S-J1, 2026-11-09 | **JOINED 2026-11-09** — runner merged (203372c); markets: SOT/GZ (0,448) + corners/gate_zero (0,447) + total_shots/arm-A (0,455); cron `league-daily-runner` created, daily ±07:52 WIB, separate from the 08:52 top-5 report; day-one ledger 720 entries (240/market), 0 settled as expected |
-| DK-Superligaen | C-DK + T-DK, 2026-11-09 | **JOIN PENDING runner extension** — the runner's fetch layer is J.League-specific (pull_fotmob_jleague) and its total-shots adapter implements arm A; DK needs world-warehouse fetching + its own data builder + an arm-C adapter. Extension builder commissioned (build/runner-dk, wt-runner2); markets on join: corners/gate_zero (0,488, 9.5, ladder 8.5/9.5/10.5) + total_shots/arm-C (0,470, 25.5, ladder 24.5/25.5/26.5) |
-| NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOIN QUEUED behind DK extension** — same world source path; markets: sot/GZ (0,446, primary 9.5) + total_shots/arm-A (0,449, primary 26.5); the extension builder was told to keep the world path league-generic; NL join = config + proof task after the extension merges |
+| DK-Superligaen | C-DK + T-DK, 2026-11-09 | **JOINED 2026-11-09** — runner extension merged (4173106: world source kind, league-generic, arm-C adapter; one J1-literal residue in predict_sot parametrised). Coordinator's own post-merge run from the main checkout: DK predicted 48 corners + 48 total_shots, daily CSVs written, ledger created, 0 errors; J1 unchanged (240×3). Markets: corners/gate_zero (0,488, 9.5) + total_shots/arm-C (0,470, 25.5) |
+| NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-nl, wt-runner3) — config + proof on the now-generic world path; markets: sot/GZ (0,446, primary 9.5, ladder per NL prereg) + total_shots/arm-A (0,449, primary 26.5); two documented conventions to resolve: predict_sot passes div "J1" into the engine match dict and uses fixed 1H/2H line sets — the join builder verifies NL's engine expectations and parametrises if needed |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -153,7 +153,7 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 | USA MLS | 130 | 3,054 | 100% | 100% | BUILDING — Wave C2, branch build/us-mls, wt-us-mls |
 | Australia A-League | 113 | 857 | 100% | 99.9% | BUILDING — Wave C2, branch build/au-aleague, wt-au-aleague |
 | Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | BUILDING — Wave C2, branch build/ar-liga, wt-ar-liga |
-| Brazil Série A | 268 | 2,239 | 100% | 68.8% | queued — Wave C2 |
+| Brazil Série A | 268 | 2,239 | 100% | 68.8% | BUILDING — Wave C2, branch build/br-seriea, wt-br-seriea |
 
 Each league: steps 1–6, J1 feature template (X1–X9 analogues) adopted
 only where data exists AND reliability passes in that league; markets
@@ -200,6 +200,21 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:00 — **DK-Superligaen JOINED THE DAILY RUNNER.**
+  Extension merged (4173106): the runner is now league-generic —
+  grep confirms zero league references in code; per-league source
+  kind (jleague/world), config-path data builders, per-market arm
+  dispatch (incl. the new arm-C trailing-r adapter for DK total
+  shots). Bonus fix inside scope: predict_sot's J1-literal arm/
+  ladder/share parametrised from market config (J1 proof CSVs
+  bit-identical after the change). The coordinator's own post-
+  merge run from the main checkout is the go-live evidence: DK
+  predicted 48 + 48 (corners + total shots), daily CSVs written,
+  DK ledger created, settled 0 (nothing due), errors [] — and J1
+  produced its usual 240 × 3 untouched. NL join commissioned on
+  the same generic path (config + proof; two documented SOT
+  conventions to resolve). Brazil launched — Batch 1 fully in
+  flight.
 - 2026-11-09 15:53 — NL-Eredivisie COMPLETED + MERGED (75a085e):
   **2 PASS (both provisional) / 3 FAIL — league complete.** S-NL:
   Gate Zero ships — X4/X6 posted the best virgin LLs with clean
