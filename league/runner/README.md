@@ -91,6 +91,37 @@ excluded playoffs, and per-block group counts) as floors, like AU/MLS.
 Unplayed current-season fixtures, including the Clausura playoff slate, are
 predicted like any other league's.
 
+SE-Allsvenskan has joined with SOT (arm `X4`), corners (arm `x7`), and total
+shots (arm A). The SOT arm is the join's one new mechanic, and it needed no
+adapter dispatch: `predict_sot` passes the arm string opaquely into the SE
+engine's constructor, and X4's xG/shot quality-ratio mechanics (trailing-25
+team xG per shotmap shot versus the league's, with a fallback to the shrunk
+on-target ratio under 8 matches) live entirely in the engine's own `predict`
+path, exactly as the harness drives it. The one engine change is the AU
+pattern: the SE SOT `Engine` constructor now accepts the runner's
+`ratio_prior` keyword (no-arg behaviour unchanged), and the configuration
+passes 200. For X4 that prior only feeds the base ratio that the arm's
+`qratio` then overwrites, and the coordinator verified the runner's
+construction is bitwise-identical to the no-arg engine on a live fixture,
+while X4 and Gate Zero genuinely differ there (exp_total 8.650 versus 9.059
+for AIK–Degerfors, 2026-11-21). Corners `x7` reuses the AR-proven opaque-arm
+path; on the full current history at the join its live fit is gamma 0.15,
+r 1.1934, beta_bt 0.0, fit_n 1410 (the virgin fit was r 1.1962 on n 946 — the
+daily fit is over all played history, as for every corners league). Total
+shots arm A takes its ladder and 0.457 half split from the engine's
+`fitted_params.json`, with the PREREG_T_SE half lines (1H 11.5/12.5/13.5,
+2H 13.5/14.5/15.5) in configuration. SE's data builder needed no change:
+its build-equality assertion held at 1,424 matches (five complete 240-match
+seasons plus 224 played in 2026), and it encodes missing values as empty
+fields — there are no `nan` strings in any column the adapters read
+(`touches_opp_box_*` is empty on 382 early-era rows), so the AR `nan` rule
+in the corners adapter is a no-op here. SE is a calendar-year league: at
+the 2026-11-09 join, FotMob listed the 2026 season's final 16 fixtures
+(from 2026-11-21), all predicted in the three markets, and the coordinator
+recomputed all 16 fixtures per market through SE's own engines in separate
+processes with every field float-exact. Once the season ends, a run
+predicts zero fixtures until the next season is listed.
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
