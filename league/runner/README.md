@@ -49,3 +49,20 @@ adapter function in `run_daily.py`; configuration alone cannot define its
 model math. Known limits include no odds (predictions only), corners requiring
 corner counts on historical rows, and the all-current-season prediction set
 described above.
+
+World-warehouse leagues
+
+A world-warehouse league sets `source: world`, together with `country` and
+`world_league` (and its FotMob `fotmob_id`/`ccode`). Its data paths point at
+the league's own CSV outputs. The optional `data_builder` selects its
+league-local `data/build_data.py`; otherwise that path is the default. The
+builder contract is a callable `main()` plus `INDEX` and `MAIN_REPO` globals.
+The runner points both globals at this checkout before calling it, so the
+builder resolves the warehouse through the worktree's symlink. J1 entries
+may omit `source`; the missing value defaults to `jleague` for compatibility.
+
+The total-shots adapter supports arm A and the preregistered arm C. Arm C
+uses the engine's fitted trailing-r dispersion and replays historical matches
+grouped by fixture date: state for date D includes only matches dated before
+D. Unknown sources and unknown arms are logged as errors isolated to their
+league or market.
