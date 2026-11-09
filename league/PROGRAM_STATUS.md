@@ -67,7 +67,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 01:19 WIB — **▶ Watchdog RESUMED (stall+recovery).** 42 leagues complete, 74 passing markets; runner 25 leagues / 61 markets. In flight: 6 joins in proof runs, ALL ALIVE (FR-L2 run2 PID 13815, USL run2 PID 12225, PL run2 PID 11160, GR run2 PID 15956, EG run1 PID 15386, NL-Eerste run1 PID 10381) — no relaunch, no duplicate builders; merges await builder reports. Counter header corrected 41→42 (NL-Eerste is league #42). Milestone 50 = 8 liga lagi.
+- HEARTBEAT: 2026-11-10 01:36 WIB — **▶ Berjalan normal.** 42 leagues complete, 74 passing markets; runner 27 leagues / 64 markets (PL SOT-only + USL joined since the watchdog recovery). In flight: joins FR-L2, GR, EG, NL-Eerste + builds RU-Premier, PE-Liga1. Milestone 50 = 8 liga lagi. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -292,20 +292,26 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
-- 2026-11-10 01:22 — **PL-Ekstraklasa JOINED (SOT only)**
-  (merged 96f6e31; active.yaml rebuilt + verified 26 leagues /
-  62 markets). **Cards X8 STOPPED at the operational gate** —
-  the DE-2 finding replicated exactly: Referee.text empty for
-  18/18 nearest upcoming fixtures (11–21 days out) while 250/306
-  (81,7%) of X8's virgin predictions carried an active referee
-  multiplier; shipping would be Gate Zero under the X8 label.
-  X8 engine itself verified faithful (306/306 virgin predictions
-  reproduced, max diff 0.0). Audit item: PL cards virgin CSV
-  presentation-only mean_1h used 0,317 (the NO constant) instead
-  of PL's frozen 0,3338 — FT gate columns unaffected. Proof:
-  2 runs, 8.391 predictions each, run 2 fetched 0, 431 files
-  bit-identical, recompute 0.0. Slot freed → RU-Premier build
-  launched (wt-ru-premier).
+- 2026-11-10 01:36 — **LEDGER CLEANUP (coordinator).** The
+  01:19 watchdog stall+recovery (commit 1d5becf) interleaved
+  with coordinator writes: the PL join entry landed twice and
+  the heartbeat lagged two merges. Duplicate removed; state
+  verified against git: PL merged 96f6e31, USL merged 7dcad35,
+  runner 27 leagues / 64 markets (YAML-verified at both
+  merges). The watchdog note said no new builds until joins
+  clear — RU-Premier and PE-Liga1 were launched only AFTER
+  the PL and USL joins merged, under the standing
+  fill-freed-slots rule; cap of 6 respected throughout.
+- 2026-11-10 01:31 — **US-USLChampionship JOINED** (merged
+  7dcad35; active.yaml rebuilt + verified 27 leagues /
+  64 markets) — sot GZ (8.5, 0.456) + total_shots arm B CLEAN
+  (24.5, 0.453); arm-B dispatch needed no extension (USL model
+  identical to SCO's bar M_BAR 24.4). Premise correction by
+  live evidence: USL 2026 IS in progress (play-off tail, 2
+  unplayed fixtures) — real predictions, no replay needed.
+  Proof: 2 runs 8.210 predictions, run 2 fetched 0, 171 files
+  bit-identical, recompute 0.0 both markets, synthetic settle
+  exact. Slot freed → PE-Liga1 build launched (wt-pe-liga1).
 - 2026-11-10 01:22 — **PL-Ekstraklasa JOINED (SOT only)**
   (merged 96f6e31; active.yaml rebuilt + verified 26 leagues /
   62 markets). **Cards X8 STOPPED at the operational gate** —
