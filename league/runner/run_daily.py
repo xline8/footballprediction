@@ -266,7 +266,7 @@ def predict_sot(cfg, upcoming, run_date):
     market = cfg["markets"]["sot"]
     model = import_from(market["engine_dir"], "model.py", "daily_sot_model")
     matches = model.load_matches(ROOT / cfg["data"]["matches"])
-    eng = model.Engine(matches, market["arm"])
+    eng = model.Engine(matches, market["arm"], ratio_prior=float(market.get("ratio_prior", 200)))
     for m in matches: eng.update(m)
     share = market["halves_share_1h"]
     rows = []
@@ -277,6 +277,45 @@ def predict_sot(cfg, upcoming, run_date):
         out.update({f"p_over_{L}": pred["probs"][L] for L in market["ladder"]})
         out.update({f"p_1h_over_{L}": model.nb_over(share * total, model.NB_R, L) for L in market.get("ladder_1h", (2.5, 3.5, 4.5))})
         out.update({f"p_2h_over_{L}": model.nb_over((1 - share) * total, model.NB_R, L) for L in market.get("ladder_2h", (3.5, 4.5, 5.5))})
+        rows.append(out)
+    return rows
+
+
+def predict_cards(cfg, upcoming):
+    market = cfg["markets"]["cards"]
+    if market["arm"] != "gate_zero":
+        raise ValueError(f"unknown cards arm: {market['arm']}")
+    model = import_from(market["engine_dir"], "model.py", "daily_cards_model")
+    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    rows_hist = []
+    for r in raw:
+        if r.get("yellow_home", "") in ("", None) or r.get("yellow_away", "") in ("", None):
+            continue
+        yh, ya = int(float(r["yellow_home"])), int(float(r["yellow_away"]))
+        d = date.fromisoformat(r["date"])
+        rows_hist.append({"match_id": r["match_id"], "date": r["date"], "day": d.toordinal(),
+            "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
+            "home": r["home_team"], "away": r["away_team"], "yh": yh, "ya": ya, "y": yh + ya})
+    rows_hist.sort(key=lambda x: (x["date"], x["match_id"]))
+    online = model.Online()
+    records = []
+    for row in rows_hist:
+        p = online.prediction(row, market["arm"])
+        records.append({"y": row["y"], "model": p["model"], "base": p["base"], "naive": p["naive"]})
+        online.update(row)
+    r_model = model.estimate_r(records, "model")
+    share = market["halves_share_1h"]
+    rows = []
+    for f in sorted(upcoming, key=lambda x: (x["date"], x["match_id"])):
+        d = date.fromisoformat(f["date"])
+        p = online.prediction({"home_id": int(f["home_id"]), "away_id": int(f["away_id"]), "day": d.toordinal()}, market["arm"])
+        mu = p["model"]
+        out = {"market": "cards", "arm": market["arm"], "match_id": int(f["match_id"]), "date": f["date"],
+               "home_team": f["home"], "away_team": f["away"], "exp_total": mu,
+               "exp_1h": share * mu, "exp_2h": (1 - share) * mu}
+        out.update({f"p_over_{L}": model.nb_over(mu, r_model, L) for L in market["ladder"]})
+        out.update({f"p_1h_over_{L}": model.nb_over(share * mu, r_model, L) for L in market.get("ladder_1h", (0.5, 1.5, 2.5))})
+        out.update({f"p_2h_over_{L}": model.nb_over((1 - share) * mu, r_model, L) for L in market.get("ladder_2h", (1.5, 2.5, 3.5))})
         rows.append(out)
     return rows
 
@@ -319,8 +358,8 @@ def predict_corners(cfg, upcoming):
             f = next(x for x in group if x["match_id"] == row["match_id"])
             out = {"market": "corners", "arm": arm, "match_id": int(f["match_id"]), "date": f["date"].isoformat(), "home_team": f["home"], "away_team": f["away"], "exp_total": mu, "exp_1h": share * mu, "exp_2h": (1 - share) * mu}
             out.update({f"p_over_{L}": core.over_prob(mu, r, L) for L in ladder})
-            out.update({f"p_1h_over_{L}": core.over_prob(share * mu, r, L) for L in (3.5, 4.5, 5.5)})
-            out.update({f"p_2h_over_{L}": core.over_prob((1 - share) * mu, r, L) for L in (4.5, 5.5, 6.5)})
+            out.update({f"p_1h_over_{L}": core.over_prob(share * mu, r, L) for L in market.get("ladder_1h", (3.5, 4.5, 5.5))})
+            out.update({f"p_2h_over_{L}": core.over_prob((1 - share) * mu, r, L) for L in market.get("ladder_2h", (4.5, 5.5, 6.5))})
             rows.append(out)
     return rows
 
@@ -367,8 +406,8 @@ def predict_total_shots(cfg, upcoming):
                "exp_1h": exp_1h, "exp_2h": exp_2h}
         out.update({f"p_over_{line}": 0.5 * model.nb_over(lt, r_a, line) + 0.5 * model.nb_over(ln, r_a, line)
                     for line in ladder})
-        out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, r_a, line) for line in (10.5, 11.5, 12.5)})
-        out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, r_a, line) for line in (12.5, 13.5, 14.5)})
+        out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, r_a, line) for line in cfg["markets"]["total_shots"].get("ladder_1h", (10.5, 11.5, 12.5))})
+        out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, r_a, line) for line in cfg["markets"]["total_shots"].get("ladder_2h", (12.5, 13.5, 14.5))})
         rows.append(out)
     return rows
 
@@ -420,8 +459,8 @@ def predict_total_shots_arm_c(cfg, upcoming):
                 "home_team": f["home"], "away_team": f["away"], "exp_total": ens, "exp_1h": exp_1h, "exp_2h": exp_2h}
             rc = trailing.value(d)
             out.update({f"p_over_{line}": 0.5 * model.nb_over(lt, rc, line) + 0.5 * model.nb_over(ln, rc, line) for line in ladder})
-            out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, rc, line) for line in (10.5, 11.5, 12.5)})
-            out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, rc, line) for line in (12.5, 13.5, 14.5)})
+            out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, rc, line) for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
+            out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, rc, line) for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
             rows.append(out)
     return rows
 
@@ -453,7 +492,11 @@ def settle(name, market, cfg, rows, run_date):
     report = ROOT / "league" / name / "reports" / "grading_ledger.jsonl"; report.parent.mkdir(parents=True, exist_ok=True)
     actual_cols = {"sot": ("ShotsOnTarget_home", "ShotsOnTarget_away"),
                    "corners": ("corners_home", "corners_away"),
-                   "total_shots": ("total_shots_home", "total_shots_away")}[market]
+                   "total_shots": ("total_shots_home", "total_shots_away"),
+                   "cards": ("yellow_cards_home", "yellow_cards_away")}
+    actual = actual_cols.get(market)
+    if actual is None:
+        raise ValueError(f"unknown market: {market}")
     primary = cfg["markets"][market]["primary_line"]
     if ledger.exists():
         with report.open("a", encoding="utf-8") as out:
@@ -461,8 +504,8 @@ def settle(name, market, cfg, rows, run_date):
                 if not line.strip(): continue
                 x = json.loads(line); key = f"{market}:{x['match_id']}:{x['run_date']}"
                 r = csv_rows.get(str(x["match_id"]))
-                if x["market"] != market or key in settled or not r or any(r.get(c, "") in ("", None) for c in actual_cols): continue
-                total = float(r[actual_cols[0]]) + float(r[actual_cols[1]]); y = int(total > primary); p = float(x["p_over_primary"]); pc = min(max(p, 1e-12), 1 - 1e-12)
+                if x["market"] != market or key in settled or not r or any(r.get(c, "") in ("", None) for c in actual): continue
+                total = float(r[actual[0]]) + float(r[actual[1]]); y = int(total > primary); p = float(x["p_over_primary"]); pc = min(max(p, 1e-12), 1 - 1e-12)
                 chosen = "over" if p >= .5 else "under"
                 out.write(json.dumps({"market": market, "arm": x["arm"], "match_id": x["match_id"], "run_date": x["run_date"], "match_date": x["date"], "home": x["home"], "away": x["away"], "actual_total": total, "primary_line": primary, "p_over_primary": p, "chosen_side": chosen, "hit": (chosen == "over") == (y == 1), "log_loss": -(y * math.log(pc) + (1-y) * math.log(1-pc))}) + "\n")
                 settled.add(key); added.append(key)
@@ -490,6 +533,8 @@ def run():
                 try:
                     if market == "sot":
                         pred = predict_sot(cfg, upcoming, run_date)
+                    elif market == "cards":
+                        pred = predict_cards(cfg, upcoming)
                     elif market == "corners":
                         pred = predict_corners(cfg, upcoming)
                     elif market == "total_shots":

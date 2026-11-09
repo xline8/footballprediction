@@ -16,6 +16,7 @@ leagues:
         ladder: [7.5, 8.5, 9.5]
         halves_share_1h: 0.448
         div: J1
+        ratio_prior: 200
         ladder_1h: [2.5, 3.5, 4.5]
         ladder_2h: [3.5, 4.5, 5.5]
       corners:
@@ -24,6 +25,8 @@ leagues:
         primary_line: 9.5
         ladder: [8.5, 9.5, 10.5]
         halves_share_1h: 0.447
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
       total_shots:
         arm: A
         engine_dir: league/J1/engine/total_shots
@@ -48,6 +51,8 @@ leagues:
         primary_line: 9.5
         ladder: [8.5, 9.5, 10.5]
         halves_share_1h: 0.488
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
       total_shots:
         arm: C
         engine_dir: league/DK-Superligaen/engine/total_shots
@@ -73,6 +78,7 @@ leagues:
         ladder: [8.5, 9.5, 10.5]
         halves_share_1h: 0.446
         div: NL-Eredivisie
+        ratio_prior: 200
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
       total_shots:
@@ -81,3 +87,49 @@ leagues:
         primary_line: 26.5
         ladder: [25.5, 26.5, 27.5]
         halves_share_1h: 0.449
+  AU-ALeague:
+    source: world
+    fotmob_id: 113
+    ccode: AUS
+    country: Australia
+    world_league: A-League
+    warehouse: data_enrichment/fotmob_world/Australia/A-League
+    data:
+      matches: league/AU-ALeague/data/au_matches.csv
+      team_matches: league/AU-ALeague/data/au_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: RS
+        engine_dir: league/AU-ALeague/engine/sot
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.456
+        div: AU-ALeague
+        ratio_prior: 20000
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      corners:
+        arm: gate_zero
+        engine_dir: league/AU-ALeague/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: 0.452
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      cards:
+        arm: gate_zero
+        engine_dir: league/AU-ALeague/engine/cards
+        primary_line: 3.5
+        ladder: [2.5, 3.5, 4.5]
+        halves_share_1h: 0.308
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+      total_shots:
+        arm: A
+        engine_dir: league/AU-ALeague/engine/total_shots
+        primary_line: 27.5
+        ladder: [26.5, 27.5, 28.5]
+        halves_share_1h: 0.451
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
