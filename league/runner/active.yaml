@@ -758,3 +758,33 @@ leagues:
         primary_line: 24.5
         ladder: [23.5, 24.5, 25.5]
         halves_share_1h: 0.4850
+  BR-SerieB:
+    source: world
+    fotmob_id: 8814
+    ccode: BRA
+    country: Brazil
+    world_league: Série B
+    warehouse: data_enrichment/fotmob_world/Brazil/Série B
+    data:
+      matches: league/BR-SerieB/data/brb_matches.csv
+      team_matches: league/BR-SerieB/data/brb_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: RS
+        engine_dir: league/BR-SerieB/engine/sot
+        primary_line: 7.5
+        ladder: [6.5, 7.5, 8.5]
+        halves_share_1h: 0.467
+        div: BR-SerieB
+        ratio_prior: 20000
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      corners:
+        arm: gate_zero
+        engine_dir: league/BR-SerieB/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: 0.472
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]

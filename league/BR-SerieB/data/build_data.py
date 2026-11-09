@@ -85,7 +85,10 @@ def main():
             rec[f'sm_xgot_n_{side}'] = len(xgot)
             rec[f'sm_shots_fh_{side}'] = sum(1 for s in ss if s.get('period') == 'FirstHalf')
         rec['has_events'] = int(bool(events)); out.append(rec)
-    assert len(out) == len(rows)
+    # Floor, not equality: the live index can also list unplayed fixtures,
+    # which the loop above skips; 2270 is the frozen build-time count.
+    assert len(out) >= 2270, len(out)
+    ids = [r['match_id'] for r in out]; assert len(set(ids)) == len(ids)
     with open(OUT / 'brb_matches.csv', 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
     team = []

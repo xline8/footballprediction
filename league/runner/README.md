@@ -610,3 +610,39 @@ at 0.0 difference in all three markets, and a synthetic settlement
 exercise settled one entry per market — SOT's actual (13) read
 through the lower-case columns — before the artifacts were restored
 md5-clean.
+BR-SerieB has joined with SOT (RS) and corners (gate_zero), both
+PROVISIONAL PASS. The SOT arm is RS exactly as shipped in
+`s_brb_virgin_predictions.csv` and `fitted_params_virgin.json`:
+primary 7.5, ladder 6.5/7.5/8.5, halves share 0.467, `div: BR-SerieB`
+(the matches CSV's `league` value), ratio prior 20000, 1H ladder
+2.5/3.5/4.5, 2H ladder 3.5/4.5/5.5. Corners is literal `gate_zero`:
+primary 10.5, ladder 9.5/10.5/11.5, halves share 0.472, 1H ladder
+3.5/4.5/5.5, 2H ladder 4.5/5.5/6.5. The SOT engine needed no change:
+it already accepts the runner's `ratio_prior` keyword (the AU
+pattern; with no argument RS still falls back to 20000 on its own).
+The data builder needed one live-data fix: its hard-equality assert
+(`len(out) == len(rows)` over the world index) is now a floor on the
+frozen 2,270-match count plus a match-id uniqueness assert, because
+the live index can also list unplayed fixtures, which the builder
+skips. Neither CSV contains `nan` strings — missing values are empty
+fields (`touches_opp_box_*` empty on 690 rows per side, `big_chance_*`
+on 3, corners/shots on 1), which both adapters already read as
+missing, so the corners adapter's AR `nan` rule is a no-op here.
+BR-SerieB is a calendar-year world league with its 2026 season in
+progress (370 played at build time): at the 2026-11-09 join FotMob
+listed 14 unplayed fixtures (2026-11-11 to 2026-11-28), all predicted
+in both markets with zero errors, and nothing settled (every ledger
+entry is a future fixture). The first three fixtures of each market
+were recomputed through BR-SerieB's own engines in a separate process
+with every field float-exact (corners live fit gamma 0.15, r 1.1516,
+beta [-0.0025, 0.0], fit_n 2259), and a synthetic settlement check
+settled both markets exactly once with independently verified grading
+fields, artifacts restored md5-clean. The end-to-end proof ran during
+the parallel-join storm on this box: the first attempt was OOM-killed
+(exit 137) at the third league with three other runner proofs active,
+and its completed leagues' daily CSVs were md5-identical to the
+completed run's files; two full runs then completed (20 leagues, zero
+errors, `fetched_new` 0 everywhere, log rows identical apart from
+timestamps, identical per-market prediction counts, and identical
+88-file md5 sets covering every league's daily CSVs, ledgers, and
+settled-keys files).
