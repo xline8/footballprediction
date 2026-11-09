@@ -101,7 +101,7 @@ def gate_passes(dev_result):
         p = next(x for x in dev_result if x["arm"] == arm and x["season"] == "pooled" and x["kind"] == "model")
         b1 = next(x for x in dev_result if x["arm"] == arm and x["season"] == "pooled" and x["kind"] == "league_base_rate")
         b2 = next(x for x in dev_result if x["arm"] == arm and x["season"] == "pooled" and x["kind"] == "naive_trailing_10")
-    out[arm] = p["ll_8.5"] < b1["ll_8.5"] and p["ll_8.5"] < b2["ll_8.5"]
+        out[arm] = p["ll_8.5"] < b1["ll_8.5"] and p["ll_8.5"] < b2["ll_8.5"]
     return out
 
 
