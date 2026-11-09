@@ -12,7 +12,10 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **0**
+- Leagues fully completed (all buildable candidates through gates): **1**
+  (J3 — its only candidate G-J3 read its gate: FAIL, nothing ships.
+  A FAIL verdict still completes a league: the process ran honestly
+  to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
   leagues — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
