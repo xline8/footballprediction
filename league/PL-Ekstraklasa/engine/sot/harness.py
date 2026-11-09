@@ -109,6 +109,7 @@ def virgin(dev, devrows, requested_arm=None):
             if m["season"]=="2025/2026": predrows.append((m,eng.predict(m)))
             eng.update(m)
         chosen="GZ"
+    out["shipped_arm"] = chosen if chosen in out["arms"] else None
     with open(os.path.join(OUT,"results_virgin.json"),"w") as f: json.dump(out,f,indent=2)
     write_predictions(predrows,chosen)
     league_means = {}
@@ -120,7 +121,7 @@ def virgin(dev, devrows, requested_arm=None):
     return out
 
 def virgin_metrics(rows):
-    ps=[x[1]["probs"][8.5] for x in rows]; ys=[actual(x[0],8.5) for x in rows]; dif=[p-y for p,y in zip(ps,ys)]
+    ps=[x[1]["probs"][8.5] for x in rows]; ys=[actual(x[0],8.5) for x in rows]; dif=[y-p for p,y in zip(ps,ys)]
     return {"ll_8.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"calibration_diff":sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
 def metric_probs(rows, fn): return {"ll_8.5":sum(ll(fn(p,8.5),actual(m,8.5)) for m,p in rows)/len(rows),"calibration_diff":sum(fn(p,8.5)-actual(m,8.5) for m,p in rows)/len(rows),"n":len(rows)}
 def choose(out,dev):
@@ -129,7 +130,7 @@ def choose(out,dev):
         if v["ll_8.5"] <= out["arms"].get("GZ",v)["ll_8.5"] and v["ll_8.5"] <= min(x["ll_8.5"] for x in out["baselines"].values()) and abs(v["calibration_diff"]) <= .01 + v["calibration_se"]: candidates.append(a)
     return min(candidates,key=lambda a:(out["arms"][a]["ll_8.5"],ARMS.index(a))) if candidates else "GZ"
 def write_predictions(rows,arm):
-    path=os.path.join(OUT,"..","..","predictions","s_be_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
+    path=os.path.join(OUT,"..","..","predictions","s_pl_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
     cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]+[f"1h_p_over_{L}" for L in (3.5,4.5,5.5)]+[f"2h_p_over_{L}" for L in (4.5,5.5,6.5)]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()

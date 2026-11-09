@@ -8,7 +8,7 @@ from core import FeatureBuilder, attach_naive, baseline_prediction, load, model_
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = ROOT / "data" / "pl_matches.csv"
-PRED = HERE / "c_pl_virgin_predictions.csv"
+PRED = HERE.parents[1] / "predictions" / "c_pl_virgin_predictions.csv"
 DEV_SEASONS = ("2021/2022", "2022/2023", "2023/2024", "2024/2025")
 TARGET_SEASONS = ("2022/2023", "2023/2024", "2024/2025")
 
@@ -115,7 +115,7 @@ def virgin(arms, dev_result):
         params = fit_params(train, arm)
         preds = [make_prediction(r, "model", params, arm) for r in target]
         m = metrics(target, preds, "2025/2026")
-        cal = m["mean_p_9.5"] - m["actual_over_9.5"]
+        cal = m["actual_over_9.5"] - m["mean_p_9.5"]
         errors = [p[9.5] - int(r["y"] > 9.5) for r, p in zip(target, preds)]
         mean_e = sum(errors) / len(errors)
         se = math.sqrt(sum((e - mean_e) ** 2 for e in errors) / (len(errors) - 1)) / math.sqrt(len(errors))
@@ -126,6 +126,14 @@ def virgin(arms, dev_result):
     for kind in ("league_base_rate", "naive_trailing_10"):
         preds = [make_prediction(r, kind) for r in target]
         result[kind] = metrics(target, preds, "2025/2026")
+    best_base = min(result["league_base_rate"]["ll_9.5"], result["naive_trailing_10"]["ll_9.5"])
+    eligible = []
+    for arm in arms:
+        v = result[arm]
+        sign = arm == "gate_zero" or sum(next(x for x in dev_result if x["arm"] == arm and x["season"] == s and x["kind"] == "model")["ll_9.5"] <= next(x for x in dev_result if x["arm"] == "gate_zero" and x["season"] == s and x["kind"] == "model")["ll_9.5"] for s in TARGET_SEASONS) >= 2
+        if v["ll_9.5"] <= result.get("gate_zero", v)["ll_9.5"] and v["ll_9.5"] <= best_base and abs(v["calibration_diff"]) <= .01 + v["calibration_se"] and sign:
+            eligible.append(arm)
+    result["shipped_arm"] = min(eligible, key=lambda a: (result[a]["ll_9.5"], ("gate_zero", "x7").index(a))) if eligible else None
     (HERE / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n")
     (HERE / "fitted_params_virgin.json").write_text(json.dumps(params_out, indent=2) + "\n")
     print_table(list(result.values()), "virgin")
@@ -135,7 +143,7 @@ def virgin(arms, dev_result):
 def print_table(rows, label):
     print(label)
     for x in rows:
-        if "arm" in x:
+        if isinstance(x, dict) and "arm" in x:
             print(x.get("arm"), x.get("season"), x.get("kind", "model"), x.get("n"),
                   "LL9.5=" + format(x.get("ll_9.5", 0), ".6f"),
                   "P=" + format(x.get("mean_p_9.5", 0), ".6f"),
