@@ -17,11 +17,11 @@ halves_constants:
   total_shots_1h_share: 0.451
   yellow_cards_1h_share: 0.326
 markets:
-  goals: G-NL-EERSTE
-  sot: S-NL-EERSTE
-  corners: C-NL-EERSTE
-  cards: K-NL-EERSTE
-  total_shots: T-NL-EERSTE
+  goals: G-NLE
+  sot: S-NLE
+  corners: C-NLE
+  cards: K-NLE
+  total_shots: T-NLE
 notes:
   - Regular-season feed only; rounds 1-38 in complete seasons and no play-off rows are present.
   - Jong Ajax, Jong PSV, Jong FC Utrecht, and Jong AZ Alkmaar are reserve sides.
