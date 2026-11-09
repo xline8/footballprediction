@@ -120,6 +120,8 @@ at least this strong. The production cards model does not use the
 referee. Verdict: **SIGNAL-CANDIDATE** for a J.League cards design,
 subject to a walk-forward gate and to referee assignment being known
 pre-match at prediction time (an operational check, not a data one).
+Recheck for the feature step (J1+J2 only, yellows only, same helper):
+r = **0.649**, 20 referees — the pooled figure is not a J3 artefact.
 
 **F9 — Territorial pressure: box touches are the corners proxy
 (PRODUCTION FINDING REPLICATES, STRONGER).** Team opp-box-touches
@@ -129,7 +131,12 @@ touches vs 0.286 with possession (n=3,202). Verdict:
 **SIGNAL-CANDIDATE** — pre-match team box-touch rates are a legitimate
 candidate input to a corners design here, the direct analogue of
 production's territorial multiplier (which used possession/big
-chances because the spine had nothing better).
+chances because the spine had nothing better). Companion measures
+taken for the feature step: box touches *conceded* are also a stable
+team trait (split-half r = **0.687**), and production's own big-chance
+covariate is reliable here too (r = **0.738**) — so the gated
+comparison is box touches vs a genuinely strong reference arm, not
+against a straw man.
 
 **F10 — Star absence: the V10 null replicates (CLOSED STAYS CLOSED).**
 V10's protocol on J1 2022+ (star = ≥25% of team SOT over trailing 10,
