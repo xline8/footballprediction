@@ -43,7 +43,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 19:32 WIB — **WIND-DOWN: KR recorded (20 leagues, 39 markets).** Still in flight: MX, TR, SA builds + ENG-Ch, DE-2 joins. Frozen queue: ISL join, KR join, DE-3Liga. PAUSED-BY-USER entry follows when the last in-flight item lands; a stale heartbeat after it is expected and must NOT trigger a resume.
+- HEARTBEAT: 2026-11-09 19:38 WIB — **WIND-DOWN + EXCEPTION WAVE (user 18:28).** Wave building (kickoff order): BG-2, GE, IL, ES-LaLiga2; queued in wave: IT-SerieC, PY, PT-2, CO-B. Wind-down still finishing: MX, TR, SA + joins ENG-Ch, DE-2. Everything else PAUSED; PAUSED-BY-USER entry follows when wind-down AND the wave are recorded.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -254,6 +254,25 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 19:37 — **EXCEPTION WAVE (user 18:28 WIB) —
+  TONIGHT FAST-TRACK, 8 LIGUES, FULL PROCESS.** Bulgaria Second
+  Professional League (9096, n=1.735, stats 0% → goals-only;
+  kickoff 19:30), Georgia Erovnuli Liga (439, n=1.059, 0% →
+  goals-only; 23:00), Israel Leumit League (128, n=1.581, 0% →
+  goals-only; 00:00), Spain LaLiga2 (140, n=2.478, stats 100% /
+  shotmap 24,7%; 02:30), Italy Serie C (147, n=6.184, stats
+  6,2%; 02:30), Paraguay Division Profesional (199, n=1.480,
+  stats 34,3%; 03:00), Portugal Liga Portugal 2 (185, n=1.619,
+  stats 24,5%; 03:15), Colombia Primera B (9125, n=1.773, 0% →
+  goals-only; 03:30). Same 6 steps + prereg + gates, Codex
+  luna, ≤6 parallel wave builders; on PASS the league joins
+  the daily runner IMMEDIATELY (runner fetches tonight's
+  fixtures itself); the ledger records per league whether
+  tonight's predictions landed before or after its kickoff.
+  Bulgaria's 19:30 kickoff precedes any possible build finish —
+  it is built fully anyway and will be recorded as AFTER.
+  Everything else stays PAUSED. Launch order = kickoff order,
+  first four launched at once, the rest as slots free.
 - 2026-11-09 19:24 — **STOP ORDER (user 18:23 WIB) — WIND-DOWN
   STARTED.** No new leagues, no new joins from this point.
   In-flight items (MX-LigaMX, KR-KLeague1, TR-SuperLig,
