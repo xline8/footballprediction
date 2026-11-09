@@ -91,6 +91,9 @@ excluded playoffs, and per-block group counts) as floors, like AU/MLS.
 Unplayed current-season fixtures, including the Clausura playoff slate, are
 predicted like any other league's.
 
+CH-SuperLeague has joined with SOT (RS), corners (gate_zero), and total
+shots (arm A).
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
