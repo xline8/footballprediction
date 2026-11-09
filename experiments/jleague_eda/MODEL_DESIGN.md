@@ -17,6 +17,11 @@ Rules of construction, per the user's refinement (13:54):
   never from bespoke per-league code.
 - Anything the audits closed stays forbidden (§3), including where the
   J.League EDA re-tested it.
+- **Feature consumption rule (Phase 3.5)**: candidates may use only
+  the features defined in `FEATURES.md` §1 and the architectural
+  components delimited in its §2. Features rejected in `FEATURES.md`
+  §3 are forbidden even where §7 below does not repeat them, and a
+  feature defined nowhere in `FEATURES.md` is not eligible.
 
 Shared validation frame (applies to every candidate; the build phase
 turns this sketch into a real pre-registration before any fitting):
@@ -59,14 +64,16 @@ time-decay fitting; the walk-forward evaluation harness and its
 log-loss/RPS + calibration gate legs.
 
 (c) **EDA-justified changes**:
-  1. *Cross-tier priors for movers.* When a club enters J1 from J2
+  1. *Cross-tier priors for movers* (feature **X2**). When a club
+     enters J1 from J2
      (or drops), its initial rating is offset by the measured tier
      gap instead of starting at the league mean — **F4 (SIGNAL)**:
      promoted sides lose ≈0.56 GF and concede ≈0.51 GA per match on
      arrival; the effect is symmetric for relegated sides. Production
      never needed this (no feeder tier inside its fit); J1 does,
      because 3–4 of its 18–20 clubs are movers every season.
-  2. *Variant arm: open-play / set-play attack decomposition.* The
+  2. *Variant arm: open-play / set-play attack decomposition*
+     (features **X3**). The
      xG observation may be split into open-play and set-play
      components with separate attack ratings — **F5
      (SIGNAL-CANDIDATE, split-half r=0.621)**. This is an arm to be
@@ -97,7 +104,7 @@ model).
 goals-only for both leagues because neither has xG (F13) — again the
 reference's own documented fallback, not a new design.
 
-(c) **EDA-justified changes**: cross-tier priors in both directions
+(c) **EDA-justified changes**: cross-tier priors (feature **X2**) in both directions
 and at both steps — **F4 (SIGNAL)** measured at J2→J1 *and* J3→J2
 with the same magnitudes, so a J2 fit uses the J3 step for its
 promoted clubs and the J1 step for its relegated ones; J3 likewise.
@@ -128,16 +135,20 @@ stats feed's SOT (blocked shots excluded), Phase 1 §4 — the same
 definition family the production SOT model settles against.
 
 (c) **EDA-justified changes**:
-  1. *Variant arm: harder shrinkage of the on-target ratio.*
+  1. *Variant arm: harder shrinkage of the on-target ratio*
+     (architectural component, `FEATURES.md` §2 — not a covariate;
+     the standalone trailing on-target rate is rejected there as R4).
      **F6** shows the team SOT-rate trait is **NOISE** in J1
      (split-half r=0.06) even though shot volume (0.85) and xG/shot
      (0.44) are real. v5's ratio component must therefore prove
      itself in J1: the prereg includes an arm with the ratio shrunk
      to (near) the league constant, gated against Gate Zero.
-  2. *Variant arm: xG/shot as the quality input* in place of / in
+  2. *Variant arm: xG/shot as the quality input* (feature **X4**)
+     in place of / in
      addition to the raw total-shots signal — **F6
      (SIGNAL-CANDIDATE, r=0.437)**.
-  3. *Variant arm, recent era only: attacking xGOT-per-shot trait* —
+  3. *Variant arm, recent era only: attacking xGOT-per-shot trait*
+     (feature **X6**, with its era guard) —
      **F7 (SIGNAL-CANDIDATE, r=0.518, 2025+ era only)**. Evaluated
      as an arm on the era where the trait is measurable; the base
      design does not depend on it, and the defensive side is
@@ -170,11 +181,13 @@ walk-forward harness, LL + calibration gates.
 
 (c) **EDA-justified change** (one): the territorial covariate.
 Production's multiplier uses possession and big-chance rates
+(feature set **X9**, carried unchanged as the Gate Zero arm)
 because the spine had nothing better. J1's stats feed carries
 opp-box touches, whose team trait is the most stable measured in
-this EDA (**F9: split-half r=0.857; per-match corr with corners
+this EDA (**F9: split-half r=0.857 for, 0.687 against; per-match
+corr with corners
 0.471 vs possession's 0.286**). The prereg therefore runs the
-multiplier with box-touch rates as a variant arm against Gate Zero
+multiplier with box-touch rates (feature **X7**) as a variant arm against Gate Zero
 (production covariates). No other change.
 
 (d) **Forbidden**: half-share corner modelling (F3 — team 1H corner
@@ -201,8 +214,8 @@ Phase 2, whose provenance per league is documented there),
 estimation pattern, harness, LL@lines + calibration gates.
 
 (c) **EDA-justified change** (one): *variant arm with a referee
-strictness covariate* — **F8 (SIGNAL-CANDIDATE, split-half
-r=0.646)**, a trait this corpus can measure and the production
+strictness covariate* (feature **X8**) — **F8 (SIGNAL-CANDIDATE, split-half
+r=0.646 pooled; r=0.649 on the J1+J2-only recheck in `FEATURES.md`)**, a trait this corpus can measure and the production
 model never had. Two binding conditions on the arm: (i) it must
 beat Gate Zero on dev walk-forward; (ii) referee assignment must
 be known at prediction time in the operational pipeline — an
