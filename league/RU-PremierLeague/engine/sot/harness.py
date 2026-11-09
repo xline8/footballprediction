@@ -95,7 +95,7 @@ def virgin(dev, devrows, requested_arm=None):
         sign = True if a == "GZ" else (
             sum(dev["arms"][a]["seasons"][s]["ll_8.5"] <= dev["arms"]["GZ"]["seasons"][s]["ll_8.5"] for s in ("2022/2023","2023/2024","2024/2025")) >= 2)
         if gz_dev_pass and judged["pooled"]["ll_8.5"] < arm_base and sign: passing.append(a)
-    allrows={}; out={"n":len(virgin_ms),"arms":{},"read_arms":passing,"baselines":{}}
+    allrows={}; out={"protocol":{"league":"RU-PremierLeague","virgin_season":"2025/2026","n":len(virgin_ms),"scored_arms":passing,"sign_convention":"actual_minus_predicted"},"n":len(virgin_ms),"arms":{},"read_arms":passing,"baselines":{}}
     for a in passing:
         eng=Engine(ms,a); rows=[]
         for m in ms:
@@ -122,7 +122,13 @@ def virgin(dev, devrows, requested_arm=None):
         chosen="GZ"
     out["shipped_arm"] = chosen if chosen in out["arms"] else None
     with open(os.path.join(OUT,"results_virgin.json"),"w") as f: json.dump(out,f,indent=2)
-    write_predictions(predrows,chosen)
+    with open(os.path.join(OUT,"predictions_virgin_all.csv"),"w",newline="") as f:
+        cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]
+        w=csv.DictWriter(f,fieldnames=cols); w.writeheader()
+        for a,(rs,_) in allrows.items():
+            for m,p in rs:
+                q={"arm":a,"match_id":m["match_id"],"date":m["date"],"home_team":m["home"],"away_team":m["away"],"actual_total_sot":m["sot_h"]+m["sot_a"],"exp_sot_home":p["exp_h"],"exp_sot_away":p["exp_a"],"exp_sot_total":p["exp_h"]+p["exp_a"]}
+                q.update({f"ft_p_over_{L}":p["probs"][L] for L in LINES}); w.writerow(q)
     league_means = {}
     for d in eng.reg.divs:
         mh, ma = eng.reg.means(d, virgin_ms[-1]["day"] + 1)
@@ -132,9 +138,20 @@ def virgin(dev, devrows, requested_arm=None):
     return out
 
 def virgin_metrics(rows):
-    ps=[x[1]["probs"][8.5] for x in rows]; ys=[actual(x[0],8.5) for x in rows]; dif=[y-p for p,y in zip(ps,ys)]
-    return {"ll_8.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"calibration_diff":sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
-def metric_probs(rows, fn): return {"ll_8.5":sum(ll(fn(p,8.5),actual(m,8.5)) for m,p in rows)/len(rows),"calibration_diff":sum(fn(p,8.5)-actual(m,8.5) for m,p in rows)/len(rows),"n":len(rows)}
+    out={"n":len(rows)}
+    for line in LINES:
+        ps=[x[1]["probs"][line] for x in rows]; ys=[actual(x[0],line) for x in rows]; dif=[y-p for p,y in zip(ps,ys)]
+        out[f"ll_{line}"]=sum(ll(p,y) for p,y in zip(ps,ys))/len(ps)
+        out[f"mean_p_{line}"]=sum(ps)/len(ps); out[f"actual_over_{line}"]=sum(ys)/len(ys)
+        out[f"calibration_diff_{line}"]=sum(dif)/len(dif); out[f"calibration_se_{line}"]=(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0
+    out["calibration_diff"]=out["calibration_diff_8.5"]; out["calibration_se"]=out["calibration_se_8.5"]; return out
+def metric_probs(rows, fn):
+    out={"n":len(rows)}
+    for line in LINES:
+        ps=[fn(p,line) for m,p in rows]; ys=[actual(m,line) for m,p in rows]; dif=[y-q for q,y in zip(ps,ys)]
+        out[f"ll_{line}"]=sum(ll(q,y) for q,y in zip(ps,ys))/len(ps); out[f"mean_p_{line}"]=sum(ps)/len(ps); out[f"actual_over_{line}"]=sum(ys)/len(ys)
+        out[f"calibration_diff_{line}"]=sum(dif)/len(dif); out[f"calibration_se_{line}"]=np.std(dif,ddof=1)/math.sqrt(len(dif))
+    out["calibration_diff"]=out["calibration_diff_8.5"]; out["calibration_se"]=out["calibration_se_8.5"]; return out
 def choose(out,dev):
     candidates=[]
     for a,v in out["arms"].items():

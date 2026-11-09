@@ -35,6 +35,9 @@ def metrics(rows, predictions, season):
     if predictions and "active" in predictions[0]:
         vals["both_teams_active_share"] = sum(p["active"] for p in predictions) / n
         vals["active_with_nonzero_beta_share"] = sum(p["active_nonzero"] for p in predictions) / n
+    if n:
+        e=[p[9.5]-int(r["y"]>9.5) for r,p in zip(rows,predictions)]; mean_e=sum(e)/n
+        vals["calibration_diff"]= -mean_e; vals["calibration_se"]=(sum((x-mean_e)**2 for x in e)/(n-1))**0.5/(n**0.5) if n>1 else 0
     return vals
 
 
@@ -119,7 +122,7 @@ def virgin(arms, dev_result):
     rows = feature_rows(DEV_SEASONS + ("2025/2026",))
     target = [r for r in rows if r["season"] == "2025/2026"]
     train = [r for r in rows if r["season"] != "2025/2026"]
-    result = {}
+    result = {"protocol":{"league":"RU-PremierLeague","virgin_season":"2025/2026","n":len(target),"scored_arms":list(arms),"primary_line":9.5,"sign_convention":"actual_minus_predicted"}}
     params_out = {}
     for arm in arms:
         params = fit_params(train, arm)
@@ -144,6 +147,15 @@ def virgin(arms, dev_result):
         if v["ll_9.5"] <= result.get("gate_zero", v)["ll_9.5"] and v["ll_9.5"] <= best_base and abs(v["calibration_diff"]) <= .01 + v["calibration_se"] and sign:
             eligible.append(arm)
     result["shipped_arm"] = min(eligible, key=lambda a: (result[a]["ll_9.5"], ("gate_zero", "x7").index(a))) if eligible else None
+    all_fields = ["match_id","date","home_team","away_team","actual_corners_total","arm","mu","r","gamma","beta"] + ["p_over_"+str(x) for x in (8.5,9.5,10.5)]
+    with (HERE / "predictions_virgin_all.csv").open("w", newline="", encoding="utf-8") as fh:
+        w=csv.DictWriter(fh, fieldnames=all_fields); w.writeheader()
+        for arm in arms:
+            params=params_out[arm]
+            for row in target:
+                mu,r=model_prediction(row,params,arm)
+                q={"match_id":row["match_id"],"date":row["date"].isoformat(),"home_team":row["home"],"away_team":row["away"],"actual_corners_total":row["y"],"arm":arm,"mu":mu,"r":r,"gamma":params["gamma"],"beta":json.dumps(params["beta"],separators=(",",":"))}
+                q.update({"p_over_"+str(x):over_prob(mu,r,x) for x in (8.5,9.5,10.5)}); w.writerow(q)
     (HERE / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n")
     (HERE / "fitted_params_virgin.json").write_text(json.dumps(params_out, indent=2) + "\n")
     print_table(list(result.values()), "virgin")

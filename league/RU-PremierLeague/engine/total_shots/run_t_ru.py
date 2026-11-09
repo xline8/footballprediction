@@ -164,7 +164,7 @@ def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False):
                 pp = arm_probs[arm] if arm in arm_probs else probs(point, rr, nb=rr is not None)
                 by[arm][m["season"]].add(pp, point, total)
                 by[arm]["pooled"].add(pp, point, total) if m["season"] in ("2022/2023", "2023/2024", "2024/2025") else None
-            if collect_predictions and m["season"] in ("2022/2023", "2023/2024", "2024/2025", VIRGIN):
+            if collect_predictions and m["season"] == VIRGIN:
                 predictions.append((m, values, f, r_c, arm_probs))
         naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
         base.update(m["day"], m["shots_h"], m["shots_a"])
@@ -252,8 +252,10 @@ def virgin(export_arm=None, requested_arms=None):
         v=out["metrics"][arm]; sign=arm==reference or sum(dev_result["metrics"][arm][s]["logloss"]["25.5"]<=dev_result["metrics"][reference][s]["logloss"]["25.5"] for s in ("2022/2023","2023/2024","2024/2025"))>=2
         if v["logloss"]["25.5"]<=out["metrics"][reference]["logloss"]["25.5"] and v["logloss"]["25.5"]<=best_base and abs(v["calibration_pp"])<=1.0+v["calibration_se_pp"] and sign: eligible.append(arm)
     chosen=min(eligible,key=lambda a:(out["metrics"][a]["logloss"]["25.5"],("A","B","C").index(a))) if eligible else None
-    if chosen: write_predictions(preds, chosen, p["r_A"]); out["shipped_arm"]=chosen
+    if chosen: out["shipped_arm"]=chosen
     else: out["shipped_arm"]=None
+    write_predictions_all(preds, passing)
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arms":passing,"lambda":p["lambda"],"r_A":p["r_A"],"level_cell":list(cell),"half_split":[0.4602,0.5398],"trailing_r_window":200,"primary_line":25.5}, indent=2) + "\n")
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({"scored_arms": passing, "virgin": out["metrics"],
                       "runtime_seconds": out["protocol"]["runtime_seconds"]}, indent=2))
@@ -281,12 +283,22 @@ def write_predictions(predictions, arm, r_a):
             w.writerow(q)
     (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell), "half_split": [0.4602, 0.5398]}, indent=2) + "\n")
 
+def write_predictions_all(predictions, arms):
+    with (HERE / "predictions_virgin_all.csv").open("w",newline="",encoding="utf-8") as f:
+        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_24_5","p_over_25_5","p_over_26_5"]
+        w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
+        for m,values,factor,r_c,arm_probs in predictions:
+            for arm in arms:
+                mu,rr=values[arm]; q={"match_id":m["match_id"],"season":m["season"],"date":m["date"],"home":m["home"],"away":m["away"],"actual_target":m["shots_h"]+m["shots_a"],"arm":arm,"predicted_mean":mu,"r":rr}
+                q.update({"p_over_"+str(x).replace(".","_"):arm_probs[arm][x] for x in LINES}); w.writerow(q)
+
 
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="step", required=True)
-    sub.add_parser("dev")
+    sub.add_parser("dev"); sub.add_parser("virgin")
     args = ap.parse_args()
     if args.step == "dev": dev()
+    else: virgin()
 
 
 if __name__ == "__main__":

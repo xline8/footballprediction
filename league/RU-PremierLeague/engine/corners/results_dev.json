@@ -26,6 +26,8 @@
       "actual_over_10.5": 0.37916666666666665,
       "both_teams_active_share": 0.9041666666666667,
       "active_with_nonzero_beta_share": 0.9041666666666667,
+      "calibration_diff": 0.011121080308505196,
+      "calibration_se": 0.0328010274386751,
       "arm": "gate_zero",
       "kind": "model"
     },
@@ -43,6 +45,8 @@
       "actual_over_10.5": 0.37916666666666665,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.11478149817839434,
+      "calibration_se": 0.03228723762760715,
       "arm": "gate_zero",
       "kind": "league_base_rate"
     },
@@ -60,6 +64,8 @@
       "actual_over_10.5": 0.37916666666666665,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.10852538633348902,
+      "calibration_se": 0.03244738371790309,
       "arm": "gate_zero",
       "kind": "naive_trailing_10"
     },
@@ -77,6 +83,8 @@
       "actual_over_10.5": 0.42083333333333334,
       "both_teams_active_share": 0.9666666666666667,
       "active_with_nonzero_beta_share": 0.9666666666666667,
+      "calibration_diff": 0.02957241812362687,
+      "calibration_se": 0.03232872699137321,
       "arm": "gate_zero",
       "kind": "model"
     },
@@ -94,6 +102,8 @@
       "actual_over_10.5": 0.42083333333333334,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.15042164855527654,
+      "calibration_se": 0.03233220281564703,
       "arm": "gate_zero",
       "kind": "league_base_rate"
     },
@@ -111,6 +121,8 @@
       "actual_over_10.5": 0.42083333333333334,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.12931004333232543,
+      "calibration_se": 0.03250678240270429,
       "arm": "gate_zero",
       "kind": "naive_trailing_10"
     },
@@ -128,6 +140,8 @@
       "actual_over_10.5": 0.3958333333333333,
       "both_teams_active_share": 0.9333333333333333,
       "active_with_nonzero_beta_share": 0.9333333333333333,
+      "calibration_diff": 0.016561226777373976,
+      "calibration_se": 0.03220353060244476,
       "arm": "gate_zero",
       "kind": "model"
     },
@@ -145,6 +159,8 @@
       "actual_over_10.5": 0.3958333333333333,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.15512403250102666,
+      "calibration_se": 0.03228723762760715,
       "arm": "gate_zero",
       "kind": "league_base_rate"
     },
@@ -162,6 +178,8 @@
       "actual_over_10.5": 0.3958333333333333,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.1541720729392751,
+      "calibration_se": 0.03199681123165281,
       "arm": "gate_zero",
       "kind": "naive_trailing_10"
     },
@@ -179,6 +197,8 @@
       "actual_over_10.5": 0.39861111111111114,
       "both_teams_active_share": 0.9347222222222222,
       "active_with_nonzero_beta_share": 0.9347222222222222,
+      "calibration_diff": 0.01908490840316868,
+      "calibration_se": 0.01870854449878786,
       "arm": "gate_zero",
       "kind": "model"
     },
@@ -196,6 +216,8 @@
       "actual_over_10.5": 0.39861111111111114,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.14010905974489918,
+      "calibration_se": 0.018635856652347148,
       "arm": "gate_zero",
       "kind": "league_base_rate"
     },
@@ -213,6 +235,8 @@
       "actual_over_10.5": 0.39861111111111114,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.13066916753502986,
+      "calibration_se": 0.018645709200259757,
       "arm": "gate_zero",
       "kind": "naive_trailing_10"
     },
@@ -230,6 +254,8 @@
       "actual_over_10.5": 0.37916666666666665,
       "both_teams_active_share": 0.30416666666666664,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.009768778942976281,
+      "calibration_se": 0.032337258612164,
       "arm": "x7",
       "kind": "model"
     },
@@ -247,6 +273,8 @@
       "actual_over_10.5": 0.37916666666666665,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.11478149817839434,
+      "calibration_se": 0.03228723762760715,
       "arm": "x7",
       "kind": "league_base_rate"
     },
@@ -264,6 +292,8 @@
       "actual_over_10.5": 0.37916666666666665,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.10852538633348902,
+      "calibration_se": 0.03244738371790309,
       "arm": "x7",
       "kind": "naive_trailing_10"
     },
@@ -281,6 +311,8 @@
       "actual_over_10.5": 0.42083333333333334,
       "both_teams_active_share": 0.42916666666666664,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.0280044027853695,
+      "calibration_se": 0.03240721899757763,
       "arm": "x7",
       "kind": "model"
     },
@@ -298,6 +330,8 @@
       "actual_over_10.5": 0.42083333333333334,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.15042164855527654,
+      "calibration_se": 0.03233220281564703,
       "arm": "x7",
       "kind": "league_base_rate"
     },
@@ -315,6 +349,8 @@
       "actual_over_10.5": 0.42083333333333334,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.12931004333232543,
+      "calibration_se": 0.03250678240270429,
       "arm": "x7",
       "kind": "naive_trailing_10"
     },
@@ -332,6 +368,8 @@
       "actual_over_10.5": 0.3958333333333333,
       "both_teams_active_share": 0.9083333333333333,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.015888952436319083,
+      "calibration_se": 0.03232463595232266,
       "arm": "x7",
       "kind": "model"
     },
@@ -349,6 +387,8 @@
       "actual_over_10.5": 0.3958333333333333,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.15512403250102666,
+      "calibration_se": 0.03228723762760715,
       "arm": "x7",
       "kind": "league_base_rate"
     },
@@ -366,6 +406,8 @@
       "actual_over_10.5": 0.3958333333333333,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.1541720729392751,
+      "calibration_se": 0.03199681123165281,
       "arm": "x7",
       "kind": "naive_trailing_10"
     },
@@ -383,6 +425,8 @@
       "actual_over_10.5": 0.39861111111111114,
       "both_teams_active_share": 0.5472222222222223,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.017887378054888287,
+      "calibration_se": 0.018657111757115506,
       "arm": "x7",
       "kind": "model"
     },
@@ -400,6 +444,8 @@
       "actual_over_10.5": 0.39861111111111114,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.14010905974489918,
+      "calibration_se": 0.018635856652347148,
       "arm": "x7",
       "kind": "league_base_rate"
     },
@@ -417,6 +463,8 @@
       "actual_over_10.5": 0.39861111111111114,
       "both_teams_active_share": 0.0,
       "active_with_nonzero_beta_share": 0.0,
+      "calibration_diff": 0.13066916753502986,
+      "calibration_se": 0.018645709200259757,
       "arm": "x7",
       "kind": "naive_trailing_10"
     }
