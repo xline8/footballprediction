@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **13**
+- Leagues fully completed (all buildable candidates through gates): **14**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -23,7 +23,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   AR-LigaProfesional — 1 PASS provisional (C-AR) / 4 FAIL.
   SCO-Premiership — 4 PASS (G, S, C provisional; T-B clean) / 1 FAIL.
   CH-SuperLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.
-  SE-Allsvenskan — 3 PASS (T-A clean; S-X4, C-X7 provisional) / 2 FAIL.**
+  SE-Allsvenskan — 3 PASS (T-A clean; S-X4, C-X7 provisional) / 2 FAIL.
+  NO-Eliteserien — 3 PASS (K clean; C, T-A provisional) / 2 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -32,7 +33,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 17:10 WIB — coordinator active; SE DONE (3 PASS/2 FAIL), completed = 13; building: PT, NOR, BE + joins SCO, CH, SE; ENG-Ch queued.
+- HEARTBEAT: 2026-11-09 17:17 WIB — coordinator active; NO DONE (3 PASS incl. cards CLEAN), completed = 14; building: PT, BE + joins SCO, CH, SE, NO; ENG-Ch queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -65,6 +66,7 @@ runner first goes live.
 | SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-sco, wt-runner7) — the program's biggest join: **first GOALS adapter** (DC Gate Zero: 1X2 + OU ladder + halves via goals constant 0,4405; output/settlement design mirrors the count markets — primary OU 2.5 graded in the league ledger), sot/GZ (0,4492, primary 8.5), corners/gate_zero (0,4704, primary 10.5), **total_shots arm B (level layer — first arm-B runner support**; 0,4582, primary 24.5). Ladders + half-line sets from the SCO preregs/virgin CSVs. Settlement for goals: score from the league CSV (home/away goals); graded on the primary OU line like other markets (1X2 recorded in the daily CSV for the record) |
 | CH-SuperLeague | S/C/T-CH, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ch, wt-runner8) — config + proof (all adapters exist): sot/RS (0,453, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5, ratio_prior 20000; verify CH SOT engine accepts ratio_prior — add AU-pattern kwarg if missing), corners/gate_zero (0,471, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), total_shots/arm-A (0,456, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_CH) |
 | SE-Allsvenskan | S/C/T-SE, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-se, wt-runner9) — sot arm X4 (0,455, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5 — X4 = xG/shot quality-ratio arm; the join must prove numerically that the runner's SOT path reproduces the SE engine's X4 predictions, adding minimal arm dispatch if needed, AR-join pattern), corners arm x7 (0,473, primary 10.5, ladder 9.5/10.5/11.5, 1H 4.5/5.5/6.5, 2H 5.5/6.5/7.5 — the AR-proven opaque-arm path), total_shots/arm-A (0,457, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_SE). Sweden is off-season (2026 starts ~Mar 2026): expect few/no upcoming fixtures — synthetic or replay proof per the established pattern if none |
+| NO-Eliteserien | C/K/T-NO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-no, wt-runner10) — config + proof (adapters exist; cards adapter from AU): corners/gate_zero (0,473, primary 10.5; ladder + half lines from PREREG_C_NO), cards/gate_zero (0,317, primary 2.5, ladder 1.5/2.5/3.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5 — **cards target is EVENT-UNIFIED yellows: the join must verify the runner's settle mapping + the NO data builder produce the same actuals the gate used**), total_shots/arm-A (0,465, primary 26.5; ladder + half lines from PREREG_T_NO). Norway's 2025 season ends 2025-11-30 — late-season fixtures may exist; else replay proof |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -188,7 +190,7 @@ parallelised):
 | League | FotMob id | n | stats | shotmap | Status |
 |---|---|---|---|---|---|
 | Scotland Premiership | 64 | 1,215 | 100% | 100% | **DONE — 4 PASS / 1 FAIL** (merged 477dfe7). **G-SCO goals PROVISIONAL PASS — the program's FIRST goals pass** (Gate Zero; OU calibration within 1 SE). S-SCO GZ provisional; C-SCO GZ provisional (X7 beta 0, tie rule); **T-SCO arm B (v2 level layer) PASS CLEAN — first arm-B win anywhere** (calibration −0,03pp). K-SCO FAIL dev by 0,0002 LL (virgin unread). X8 referee noise here too (r=0,158). **League complete.** Joins runner — needs the first GOALS adapter + arm-B support (below). |
-| Norway Eliteserien | 59 | 1,407 | 100% | 100% | BUILDING — branch build/no-eliteserien, wt-no-eliteserien |
+| Norway Eliteserien | 59 | 1,407 | 100% | 100% | **DONE — 3 PASS / 2 FAIL** (merged 1665058). **K-NO cards Gate Zero PASS CLEAN** (calibration −0,84pp; event-unified target after a documented pre-virgin feed amendment — stats feed undercounts yellows in every season, third league with the artefact). C-NO GZ provisional; T-NO arm A provisional. G-NO FAIL dev (virgin unread); S-NO FAIL virgin calibration (−6,1pp). **League complete.** Join commissioned (below). |
 | Switzerland Super League | 69 | 1,122 | 100% | 99.9% | **DONE — 3 PASS provisional / 2 FAIL** (merged 538150a). S-CH RS, C-CH GZ (tie rule), T-CH arm A. G-CH FAIL dev (virgin unread); K-CH FAIL virgin legs (i)+(ii). Program's highest-scoring league (goals 3,11); virgin ran hot → all three passes provisional. Format break (10→12 teams + split, 2023/24) handled. **League complete.** Join commissioned (below). |
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | **DONE — 3 PASS / 2 FAIL** (merged 149a9d3). T-SE arm A PASS CLEAN; S-SE arm X4 PASS provisional; C-SE arm X7 PASS provisional (beta_bt 0 again — ships in its no-multiplier form per the gate). G-SE FAIL dev (OU leg by 0,0007; virgin unread); K-SE FAIL dev (GZ leg; X8 moot). Virgin = complete 2025 (n=240); 2026 confirmatory unread. **League complete.** Join commissioned (below). |
 | Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | BUILDING — branch build/be-firstdiva, wt-be-firstdiva |
@@ -227,6 +229,23 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 17:16 — NO-Eliteserien COMPLETED + MERGED
+  (1665058): **3 PASS / 2 FAIL — league complete.** Headline:
+  K-NO cards passes CLEAN (−0,84pp) on an event-unified target
+  adopted through a documented prereg amendment taken BEFORE
+  any virgin read, after a per-match audit showed the stats
+  feed undercounts yellows in every season (the AR/BR artefact
+  in a third league; the single stats-target dev run was
+  discarded in full, disclosed in the prereg). X8 was restored
+  by the amendment, won dev, and lost the virgin LL leg —
+  K-J1's mirror. C-NO and T-NO pass provisional; G-NO failed
+  dev (Norway's 60,4% over-rate makes climatology brutal on
+  the OU leg; DC still beat it on 1X2); S-NO failed virgin
+  calibration by −6,1pp. Norway is the conveyor's
+  highest-scoring league (3,12) with its strongest home edge
+  (+0,42). Two Codex indentation bugs caught in the builder's
+  diff audit (one would have silently dropped a baseline).
+  NO join commissioned.
 - 2026-11-09 17:09 — SE-Allsvenskan COMPLETED + MERGED
   (149a9d3): **3 PASS / 2 FAIL — league complete.** T-SE arm A
   clean; S-SE ships arm X4 (the xG/shot quality arm's first
