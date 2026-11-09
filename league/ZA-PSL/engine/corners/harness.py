@@ -180,11 +180,16 @@ def print_table(rows, label):
 
 def write_predictions(arm, target, params):
     PRED.parent.mkdir(exist_ok=True)
-    fields = ["match_id", "date", "home_team", "away_team", "actual_corners_home", "actual_corners_away", "actual_corners_total", "arm", "mu", "r", "gamma", "beta", "p_over_7.5", "p_over_8.5", "p_over_9.5"]
+    fields = ["match_id", "date", "home_team", "away_team", "actual_corners_home", "actual_corners_away", "actual_corners_total", "arm", "mu", "r", "gamma", "beta", "p_over_7.5", "p_over_8.5", "p_over_9.5", "mu_1h", "p_1h_over_3.5", "p_1h_over_4.5", "p_1h_over_5.5", "mu_2h", "p_2h_over_4.5", "p_2h_over_5.5", "p_2h_over_6.5"]
     with open(PRED, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields); w.writeheader()
         for row in target:
             mu, r = model_prediction(row, params, arm)
             out = {"match_id": row["match_id"], "date": row["date"].isoformat(), "home_team": row["home"], "away_team": row["away"], "actual_corners_home": row["ch"], "actual_corners_away": row["ca"], "actual_corners_total": row["y"], "arm": arm, "mu": mu, "r": r, "gamma": params["gamma"], "beta": json.dumps(params["beta"], separators=(",", ":"))}
             out.update({"p_over_" + str(line): over_prob(mu, r, line) for line in (7.5, 8.5, 9.5)})
+            m1, m2 = HALF_SPLIT * mu, (1 - HALF_SPLIT) * mu
+            out["mu_1h"] = m1
+            out.update({"p_1h_over_" + str(line): over_prob(m1, r, line) for line in (3.5, 4.5, 5.5)})
+            out["mu_2h"] = m2
+            out.update({"p_2h_over_" + str(line): over_prob(m2, r, line) for line in (4.5, 5.5, 6.5)})
             w.writerow(out)
