@@ -47,9 +47,9 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
-- Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
+- Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 19:06 WIB — **26 leagues complete, 47 passing markets; runner 13 leagues / 34 markets.** Wave building: ES, IT, PY, PT-2, CO. Wind-down: only the DE-2 join remains. Frozen (non-wave): ISL/KR/SA/TR/MX joins, DE-3Liga. Everything else PAUSED; PAUSED-BY-USER entry when wave + DE-2 join are recorded.
+- HEARTBEAT: 2026-11-09 19:12 WIB — **26 leagues complete, 47 passing markets; runner 14 leagues / 35 markets. Wind-down SELESAI tercatat.** Wave building: ES, IT, PY, PT-2, CO (+ join seketika bila PASS). Frozen (non-wave): ISL/KR/SA/TR/MX joins, DE-3Liga. PAUSED-BY-USER entry when the wave is recorded.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -261,6 +261,12 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 19:10 — **WIND-DOWN FULLY RECORDED: DE-2 JOINED
+  (SOT only; cards X8 stopped at the referee gate with live
+  evidence)** (merged 0e058b9) — runner 14 leagues / 35
+  markets. Every pre-stop in-flight item is now merged and
+  recorded. Remaining active work = the tonight wave only:
+  ES, IT, PY, PT-2, CO (+ their joins on PASS).
 - 2026-11-09 19:04 — **WAVE: IL-Leumit COMPLETE: G-IL FAIL**
   (merged 0af33b4) — selesai 18:46 WIB, sebelum kickoff 00:00;
   FAIL → tidak ada join/prediksi malam ini. Semua arm gugur di
