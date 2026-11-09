@@ -203,8 +203,9 @@ def main():
         r["home_team"] = canon[r["home_team_id"]]; r["away_team"] = canon[r["away_team_id"]]
 
     counts = Counter(r["season"] for r in out)
-    assert dict(counts) == EXPECTED_COUNTS, dict(counts)
-    assert len(out) == 2582, len(out)
+    # The daily runner rebuilds after incremental finished additions, so build-time counts are floors.
+    assert all(counts[season] >= expected for season, expected in EXPECTED_COUNTS.items()), dict(counts)
+    assert len(out) >= 2582, len(out)
     ids = [r["match_id"] for r in out]; assert len(set(ids)) == len(ids)
 
     with open(OUT / "co_primeraa_matches.csv", "w", newline="", encoding="utf-8") as fh:

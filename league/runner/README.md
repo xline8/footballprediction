@@ -539,3 +539,74 @@ AR-LigaProfesional rebuild — and their partial rewrites were
 already bit-identical to the first run's outputs; the completed
 second run was made with `MALLOC_ARENA_MAX=2` on the runner
 process, which changes no output.
+CO-PrimeraA has joined with SOT (arm `GZ` — the arm the CO-A verdict
+and virgin predictions label `GZ`, i.e. Gate Zero; primary 7.5, ladder
+6.5/7.5/8.5, halves share 0.4862, 1H ladder 2.5/3.5/4.5, 2H ladder
+3.5/4.5/5.5), corners (arm `gate_zero`, primary 8.5, ladder
+7.5/8.5/9.5, halves share 0.4956, 1H ladder 4.5/5.5/6.5, 2H ladder
+5.5/6.5/7.5), and total shots (arm A, primary 24.5, ladder
+23.5/24.5/25.5, halves share 0.4850). SOT is a PROVISIONAL PASS;
+corners and total shots are clean PASSes; goals and cards failed
+their gates and are absent. CO-A is a split-tournament world league
+(FotMob 274, COL; the world index spells it country `Colombia`,
+league `Primera A`, which are also the warehouse path) over the
+twelve Apertura/Clausura blocks 2021–2026. All values come from the
+league's frozen preregs and config, cross-checked against the shipped
+virgin predictions (204 rows each): the SOT engine takes the runner's
+`ratio_prior` keyword exactly as shipped (200 for GZ, no engine
+change; `div` is the matches CSV's league-column value,
+`CO-PrimeraA`), the corners core's fit grid hard-codes the 8.5
+primary exactly as the reference cores do, and total shots arm A
+takes its ladder and half split ([0.485, 0.515]) from the engine's
+`fitted_params.json`, with the runner's default halves line sets
+(1H 10.5/11.5/12.5, 2H 12.5/13.5/14.5), as for the J1/DK/NL arm-A
+joins. Two adapter fixes were needed, both for the same root cause:
+CO-A's data builder lower-cases every stat key (its own engines read
+the lower-case spellings), while every other builder keeps FotMob's
+capitalisation. First, `predict_corners`' possession lookup now falls
+back to `ballpossesion_home`/`ballpossesion_away` when the
+capitalised column is absent; without it, CO-A's possession windows
+were always empty, `z_poss` was always None, and the Gate Zero
+territorial multiplier could never engage — with it, 2,446 of the
+2,581 feature rows carry an active possession window, and the live
+corners fit is gamma 0.15, r 1.1863, beta [0.0, 0.0], fit_n 2571
+(the grid scores real territorial values and still chooses zero, as
+on the virgin fit). Second, settlement resolves each market's actual
+columns to the lower-case spelling when the standard spelling is
+absent from the CSV header, because CO-A's SOT actuals live under
+`shotsontarget_home`/`shotsontarget_away`; without it, CO-A SOT
+entries could never settle. Both fallbacks engage only when the
+standard column is absent, so the leagues already served — whose
+CSVs all carry the standard spellings — are unchanged. The data
+builder is the streaming rewrite (two passes, one payload in memory
+at a time; the earlier hold-everything version was OOM-killed during
+the league build) and needed one live-data change: its frozen
+build-time counts (2,582 matches, per-season counts in
+EXPECTED_COUNTS) are now floors, since a daily rebuild grows the
+in-progress 2026 - Clausura block. Its finished-status assertion is
+kept as-is: the world pull only ever indexes finished matches
+(unplayed fixtures are never written to the index), so a live
+rebuild only adds finished rows incrementally, and both proof runs
+rebuilt exactly 2,582 matches (5,164 team rows) with every season at
+its frozen floor. Missing values are empty fields throughout — there
+are no `nan` strings in either CSV (the single stats-missing
+2022 - Apertura row is dropped by the adapters; `touches_opp_box_*`
+is empty on 436 rows per side and feeds only the unshipped X7 arm),
+so the AR `nan` rule is a no-op here. Tournament phases are ordinary
+flagged rows in every fit (2,332 regular, 216 quadrangular, 34 final
+in the rebuilt table; no phase feature), mirroring the shipped
+behaviour, and listed fixtures are predicted as listed. The
+2026 - Clausura season is in progress (179 played); at the
+2026-11-09 join FotMob listed exactly one unplayed fixture for it
+(Junior FC–Cúcuta, 2026-11-10; the remaining Clausura and
+quadrangular fixtures were not yet listed). Two end-to-end proof
+runs that day predicted that fixture in all three markets with zero
+errors anywhere; the second run fetched nothing new in any league,
+every league's predicted and upcoming counts were identical between
+the runs, and all outputs were bit-identical between the runs (360
+files, md5 sets equal). An engine-only recompute of the fixture from
+the CO-A engine code reproduced every field of the runner's output
+at 0.0 difference in all three markets, and a synthetic settlement
+exercise settled one entry per market — SOT's actual (13) read
+through the lower-case columns — before the artifacts were restored
+md5-clean.
