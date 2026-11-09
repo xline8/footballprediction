@@ -501,6 +501,10 @@ def settle(name, market, cfg, rows, run_date):
                    "total_shots": ("total_shots_home", "total_shots_away"),
                    "cards": ("yellow_cards_home", "yellow_cards_away")}
     actual = actual_cols.get(market)
+    if market == "cards":
+        override = cfg["markets"][market].get("cards_actual")
+        if override:
+            actual = tuple(override)
     if actual is None:
         raise ValueError(f"unknown market: {market}")
     primary = cfg["markets"][market]["primary_line"]
