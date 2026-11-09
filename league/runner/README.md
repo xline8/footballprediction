@@ -43,6 +43,9 @@ warehouse directory names use the puller's slash-to-dash convention.
 The J1 configuration runs SOT, corners, and arm A total shots; each market's
 engine and primary line are declared in `active.yaml`.
 
+AU-ALeague has joined with SOT (RS), corners (gate_zero), cards
+(gate_zero—the runner's first cards adapter), and total shots (arm A).
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
@@ -63,8 +66,16 @@ may omit `source`; the missing value defaults to `jleague` for compatibility.
 
 The SOT and corners adapters take arm, ladder, and halves share from the
 market configuration, so any league whose engine keeps the J1 interface
-can reuse them. `predict_sot` also takes the engine `div` value and 1H/2H
-line sets from market configuration; defaults preserve the old J1 values.
+can reuse them. `predict_sot` also takes the engine `div` value, ratio prior,
+and 1H/2H line sets from market configuration; J1 and NL explicitly use a
+ratio prior of 200, while AU RS uses 20000. Defaults preserve the old J1
+values. The cards adapter is Gate-Zero-only by design and has no referee
+component. It re-estimates the negative-binomial `r` walk-forward with the
+engine's `estimate_r` over all played history and settles on total yellow
+cards using `yellow_cards_home`/`yellow_cards_away`. Corners and total-shots
+1H/2H ladders come from market configuration, with the previous hard-coded
+sets as defaults. The AU data builder asserts its frozen 857-match count as
+a floor for daily rebuilds.
 NL-Eredivisie has joined with SOT (GZ) and total shots (arm A), following
 the DK world-league pattern. Its data builder uses a count floor (>= 1638)
 so daily rebuilds survive new played matches. The total-shots adapter
