@@ -12,17 +12,16 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **1**
-  (J3 — its only candidate G-J3 read its gate: FAIL, nothing ships.
-  A FAIL verdict still completes a league: the process ran honestly
-  to its end.)
+- Leagues fully completed (all buildable candidates through gates): **2**
+  (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. A FAIL verdict still
+  completes a league: the process ran honestly to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
   leagues — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 14:54 WIB — coordinator active; Wave 1 closed 0/3 PASS (G-J1/G-J2/G-J3 all FAIL, recorded); Wave 2 launched (C-J1, K-J1, K-J2, S-J1 building; T-J1 queued Wave 2b); Phase Final NOT triggered.
+- HEARTBEAT: 2026-11-09 15:04 WIB — coordinator active; K-J2 merged (FAIL), J2 league complete; C-J1, K-J1, S-J1 still building; T-J1 queued Wave 2b; Phase Final NOT triggered.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -81,9 +80,11 @@ Per-league / per-candidate next actions:
 - G-J1: DONE, merged (562baeb), verdict FAIL (virgin OU calibration;
   see table). Worktree removable at cleanup.
 - Wave 2 builders (launched 14:54): C-J1 `build/c-j1` @ wt-c-j1,
-  K-J1 `build/k-j1` @ wt-k-j1, K-J2 `build/k-j2` @ wt-k-j2,
+  K-J1 `build/k-j1` @ wt-k-j1, K-J2 DONE merged d1104ad (FAIL),
   S-J1 `build/s-j1` @ wt-s-j1. Next per builder: report → verify →
   merge → record. T-J1 (`build/t-j1`) launches when a slot frees.
+  NOTE for K-J1: J1 referee coverage is partial (~50–57% by season),
+  so its X8 arm is real but half the fixtures fall back to Gate Zero.
   Wave-2 preregs carry the Wave-1 lesson as a frozen rule: an arm
   that fails its dev gate does NOT read the virgin window.
 - G-J2: DONE, merged (b8ec72c), verdict FAIL at dev gate; virgin 2025
@@ -125,7 +126,7 @@ event log with the reason.
 | J3 | done (via J1 analysis) | G-J3 | goals | DONE — merged 16b40ab | **FAIL** — both arms dead at dev gate (OU LL loses to base rate); virgin calibration FAIL (home-win −7,7pp, J3 2025 home rate jumped to 47,0%). Nothing ships. |
 | J1 | done | C-J1 | corners | BUILDING — Wave 2, branch build/c-j1, wt-c-j1 | — |
 | J1 | done | K-J1 | cards | BUILDING — Wave 2, branch build/k-j1, wt-k-j1 | — |
-| J2 | done | K-J2 | cards | BUILDING — Wave 2, branch build/k-j2, wt-k-j2 | — |
+| J2 | done | K-J2 | cards | DONE — merged d1104ad | **FAIL** at dev gate: Gate Zero beats base rate (0,6564 vs 0,6668) but loses to naive trailing-10 (0,6554) by +0,0010. **Referee coverage in J2 = 0/2.318** — X8 inactive by construction (FotMob simply carries no referee for J2; same extractor finds referees in J1). Virgin 2025 NOT read. Nothing ships. |
 | J1 | done | S-J1 | SOT | BUILDING — Wave 2, branch build/s-j1, wt-s-j1 | — |
 | J1 | done | T-J1 | total shots | queued — Wave 2b (launches when a Wave-2 slot frees) | — |
 
@@ -190,6 +191,19 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:03 — K-J2 COMPLETED + MERGED (d1104ad): verdict **FAIL**
+  at the dev gate — Gate Zero LL@2.5 0,6564 beats the base rate
+  (0,6668) but loses to naive trailing-10 (0,6554); the 2023 yellow
+  level jump (mean 2,06→2,66) is the diagnosis (trailing-10 adapts in
+  weeks, HL-270 ratings carry the old regime for months). Referee
+  coverage for J2 is **0/2.318** — the F8 referee trait was only ever
+  measurable in J1; X8 reported honestly as a Gate Zero clone
+  (fallback 1.764/1.764), never imputed. Virgin 2025 NOT read. Two
+  Codex bugs caught in verification (unbounded naive deque; season
+  label constant) and fixed before the verdict; engine replayed exact
+  against production CardsState. **J2 league is now fully complete**
+  (both candidates through their gates, both FAIL). Detail:
+  league/J2/reports/K_J2_VERDICT.md.
 - 2026-11-09 14:54 — WAVE 1 CLOSED: 0/3 PASS. G-J1 COMPLETED + MERGED
   (562baeb): verdict **FAIL** — Gate Zero passed dev and the virgin LL
   leg (1,0748 < klimatologi 1,0915) but failed virgin OU2.5
