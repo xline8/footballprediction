@@ -29,7 +29,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:40 WIB — coordinator active; **MLS + BR LIVE in the runner (6 leagues / 16 markets)**; building: PT (Batch 1 last) + AR join (last join).
+- HEARTBEAT: 2026-11-09 16:44 WIB — coordinator active; **SPEED-UP applied (user 16:41): ≤6 concurrent builders, joins parallelised**; building: PT + AR join + Batch 2 (SCO/NOR/SUI/SWE); BE + ENG-Ch queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -175,6 +175,19 @@ Turkiye Süper Lig, Saudi Pro League, then the rest of the 158 selected
 leagues in index-richness order (full ordering computed from the index
 when Batch 1 completes). The conveyor continues in later runs.
 
+Batch 2 — LAUNCHED 2026-11-09 ~16:44 WIB under the user's speed-up
+instruction (waves widened to ≤6 concurrent builders; joins
+parallelised):
+
+| League | FotMob id | n | stats | shotmap | Status |
+|---|---|---|---|---|---|
+| Scotland Premiership | 64 | 1,215 | 100% | 100% | BUILDING — branch build/sco-premiership, wt-sco-premiership |
+| Norway Eliteserien | 59 | 1,407 | 100% | 100% | BUILDING — branch build/no-eliteserien, wt-no-eliteserien |
+| Switzerland Super League | 69 | 1,122 | 100% | 99.9% | BUILDING — branch build/ch-superleague, wt-ch-superleague |
+| Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | BUILDING — branch build/se-allsvenskan, wt-se-allsvenskan |
+| Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | queued — Batch 2 next slot |
+| England Championship | 48 | 2,963 | 100% | 99.9% | queued — Batch 2 next slot |
+
 ## Event log (append-only)
 
 - 2026-11-09 14:39 — Program started. Wave 0 (scaffold) begun by coordinator.
@@ -208,6 +221,19 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:44 — **SPEED-UP (user instruction 16:41 WIB)
+  APPLIED.** (1) Conveyor waves widened from 3–4 to up to 6
+  concurrent builders. (2) Runner joins parallelised: a league
+  joins as soon as its own merge lands; only shared-file edits
+  serialise if two join builders collide. (3) Gates, preregs and
+  virgin rules UNCHANGED — speed comes from parallelism only.
+  (4) Quota rule: if Codex returns quota/rate-limit errors, the
+  fact is recorded here and the program drops back to 3–4 builders
+  automatically without stalling. Immediate effect: Batch 2
+  launched (Scotland Premiership, Norway Eliteserien, Switzerland
+  Super League, Sweden Allsvenskan) alongside PT + the AR join —
+  6 concurrent; Belgium First Division A + England Championship
+  queued for the next slots.
 - 2026-11-09 16:39 — **US-MLS + BR-SerieA JOINED THE DAILY
   RUNNER** (merged 6f77f20). The off-season assumption was wrong
   in the pleasant direction: FotMob already lists 14 MLS playoff
