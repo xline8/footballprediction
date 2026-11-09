@@ -12,13 +12,14 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **8**
+- Leagues fully completed (all buildable candidates through gates): **9**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
   NL-Eredivisie — 2 PASS provisional (S-NL, T-NL arm A) / 3 FAIL.
   AU-ALeague — 4 PASS (S-RS, C, K, T-A) / 1 FAIL (G-AU).
-  US-MLS — 3 PASS (S, C, T-C) / 2 FAIL (G-US, K-US).**
+  US-MLS — 3 PASS (S, C, T-C) / 2 FAIL (G-US, K-US).
+  BR-SerieA — 2 PASS (S-RS, T-C) / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -27,7 +28,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:16 WIB — coordinator active; MLS DONE (3 PASS/2 FAIL), completed = 8; building: PT, Argentina, Brazil + AU runner-join; MLS join queued.
+- HEARTBEAT: 2026-11-09 16:21 WIB — coordinator active; BR DONE (2 PASS/3 FAIL), completed = 9; building: PT, Argentina + AU runner-join; joins queued: MLS, BR.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -55,6 +56,7 @@ runner first goes live.
 | NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOINED 2026-11-09** — merged a7b6de5. predict_sot conventions parametrised (div + ladder_1h/2h from config, J1 defaults preserved); NL data-builder count assert made a floor for daily rebuilds. Proof: 198 fixtures × 2 markets, run 2 fetched 0, J1+DK files bit-identical (11 md5s), independent recomputes exact on all 12 fields for both markets. Markets: sot/GZ (0,446, 9.5) + total_shots/arm-A (0,449, 26.5) |
 | AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-au, wt-runner4) — markets: sot/RS (0,456, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5; RS prior P=20,000 from config), corners/gate_zero (0,452, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), cards/gate_zero (0,308, primary 3.5, ladder 2.5/3.5/4.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5 — **first cards adapter**), total_shots/arm-A (0,451, primary 27.5, ladder 26.5/27.5/28.5, 1H 11.5/12.5/13.5, 2H 13.5/14.5/15.5) |
 | US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOIN QUEUED behind AU join** — config + proof only (all arms already supported): sot/GZ (0,450, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5), corners/gate_zero (0,464, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5), total_shots/arm-C (0,456, primary 25.5, ladder 24.5/25.5/26.5, 1H 9.5/10.5/11.5, 2H 11.5/12.5/13.5). Note: MLS is off-season until Feb 2026 — the join proof will show 0 upcoming fixtures; predictions start when FotMob lists the 2026 season |
+| BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOIN QUEUED behind MLS join** — config + proof (RS prior lands with the AU join; arm-C adapter exists): sot/RS (0,462, primary 8.5; ladder + halves lines from PREREG_S_BR), total_shots/arm-C (0,463, primary 26.5; ladder + halves lines from PREREG_T_BR). Brazil's 2026 season starts ~Apr 2026; the runner will carry the config until fixtures appear |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -157,7 +159,7 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 | USA MLS | 130 | 3,054 | 100% | 100% | **DONE — 3 PASS / 2 FAIL** (merged e026d3a). S-US GZ PASS provisional; C-US GZ PASS provisional; **T-US arm C PASS CLEAN** (second arm-C win; A also passed all legs, C ships on lower LL). G-US FAIL dev — climatology beat DC even on 1X2 (1,0579 vs 1,0671), a program first; K-US FAIL dev (GZ leg; X8 moot). G/K virgins unread. Virgin n=540, the program's largest. **League complete.** Joins runner queued behind AU join (below). |
 | Australia A-League | 113 | 857 | 100% | 99.9% | **DONE — 4 PASS / 1 FAIL** (merged f838d62). S-AU RS ships (provisional); C-AU Gate Zero PASS CLEAN (calibration −0,01pp, tightest in program); K-AU Gate Zero PASS (provisional; single-arm by design — X8 referee trait is NOISE here, r=0,06); T-AU arm A PASS CLEAN. G-AU FAIL dev (OU leg). Smallest pools (dev 508 / virgin 163) — SEs ~3,8–4,0pp noted. **League complete.** Joins runner pending cards adapter + RS prior (below). |
 | Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | BUILDING — Wave C2, branch build/ar-liga, wt-ar-liga |
-| Brazil Série A | 268 | 2,239 | 100% | 68.8% | BUILDING — Wave C2, branch build/br-seriea, wt-br-seriea |
+| Brazil Série A | 268 | 2,239 | 100% | 68.8% | **DONE — 2 PASS / 3 FAIL** (merged c77116f). S-BR RS PASS CLEAN; **T-BR arm C PASS provisional** (third arm-C win, by 0,00007 LL — DK's outcome replicated). G-BR FAIL dev (OU leg); C-BR FAIL virgin leg (i) to the plain base rate; K-BR FAIL dev (base-rate leg; the mechanical X8 virgin read recorded transparently would also fail). Feed break found + unified-cards target fixed (stats undercount 2021–22). 2026 confirmatory unread. **League complete.** Joins runner queued (below). |
 
 Each league: steps 1–6, J1 feature template (X1–X9 analogues) adopted
 only where data exists AND reliability passes in that league; markets
@@ -204,6 +206,20 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:20 — BR-SerieA COMPLETED + MERGED (c77116f):
+  **2 PASS / 3 FAIL — league complete.** S-BR ships RS with a
+  CLEAN calibration (+0,27pp); T-BR ships arm C (third trailing-r
+  win; margin over A just 0,00007 LL, calibration provisional).
+  C-BR's model lost its virgin to a plain base rate in a cold
+  corners season; G-BR and K-BR died at the dev gate (OU leg;
+  base-rate leg). Data find of the build: FotMob's stats feed
+  undercounts yellows in 2021–22 (3,0/match vs events 4,5–4,9) —
+  the unified target (events then, stats from 2023+) follows the
+  J1 rule and saved K-BR's dev from mixing two definitions. X6
+  dropped honestly: its population era starts IN the virgin
+  season, so the arm could never be dev-tested. Brazil is the
+  program's lowest-goals (2,45) / highest-cards (4,87) league
+  with the strongest home edge (+0,39). BR join queued.
 - 2026-11-09 16:15 — US-MLS COMPLETED + MERGED (e026d3a):
   **3 PASS / 2 FAIL — league complete.** T-US arm C passes CLEAN
   (calibration +0,81pp) — the trailing-r mechanism's second
