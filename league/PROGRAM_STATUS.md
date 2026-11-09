@@ -21,7 +21,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:09 WIB — coordinator active; **FIRST PASS recorded (S-J1)**; Phase Final TRIGGERED, daily-runner builder launching; C-J1 + T-J1 still building.
+- HEARTBEAT: 2026-11-09 15:11 WIB — coordinator active; S-J1 + C-J1 PASS (J1 has 2 passing markets); runner builder running (notified to add corners); T-J1 still building.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -44,7 +44,7 @@ runner first goes live.
 
 | League | First PASS (candidate, date) | Joined daily runner |
 |---|---|---|
-| J1 | S-J1, 2026-11-09 | pending runner go-live (markets: SOT/Gate Zero only) |
+| J1 | S-J1, 2026-11-09 | pending runner go-live (markets: SOT/GZ + corners/GZ — C-J1 passed 2026-11-09 too; runner builder notified to include corners in the initial config) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -127,7 +127,7 @@ event log with the reason.
 | J1 | done (in J1/analysis) | G-J1 | goals | DONE — merged 562baeb | **FAIL** — Gate Zero passes dev + virgin LL but fails virgin OU2.5 calibration (−4,56pp vs 1 SE 3,56pp; transitional 2026 ran hot, over 47,0% vs ~42% predicted); X2/X3 fail dev gate + sign check + OU calibration. Nothing ships. |
 | J2 | done (via J1 analysis) | G-J2 | goals | DONE — merged b8ec72c | **FAIL** at dev gate: 1X2 LL/RPS legs pass, OU2.5 LL loses (0,746 vs base rate 0,690) for both arms. Virgin 2025 **deliberately NOT read** — remains virgin for one future read under a new prereg. Nothing ships. |
 | J3 | done (via J1 analysis) | G-J3 | goals | DONE — merged 16b40ab | **FAIL** — both arms dead at dev gate (OU LL loses to base rate); virgin calibration FAIL (home-win −7,7pp, J3 2025 home rate jumped to 47,0%). Nothing ships. |
-| J1 | done | C-J1 | corners | BUILDING — Wave 2, branch build/c-j1, wt-c-j1 | — |
+| J1 | done | C-J1 | corners | DONE — merged 0ba8ee8 | **PASS (calibration PROVISIONAL) — Gate Zero SHIPS.** Dev LL@9.5 GZ 0,6935 / X7 0,6915, both beat both baselines; virgin LL 0,6901 (best baseline 0,7050), calibration +2,59pp within 1 SE (3,53pp) = PROVISIONAL PASS. Note: the X7 box-touch multiplier was never selected (β_bt = 0 in every fit) — the F9 trait is real but worth zero inside this multiplier structure; virgin predictions of both arms identical, tie rule ships Gate Zero. **J1's second passing market → joins the daily runner.** |
 | J1 | done | K-J1 | cards | DONE — merged 4b840d1 | **FAIL** — both arms pass dev (X8 helps: 0,6785 vs GZ 0,6872) and virgin calibration (PROVISIONAL PASS), but virgin LL leg fails vs naive trailing-10 (0,6807 vs GZ 0,6829 / X8 0,6831). Referee coverage: 51,6% overall but **0,5% in the virgin season** — X8 effectively untested there. Nothing ships. |
 | J2 | done | K-J2 | cards | DONE — merged d1104ad | **FAIL** at dev gate: Gate Zero beats base rate (0,6564 vs 0,6668) but loses to naive trailing-10 (0,6554) by +0,0010. **Referee coverage in J2 = 0/2.318** — X8 inactive by construction (FotMob simply carries no referee for J2; same extractor finds referees in J1). Virgin 2025 NOT read. Nothing ships. |
 | J1 | done | S-J1 | SOT | DONE — merged cc5f927 | **PASS — Gate Zero (unmodified v5 pattern) SHIPS.** Dev LL@8.5 0,6658 beats both baselines; virgin LL 0,6815 best of all arms + baselines; virgin calibration −0,30pp clean PASS. Variants RS/X4/X6 were slightly better on dev and reversed on the virgin — Gate Zero ships alone. **→ Triggers Phase Final: J1 joins the daily runner with SOT.** |
@@ -194,6 +194,16 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:10 — C-J1 COMPLETED + MERGED (0ba8ee8): verdict **PASS
+  (provisional calibration)** — J1's second passing market. Both arms
+  passed dev; on the virgin both arms produced identical predictions
+  (every territorial beta fitted to 0 on the full window) at LL@9.5
+  0,6901 vs best baseline 0,7050, calibration +2,59pp inside 1 SE →
+  PROVISIONAL PASS; the frozen tie rule ships Gate Zero. Recorded
+  honestly: the box-touch trait (F9, r=0,857) earned exactly zero
+  inside the production multiplier structure at trailing scale —
+  a result, not a tuning invitation. J1 joins the daily runner with
+  SOT + corners. Detail: league/J1/reports/C_J1_VERDICT.md.
 - 2026-11-09 15:08 — **S-J1 COMPLETED + MERGED (cc5f927): verdict PASS
   — the program's FIRST PASS.** Gate Zero (the unmodified v5 pattern)
   passes every leg: dev LL@8.5 0,6658 vs base rate 0,6864 / naive
