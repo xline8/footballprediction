@@ -158,13 +158,13 @@ def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False):
             "C": {line: 0.5 * nb_over(lt, r_c, line) +
                   0.5 * nb_over(ln, r_c, line) for line in LINES},
         }
-        if m["season"] in ("2023/2024", "2024/2025"):
+        if m["season"] in ("2023/2024", "2024/2025", VIRGIN):
             for arm in methods:
                 point, rr = values[arm]
                 pp = arm_probs[arm] if arm in arm_probs else probs(point, rr, nb=rr is not None)
                 by[arm][m["season"]].add(pp, point, total)
                 by[arm]["pooled"].add(pp, point, total) if m["season"] in ("2023/2024", "2024/2025") else None
-            if collect_predictions and m["season"] in ("2023/2024", "2024/2025"):
+            if collect_predictions and m["season"] in ("2023/2024", "2024/2025", VIRGIN):
                 predictions.append((m, values, f, r_c, arm_probs))
         naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
         base.update(m["day"], m["shots_h"], m["shots_a"])
@@ -266,7 +266,7 @@ def virgin(export_arm=None, requested_arms=None):
 def write_predictions(predictions, arm, r_a):
     PRED.parent.mkdir(parents=True, exist_ok=True)
     fields = ["match_id", "date", "home_team", "away_team", "arm", "pred_total_ft",
-              "p_over_14_5", "p_over_15_5", "p_over_16_5", "actual_total"]
+              "p_over_25_5", "p_over_26_5", "p_over_27_5", "actual_total"]
     p = json.loads((HERE / "fitted_params.json").read_text()); cell = tuple(p["level_cell"])
     with PRED.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
@@ -281,7 +281,7 @@ def write_predictions(predictions, arm, r_a):
 
 def write_predictions_all(predictions, arms):
     with (HERE / "predictions_virgin.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_14_5","p_over_15_5","p_over_16_5"]
+        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_25_5","p_over_26_5","p_over_27_5"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for m,values,factor,r_c,arm_probs in predictions:
             for arm in arms:
