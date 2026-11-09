@@ -128,7 +128,7 @@ event log with the reason.
 | J1 | done | K-J1 | cards | BUILDING — Wave 2, branch build/k-j1, wt-k-j1 | — |
 | J2 | done | K-J2 | cards | DONE — merged d1104ad | **FAIL** at dev gate: Gate Zero beats base rate (0,6564 vs 0,6668) but loses to naive trailing-10 (0,6554) by +0,0010. **Referee coverage in J2 = 0/2.318** — X8 inactive by construction (FotMob simply carries no referee for J2; same extractor finds referees in J1). Virgin 2025 NOT read. Nothing ships. |
 | J1 | done | S-J1 | SOT | BUILDING — Wave 2, branch build/s-j1, wt-s-j1 | — |
-| J1 | done | T-J1 | total shots | queued — Wave 2b (launches when a Wave-2 slot frees) | — |
+| J1 | done | T-J1 | total shots | BUILDING — Wave 2b, branch build/t-j1, wt-t-j1 | — |
 
 ## Conveyor — world warehouse leagues (6-step process, then build)
 
@@ -191,6 +191,10 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:05 — T-J1 LAUNCHED (Wave 2b, slot freed by K-J2):
+  builder on build/t-j1 @ wt-t-j1; three frozen arms (v1 / v2 level
+  layer / E9 trailing-r), prereg must open with the ahead-of-verdict
+  provenance (user order, §6).
 - 2026-11-09 15:03 — K-J2 COMPLETED + MERGED (d1104ad): verdict **FAIL**
   at the dev gate — Gate Zero LL@2.5 0,6564 beats the base rate
   (0,6668) but loses to naive trailing-10 (0,6554); the 2023 yellow
