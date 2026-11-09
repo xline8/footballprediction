@@ -46,7 +46,7 @@ def main():
   x=load(ROOT/ir['path'])
   ph=phase(x)
   if ir['season']==INCOMPLETE: incomplete+=1
-  elif ph=='regular':regular.append(ir)
+  if ph=='regular':regular.append(ir)
   else:playoffs+=1
  rows=[]; team_rows=[]; cards={}; stats_conf=0
  for ir in regular:
@@ -63,7 +63,7 @@ def main():
    if q.get('expectedGoalsOnTarget') is not None:
     sm['xgot'][side]+=float(q['expectedGoalsOnTarget']);sm['xgot_n'][side]+=1;sm['xgot_n_on' if q.get('isOnTarget') is True else 'xgot_n_off'][side]+=1
   all_keys={k for p,k in st if p=='All'}; evy=event_yellows(c); red=st.get(('All','red_cards'),(nan(),nan()));
-  r={'match_id':ir['match_id'],'league':'MX-LigaMX','season':ir['season'],'block_idx':BLOCK_ORDER.index(ir['season']),'season_start':int(ir['season'][:4]),'date':ir['date'],'kickoff_utc':((x.get('header') or {}).get('status') or {}).get('utcTime',''),'round':str((x.get('general') or {}).get('matchRound')),'phase':'regular','home_team_id':hid,'home_team':hn,'away_team_id':aid,'away_team':an,'coverage_level':(x.get('general') or {}).get('coverageLevel'),'home_goals':hg,'away_goals':ag,'ht_home_goals':fh[0] if fh else nan(),'ht_away_goals':fh[1] if fh else nan(),'ht_source':'events' if fh is not None else 'none','ev_goals_home':sum(e.get('type')=='Goal' and e.get('isHome') is True for e in ev),'ev_goals_away':sum(e.get('type')=='Goal' and e.get('isHome') is False for e in ev),'referee':ref,'stadium_city':city,'has_events':bool(ev),'has_lineup':bool(c.get('lineup')),'has_player_stats':bool(c.get('playerStats')),'has_stats_all':any(p=='All' for p,k in st),'has_stats_half':any(p in ('FirstHalf','SecondHalf') for p,k in st),'has_shotmap':bool(sh),'n_shootout_shots':len(shots_of(c))-len(sh),'score_events_mismatch':False,'cards_source':'events' if ev else 'none'}
+  r={'match_id':ir['match_id'],'league':'MX-LigaMX','season':ir['season'],'block_idx':(BLOCK_ORDER.index(ir['season']) if ir['season'] in BLOCK_ORDER else len(BLOCK_ORDER)),'season_start':int(ir['season'][:4]),'date':ir['date'],'kickoff_utc':((x.get('header') or {}).get('status') or {}).get('utcTime',''),'round':str((x.get('general') or {}).get('matchRound')),'phase':'regular','home_team_id':hid,'home_team':hn,'away_team_id':aid,'away_team':an,'coverage_level':(x.get('general') or {}).get('coverageLevel'),'home_goals':hg,'away_goals':ag,'ht_home_goals':fh[0] if fh else nan(),'ht_away_goals':fh[1] if fh else nan(),'ht_source':'events' if fh is not None else 'none','ev_goals_home':sum(e.get('type')=='Goal' and e.get('isHome') is True for e in ev),'ev_goals_away':sum(e.get('type')=='Goal' and e.get('isHome') is False for e in ev),'referee':ref,'stadium_city':city,'has_events':bool(ev),'has_lineup':bool(c.get('lineup')),'has_player_stats':bool(c.get('playerStats')),'has_stats_all':any(p=='All' for p,k in st),'has_stats_half':any(p in ('FirstHalf','SecondHalf') for p,k in st),'has_shotmap':bool(sh),'n_shootout_shots':len(shots_of(c))-len(sh),'score_events_mismatch':False,'cards_source':'events' if ev else 'none'}
   r['score_events_mismatch']=not math.isnan(hg) and (r['ev_goals_home']!=hg or r['ev_goals_away']!=ag)
   for k in XG_KEYS+BASE_KEYS:
    v=st.get(('All',k),(nan(),nan()));r[k+'_home'],r[k+'_away']=v
@@ -95,5 +95,5 @@ def main():
  write(OUT/'mx_matches.csv',rows);write(OUT/'team_matches.csv',team_rows)
  per=dict(Counter(r['season'] for r in rows)); assert all(per.get(s,0)>=153 for s in BLOCK_ORDER);assert len(rows)>=1530 and len(team_rows)==2*len(rows) and len({r['match_id'] for r in rows})==len(rows)
  agreement={s:{'stats_total':v[1],'events_total':v[0],'per_match_agreement_count':v[2],'n_matches':v[3]} for s,v in cards.items() if s in BLOCK_ORDER[:9]}
- print(json.dumps({'index_rows':len(idx),'regular_rows':len(rows),'playoffs_excluded':playoffs,'incomplete_excluded':incomplete,'team_rows':len(team_rows),'per_tournament_regular':per,'cards_agreement_regular_dev':agreement,'stats_conflicts_checked':stats_conf},indent=2))
+ print(json.dumps({'index_rows':len(idx),'regular_rows':len(rows),'playoffs_excluded':playoffs,'incomplete_index_rows':incomplete,'team_rows':len(team_rows),'per_tournament_regular':per,'cards_agreement_regular_dev':agreement,'stats_conflicts_checked':stats_conf},indent=2))
 if __name__=='__main__':main()
