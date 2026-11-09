@@ -60,6 +60,6 @@ def main():
     with (OUT/"usl_matches.csv").open("w",newline="") as f: w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     tr=[x for r in rows for x in team_rows(r,"stats")]
     with (OUT/"usl_team_matches.csv").open("w",newline="") as f: w=csv.DictWriter(f,fieldnames=list(tr[0])); w.writeheader(); w.writerows(tr)
-    assert len(rows)==2590 and len(tr)==2*len(rows); assert len(rows)>=2590 and len(tr)>=5180
+    assert len(rows)>=2590 and len(tr)==2*len(rows) and len(tr)>=5180
     print(f"USL: {len(rows)} matches, {len(tr)} team rows")
 if __name__=="__main__": main()

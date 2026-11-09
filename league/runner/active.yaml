@@ -838,3 +838,33 @@ leagues:
         ratio_prior: 200
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  US-USLChampionship:
+    source: world
+    fotmob_id: 8972
+    ccode: USA
+    country: United States
+    world_league: USL Championship
+    warehouse: data_enrichment/fotmob_world/United States/USL Championship
+    data:
+      matches: league/US-USLChampionship/data/usl_matches.csv
+      team_matches: league/US-USLChampionship/data/usl_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/US-USLChampionship/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.456
+        div: US-USLChampionship
+        ratio_prior: 200
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      total_shots:
+        arm: B
+        engine_dir: league/US-USLChampionship/engine/total_shots
+        primary_line: 24.5
+        ladder: [23.5, 24.5, 25.5]
+        halves_share_1h: 0.453
+        ladder_1h: [10.5, 11.5, 12.5]
+        ladder_2h: [12.5, 13.5, 14.5]
