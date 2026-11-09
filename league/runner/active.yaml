@@ -201,3 +201,41 @@ leagues:
         halves_share_1h: 0.463
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [12.5, 13.5, 14.5]
+  CH-SuperLeague:
+    source: world
+    fotmob_id: 69
+    ccode: SUI
+    country: Switzerland
+    world_league: Super League
+    warehouse: data_enrichment/fotmob_world/Switzerland/Super League
+    data:
+      matches: league/CH-SuperLeague/data/ch_matches.csv
+      team_matches: league/CH-SuperLeague/data/ch_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: RS
+        engine_dir: league/CH-SuperLeague/engine/sot
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.453
+        div: CH-SuperLeague
+        ratio_prior: 20000
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      corners:
+        arm: gate_zero
+        engine_dir: league/CH-SuperLeague/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: 0.471
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: A
+        engine_dir: league/CH-SuperLeague/engine/total_shots
+        primary_line: 26.5
+        ladder: [25.5, 26.5, 27.5]
+        halves_share_1h: 0.456
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
