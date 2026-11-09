@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **41**
+- Leagues fully completed (all buildable candidates through gates): **42**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -67,7 +67,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 00:22 WIB — **▶ Berjalan normal.** 42 leagues complete, 74 passing markets; runner 25 leagues / 61 markets. In flight: joins FR-L2, USL, PL, GR, EG, NL-Eerste. Milestone 50 = 8 liga lagi. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 01:19 WIB — **▶ Watchdog RESUMED (stall+recovery).** 42 leagues complete, 74 passing markets; runner 25 leagues / 61 markets. In flight: 6 joins in proof runs, ALL ALIVE (FR-L2 run2 PID 13815, USL run2 PID 12225, PL run2 PID 11160, GR run2 PID 15956, EG run1 PID 15386, NL-Eerste run1 PID 10381) — no relaunch, no duplicate builders; merges await builder reports. Counter header corrected 41→42 (NL-Eerste is league #42). Milestone 50 = 8 liga lagi.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -279,6 +279,19 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-10 01:19 — **⚠ STALL + RECOVERY (watchdog)**: no ledger
+  commit since 00:15 WIB, heartbeat 00:22 WIB (57 min stale);
+  coordinator agent still listed running but quiet ~60 min. Full
+  sweep before any relaunch: all 6 in-flight joins ALIVE in proof
+  runs (run_daily.py, CPU-active, run_log.jsonl entries to 01:16
+  WIB) — FR-L2 run2 (PID 13815, wt-runner26), USL run2 (12225,
+  wt-runner27), PL run2 (11160, wt-runner28), GR run2 (15956,
+  wt-runner29), EG run1 (15386, wt-runner30), NL-Eerste run1
+  (10381, wt-runner31). No QUOTA-WAIT, no PAUSED-BY-USER. NO
+  relaunch, NO duplicate builders (6 concurrent full-runner proofs
+  already load the VM; ledger notes OOM risk). Next: merge each join
+  as its builder reports; no new conveyor builds until the joins
+  clear. Heartbeat refreshed; counter header fixed 41→42.
 - 2026-11-10 00:20 — **NL-EersteDivisie COMPLETE: 2 PASS
   provisional / 3 FAIL** (league #42; merged from build/nl-eerste)
   — S-NLE GZ prov (9.5, halves 0.451), T-NLE arm A prov (25.5,
