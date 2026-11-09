@@ -487,3 +487,55 @@ live engines fit on the full configured history exactly as coded, with
 no join-time change to fit behaviour. Goals and cards failed their gates
 and are excluded. SA is a split-year world league
 (2021/2022–2026/2027); its 2026/2027 season is in progress.
+
+ENG-LeagueOne has joined with SOT (GZ — the arm the ENG-L1 verdict,
+virgin predictions, and `fitted_params_virgin.json` label `GZ`, i.e.
+Gate Zero; primary 7.5, ladder 6.5/7.5/8.5, halves share 0.4414,
+1H ladder 2.5/3.5/4.5, 2H ladder 3.5/4.5/5.5; PROVISIONAL PASS),
+corners (gate_zero, primary 9.5, ladder 8.5/9.5/10.5, halves share
+0.4672, 1H ladder 3.5/4.5/5.5, 2H ladder 4.5/5.5/6.5; PASS CLEAN), and
+total shots (arm C, primary 23.5, ladder 22.5/23.5/24.5, halves share
+0.4551, 1H ladder 9.5/10.5/11.5, 2H ladder 11.5/12.5/13.5;
+PROVISIONAL PASS). Goals and cards failed their gates and are absent.
+ENG-LeagueOne is a world league (FotMob 108, ENG) over seasons
+2021/2022–2026/2027; at the 2026-11-09 join, FotMob listed 386
+unplayed 2026/2027 fixtures (from 2026-11-14), all predicted in the
+three markets with no errors. No adapter or engine fix was needed.
+Its data builder already asserts its frozen 2,943-match count as a
+floor (both proof runs rebuilt exactly 2,943 matches and 5,886 team
+rows), and its SOT `Engine` already accepts the runner's
+`ratio_prior` keyword exactly as shipped (200 for GZ; the signature
+was ported from ENG-Championship with the league). The builder
+encodes missing values as empty fields — there are no `nan` strings
+anywhere in either CSV (`touches_opp_box_*` is empty on 330/331
+early-era rows per side) — so the corners adapter's AR `nan` rule is
+a no-op here. Play-off fixtures are ordinary rows in every ENG-L1
+fit (25 in the corpus, five per complete season including finals;
+the virgin window is 552 regular + 5 play-off = 557, unlike the
+Championship's incomplete 2025/2026 play-off copy), and upcoming
+play-off fixtures are predicted like any other. The total-shots
+export defect fixed during the league build was presentation-only
+in the league's own virgin export; the runner reads
+`fitted_params.json`, whose ladder is the preregistered
+22.5/23.5/24.5 with half split 0.4551, and the daily CSV's FT and
+1H/2H columns match PREREG_T_ENGL1 exactly. On the full current
+history at the join the live corners fit is gamma 0.15, r 1.1855,
+beta [0.0, 0.0], fit_n 2931 (the virgin fit was r 1.1574 on n 2216),
+and the total-shots trailing r at the first fixture date is 74.1989.
+An independent recompute of the first joined fixture (5837255,
+AFC Wimbledon–Blackpool, 2026-11-14) from the engine code alone
+matched all twelve daily-CSV fields with max difference 0.0 in each
+of the three markets, and a synthetic settlement on match 5837087
+graded actual totals 4.0 (SOT), 8.0 (corners), and 26.0 (total
+shots) correctly, settled nothing on a second pass, and left the
+artifacts md5-clean. Two end-to-end proof runs on 2026-11-09 each
+predicted 386 fixtures in each of the three markets with zero
+errors; the second run fetched nothing new anywhere and every
+output was bit-identical between the runs (211 files, md5 sets
+equal). Three earlier second-run attempts were lost to
+infrastructure — one to a VM reboot and two to OOM kills under
+parallel proof load on this box, each dying at the
+AR-LigaProfesional rebuild — and their partial rewrites were
+already bit-identical to the first run's outputs; the completed
+second run was made with `MALLOC_ARENA_MAX=2` on the runner
+process, which changes no output.
