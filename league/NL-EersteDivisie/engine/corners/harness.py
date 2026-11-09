@@ -8,7 +8,7 @@ from core import FeatureBuilder, attach_naive, baseline_prediction, load, model_
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 DATA = ROOT / "league" / "NL-EersteDivisie" / "data" / "nl_eerste_matches.csv"
-PRED = ROOT / "league" / "NL-EersteDivisie" / "predictions" / "c_nle_virgin_predictions.csv"
+PRED = HERE / "virgin_predictions_gate_zero.csv"
 DEV_SEASONS = ("2021/2022", "2022/2023", "2023/2024", "2024/2025")
 TARGET_SEASONS = ("2022/2023", "2023/2024", "2024/2025")
 
@@ -110,7 +110,6 @@ def gate_passes(dev_result):
 
 
 def virgin(arms, dev_result):
-    raise RuntimeError("virgin evaluation is forbidden in Phase 2")
     gates = gate_passes(dev_result)
     refused = [a for a in arms if not gates.get(a, False)]
     if refused:
@@ -124,8 +123,8 @@ def virgin(arms, dev_result):
         params = fit_params(train, arm)
         preds = [make_prediction(r, "model", params, arm) for r in target]
         m = metrics(target, preds, "2025/2026")
-        cal = m["mean_p_10.5"] - m["actual_over_10.5"]
-        errors = [p[10.5] - int(r["y"] > 10.5) for r, p in zip(target, preds)]
+        cal = m["actual_over_9.5"] - m["mean_p_9.5"]
+        errors = [int(r["y"] > 9.5) - p[9.5] for r, p in zip(target, preds)]
         mean_e = sum(errors) / len(errors)
         se = math.sqrt(sum((e - mean_e) ** 2 for e in errors) / (len(errors) - 1)) / math.sqrt(len(errors))
         m.update({"arm": arm, "calibration_diff": cal, "calibration_se": se, "params": params})
@@ -135,8 +134,15 @@ def virgin(arms, dev_result):
     for kind in ("league_base_rate", "naive_trailing_10"):
         preds = [make_prediction(r, kind) for r in target]
         result[kind] = metrics(target, preds, "2025/2026")
+    rate = sum(int(r["y"] > 9.5) for r in train) / len(train)
+    const_preds = [{**make_prediction(r, "model", {"gamma": 0.0, "r": 1.02, "beta": [0.0, 0.0]}, "gate_zero"), 9.5: rate} for r in target]
+    result["league_base_rate_constant"] = metrics(target, const_preds, "2025/2026")
+    result["calibration_sign_convention"] = "actual_over_rate - mean_predicted_over_probability"
+    result["league_base_rate_constant_definition"] = "pooled 2021/2022-2024/2025 over-9.5 rate, constant across 2025/2026"
     (HERE / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n")
     (HERE / "fitted_params_virgin.json").write_text(json.dumps(params_out, indent=2) + "\n")
+    for arm in arms:
+        write_predictions(arm, target, params_out[arm])
     print_table(list(result.values()), "virgin")
     return result, target
 

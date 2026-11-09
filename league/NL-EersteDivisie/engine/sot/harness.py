@@ -79,14 +79,19 @@ def baseline_metrics(rows, all_ms, season=None):
         return ans
     return {k:block(k) for k in ("league_base_rate","naive")}
 
+def run_virgin():
+    dev = json.load(open(os.path.join(OUT, "results_dev.json")))
+    return virgin(dev, None, [a for a in ARMS if dev["arms"].get(a, {}).get("dev_gate_pass") is True])
+
 def virgin(dev, devrows, requested_arm=None):
-    raise RuntimeError("virgin evaluation is forbidden in Phase 2")
+    if requested_arm is None:
+        requested_arm = [a for a in ARMS if dev["arms"].get(a, {}).get("dev_gate_pass") is True]
     ms=load_matches(DATA, {"2021/2022","2022/2023","2023/2024","2024/2025","2025/2026"}); virgin_ms=[m for m in ms if m["season"]=="2025/2026"]
-    passing=[]
+    passing=list(requested_arm)
     gz=dev["arms"]["GZ"]["pooled"]["ll_9.5"]
     gz_base = min(dev["baselines"]["league_base_rate"]["pooled"]["ll_9.5"], dev["baselines"]["naive"]["pooled"]["ll_9.5"])
     gz_dev_pass = gz < gz_base
-    for a in ARMS:
+    for a in []:
         judged=dev["x6_era_subset"]["arms"][a] if a=="X6" else dev["arms"][a]
         base=dev["x6_era_subset"]["baselines"] if a=="X6" else dev["baselines"]
         arm_base = min(base["league_base_rate"]["pooled"]["ll_9.5"],base["naive"]["pooled"]["ll_9.5"])
@@ -108,9 +113,11 @@ def virgin(dev, devrows, requested_arm=None):
             if m["season"]=="2025/2026": rows.append((m,eng.predict(m)))
             eng.update(m)
         rate=sum(actual(m,9.5) for m in ms if m["season"] != "2025/2026")/sum(m["season"] != "2025/2026" for m in ms)
-        out["baselines"]={"league_base_rate": metric_probs(rows,lambda p,L: rate),"naive":metric_probs(rows,lambda p,L:p["naive_probs"][L])}
+        out["baselines"]={"league_base_rate_constant": metric_probs(rows,lambda p,L: rate),"naive":metric_probs(rows,lambda p,L:p["naive_probs"][L])}
+    out["calibration_sign_convention"]="actual_over_rate - mean_predicted_over_probability"
+    out["league_base_rate_constant_definition"]="pooled 2021/2022-2024/2025 over-9.5 rate, constant across 2025/2026"
     chosen=choose(out,dev)
-    if requested_arm is not None and requested_arm in out["arms"]:
+    if isinstance(requested_arm, str) and requested_arm in out["arms"]:
         chosen = requested_arm
     predrows, eng = allrows.get(chosen, allrows.get("GZ", (None,None)))
     if predrows is None:
@@ -119,6 +126,7 @@ def virgin(dev, devrows, requested_arm=None):
             if m["season"]=="2025/2026": predrows.append((m,eng.predict(m)))
             eng.update(m)
         chosen="GZ"
+    for a,(rows_a,_) in allrows.items(): write_predictions(rows_a,a)
     with open(os.path.join(OUT,"results_virgin.json"),"w") as f: json.dump(out,f,indent=2)
     write_predictions(predrows,chosen)
     league_means = {}
@@ -131,7 +139,7 @@ def virgin(dev, devrows, requested_arm=None):
 
 def virgin_metrics(rows):
     ps=[x[1]["probs"][9.5] for x in rows]; ys=[actual(x[0],9.5) for x in rows]; dif=[p-y for p,y in zip(ps,ys)]
-    return {"ll_9.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"calibration_diff":sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
+    return {"ll_9.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"calibration_diff":-sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
 def metric_probs(rows, fn): return {"ll_9.5":sum(ll(fn(p,9.5),actual(m,9.5)) for m,p in rows)/len(rows),"calibration_diff":sum(fn(p,9.5)-actual(m,9.5) for m,p in rows)/len(rows),"n":len(rows)}
 def choose(out,dev):
     candidates=[]
@@ -139,14 +147,14 @@ def choose(out,dev):
         if v["ll_9.5"] <= out["arms"].get("GZ",v)["ll_9.5"] and v["ll_9.5"] <= min(x["ll_9.5"] for x in out["baselines"].values()) and abs(v["calibration_diff"]) <= .01 + v["calibration_se"]: candidates.append(a)
     return min(candidates,key=lambda a:(out["arms"][a]["ll_9.5"],ARMS.index(a))) if candidates else "GZ"
 def write_predictions(rows,arm):
-    path=os.path.join(OUT,"..","..","predictions","s_nl_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
+    path=os.path.join(OUT,f"virgin_predictions_{arm}.csv")
     cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]+[f"1h_p_over_{L}" for L in (3.5,4.5,5.5)]+[f"2h_p_over_{L}" for L in (4.5,5.5,6.5)]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()
         for m,p in rows:
             total=p["exp_h"]+p["exp_a"]; row={"arm":arm,"match_id":m["match_id"],"date":m["date"],"home_team":m["home"],"away_team":m["away"],"actual_total_sot":m["sot_h"]+m["sot_a"],"exp_sot_home":p["exp_h"],"exp_sot_away":p["exp_a"],"exp_sot_total":total}
             for L in LINES: row[f"ft_p_over_{L}"]=p["probs"][L]
-            for L in (3.5,4.5,5.5): row[f"1h_p_over_{L}"]=nb_over(.446*total,NB_R,L)
-            for L in (4.5,5.5,6.5): row[f"2h_p_over_{L}"]=nb_over(.554*total,NB_R,L)
+            for L in (3.5,4.5,5.5): row[f"1h_p_over_{L}"]=nb_over(.451*total,NB_R,L)
+            for L in (4.5,5.5,6.5): row[f"2h_p_over_{L}"]=nb_over(.549*total,NB_R,L)
             w.writerow(row)
 

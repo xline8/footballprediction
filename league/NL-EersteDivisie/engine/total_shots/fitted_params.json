@@ -15,13 +15,19 @@
     26.5
   ],
   "half_split": [
-    0.449,
-    0.551
+    0.451,
+    0.549
   ],
   "base_half_life": 365.0,
   "refit_days": 7,
   "eta_clip": [
     -6.0,
     4.0
-  ]
+  ],
+  "virgin_read_arms": [
+    "A",
+    "B",
+    "C"
+  ],
+  "virgin_fitted_from": "persisted dev parameters; state continued chronologically through 2025/2026"
 }

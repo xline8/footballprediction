@@ -164,7 +164,7 @@ def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False):
                 pp = arm_probs[arm] if arm in arm_probs else probs(point, rr, nb=rr is not None)
                 by[arm][m["season"]].add(pp, point, total)
                 by[arm]["pooled"].add(pp, point, total) if m["season"] in ("2022/2023", "2023/2024", "2024/2025") else None
-            if collect_predictions and m["season"] in ("2022/2023", "2023/2024", "2024/2025"):
+            if collect_predictions and m["season"] in ("2022/2023", "2023/2024", "2024/2025", VIRGIN):
                 predictions.append((m, values, f, r_c, arm_probs))
         naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
         base.update(m["day"], m["shots_h"], m["shots_a"])
@@ -204,7 +204,7 @@ def dev():
         dev_pass[arm] = pool < metrics["baseline_league"]["pooled"]["logloss"]["25.5"] and pool < metrics["baseline_naive"]["pooled"]["logloss"]["25.5"]
     params = {"lambda": lam, "r_A": r_a, "level_cell": list(cell), "M_bar": M_BAR,
               "trailing_r_window": 200, "primary_line": 25.5,
-              "ladder": list(LINES), "half_split": [0.449, 0.551],
+              "ladder": list(LINES), "half_split": [0.451, 0.549],
               "base_half_life": BASE_HL, "refit_days": 7,
               "eta_clip": [-6.0, 4.0]}
     (HERE / "fitted_params.json").write_text(json.dumps(params, indent=2) + "\n")
@@ -226,40 +226,52 @@ def dev():
 
 
 def virgin(export_arm=None):
-    raise RuntimeError("virgin evaluation is forbidden in Phase 2")
     start = time.time(); dev_result = json.loads((HERE / "results_dev.json").read_text())
     passing = [a for a in ("A", "B", "C") if dev_result["dev_pass"].get(a) is True]
     if export_arm is not None and export_arm not in passing:
         raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
     rows = load(SEASONS + (VIRGIN,))
-    assert sum(m["season"] == VIRGIN for m in rows) == 306
+    assert sum(m["season"] == VIRGIN for m in rows) == 380
     p = dev_result["fitted_params"]; cell = tuple(p["level_cell"])
     metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True)
     out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN,
-                         "n": 306, "scored_arms": passing, "runtime_seconds": time.time() - start},
+           "n": 380, "scored_arms": passing, "runtime_seconds": time.time() - start},
            "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]},
-           "export_arm": export_arm}
+           "export_arm": export_arm,
+           "calibration_sign_convention": "actual_over_rate - mean_predicted_over_probability",
+           "league_base_rate_constant_definition": "pooled 2021/2022-2024/2025 over-25.5 rate, constant across 2025/2026"}
+    for a in passing:
+        out["metrics"][a]["calibration_pp"] *= -1
+    rate = sum(float(m["shots_h"] + m["shots_a"] > 25.5) for m in rows if m["season"] != VIRGIN) / sum(m["season"] != VIRGIN for m in rows)
+    vrows = [m for m in rows if m["season"] == VIRGIN]
+    const_prob = rate; ys = [float(m["shots_h"] + m["shots_a"] > 25.5) for m in vrows]
+    out["metrics"]["baseline_league_constant"] = {"n": len(ys), "logloss": {str(x): sum(logloss(const_prob, float(m["shots_h"] + m["shots_a"] > x)) for m in vrows) / len(ys) for x in LINES}, "calibration_pp": (sum(ys)/len(ys)-const_prob)*100, "calibration_se_pp": 0.0, "actual_over_rate_pp": sum(ys)/len(ys)*100, "mean_pred_over_pp": const_prob*100, "mae": 0.0}
     # Accumulators above only expose named seasons, so virgin is present even though
     # it is not part of the dev-only season set in the initial accumulator.
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
-    if export_arm is not None:
-        write_predictions(preds, export_arm, p["r_A"])
+    for arm in passing:
+        write_predictions(preds, arm, p["r_A"])
+    p["virgin_read_arms"] = passing
+    p["virgin_fitted_from"] = "persisted dev parameters; state continued chronologically through 2025/2026"
+    (HERE / "fitted_params.json").write_text(json.dumps(p, indent=2) + "\n")
     print(json.dumps({"scored_arms": passing, "virgin": out["metrics"],
                       "runtime_seconds": out["protocol"]["runtime_seconds"]}, indent=2))
 
 
 def write_predictions(predictions, arm, r_a):
-    PRED.parent.mkdir(parents=True, exist_ok=True)
+    pred_path = HERE / f"virgin_predictions_{arm}.csv"
     fields = ["match_id", "date", "home_team", "away_team", "arm", "pred_total_ft",
-              "p_over_25_5", "p_over_26_5", "p_over_27_5", "pred_total_1h", 
+              "p_over_24_5", "p_over_25_5", "p_over_26_5", "pred_total_1h", 
               "p_over_1h_10_5", "p_over_1h_11_5", "p_over_1h_12_5", "pred_total_2h",
               "p_over_2h_12_5", "p_over_2h_13_5", "p_over_2h_14_5", "actual_total"]
     p = json.loads((HERE / "fitted_params.json").read_text()); cell = tuple(p["level_cell"])
-    with PRED.open("w", newline="", encoding="utf-8") as f:
+    with pred_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
         for m, values, factor, r_c, arm_probs in predictions:
+            if m["season"] != VIRGIN:
+                continue
             mu, rr = values[arm]; r = r_c if arm == "C" else r_a
-            ft = arm_probs[arm]; mu1, mu2 = mu * 0.449, mu * 0.551
+            ft = arm_probs[arm]; mu1, mu2 = mu * 0.451, mu * 0.549
             q = {"match_id": m["match_id"], "date": m["date"], "home_team": m["home"],
                  "away_team": m["away"], "arm": arm, "pred_total_ft": mu,
                  "actual_total": m["shots_h"] + m["shots_a"], "pred_total_1h": mu1,
