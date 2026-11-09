@@ -19,7 +19,7 @@
       "2024/2025"
     ],
     "primary_line": 27.5,
-    "runtime_seconds": 4.419849157333374
+    "runtime_seconds": 5.588539361953735
   },
   "tuning": {
     "lambda_logloss_24_5": {
