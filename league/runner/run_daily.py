@@ -501,6 +501,12 @@ def predict_total_shots(cfg, upcoming):
 
 def predict_total_shots_arm_c(cfg, upcoming):
     market = cfg["markets"]["total_shots"]
+    # Opt-in per-league season exclusion (default inert): GR-SuperLeague's
+    # frozen T prereg excludes its 2021/2022 seed season from every fit
+    # (that season's shots feed is a different measurement), and its
+    # engine harness loads only the non-excluded seasons. Leagues whose
+    # config does not set exclude_seasons are unchanged.
+    exclude_seasons = set(market.get("exclude_seasons", ()))
     model = import_from(market["engine_dir"], "model.py", "daily_ts_model_c")
     engine_dir = ROOT / market["engine_dir"]
     params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
@@ -509,6 +515,8 @@ def predict_total_shots_arm_c(cfg, upcoming):
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
     for r in raw:
+        if r["season"] in exclude_seasons:
+            continue
         if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
             continue
         d = date.fromisoformat(r["date"])

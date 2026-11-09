@@ -896,3 +896,32 @@ leagues:
         halves_share_1h: 0.4702
         ladder_1h: [9.5, 10.5, 11.5]
         ladder_2h: [11.5, 12.5, 13.5]
+  GR-SuperLeague:
+    source: world
+    fotmob_id: 135
+    ccode: GRE
+    country: Greece
+    world_league: Super League 1
+    warehouse: data_enrichment/fotmob_world/Greece/Super League 1
+    data:
+      matches: league/GR-SuperLeague/data/gr_matches.csv
+      team_matches: league/GR-SuperLeague/data/gr_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/GR-SuperLeague/engine/corners
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4862
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: C
+        engine_dir: league/GR-SuperLeague/engine/total_shots
+        primary_line: 22.5
+        ladder: [21.5, 22.5, 23.5]
+        halves_share_1h: 0.4611
+        exclude_seasons: ["2021/2022"]
+        ladder_1h: [10.5, 11.5, 12.5]
+        ladder_2h: [11.5, 12.5, 13.5]

@@ -875,3 +875,69 @@ DK-Superligaen rebuild — and their partial rewrites were already
 bit-identical to the completed run's outputs; the completed
 runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
 which changes no output.
+
+GR-SuperLeague has joined with corners (arm `gate_zero`, PASS
+clean in `reports/C_GR_VERDICT.md`: virgin LL 0.6939 at the primary
+8.5 line, calibration −0.89pp) and total shots (arm C, PASS clean
+in `reports/T_GR_VERDICT.md`: virgin LL 0.6825 at 22.5,
+calibration +0.64pp); goals, SOT, and cards failed their gates and
+are excluded. Corners configuration is primary 8.5, ladder
+7.5/8.5/9.5, halves share 0.4862, 1H ladder 3.5/4.5/5.5, and 2H
+ladder 4.5/5.5/6.5; total shots is primary 22.5, ladder
+21.5/22.5/23.5, halves share 0.4611, 1H ladder 10.5/11.5/12.5, and
+2H ladder 11.5/12.5/13.5 — all read from the league's frozen
+preregs and cross-checked against the shipped virgin predictions
+(236 rows each; the corners file's 1H share is exactly 0.4862 and
+the total-shots file's exactly 0.4611 on every row). Two changes
+were needed. The data builder's hard-equality count assertions
+(1,261 rows, the per-season phase counts, and the in-progress
+2026/2027 phase set) are now floors, following the AR pattern, so
+a daily rebuild survives new 2026/2027 results and the arrival of
+its play-off groups. And the runner's total-shots arm-C path now
+honours an opt-in `exclude_seasons` market key (default inert —
+no other league sets it): GR's frozen T prereg excludes the
+2021/2022 seed season from every fit because that season's shots
+feed is a different measurement (mean 16.89 vs 21.96–24.16 later),
+and its engine harness loads only the non-excluded seasons, while
+the runner had built its fit rows from the full matches CSV; the
+GR live fit now uses exactly 1,021 rows (1,261 − 240). No other
+engine change was needed: missing values are empty fields — there
+are no `nan` strings in any column of the rebuilt table — the
+builder keeps FotMob's `BallPossesion` casing, which is what the
+corners adapter reads, and neither joining engine takes an
+argument the runner does not pass (the corners core's
+`fit_params`/`model_prediction`/`over_prob` signatures match the
+adapter exactly, and the arm-C model's classes and
+`fitted_params.json` keys — lambda 300, r_A 139.5707, level cell
+[30.0, 1.0, 50.0], trailing window 200, half split
+0.4611/0.5389 — match the virgin params). Play-off rounds are
+ordinary flagged rows in every GR fit (240 matches in each of
+2021/2022–2023/2024 include 58 play-off rows, 54 in each later
+season; phase recorded, no phase feature anywhere), and upcoming
+play-off fixtures will be predicted as listed. It is a world
+league (Greece, `Super League 1`, FotMob id 135) with seasons
+2021/2022–2026/2027; at the 2026-11-09 join, FotMob listed 112
+unplayed 2026/2027 fixtures (69 played of 181 listed), all
+predicted in both markets with zero errors, and nothing settled
+(every ledger entry is a future fixture; the GR ledger holds 224
+entries with no duplicate (market, match_id, run_date) key). Two
+full end-to-end runs (26 leagues, 63 markets) both completed with
+zero errors and `fetched_new` 0 everywhere (the shared warehouse
+was already current), 9,001 predictions per run and run logs
+identical ignoring timestamps; of 194 snapshotted output files,
+all were bit-identical between the runs except the append-only
+`run_log.jsonl` itself. The first fixture of each market
+(Kalamata–AEK Athens, 2026-11-21, the same fixture in both) was
+recomputed through GR's own engines in a separate process with
+every field float-exact (max difference 0.0; corners live fit
+gamma 0.0, r 1.1094, beta [0.0, 0.0], fit_n 1,247; total-shots
+trailing r 98.4243 over the 1,021 non-excluded fit rows), and a
+synthetic settlement on Aris Thessaloniki–NFC Volos (2025-08-23)
+graded corners actual 9.0 and total-shots actual 22.0 from the
+match CSV, with artifacts restored md5-clean. The proof ran
+alongside three to five other runner proofs on this box: the
+first run-2 attempt was lost to a VM reboot at 18:37 UTC after
+16 of 26 leagues (no state was corrupted — ledger appends are
+key-deduped and the daily CSV writes are deterministic) and was
+rerun in full; the completed runs took about 58 and 66 minutes
+of wall time under that contention.
