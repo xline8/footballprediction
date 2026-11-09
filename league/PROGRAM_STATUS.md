@@ -56,7 +56,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 19:38 WIB — **▶ RESUMED, full width; GELOMBANG MALAM SELESAI (8/8).** 31 leagues complete, 50 passing markets; runner 14 leagues / 35 markets. Joins running: ISL, KR, SA, TR, MX + ES (baru, PASS). Next: DE-3Liga, conveyor queue. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 19:46 WIB — **▶ RESUMED, full width.** 31 leagues complete, 50 passing markets; **runner 15 leagues / 36 markets** (KR joined). Building: DE-3Liga + joins ISL, SA, TR, MX, ES. Next: conveyor batch berikutnya dari indeks. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -268,6 +268,15 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 19:44 — **PHASE FINAL: KR-KLeague1 JOINED the
+  runner** (merged c306817) — cards GZ + override cards_actual
+  terbukti lewat sintetis divergen (events 4,0 vs stats 3,0).
+  Join builder menangkap DUA angka brief koordinator yang
+  salah vs dokumen beku KR (konstanta babak 0,350 bukan 0,370 —
+  0,370 adalah bocoran SE; tangga 3 garis bukan 4) dan memakai
+  kebenaran beku, terdokumentasi di README. 18 fixture
+  terprediksi. **Runner: 15 leagues / 36 markets.** DE-3Liga
+  build launched (conveyor resumes).
 - 2026-11-09 19:36 — **🌙 WAVE: ES-LaLiga2 COMPLETE: 3 PASS
   provisional / 2 FAIL — LIGA PASS PERTAMA gelombang malam
   ini** (merged bdb174c; selesai 19:08 WIB, kickoff-nya 02:30)
