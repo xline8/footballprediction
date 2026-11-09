@@ -225,3 +225,39 @@ pre-match in the pull. (Its settlement would have needed no override:
 the gate graded the stats-feed columns, and the builder's
 `yellow_home`/`yellow_away` equal `yellow_cards_home`/`yellow_cards_away`
 on all 1,629 matches, matching the runner's default cards actuals.)
+
+KR-KLeague1 has joined with cards only (arm gate_zero, the shipped arm in
+`reports/K_KR_VERDICT.md`: PASSED PROVISIONAL, virgin LL 0.6765 at the
+primary 3.5 line, calibration -1.74pp within 1 SE of 3.26pp; SOT, corners,
+goals, and total shots all failed their gates). Its card configuration is
+primary 3.5, ladder 2.5/3.5/4.5, and halves share 0.350 — the frozen KR
+constant in `config.yaml` and the shipped virgin predictions
+(`mean_1h / expected_total` = 0.350 on every row). The 0.370 figure is the
+SE-Allsvenskan constant that leaked into an early version of the shipped
+CSV's presentation columns and was corrected before the gate verdict (see
+the artifact note in the verdict file); it is not a KR value. Settlement
+needs the per-market override `cards_actual: [yellow_home, yellow_away]`,
+exactly as NO-Eliteserien's cards block: the K-KR gate graded the
+event-unified yellow target (event feed when events exist, stats fallback
+otherwise), which the builder writes to `yellow_home`/`yellow_away`,
+while the runner's default cards actuals are the stats-feed columns
+`yellow_cards_home`/`yellow_cards_away`. The two disagree numerically on
+117 of the 1,117 matches where the stats columns are present (and the
+stats columns are empty on the other 233), and 22 matches cross the 3.5
+line between the two feeds; a synthetic settlement on match 3802053
+(Daegu FC vs Seongnam FC, 2022-03-11; unified 3+1=4, stats 2+1=3) graded
+actual_total 4.0, proving the override is what settle() reads. It is a
+calendar-year world league (seasons 2021–2026); at the 2026-11-09 join,
+18 late-season 2026 fixtures were upcoming (the split rounds, from
+2026-11-21). Its data builder's count assertion compares the built rows
+to the world index itself (`len(out) == len(rows)` for league_id 9080),
+so daily rebuilds needed no floor change, and it encodes missing values
+as empty fields (no `nan` strings in any column, including the cards
+adapter's inputs; the cards adapter reads only `yellow_home`/`yellow_away`,
+which are present on all 1,350 built matches). The runner's
+`predict_cards` passes no argument the KR cards engine does not accept:
+Gate Zero ignores the referee multiplier, so the runner's referee-free
+history rows reproduce the harness exactly (an independent recompute of
+the first joined fixture from the engine code alone matched all twelve
+daily-CSV fields with max difference 0.0, with r = 500.0 as in the frozen
+fitted params).
