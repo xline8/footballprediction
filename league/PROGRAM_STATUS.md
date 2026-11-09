@@ -26,7 +26,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:05 WIB — coordinator active; AU DONE (4 PASS/1 FAIL), completed = 7; building: PT, MLS, Argentina, Brazil + NL runner-join; AU runner-join queued (needs first cards adapter).
+- HEARTBEAT: 2026-11-09 16:13 WIB — coordinator active; **NL LIVE in the runner** (3 leagues now served); building: PT, MLS, Argentina, Brazil + AU runner-join (cards adapter).
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -51,8 +51,8 @@ runner first goes live.
 |---|---|---|
 | J1 | S-J1, 2026-11-09 | **JOINED 2026-11-09** — runner merged (203372c); markets: SOT/GZ (0,448) + corners/gate_zero (0,447) + total_shots/arm-A (0,455); cron `league-daily-runner` created, daily ±07:52 WIB, separate from the 08:52 top-5 report; day-one ledger 720 entries (240/market), 0 settled as expected |
 | DK-Superligaen | C-DK + T-DK, 2026-11-09 | **JOINED 2026-11-09** — runner extension merged (4173106: world source kind, league-generic, arm-C adapter; one J1-literal residue in predict_sot parametrised). Coordinator's own post-merge run from the main checkout: DK predicted 48 corners + 48 total_shots, daily CSVs written, ledger created, 0 errors; J1 unchanged (240×3). Markets: corners/gate_zero (0,488, 9.5) + total_shots/arm-C (0,470, 25.5) |
-| NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-nl, wt-runner3) — config + proof on the now-generic world path; markets: sot/GZ (0,446, primary 9.5, ladder per NL prereg) + total_shots/arm-A (0,449, primary 26.5); two documented conventions to resolve: predict_sot passes div "J1" into the engine match dict and uses fixed 1H/2H line sets — the join builder verifies NL's engine expectations and parametrises if needed |
-| AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOIN QUEUED behind NL join** — markets: sot/RS (0,456, primary 9.5; RS = BB ratio prior P=20,000 — the runner's SOT adapter must take the prior from config), corners/gate_zero (0,452, primary 10.5), cards/gate_zero (0,308, primary 3.5 — **the runner has NO cards adapter yet; AU is the program's first cards PASS**), total_shots/arm-A (0,451, primary 27.5). Join task = cards adapter + RS prior config + AU config + proofs; ladders/halves lines from the AU preregs |
+| NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOINED 2026-11-09** — merged a7b6de5. predict_sot conventions parametrised (div + ladder_1h/2h from config, J1 defaults preserved); NL data-builder count assert made a floor for daily rebuilds. Proof: 198 fixtures × 2 markets, run 2 fetched 0, J1+DK files bit-identical (11 md5s), independent recomputes exact on all 12 fields for both markets. Markets: sot/GZ (0,446, 9.5) + total_shots/arm-A (0,449, 26.5) |
+| AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-au, wt-runner4) — markets: sot/RS (0,456, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5; RS prior P=20,000 from config), corners/gate_zero (0,452, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), cards/gate_zero (0,308, primary 3.5, ladder 2.5/3.5/4.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5 — **first cards adapter**), total_shots/arm-A (0,451, primary 27.5, ladder 26.5/27.5/28.5, 1H 11.5/12.5/13.5, 2H 13.5/14.5/15.5) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -202,6 +202,18 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:12 — **NL-Eredivisie JOINED THE DAILY RUNNER**
+  (merged a7b6de5). Both documented conventions resolved by
+  parametrisation (div and 1H/2H ladders now per-market config;
+  J1's values became its explicit config, outputs bit-identical).
+  One genuine runner-readiness fix in NL's own tree: its data
+  builder's hard count assert (== 1,638) became a floor — it
+  would have broken the daily rebuild on the next played match.
+  Proof: 198 upcoming fixtures predicted in both markets, second
+  run fetched 0, all 11 J1/DK files bit-identical across three
+  runs, independent recomputes through NL's own engines exact.
+  The runner now serves J1 + DK + NL daily. AU join commissioned
+  (adds the first cards adapter + RS prior as config).
 - 2026-11-09 16:04 — AU-ALeague COMPLETED + MERGED (f838d62):
   **4 PASS / 1 FAIL — the program's strongest league so far.**
   S-AU ships the RS arm (BB prior 20,000; provisional) — X6 had
