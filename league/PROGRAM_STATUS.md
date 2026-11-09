@@ -43,10 +43,10 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
-- Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
+- Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 18:46 WIB — **23 leagues complete, 46 passing markets.** Wave building: GE, IL, ES, IT, PY; wave queue: PT-2, CO. Wind-down in flight: MX build, ENG-Ch + DE-2 joins. Frozen (non-wave): ISL/KR/SA/TR joins, DE-3Liga. Everything else PAUSED; PAUSED-BY-USER entry when wind-down + wave are recorded.
+- HEARTBEAT: 2026-11-09 18:52 WIB — **23 leagues complete, 46 passing markets; runner 13 leagues / 34 markets.** Wave building: GE, IL, ES, IT, PY, PT-2; wave queue: CO (last). Wind-down in flight: MX build, DE-2 join. Frozen (non-wave): ISL/KR/SA/TR joins, DE-3Liga. Everything else PAUSED.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -258,6 +258,11 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 18:50 — **WIND-DOWN: ENG-Championship JOINED THE
+  DAILY RUNNER** (merged 6a09d11) — runner 13 leagues / 34
+  markets. Portugal Liga Portugal 2 launched (wave order;
+  Colombia Primera B is the wave's last). Wind-down remaining:
+  MX build + DE-2 join (with its X8 referee gate).
 - 2026-11-09 18:44 — **WIND-DOWN: TR-SuperLig COMPLETE: 4 PASS /
   1 FAIL** (merged 90b8e05) — counter 23 leagues, 46 passing
   markets. **FINAL-AUDIT ITEM #1: the K-TR spoiled virgin
