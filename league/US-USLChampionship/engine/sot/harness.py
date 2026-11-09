@@ -121,22 +121,24 @@ def virgin(dev, devrows, requested_arm=None):
 
 def virgin_metrics(rows):
     ps=[x[1]["probs"][8.5] for x in rows]; ys=[actual(x[0],8.5) for x in rows]; dif=[p-y for p,y in zip(ps,ys)]
-    return {"ll_8.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"calibration_diff":sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
-def metric_probs(rows, fn): return {"ll_8.5":sum(ll(fn(p,8.5),actual(m,8.5)) for m,p in rows)/len(rows),"calibration_diff":sum(fn(p,8.5)-actual(m,8.5) for m,p in rows)/len(rows),"n":len(rows)}
+    return {"ll_8.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"mean_p":sum(ps)/len(ps),"actual_rate":sum(ys)/len(ys),"calibration_diff":sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
+def metric_probs(rows, fn):
+    ps=[fn(p,8.5) for m,p in rows]; ys=[actual(m,8.5) for m,p in rows]
+    return {"ll_8.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"mean_p":sum(ps)/len(ps),"actual_rate":sum(ys)/len(ys),"calibration_diff":sum(p-y for p,y in zip(ps,ys))/len(ps),"n":len(rows)}
 def choose(out,dev):
     candidates=[]
     for a,v in out["arms"].items():
         if v["ll_8.5"] <= out["arms"].get("GZ",v)["ll_8.5"] and v["ll_8.5"] <= min(x["ll_8.5"] for x in out["baselines"].values()) and abs(v["calibration_diff"]) <= .01 + v["calibration_se"]: candidates.append(a)
     return min(candidates,key=lambda a:(out["arms"][a]["ll_8.5"],ARMS.index(a))) if candidates else "GZ"
 def write_predictions(rows,arm):
-    path=os.path.join(OUT,"..","..","predictions","s_us_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
+    path=os.path.join(OUT,"..","..","predictions","s_usl_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
     cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]+[f"1h_p_over_{L}" for L in (2.5,3.5,4.5)]+[f"2h_p_over_{L}" for L in (3.5,4.5,5.5)]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()
         for m,p in rows:
             total=p["exp_h"]+p["exp_a"]; row={"arm":arm,"match_id":m["match_id"],"date":m["date"],"home_team":m["home"],"away_team":m["away"],"actual_total_sot":m["sot_h"]+m["sot_a"],"exp_sot_home":p["exp_h"],"exp_sot_away":p["exp_a"],"exp_sot_total":total}
             for L in LINES: row[f"ft_p_over_{L}"]=p["probs"][L]
-            for L in (2.5,3.5,4.5): row[f"1h_p_over_{L}"]=nb_over(.450*total,NB_R,L)
-            for L in (3.5,4.5,5.5): row[f"2h_p_over_{L}"]=nb_over(.550*total,NB_R,L)
+            for L in (2.5,3.5,4.5): row[f"1h_p_over_{L}"]=nb_over(.456*total,NB_R,L)
+            for L in (3.5,4.5,5.5): row[f"2h_p_over_{L}"]=nb_over(.544*total,NB_R,L)
             w.writerow(row)
 

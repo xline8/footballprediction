@@ -203,7 +203,7 @@ def dev():
         dev_pass[arm] = pool < metrics["baseline_league"]["pooled"]["logloss"]["24.5"] and pool < metrics["baseline_naive"]["pooled"]["logloss"]["24.5"]
     params = {"lambda": lam, "r_A": r_a, "level_cell": list(cell), "M_bar": M_BAR,
               "trailing_r_window": 200, "primary_line": 24.5,
-              "ladder": list(LINES), "half_split": [0.4650, 0.5350],
+              "ladder": list(LINES), "half_split": [0.453, 0.547],
               "base_half_life": BASE_HL, "refit_days": 7,
               "eta_clip": [-6.0, 4.0]}
     (HERE / "fitted_params.json").write_text(json.dumps(params, indent=2) + "\n")
@@ -225,11 +225,12 @@ def virgin(export_arm=None, requested_arms=None):
     if export_arm is not None and export_arm not in passing:
         raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
     rows = load(SEASONS + (VIRGIN,))
-    assert sum(m["season"] == VIRGIN for m in rows) == 390
+    # USL Championship's frozen 2025 virgin window contains 375 matches.
+    assert sum(m["season"] == VIRGIN for m in rows) == 375
     p = dev_result["fitted_params"]; cell = tuple(p["level_cell"])
     metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True)
     out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN,
-                         "n": 390, "scored_arms": passing, "runtime_seconds": time.time() - start},
+                         "n": 375, "scored_arms": passing, "runtime_seconds": time.time() - start},
            "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]},
            "export_arm": export_arm}
     # Accumulators above only expose named seasons, so virgin is present even though
@@ -252,24 +253,24 @@ def virgin(export_arm=None, requested_arms=None):
 def write_predictions(predictions, arm, r_a):
     PRED.parent.mkdir(parents=True, exist_ok=True)
     fields = ["match_id", "date", "home_team", "away_team", "arm", "pred_total_ft",
-              "p_over_24_5", "p_over_25_5", "p_over_26_5", "pred_total_1h",
-              "p_over_1h_11_5", "p_over_1h_12_5", "p_over_1h_13_5", "pred_total_2h",
-              "p_over_2h_13_5", "p_over_2h_14_5", "p_over_2h_15_5", "actual_total"]
+              "p_over_23_5", "p_over_24_5", "p_over_25_5", "pred_total_1h",
+              "p_over_1h_10_5", "p_over_1h_11_5", "p_over_1h_12_5", "pred_total_2h",
+              "p_over_2h_12_5", "p_over_2h_13_5", "p_over_2h_14_5", "actual_total"]
     p = json.loads((HERE / "fitted_params.json").read_text()); cell = tuple(p["level_cell"])
     with PRED.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
         for m, values, factor, r_c, arm_probs in predictions:
             mu, rr = values[arm]; r = r_c if arm == "C" else r_a
-            ft = arm_probs[arm]; mu1, mu2 = mu * 0.4650, mu * 0.5350
+            ft = arm_probs[arm]; mu1, mu2 = mu * 0.453, mu * 0.547
             q = {"match_id": m["match_id"], "date": m["date"], "home_team": m["home"],
                  "away_team": m["away"], "arm": arm, "pred_total_ft": mu,
                  "actual_total": m["shots_h"] + m["shots_a"], "pred_total_1h": mu1,
                  "pred_total_2h": mu2}
             for line in LINES: q["p_over_" + str(line).replace(".", "_")] = ft[line]
-            for line in (11.5, 12.5, 13.5): q["p_over_1h_" + str(line).replace(".", "_")] = nb_over(mu1, r, line)
-            for line in (13.5, 14.5, 15.5): q["p_over_2h_" + str(line).replace(".", "_")] = nb_over(mu2, r, line)
+            for line in (10.5, 11.5, 12.5): q["p_over_1h_" + str(line).replace(".", "_")] = nb_over(mu1, r, line)
+            for line in (12.5, 13.5, 14.5): q["p_over_2h_" + str(line).replace(".", "_")] = nb_over(mu2, r, line)
             w.writerow(q)
-    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell), "half_split": [0.4650, 0.5350]}, indent=2) + "\n")
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell), "half_split": [0.453, 0.547]}, indent=2) + "\n")
 
 
 def main():
