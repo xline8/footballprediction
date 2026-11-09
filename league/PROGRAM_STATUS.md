@@ -57,7 +57,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 20:26 WIB — **▶ Berjalan normal pasca-recovery.** 32 leagues complete, 52 passing markets; runner 15 leagues / 36 markets. In flight: joins ISL, SA, TR, MX, ES, DE-3 + build ENG-LeagueOne. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 20:40 WIB — **▶ Berjalan normal.** 32 leagues complete, 52 passing markets; **runner 16 leagues / 40 markets** (TR joined incl. goals X3). In flight: joins ISL, SA, MX, ES, DE-3 + build ENG-LeagueOne. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -269,6 +269,16 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 20:38 — **PHASE FINAL: TR-SuperLig JOINED (4
+  markets)** (merged 27498e8; konflik append diselesaikan
+  serial, YAML terverifikasi 16/40) — **gol X3 LOLOS gerbang
+  operasional**: reproduksi persis 306 prediksi virgin (diff
+  0,0) lewat alur runner, dan GZ terbukti berbeda material
+  (mean Δλ 0,274) → produk hariannya benar-benar X3. 207
+  fixture × 4 pasar. Insiden sumber daya tercatat jujur: run
+  proof pertama OOM (3 runner paralel) + VM restart; dua run
+  penuh selesai di jendela tenang pasca-restart. **Runner: 16
+  leagues / 40 markets.** ENG-LeagueOne build launched.
 - 2026-11-09 20:24 — **DE-3Liga COMPLETE: 2 PASS provisional /
   3 FAIL** (merged ae51ed9) — C-DE3 X7 prov, T-DE3 arm A prov;
   G kalah semua kaki dev, S mati kalibrasi virgin (−4,3pp),
