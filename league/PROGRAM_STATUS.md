@@ -12,16 +12,17 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **2**
-  (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. A FAIL verdict still
-  completes a league: the process ran honestly to its end.)
+- Leagues fully completed (all buildable candidates through gates): **3**
+  (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
+  C-J1, T-J1) + 2 FAIL (G-J1, K-J1).** A FAIL verdict still completes
+  a league: the process ran honestly to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
   leagues — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:11 WIB — coordinator active; S-J1 + C-J1 PASS (J1 has 2 passing markets); runner builder running (notified to add corners); T-J1 still building.
+- HEARTBEAT: 2026-11-09 15:15 WIB — coordinator active; **J.League build COMPLETE: 8 candidates, 3 PASS / 5 FAIL**; J1 complete with 3 passing markets; daily-runner builder running (config now 3 J1 markets); conveyor Batch 1 launches next.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -44,7 +45,7 @@ runner first goes live.
 
 | League | First PASS (candidate, date) | Joined daily runner |
 |---|---|---|
-| J1 | S-J1, 2026-11-09 | pending runner go-live (markets: SOT/GZ + corners/GZ — C-J1 passed 2026-11-09 too; runner builder notified to include corners in the initial config) |
+| J1 | S-J1, 2026-11-09 | pending runner go-live (markets: SOT/GZ + corners/GZ + total_shots/arm-A — C-J1 and T-J1 also passed 2026-11-09; runner builder notified to include all three in the initial config) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -131,7 +132,7 @@ event log with the reason.
 | J1 | done | K-J1 | cards | DONE — merged 4b840d1 | **FAIL** — both arms pass dev (X8 helps: 0,6785 vs GZ 0,6872) and virgin calibration (PROVISIONAL PASS), but virgin LL leg fails vs naive trailing-10 (0,6807 vs GZ 0,6829 / X8 0,6831). Referee coverage: 51,6% overall but **0,5% in the virgin season** — X8 effectively untested there. Nothing ships. |
 | J2 | done | K-J2 | cards | DONE — merged d1104ad | **FAIL** at dev gate: Gate Zero beats base rate (0,6564 vs 0,6668) but loses to naive trailing-10 (0,6554) by +0,0010. **Referee coverage in J2 = 0/2.318** — X8 inactive by construction (FotMob simply carries no referee for J2; same extractor finds referees in J1). Virgin 2025 NOT read. Nothing ships. |
 | J1 | done | S-J1 | SOT | DONE — merged cc5f927 | **PASS — Gate Zero (unmodified v5 pattern) SHIPS.** Dev LL@8.5 0,6658 beats both baselines; virgin LL 0,6815 best of all arms + baselines; virgin calibration −0,30pp clean PASS. Variants RS/X4/X6 were slightly better on dev and reversed on the virgin — Gate Zero ships alone. **→ Triggers Phase Final: J1 joins the daily runner with SOT.** |
-| J1 | done | T-J1 | total shots | BUILDING — Wave 2b, branch build/t-j1, wt-t-j1 | — |
+| J1 | done | T-J1 | total shots | DONE — merged ffec3aa | **PASS (calibration PROVISIONAL) — arm A (v1 pattern) SHIPS.** All 3 arms passed dev; virgin: A LL@24.5 0,6916, calibration −2,30pp within 1 SE → PROVISIONAL PASS. B (v2 level layer) failed legs (i)+(iii); C (E9 trailing-r) had the best virgin LL (0,6912) but failed the frozen per-season sign check (1/3) — applied as written. Built ahead of the top-5 prospective verdict by user order; that trial is untouched. **J1's third passing market → joins the daily runner.** |
 
 ## Conveyor — world warehouse leagues (6-step process, then build)
 
@@ -194,6 +195,21 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:14 — T-J1 COMPLETED + MERGED (ffec3aa): verdict **PASS
+  (provisional calibration)** — arm A (the plain v1 pattern) ships.
+  All three arms passed dev (LL@24,5: A 0,6548 / B 0,6551 / C 0,6549
+  vs baselines 0,6925 / 0,6648); on the virgin, B failed legs (i)
+  and (iii), and C — despite the best virgin LL (0,6912) — failed
+  the prereg's frozen per-season sign check (1/3), applied as
+  written; A's calibration breach (1,30pp) sat inside 1 SE →
+  PROVISIONAL PASS. Two Codex defects caught in verification
+  (ensemble probability computed as NB-of-mean instead of
+  mean-of-NB probabilities; trailing-r window absorbing same-day
+  matches) and fixed via a narrow repair run before any verdict.
+  **J1 IS NOW FULLY COMPLETE: 3 PASS (SOT, corners, total shots —
+  all plain reference arms) + 2 FAIL (goals, cards).** J1 joins the
+  daily runner with three markets. Detail:
+  league/J1/reports/T_J1_VERDICT.md.
 - 2026-11-09 15:10 — C-J1 COMPLETED + MERGED (0ba8ee8): verdict **PASS
   (provisional calibration)** — J1's second passing market. Both arms
   passed dev; on the virgin both arms produced identical predictions
