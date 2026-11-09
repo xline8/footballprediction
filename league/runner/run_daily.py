@@ -403,7 +403,12 @@ def predict_corners(cfg, upcoming):
     # Adapt core.load's small row shape in memory so incomplete corner rows
     # are dropped before its int(float(...)) conversions. The num helper
     # mirrors core.load's missing-value rule, including the "nan" string some
-    # builders write instead of an empty field.
+    # builders write instead of an empty field. Possession falls back to the
+    # lower-case spelling: CO-PrimeraA's builder lower-cases every stat key
+    # (its own core.load reads "ballpossesion_home"), while the other
+    # builders keep FotMob's "BallPossesion" — the fallback only engages
+    # when the capitalised column is absent, so existing leagues are
+    # unchanged.
     def num(v):
         if v in ("", None, "nan", "NaN"):
             return None
@@ -416,7 +421,7 @@ def predict_corners(cfg, upcoming):
         rows_hist.append({"match_id": r["match_id"], "season": r["season"], "date": date.fromisoformat(r["date"]),
             "home_id": r["home_team_id"], "away_id": r["away_team_id"], "home": r["home_team"], "away": r["away_team"],
             "ch": int(float(r["corners_home"])), "ca": int(float(r["corners_away"])), "sh": num(r.get("total_shots_home")), "sa": num(r.get("total_shots_away")),
-            "poss_h": num(r.get("BallPossesion_home")), "poss_a": num(r.get("BallPossesion_away")), "bc_h": num(r.get("big_chance_home")), "bc_a": num(r.get("big_chance_away")),
+            "poss_h": num(r.get("BallPossesion_home", r.get("ballpossesion_home"))), "poss_a": num(r.get("BallPossesion_away", r.get("ballpossesion_away"))), "bc_h": num(r.get("big_chance_home")), "bc_a": num(r.get("big_chance_away")),
             "bt_h": num(r.get("touches_opp_box_home")), "bt_a": num(r.get("touches_opp_box_away"))})
     rows_hist.sort(key=lambda r: (r["date"], r["match_id"]))
     feat_hist = core.FeatureBuilder(rows_hist).build()
@@ -640,6 +645,14 @@ def settle(name, market, cfg, rows, run_date):
         override = cfg["markets"][market].get("cards_actual")
         if override:
             actual = tuple(override)
+    if actual is not None and rows:
+        # CO-PrimeraA's builder lower-cases every stat key, so its SOT
+        # actuals live under "shotsontarget_home"/"shotsontarget_away".
+        # Resolve each actual column to the lower-case spelling only when
+        # the standard spelling is absent from the CSV header; leagues
+        # whose builders keep the standard spelling are unchanged.
+        header = rows[0]
+        actual = tuple(c if c in header else c.lower() for c in actual)
     if actual is None:
         raise ValueError(f"unknown market: {market}")
     primary = cfg["markets"][market]["primary_line"]
