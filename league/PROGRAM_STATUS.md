@@ -12,17 +12,18 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **3**
+- Leagues fully completed (all buildable candidates through gates): **4**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
-  C-J1, T-J1) + 2 FAIL (G-J1, K-J1).** A FAIL verdict still completes
-  a league: the process ran honestly to its end.)
+  C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.**
+  A FAIL verdict still completes a league: the process ran honestly
+  to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
   leagues — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:23 WIB — coordinator active; **Phase Final LIVE for J1** (runner merged + cron `league-daily-runner` daily ±07:52 WIB); conveyor Wave C1 building (AT/DK/NL/PT); Wave C2 queued.
+- HEARTBEAT: 2026-11-09 15:37 WIB — coordinator active; AT-Bundesliga DONE (0/5), completed leagues = 4; building now: DK, NL, PT (C1) + MLS (C2 first launch).
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -141,11 +142,11 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 
 | League | FotMob id | n | stats | shotmap | Status |
 |---|---|---|---|---|---|
-| Austria Bundesliga | 38 | 1,047 | 100% | 100% | BUILDING — Wave C1, branch build/at-bundesliga, wt-at-bundesliga |
+| Austria Bundesliga | 38 | 1,047 | 100% | 100% | **DONE — 0 PASS / 5 FAIL** (merged f59df10). G-AT + K-AT FAIL at dev gate (virgins unread); S-AT/C-AT/T-AT FAIL virgin calibration — 2025/2026 ran cold on every count stat (calib +5,3…+7,7pp). X7 beta=0 replicated; K-AT's X8 dev gain (+0,0093 LL) moot under the frozen rule. **League complete.** |
 | Denmark Superligaen | 46 | 1,049 | 100% | 100% | BUILDING — Wave C1, branch build/dk-superligaen, wt-dk-superligaen |
 | Netherlands Eredivisie | 57 | 1,659 | 100% | 100% | BUILDING — Wave C1, branch build/nl-eredivisie, wt-nl-eredivisie |
 | Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | BUILDING — Wave C1, branch build/pt-liga, wt-pt-liga |
-| USA MLS | 130 | 3,054 | 100% | 100% | queued — Wave C2 (launches as C1 slots free) |
+| USA MLS | 130 | 3,054 | 100% | 100% | BUILDING — Wave C2, branch build/us-mls, wt-us-mls |
 | Australia A-League | 113 | 857 | 100% | 99.9% | queued — Wave C2 |
 | Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | queued — Wave C2 |
 | Brazil Série A | 268 | 2,239 | 100% | 68.8% | queued — Wave C2 |
@@ -195,6 +196,23 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:36 — AT-Bundesliga COMPLETED + MERGED (f59df10):
+  **0 PASS / 5 FAIL — league complete.** Rich corpus (xG/splits
+  100%, referee 91,8% in the virgin season) and an honest format
+  treatment (split rounds + play-offs kept, phase-flagged). G-AT
+  and K-AT failed the dev gate — their 2025/2026 virgins stay
+  unread for a future prereg. S-AT, C-AT, T-AT all reached the
+  virgin and all failed the calibration leg: the 2025/2026 season
+  ran cold on every counting stat (SOT 7,93 vs dev 8,58; corners
+  9,33 vs 9,81; shots 24,36 vs 24,70) and walk-forward levels
+  lagged (+5,3…+7,7pp) — the gate working as designed. Two
+  cross-league replications recorded: X7's beta is 0 in every fit
+  again (trait r=0,945), and K-AT's referee arm posted the
+  program's largest variant dev gain (+0,0093 LL) yet stays
+  unshipped because Gate Zero lost its dev gate (frozen rule).
+  G-AT note: DC crushed climatology on 1X2 (1,0029 vs 1,0910) but
+  the prereg gates on OU 2.5, where it lost — applied as written.
+  MLS builder launched into the freed slot (Wave C2 begins).
 - 2026-11-09 15:22 — **PHASE FINAL GO-LIVE: J1 JOINED THE DAILY
   RUNNER.** Runner merged (203372c: league/runner/ run_daily.py +
   active.yaml + README, config-driven, per-league and per-market
