@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **11**
+- Leagues fully completed (all buildable candidates through gates): **12**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -21,7 +21,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   US-MLS — 3 PASS (S, C, T-C) / 2 FAIL (G-US, K-US).
   BR-SerieA — 2 PASS (S-RS, T-C) / 3 FAIL.
   AR-LigaProfesional — 1 PASS provisional (C-AR) / 4 FAIL.
-  SCO-Premiership — 4 PASS (G, S, C provisional; T-B clean) / 1 FAIL.**
+  SCO-Premiership — 4 PASS (G, S, C provisional; T-B clean) / 1 FAIL.
+  CH-SuperLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -30,7 +31,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:55 WIB — coordinator active; SCO DONE (4 PASS incl. first goals PASS), completed = 11; building: PT, NOR, SUI, SWE + joins AR & SCO; BE + ENG-Ch queued.
+- HEARTBEAT: 2026-11-09 17:00 WIB — coordinator active; CH DONE (3 PASS prov), completed = 12; building: PT, NOR, SWE + joins AR, SCO, CH; BE + ENG-Ch queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -61,6 +62,7 @@ runner first goes live.
 | BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with MLS). 41 real upcoming fixtures predicted ×2 markets; recompute exact (SOT RS + total shots arm C). The runner now serves **6 leagues / 16 markets** daily |
 | AR-LigaProfesional | C-AR, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ar, wt-runner6) — corners arm X7-as-fitted (engine league/AR-LigaProfesional/engine/corners/, fitted_params_virgin.json: gamma 0,15, r 1,1222, beta_bt 0,0; primary 9.5, ladder 8.5/9.5/10.5, halves constant 0,480; halves derived via the constant per PREREG_C_AR — half-line sets to be read off the shipped virgin predictions CSV). The join must prove the runner's corners adapter reproduces the AR harness's X7 configuration exactly (its covariate set differs from Gate Zero's only by the zero-weighted box-touch term — verify, don't assume) |
 | SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-sco, wt-runner7) — the program's biggest join: **first GOALS adapter** (DC Gate Zero: 1X2 + OU ladder + halves via goals constant 0,4405; output/settlement design mirrors the count markets — primary OU 2.5 graded in the league ledger), sot/GZ (0,4492, primary 8.5), corners/gate_zero (0,4704, primary 10.5), **total_shots arm B (level layer — first arm-B runner support**; 0,4582, primary 24.5). Ladders + half-line sets from the SCO preregs/virgin CSVs. Settlement for goals: score from the league CSV (home/away goals); graded on the primary OU line like other markets (1X2 recorded in the daily CSV for the record) |
+| CH-SuperLeague | S/C/T-CH, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ch, wt-runner8) — config + proof (all adapters exist): sot/RS (0,453, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5, ratio_prior 20000; verify CH SOT engine accepts ratio_prior — add AU-pattern kwarg if missing), corners/gate_zero (0,471, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), total_shots/arm-A (0,456, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_CH) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -185,7 +187,7 @@ parallelised):
 |---|---|---|---|---|---|
 | Scotland Premiership | 64 | 1,215 | 100% | 100% | **DONE — 4 PASS / 1 FAIL** (merged 477dfe7). **G-SCO goals PROVISIONAL PASS — the program's FIRST goals pass** (Gate Zero; OU calibration within 1 SE). S-SCO GZ provisional; C-SCO GZ provisional (X7 beta 0, tie rule); **T-SCO arm B (v2 level layer) PASS CLEAN — first arm-B win anywhere** (calibration −0,03pp). K-SCO FAIL dev by 0,0002 LL (virgin unread). X8 referee noise here too (r=0,158). **League complete.** Joins runner — needs the first GOALS adapter + arm-B support (below). |
 | Norway Eliteserien | 59 | 1,407 | 100% | 100% | BUILDING — branch build/no-eliteserien, wt-no-eliteserien |
-| Switzerland Super League | 69 | 1,122 | 100% | 99.9% | BUILDING — branch build/ch-superleague, wt-ch-superleague |
+| Switzerland Super League | 69 | 1,122 | 100% | 99.9% | **DONE — 3 PASS provisional / 2 FAIL** (merged 538150a). S-CH RS, C-CH GZ (tie rule), T-CH arm A. G-CH FAIL dev (virgin unread); K-CH FAIL virgin legs (i)+(ii). Program's highest-scoring league (goals 3,11); virgin ran hot → all three passes provisional. Format break (10→12 teams + split, 2023/24) handled. **League complete.** Join commissioned (below). |
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | BUILDING — branch build/se-allsvenskan, wt-se-allsvenskan |
 | Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | queued — Batch 2 next slot |
 | England Championship | 48 | 2,963 | 100% | 99.9% | queued — Batch 2 next slot |
@@ -223,6 +225,23 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:59 — CH-SuperLeague COMPLETED + MERGED
+  (538150a): **3 PASS (all provisional) / 2 FAIL — league
+  complete.** Switzerland is the program's highest-scoring
+  league (goals 3,11, O2.5 59,9%) and its virgin ran hot on
+  every count stat — hence provisional, not clean, calibrations
+  on all three passes (S-RS by 0,0007 LL; C-GZ on the tie rule;
+  T-A after B failed the sign check and C leg (i)). G-CH died
+  at dev (OU leg; virgin unread); K-CH failed both virgin legs
+  (its team-yellows trait is weak here, r=0,256 — the failure
+  is consistent with the EDA). Second Codex incident of Batch
+  2: the luna run exited having written NOTHING; the builder
+  implemented directly under the fallback rule and caught two
+  real defects in verification (J1 halves constants hardcoded
+  in the copied DK goals harness — fixed to CH's; stale DK
+  virgin artifacts that rode in with the engine seed — removed
+  in a dedicated commit BEFORE any CH virgin was read). CH join
+  commissioned immediately (adapters all exist).
 - 2026-11-09 16:54 — SCO-Premiership COMPLETED + MERGED
   (477dfe7): **4 PASS / 1 FAIL — league complete, and two
   program firsts.** G-SCO is the FIRST goals candidate to pass
