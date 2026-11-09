@@ -59,7 +59,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 21:51 WIB — **▶ Berjalan normal.** 34 leagues complete, 58 passing markets; runner 18 leagues / 44 markets. In flight: joins ISL, SA, DE-3, ENG-L1, CO-A + build BR-SerieB. Next: IT-SerieB. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 21:55 WIB — **▶ Berjalan normal.** 34 leagues complete, 58 passing markets; **runner 19 leagues / 46 markets** (ISL joined). In flight: joins SA, DE-3, ENG-L1, CO-A + builds BR-SerieB, IT-SerieB. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -271,6 +271,16 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 21:53 — **PHASE FINAL: IN-ISL JOINED** (merged
+  05df43a + fix 20796a6) — SOT GZ + corners GZ, 50 fixture.
+  Proof bertahan dari badai OOM (10 percobaan, 2 run penuh
+  bersih). **KECELAKAAN MERGE KOORDINATOR (tercatat jujur):**
+  resolusi konflik dua-chunk merusak ekor active.yaml (TR
+  kehilangan 2 pasar, ISL salah label) — terdeteksi dari
+  hitungan YAML (19/44 ≠ 46) dan dibangun ulang dari file
+  pra-merge terverifikasi + blok ISL verbatim; kini 19/46
+  benar. Metode aman dicatat utk merge basis-tua berikutnya.
+  **Runner: 19 leagues / 46 markets.** IT-SerieB launched.
 - 2026-11-09 21:49 — **CO-PrimeraA COMPLETE: 3 PASS / 2 FAIL**
   (merged a1bbd94) — C-COA GZ **BERSIH** (−0,96pp); **T-COA
   arm A BERSIH dengan margin 0,002pp** (+0,998pp vs batas
