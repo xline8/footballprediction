@@ -201,3 +201,23 @@ leagues:
         halves_share_1h: 0.463
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [12.5, 13.5, 14.5]
+  AR-LigaProfesional:
+    source: world
+    fotmob_id: 112
+    ccode: ARG
+    country: Argentina
+    world_league: Liga Profesional
+    warehouse: data_enrichment/fotmob_world/Argentina/Liga Profesional
+    data:
+      matches: league/AR-LigaProfesional/data/ar_matches.csv
+      team_matches: league/AR-LigaProfesional/data/team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025 - Apertura", "2025 - Clausura", "2026 - Apertura", "2026 - Clausura"]
+    markets:
+      corners:
+        arm: x7
+        engine_dir: league/AR-LigaProfesional/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.480
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
