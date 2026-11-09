@@ -539,3 +539,53 @@ AR-LigaProfesional rebuild — and their partial rewrites were
 already bit-identical to the first run's outputs; the completed
 second run was made with `MALLOC_ARENA_MAX=2` on the runner
 process, which changes no output.
+FR-Ligue2 ships two markets: corners (arm gate_zero, primary 8.5,
+ladder 7.5/8.5/9.5, halves share 0.4803, 1H ladder 3.5/4.5/5.5, 2H
+ladder 4.5/5.5/6.5; PROVISIONAL PASS) and total shots (arm A,
+primary 22.5, ladder 21.5/22.5/23.5, halves share 0.4702, 1H ladder
+9.5/10.5/11.5, 2H ladder 11.5/12.5/13.5; PROVISIONAL PASS). Goals,
+SOT, and cards failed their gates and are absent. FR-Ligue2 is a
+world league (FotMob 110, FRA) over seasons 2021/2022–2026/2027;
+at the 2026-11-09 join, FotMob listed 198 unplayed 2026/2027
+fixtures (from 2026-11-20), all predicted in the two markets with
+no errors. No adapter or engine fix was needed. Its data builder
+already asserts its match count as a floor (>= 1851; both proof
+runs rebuilt exactly 1,859 matches and 3,718 team rows, with
+season sizes 380/380/379/306/306/108 — 20 teams through 2023/2024
+and 18 from 2024/2025 — and the hard-equality season asserts live
+only in dev harness scripts the runner never calls), and its
+corners and total-shots engines accept exactly the calls the
+runner makes (the runner reads `fitted_params.json` for total
+shots, whose ladder and half split match PREREG_T_FR exactly).
+The builder encodes missing values as empty fields — there are
+no `nan` strings anywhere in either CSV (`touches_opp_box_*` is
+empty on 323 early-era rows per side, and one row lacks stats
+entirely) — so the corners adapter's AR `nan` rule is a no-op
+here. The warehouse holds no play-off matches for this league at
+all (all 1,859 rebuilt rows are `phase='regular'`, verified by a
+full France-tree scan during the league build), and the runner
+mirrors the corpus as it is without any phase filter: if FotMob
+ever lists a play-off fixture in the current-season payload it
+will be predicted like any other fixture, and a finished one
+would enter the rebuilt CSV labelled `phase='non_regular'` and
+enter the fits, since neither engine filters on phase. On the
+full current history at the join the live corners fit is gamma
+0.15, r 1.1596, beta [0.0, 0.0], fit_n 1848 (the virgin fit was
+gamma 0.3, r 1.2061 on n 1434). An independent recompute of the
+first joined fixture (5803317, Annecy FC–Clermont Foot,
+2026-11-20) from the engine code alone matched all twelve
+daily-CSV fields with max difference 0.0 in each of the two
+markets, and a synthetic settlement on match 5803209 graded
+actual totals 7.0 (corners) and 16.0 (total shots) correctly
+and left the artifacts md5-clean. Two end-to-end proof runs on
+2026-11-09 each predicted 198 fixtures in each of the two
+markets with zero errors; the second run fetched nothing new
+anywhere and every output was bit-identical between the runs
+(741 files, md5 sets equal apart from the appending run log).
+Two earlier attempts were lost to infrastructure — one to an
+OOM kill (exit 137) at the AR-LigaProfesional rebuild under
+parallel proof load on this box, and one to a VM reboot at the
+DK-Superligaen rebuild — and their partial rewrites were already
+bit-identical to the completed run's outputs; the completed
+runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
+which changes no output.
