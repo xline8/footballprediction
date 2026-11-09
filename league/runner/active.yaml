@@ -221,3 +221,41 @@ leagues:
         halves_share_1h: 0.480
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  SE-Allsvenskan:
+    source: world
+    fotmob_id: 67
+    ccode: SWE
+    country: Sweden
+    world_league: Allsvenskan
+    warehouse: data_enrichment/fotmob_world/Sweden/Allsvenskan
+    data:
+      matches: league/SE-Allsvenskan/data/se_matches.csv
+      team_matches: league/SE-Allsvenskan/data/se_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: X4
+        engine_dir: league/SE-Allsvenskan/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.455
+        div: SE-Allsvenskan
+        ratio_prior: 200
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      corners:
+        arm: x7
+        engine_dir: league/SE-Allsvenskan/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: 0.473
+        ladder_1h: [4.5, 5.5, 6.5]
+        ladder_2h: [5.5, 6.5, 7.5]
+      total_shots:
+        arm: A
+        engine_dir: league/SE-Allsvenskan/engine/total_shots
+        primary_line: 26.5
+        ladder: [25.5, 26.5, 27.5]
+        halves_share_1h: 0.457
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
