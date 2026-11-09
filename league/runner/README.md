@@ -63,10 +63,12 @@ may omit `source`; the missing value defaults to `jleague` for compatibility.
 
 The SOT and corners adapters take arm, ladder, and halves share from the
 market configuration, so any league whose engine keeps the J1 interface
-can reuse them; two conventions in `predict_sot` remain J1-interface
-specific — the `div` value passed to the engine and the 1H/2H line sets —
-and a league whose engine differs there needs those resolved when it
-joins. The total-shots adapter supports arm A and the preregistered arm C. Arm C
+can reuse them. `predict_sot` also takes the engine `div` value and 1H/2H
+line sets from market configuration; defaults preserve the old J1 values.
+NL-Eredivisie has joined with SOT (GZ) and total shots (arm A), following
+the DK world-league pattern. Its data builder uses a count floor (>= 1638)
+so daily rebuilds survive new played matches. The total-shots adapter
+supports arm A and the preregistered arm C. Arm C
 uses the engine's fitted trailing-r dispersion and replays historical matches
 grouped by fixture date: state for date D includes only matches dated before
 D. Unknown sources and unknown arms are logged as errors isolated to their
