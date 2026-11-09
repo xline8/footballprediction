@@ -49,7 +49,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 19:12 WIB — **26 leagues complete, 47 passing markets; runner 14 leagues / 35 markets. Wind-down SELESAI tercatat.** Wave building: ES, IT, PY, PT-2, CO (+ join seketika bila PASS). Frozen (non-wave): ISL/KR/SA/TR/MX joins, DE-3Liga. PAUSED-BY-USER entry when the wave is recorded.
+- HEARTBEAT: 2026-11-09 19:18 WIB — **▶ PROGRAM RESUMED (user 18:50).** 26 leagues complete, 47 passing markets; runner 14 leagues / 35 markets. Building: wave ES, IT, PY, PT-2, CO + ISL join (frozen queue #1). Next: KR/SA/TR/MX joins, DE-3Liga, conveyor queue. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -261,6 +261,16 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 19:16 — **▶ RESUMED (user order 18:50 WIB) — THE
+  PAUSE IS LIFTED.** (The PAUSED-BY-USER entry was never
+  written: wind-down + the tonight wave were still in flight
+  when the resume arrived, so coordination continues without
+  a gap.) Restart at full width (≤6): (1) finish the tonight
+  wave in flight (ES, IT, PY, PT-2, CO + joins on PASS);
+  (2) then the frozen queue in order — joins ISL → KR → SA →
+  TR → MX, DE-3Liga build, then the remaining conveyor queue
+  in richness order. All standing rules unchanged (gates,
+  quota-wait rule, milestone reporting, Phase Final joins).
 - 2026-11-09 19:10 — **WIND-DOWN FULLY RECORDED: DE-2 JOINED
   (SOT only; cards X8 stopped at the referee gate with live
   evidence)** (merged 0e058b9) — runner 14 leagues / 35
