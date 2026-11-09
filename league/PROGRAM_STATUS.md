@@ -12,12 +12,13 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **7**
+- Leagues fully completed (all buildable candidates through gates): **8**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
   NL-Eredivisie — 2 PASS provisional (S-NL, T-NL arm A) / 3 FAIL.
-  AU-ALeague — 4 PASS (S-RS, C, K, T-A) / 1 FAIL (G-AU).**
+  AU-ALeague — 4 PASS (S-RS, C, K, T-A) / 1 FAIL (G-AU).
+  US-MLS — 3 PASS (S, C, T-C) / 2 FAIL (G-US, K-US).**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -26,7 +27,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:13 WIB — coordinator active; **NL LIVE in the runner** (3 leagues now served); building: PT, MLS, Argentina, Brazil + AU runner-join (cards adapter).
+- HEARTBEAT: 2026-11-09 16:16 WIB — coordinator active; MLS DONE (3 PASS/2 FAIL), completed = 8; building: PT, Argentina, Brazil + AU runner-join; MLS join queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -53,6 +54,7 @@ runner first goes live.
 | DK-Superligaen | C-DK + T-DK, 2026-11-09 | **JOINED 2026-11-09** — runner extension merged (4173106: world source kind, league-generic, arm-C adapter; one J1-literal residue in predict_sot parametrised). Coordinator's own post-merge run from the main checkout: DK predicted 48 corners + 48 total_shots, daily CSVs written, ledger created, 0 errors; J1 unchanged (240×3). Markets: corners/gate_zero (0,488, 9.5) + total_shots/arm-C (0,470, 25.5) |
 | NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOINED 2026-11-09** — merged a7b6de5. predict_sot conventions parametrised (div + ladder_1h/2h from config, J1 defaults preserved); NL data-builder count assert made a floor for daily rebuilds. Proof: 198 fixtures × 2 markets, run 2 fetched 0, J1+DK files bit-identical (11 md5s), independent recomputes exact on all 12 fields for both markets. Markets: sot/GZ (0,446, 9.5) + total_shots/arm-A (0,449, 26.5) |
 | AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-au, wt-runner4) — markets: sot/RS (0,456, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5; RS prior P=20,000 from config), corners/gate_zero (0,452, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), cards/gate_zero (0,308, primary 3.5, ladder 2.5/3.5/4.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5 — **first cards adapter**), total_shots/arm-A (0,451, primary 27.5, ladder 26.5/27.5/28.5, 1H 11.5/12.5/13.5, 2H 13.5/14.5/15.5) |
+| US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOIN QUEUED behind AU join** — config + proof only (all arms already supported): sot/GZ (0,450, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5), corners/gate_zero (0,464, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5), total_shots/arm-C (0,456, primary 25.5, ladder 24.5/25.5/26.5, 1H 9.5/10.5/11.5, 2H 11.5/12.5/13.5). Note: MLS is off-season until Feb 2026 — the join proof will show 0 upcoming fixtures; predictions start when FotMob lists the 2026 season |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -152,7 +154,7 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 | Denmark Superligaen | 46 | 1,049 | 100% | 100% | **DONE — 2 PASS provisional / 3 FAIL** (merged 709d0cf). C-DK corners Gate Zero PASS; **T-DK total shots arm C (E9 trailing-r) PASS** — first variant-arm win of the program (by 0,00013 LL). G-DK/S-DK FAIL dev (virgins unread); K-DK FAIL virgin leg (i) despite full referee coverage. SHRINK arm degenerate under season-blocked fitting (recorded). **League complete.** Joins runner pending extension (below). |
 | Netherlands Eredivisie | 57 | 1,659 | 100% | 100% | **DONE — 2 PASS provisional / 3 FAIL** (merged 75a085e). S-NL SOT Gate Zero PASS; T-NL total shots arm A PASS. G-NL FAIL dev (OU leg); C-NL FAIL dev — prereg-text vs port baseline discrepancy judged as frozen (fix = new prereg); K-NL FAIL dev by 0,00004 LL on the X8 arm. G/C/K virgin windows BURNED by labelled fallback reads (recorded in verdicts); 2026/2027 untouched. **League complete.** Joins runner after the DK extension (same world path). |
 | Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | BUILDING — Wave C1, branch build/pt-liga, wt-pt-liga |
-| USA MLS | 130 | 3,054 | 100% | 100% | BUILDING — Wave C2, branch build/us-mls, wt-us-mls |
+| USA MLS | 130 | 3,054 | 100% | 100% | **DONE — 3 PASS / 2 FAIL** (merged e026d3a). S-US GZ PASS provisional; C-US GZ PASS provisional; **T-US arm C PASS CLEAN** (second arm-C win; A also passed all legs, C ships on lower LL). G-US FAIL dev — climatology beat DC even on 1X2 (1,0579 vs 1,0671), a program first; K-US FAIL dev (GZ leg; X8 moot). G/K virgins unread. Virgin n=540, the program's largest. **League complete.** Joins runner queued behind AU join (below). |
 | Australia A-League | 113 | 857 | 100% | 99.9% | **DONE — 4 PASS / 1 FAIL** (merged f838d62). S-AU RS ships (provisional); C-AU Gate Zero PASS CLEAN (calibration −0,01pp, tightest in program); K-AU Gate Zero PASS (provisional; single-arm by design — X8 referee trait is NOISE here, r=0,06); T-AU arm A PASS CLEAN. G-AU FAIL dev (OU leg). Smallest pools (dev 508 / virgin 163) — SEs ~3,8–4,0pp noted. **League complete.** Joins runner pending cards adapter + RS prior (below). |
 | Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | BUILDING — Wave C2, branch build/ar-liga, wt-ar-liga |
 | Brazil Série A | 268 | 2,239 | 100% | 68.8% | BUILDING — Wave C2, branch build/br-seriea, wt-br-seriea |
@@ -202,6 +204,21 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:15 — US-MLS COMPLETED + MERGED (e026d3a):
+  **3 PASS / 2 FAIL — league complete.** T-US arm C passes CLEAN
+  (calibration +0,81pp) — the trailing-r mechanism's second
+  league win; arm A also passed every leg and C ships on lower
+  virgin LL per the frozen rule. S-US and C-US pass provisional
+  (Gate Zero both; X7's beta 0 again on the virgin). G-US failed
+  the dev gate in a new way: MLS's climatology beat DC even on
+  1X2 LL (1,0579 vs 1,0671) — the league's high stable over-rate
+  (58,4% dev) makes the baseline brutal. K-US: Gate Zero failed
+  dev, X8's pass moot. A Codex-invented cards fallback (event
+  yellows where stats yellows were missing) was caught and
+  reverted to the frozen target definition — verdict unchanged.
+  Expansion handled honestly (San Diego FC enters the virgin
+  cold; SHR helped marginally, could not rescue G-US). MLS join
+  queued behind AU (config + proof; off-season until Feb 2026).
 - 2026-11-09 16:12 — **NL-Eredivisie JOINED THE DAILY RUNNER**
   (merged a7b6de5). Both documented conventions resolved by
   parametrisation (div and 1H/2H ladders now per-market config;
