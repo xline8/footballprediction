@@ -896,3 +896,23 @@ leagues:
         halves_share_1h: 0.4702
         ladder_1h: [9.5, 10.5, 11.5]
         ladder_2h: [11.5, 12.5, 13.5]
+  RO-LigaI:
+    source: world
+    fotmob_id: 189
+    ccode: ROU
+    country: Romania
+    world_league: Liga I
+    warehouse: data_enrichment/fotmob_world/Romania/Liga I
+    data:
+      matches: league/RO-LigaI/data/ro_matches.csv
+      team_matches: league/RO-LigaI/data/ro_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/RO-LigaI/engine/corners
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.477
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
