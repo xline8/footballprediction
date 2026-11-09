@@ -70,7 +70,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 02:49 WIB — **▶ Berjalan normal.** 45 leagues complete, 80 passing markets; runner 29 leagues / 68 markets. In flight: joins EG, NL-Eerste, RO, PE, RU + build RU-1Division. Milestone 50 = 5 liga lagi. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 03:36 WIB — **▶ Berjalan normal (CAP 3).** 45 leagues complete, 80 passing markets; runner 29 leagues / 68 markets. In flight (6, draining to cap 3 — nothing killed): joins EG, NL-Eerste, RO, PE, RU + build RU-1Division. No new launches until active ≤3 and the join queue is clear. Milestone 50 = 5 liga lagi. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -295,6 +295,18 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 03:36 — **CONCURRENCY CAP 6 → 3 (user-approved
+  tuning).** Reason: VM oversubscribed (load ~4,8 on 1,5 CPU);
+  merges stalled behind parallel full-runner proof runs.
+  Rules: (1) nothing in flight is killed — the current 6 items
+  drain until only 3 remain active, then the cap holds at 3
+  (builders + joins combined); (2) finishing beats launching —
+  no new builds while joins wait for merge/proof capacity;
+  queue order: finish in-flight joins → merge → then builds,
+  3 at a time; (3) heartbeat moves at every merge. If
+  throughput visibly worsens after an hour at cap 3, record it
+  here rather than silently reverting. All other rules
+  unchanged (gates, quota-wait, milestones).
 - 2026-11-10 02:47 — **GR-SuperLeague JOINED** (merged
   f8f43e7; active.yaml rebuilt + verified 29 leagues /
   68 markets) — corners gate_zero (8.5, 0.4862) + total_shots
