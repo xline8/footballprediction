@@ -292,6 +292,34 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 01:22 — **PL-Ekstraklasa JOINED (SOT only)**
+  (merged 96f6e31; active.yaml rebuilt + verified 26 leagues /
+  62 markets). **Cards X8 STOPPED at the operational gate** —
+  the DE-2 finding replicated exactly: Referee.text empty for
+  18/18 nearest upcoming fixtures (11–21 days out) while 250/306
+  (81,7%) of X8's virgin predictions carried an active referee
+  multiplier; shipping would be Gate Zero under the X8 label.
+  X8 engine itself verified faithful (306/306 virgin predictions
+  reproduced, max diff 0.0). Audit item: PL cards virgin CSV
+  presentation-only mean_1h used 0,317 (the NO constant) instead
+  of PL's frozen 0,3338 — FT gate columns unaffected. Proof:
+  2 runs, 8.391 predictions each, run 2 fetched 0, 431 files
+  bit-identical, recompute 0.0. Slot freed → RU-Premier build
+  launched (wt-ru-premier).
+- 2026-11-10 01:22 — **PL-Ekstraklasa JOINED (SOT only)**
+  (merged 96f6e31; active.yaml rebuilt + verified 26 leagues /
+  62 markets). **Cards X8 STOPPED at the operational gate** —
+  the DE-2 finding replicated exactly: Referee.text empty for
+  18/18 nearest upcoming fixtures (11–21 days out) while 250/306
+  (81,7%) of X8's virgin predictions carried an active referee
+  multiplier; shipping would be Gate Zero under the X8 label.
+  X8 engine itself verified faithful (306/306 virgin predictions
+  reproduced, max diff 0.0). Audit item: PL cards virgin CSV
+  presentation-only mean_1h used 0,317 (the NO constant) instead
+  of PL's frozen 0,3338 — FT gate columns unaffected. Proof:
+  2 runs, 8.391 predictions each, run 2 fetched 0, 431 files
+  bit-identical, recompute 0.0. Slot freed → RU-Premier build
+  launched (wt-ru-premier).
 - 2026-11-10 00:20 — **NL-EersteDivisie COMPLETE: 2 PASS
   provisional / 3 FAIL** (league #42; merged from build/nl-eerste)
   — S-NLE GZ prov (9.5, halves 0.451), T-NLE arm A prov (25.5,
