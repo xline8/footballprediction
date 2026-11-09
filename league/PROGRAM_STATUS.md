@@ -19,7 +19,29 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 14:45 WIB — coordinator active; Wave 1 building.
+- HEARTBEAT: 2026-11-09 14:47 WIB — coordinator active; Wave 1 building.
+
+## Phase Final — Daily League Pipeline (DESIGNED, not built in this program)
+
+Registered 2026-11-09 14:46 WIB (user decision; design note only).
+**Activates per league on that league's first gate PASS.** Once a league
+has at least one PASSING market, it joins a daily run:
+
+1. Fixtures + results from **FotMob only** (fixtures endpoints per
+   league-season; incremental matchDetails only for newly played
+   matches, reusing the resumable puller — never a full re-pull).
+2. The league's CSV is appended with the new matches.
+3. The league's engine refits/updates on the extended data.
+4. Predictions for upcoming matches are written to
+   `league/<L>/predictions/` (FT + halves via the league's frozen
+   constants).
+5. Yesterday's predictions are settled from FotMob results into that
+   league's own grading ledger.
+
+Per-league failures are isolated and logged; one league's failure never
+blocks the others. The top-5 morning report is **not** modified by this
+phase. Building this phase is a separate, later mandate — it is NOT
+part of the current build program.
 
 ## Resume notes (for a fresh coordinator — read this first)
 
@@ -132,3 +154,9 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 14:46 — Phase Final (Daily League Pipeline) registered as
+  a design note (user decision): FotMob-only daily fixtures/results,
+  incremental pulls, CSV append, engine refit, predictions to
+  league/<L>/predictions/, daily settlement into per-league grading
+  ledgers; activates per league on its first PASS; NOT built in this
+  program; morning report untouched by it.
