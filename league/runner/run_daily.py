@@ -271,12 +271,12 @@ def predict_sot(cfg, upcoming, run_date):
     share = market["halves_share_1h"]
     rows = []
     for f in upcoming:
-        m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": "J1", "home": f["home"], "away": f["away"]}
+        m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": market.get("div", "J1"), "home": f["home"], "away": f["away"]}
         pred = eng.predict(m); total = pred["exp_h"] + pred["exp_a"]
         out = {"market": "sot", "arm": market["arm"], "match_id": f["match_id"], "date": f["date"], "home_team": f["home"], "away_team": f["away"], "exp_total": total, "exp_1h": share * total, "exp_2h": (1 - share) * total}
         out.update({f"p_over_{L}": pred["probs"][L] for L in market["ladder"]})
-        out.update({f"p_1h_over_{L}": model.nb_over(share * total, model.NB_R, L) for L in (2.5, 3.5, 4.5)})
-        out.update({f"p_2h_over_{L}": model.nb_over((1 - share) * total, model.NB_R, L) for L in (3.5, 4.5, 5.5)})
+        out.update({f"p_1h_over_{L}": model.nb_over(share * total, model.NB_R, L) for L in market.get("ladder_1h", (2.5, 3.5, 4.5))})
+        out.update({f"p_2h_over_{L}": model.nb_over((1 - share) * total, model.NB_R, L) for L in market.get("ladder_2h", (3.5, 4.5, 5.5))})
         rows.append(out)
     return rows
 
