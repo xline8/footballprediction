@@ -225,3 +225,32 @@ pre-match in the pull. (Its settlement would have needed no override:
 the gate graded the stats-feed columns, and the builder's
 `yellow_home`/`yellow_away` equal `yellow_cards_home`/`yellow_cards_away`
 on all 1,629 matches, matching the runner's default cards actuals.)
+
+IN-ISL has joined with SOT (GZ) and corners (gate_zero). The SOT arm is
+Gate Zero under its harness label `GZ`, exactly as shipped in
+`s_in_virgin_predictions.csv` and `fitted_params_virgin.json`: primary
+8.5, ladder 7.5/8.5/9.5, halves share 0.453, `div: IN-ISL` (the matches
+CSV's `league` value), ratio prior 200, 1H ladder 2.5/3.5/4.5, 2H ladder
+3.5/4.5/5.5. Corners is literal `gate_zero`: primary 10.5, ladder
+9.5/10.5/11.5, halves share 0.458, 1H ladder 3.5/4.5/5.5, 2H ladder
+4.5/5.5/6.5. No engine or builder change was needed: the data builder
+already asserts its frozen 653-match count as a floor (a live rebuild
+returns exactly 653), the SOT engine already accepts the runner's
+`ratio_prior` keyword (the AU pattern, no-arg behaviour unchanged), and
+neither CSV contains `nan` strings — missing values are empty fields
+(`touches_opp_box_*` empty on 8 rows), which both adapters already read
+as missing. IN-ISL is a world league mid-season: at the 2026-11-09 join
+FotMob listed 50 unplayed 2026/2027 fixtures (from 2026-11-20), all
+predicted in both markets with zero errors, and nothing settled (every
+ledger entry is a future fixture). The first fixture of each market was
+recomputed through IN-ISL's own engines in a separate process with every
+field float-exact (corners live fit gamma 0.15, r 1.2520,
+beta [0.0025, -0.025], fit_n 643), and a synthetic settlement check
+settled both markets exactly once with independently verified grading
+fields, artifacts restored md5-clean. The end-to-end proof ran during
+the parallel-join storm on this box: two full runs completed (15
+leagues, zero errors, `fetched_new` 0 everywhere, identical per-market
+prediction counts), while seven further attempts were OOM-killed and
+one was cut by a runtime restart with three to five other runner proofs
+active; a partial run's rewrites of the first six leagues' daily CSVs
+were md5-identical to a completed run's files.
