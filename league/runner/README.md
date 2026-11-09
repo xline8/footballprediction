@@ -59,6 +59,9 @@ left in its April–December season. In a deep off-season, when FotMob
 lists no unplayed fixtures for the current season, a run for either
 league simply predicts zero fixtures and settles nothing, with no error.
 
+CH-SuperLeague has joined with SOT (RS), corners (gate_zero), and total
+shots (arm A).
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
