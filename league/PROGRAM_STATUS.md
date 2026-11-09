@@ -141,14 +141,14 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 
 | League | FotMob id | n | stats | shotmap | Status |
 |---|---|---|---|---|---|
-| Austria Bundesliga | 38 | 1,047 | 100% | 100% | queued — conveyor |
-| Denmark Superligaen | 46 | 1,049 | 100% | 100% | queued — conveyor |
-| Netherlands Eredivisie | 57 | 1,659 | 100% | 100% | queued — conveyor |
-| Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | queued — conveyor |
-| USA MLS | 130 | 3,054 | 100% | 100% | queued — conveyor |
-| Australia A-League | 113 | 857 | 100% | 99.9% | queued — conveyor |
-| Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | queued — conveyor |
-| Brazil Série A | 268 | 2,239 | 100% | 68.8% | queued — conveyor |
+| Austria Bundesliga | 38 | 1,047 | 100% | 100% | BUILDING — Wave C1, branch build/at-bundesliga, wt-at-bundesliga |
+| Denmark Superligaen | 46 | 1,049 | 100% | 100% | BUILDING — Wave C1, branch build/dk-superligaen, wt-dk-superligaen |
+| Netherlands Eredivisie | 57 | 1,659 | 100% | 100% | BUILDING — Wave C1, branch build/nl-eredivisie, wt-nl-eredivisie |
+| Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | BUILDING — Wave C1, branch build/pt-liga, wt-pt-liga |
+| USA MLS | 130 | 3,054 | 100% | 100% | queued — Wave C2 (launches as C1 slots free) |
+| Australia A-League | 113 | 857 | 100% | 99.9% | queued — Wave C2 |
+| Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | queued — Wave C2 |
+| Brazil Série A | 268 | 2,239 | 100% | 68.8% | queued — Wave C2 |
 
 Each league: steps 1–6, J1 feature template (X1–X9 analogues) adopted
 only where data exists AND reliability passes in that league; markets
