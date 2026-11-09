@@ -130,7 +130,7 @@ def choose(out,dev):
     return min(candidates,key=lambda a:(out["arms"][a]["ll_8.5"],ARMS.index(a))) if candidates else "GZ"
 def write_predictions(rows,arm):
     path=os.path.join(OUT,"..","..","predictions","s_se_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
-    cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]+[f"1h_p_over_{L}" for L in (3.5,4.5,5.5)]+[f"2h_p_over_{L}" for L in (4.5,5.5,6.5)]
+    cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]+[f"1h_p_over_{L}" for L in (2.5,3.5,4.5)]+[f"2h_p_over_{L}" for L in (3.5,4.5,5.5)]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()
         for m,p in rows:

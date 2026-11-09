@@ -226,11 +226,11 @@ def virgin(export_arm=None, requested_arms=None):
     if export_arm is not None and export_arm not in passing:
         raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
     rows = load(SEASONS + (VIRGIN,))
-    assert sum(m["season"] == VIRGIN for m in rows) == 193
+    assert sum(m["season"] == VIRGIN for m in rows) == 240
     p = dev_result["fitted_params"]; cell = tuple(p["level_cell"])
     metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True)
     out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN,
-                         "n": 193, "scored_arms": passing, "runtime_seconds": time.time() - start},
+                         "n": 240, "scored_arms": passing, "runtime_seconds": time.time() - start},
            "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]},
            "export_arm": export_arm}
     # Accumulators above only expose named seasons, so virgin is present even though
