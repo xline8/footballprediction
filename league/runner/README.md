@@ -97,3 +97,12 @@ uses the engine's fitted trailing-r dispersion and replays historical matches
 grouped by fixture date: state for date D includes only matches dated before
 D. Unknown sources and unknown arms are logged as errors isolated to their
 league or market.
+
+SCO-Premiership has joined with goals (Gate Zero—the runner's first goals
+adapter: Dixon-Coles walk-forward refit per fixture date on matches strictly
+before that date, 1X2/BTTS recorded in the daily CSV, settlement grades only
+the primary OU 2.5 line from home_goals/away_goals, 1H/2H via the frozen
+0.4405 share), SOT (GZ), corners (gate_zero), and total shots (arm B—the
+runner's first arm-B support: the v2 level layer, league level cell from the
+engine's fitted params applied over the arm-A base ensemble, replayed
+date-grouped like arm C).

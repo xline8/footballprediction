@@ -201,3 +201,49 @@ leagues:
         halves_share_1h: 0.463
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [12.5, 13.5, 14.5]
+  SCO-Premiership:
+    source: world
+    fotmob_id: 64
+    ccode: SCO
+    country: Scotland
+    world_league: Premiership
+    warehouse: data_enrichment/fotmob_world/Scotland/Premiership
+    data:
+      matches: league/SCO-Premiership/data/sco_matches.csv
+      team_matches: league/SCO-Premiership/data/sco_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      goals:
+        arm: gate_zero
+        engine_dir: league/SCO-Premiership/engine/goals
+        primary_line: 2.5
+        ladder: [1.5, 2.5, 3.5]
+        halves_share_1h: 0.4405
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+      sot:
+        arm: GZ
+        engine_dir: league/SCO-Premiership/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4492
+        div: SCO-Premiership
+        ratio_prior: 200
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      corners:
+        arm: gate_zero
+        engine_dir: league/SCO-Premiership/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: 0.4704
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: B
+        engine_dir: league/SCO-Premiership/engine/total_shots
+        primary_line: 24.5
+        ladder: [23.5, 24.5, 25.5]
+        halves_share_1h: 0.4582
+        ladder_1h: [10.5, 11.5, 12.5]
+        ladder_2h: [12.5, 13.5, 14.5]
