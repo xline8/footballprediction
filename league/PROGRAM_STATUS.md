@@ -35,7 +35,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOIN COMMISSIONED** (build/runner-be, wt-runner12) — sot/RS + cards/gate_zero; the join builder reads primary lines, ladders, halves lines, div and ratio settings from BE's own frozen preregs (PREREG_S_BE / PREREG_K_BE) and MODEL_DESIGN, and verifies them against the shipped virgin predictions before writing config (coordinator does not transcribe numbers from summaries). Known halves constants: SOT 0,452, yellows 0,317; primary lines SOT 8.5, cards 3.5.
-- HEARTBEAT: 2026-11-09 17:46 WIB — coordinator active, NO quota-wait in effect; **15 leagues complete, 32 passing markets**; building: PT, ENG-Ch + joins SCO, SE, NO-v2, BE. (Quota rule, user 17:12 — see event log.)
+- HEARTBEAT: 2026-11-09 17:58 WIB — coordinator active, NO quota-wait in effect; **runner LIVE with 10 leagues / 27 markets**; building: PT, ENG-Ch (relaunched), DE-2BL (relaunched), MX + joins NO-v2, BE. Two builders interrupted mid-flight, both relaunched from committed checkpoints (see event log). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -65,9 +65,9 @@ runner first goes live.
 | US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with BR). Real fixtures existed after all (14 MLS playoff fixtures from 2026-11-20): predicted 14×3, recompute exact in all three markets. Defect fixed en route: MLS+BR SOT engines lacked the runner's ratio_prior kwarg (would have TypeError'd every SOT prediction); MLS builder count equalities floored |
 | BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with MLS). 41 real upcoming fixtures predicted ×2 markets; recompute exact (SOT RS + total shots arm C). The runner now serves **6 leagues / 16 markets** daily |
 | AR-LigaProfesional | C-AR, 2026-11-09 | **JOINED 2026-11-09** — merged fe8c6b2. Realised as option (a): arm label `x7` passed to the AR engine's own fit/predict path (option (b) proven numerically false — GZ params in the x7 path IndexError; mus differ). Proofs: virgin tie-in float-exact, history-truncated replay float-exact, 8 real playoff fixtures predicted, run 2 fetched 0. **Two catches:** (1) a latent runner adapter bug — AR's builder encodes missing touches as the string "nan", which leaked float NaN into 2,579 territorial feature values (multipliers clamped at 1.43); fixed in the adapter, proven no-op for the existing corners leagues; (2) AR prereg/verdict freeze the corners halves share at 0,480 but the harness's write_predictions hard-coded 0,462 — the shipped virgin CSV's halves sit at 0,462; the runner follows the prereg (0,480); FT unaffected, verdict unaffected (halves are presentation-only) — flagged for the final audit |
-| SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-sco, wt-runner7) — the program's biggest join: **first GOALS adapter** (DC Gate Zero: 1X2 + OU ladder + halves via goals constant 0,4405; output/settlement design mirrors the count markets — primary OU 2.5 graded in the league ledger), sot/GZ (0,4492, primary 8.5), corners/gate_zero (0,4704, primary 10.5), **total_shots arm B (level layer — first arm-B runner support**; 0,4582, primary 24.5). Ladders + half-line sets from the SCO preregs/virgin CSVs. Settlement for goals: score from the league CSV (home/away goals); graded on the primary OU line like other markets (1X2 recorded in the daily CSV for the record) |
+| SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOINED 2026-11-09** — merged 8ef6342 after the coordinator resolved an interleaved active.yaml conflict by rewriting the AR/CH/SCO tail (all three blocks verified present; YAML parses). Proof (join builder): 122 fixtures × 4 markets, all four recomputed bit-exact in separate processes incl. leak checks (train strictly before each fixture date), synthetic goals settlement exact to <1e-12, run 2 fetched 0, all 28 prior-league files bit-identical. One Codex defect (row builders read `away` instead of `away_team`) caught by proof run 1 and fixed pre-merge. Runner now serves goals for the first time |
 | CH-SuperLeague | S/C/T-CH, 2026-11-09 | **JOINED 2026-11-09** — merged 4b63dea (merge conflict in active.yaml + README vs the AR join resolved by the coordinator's serialised edit — both league blocks kept, exactly the speed-up rule's collision case). Proof: 54 fixtures × 3 markets, recompute exact in all three (RS sensitivity shown again), run 2 fetched 0, all prior leagues bit-identical; CH SOT engine needed the ratio_prior kwarg (third engine with that trap). Coordinator's own post-merge run from the main checkout: 8 leagues, CH predicted 54, errors []. Runner now serves **8 leagues / 20 markets** |
-| SE-Allsvenskan | S/C/T-SE, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-se, wt-runner9) — sot arm X4 (0,455, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5 — X4 = xG/shot quality-ratio arm; the join must prove numerically that the runner's SOT path reproduces the SE engine's X4 predictions, adding minimal arm dispatch if needed, AR-join pattern), corners arm x7 (0,473, primary 10.5, ladder 9.5/10.5/11.5, 1H 4.5/5.5/6.5, 2H 5.5/6.5/7.5 — the AR-proven opaque-arm path), total_shots/arm-A (0,457, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_SE). Sweden is off-season (2026 starts ~Mar 2026): expect few/no upcoming fixtures — synthetic or replay proof per the established pattern if none |
+| SE-Allsvenskan | S/C/T-SE, 2026-11-09 | **JOINED 2026-11-09** — merged a0c78c4 (active.yaml + README conflicts resolved serially; SE block appended after SCO). Proof: Sweden is NOT off-season after all — 16 live fixtures (2026 season's final rounds) × 3 markets, every field float-exact on recompute; X4-vs-GZ dispatch proven real (AIK–Degerfors exp 8,6499 vs 9,0589); SE SOT engine was the fourth missing the ratio_prior kwarg (fixed, no-arg identical); data builder needed no floor change; run 2 fetched 0, all 52 prior files bit-identical. Runner now serves **10 leagues / 27 markets** |
 | NO-Eliteserien | C/K/T-NO, 2026-11-09 | **JOIN BLOCKED → RE-COMMISSIONED with the fix** (build/runner-no2, wt-runner11). First join builder STOPPED correctly on its target verification: the gate graded event-unified columns (`yellow_home/away`) but the runner's settle() reads stats-feed columns (`yellow_cards_home/away`) — for NO those disagree in 171/1.407 matches and 42 would flip at the 2,5 line. (For AU the stats columns ARE its target — league-dependent, hence per-league config.) Fix = Option A: `cards_actual` override in the market config (default unchanged → existing leagues bit-identical), NO sets [yellow_home, yellow_away]. Markets: corners/gate_zero (0,473, 10.5), cards/gate_zero (0,317, 2.5, ladder 1.5/2.5/3.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5), total_shots/arm-A (0,465, 26.5) |
 
 Once a league has at least one PASSING market, it joins a daily run:
@@ -196,7 +196,9 @@ parallelised):
 | Switzerland Super League | 69 | 1,122 | 100% | 99.9% | **DONE — 3 PASS provisional / 2 FAIL** (merged 538150a). S-CH RS, C-CH GZ (tie rule), T-CH arm A. G-CH FAIL dev (virgin unread); K-CH FAIL virgin legs (i)+(ii). Program's highest-scoring league (goals 3,11); virgin ran hot → all three passes provisional. Format break (10→12 teams + split, 2023/24) handled. **League complete.** Join commissioned (below). |
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | **DONE — 3 PASS / 2 FAIL** (merged 149a9d3). T-SE arm A PASS CLEAN; S-SE arm X4 PASS provisional; C-SE arm X7 PASS provisional (beta_bt 0 again — ships in its no-multiplier form per the gate). G-SE FAIL dev (OU leg by 0,0007; virgin unread); K-SE FAIL dev (GZ leg; X8 moot). Virgin = complete 2025 (n=240); 2026 confirmatory unread. **League complete.** Join commissioned (below). |
 | Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | **COMPLETE 2026-11-09: 2 PASS / 3 FAIL** (merged 0f429a5). All phases included, phase-flagged (frozen). S-BE **PASS provisional — RS ships** (cal +2,32pp; X4 gagal leg (i) meski dev terbaik). K-BE **PASS CLEAN — Gate Zero** (+0,19pp; X8 menang dev, kalah leg (i) virgin). G-BE FAIL — kandidat gol pertama yang lolos SEMUA arm di dev (GZ 1,0024 vs klim 1,0765), lalu OU virgin +4,95pp (musim virgin mendingin 2,67). C-BE FAIL virgin kalibrasi −4,34pp (β X7 = 0 lagi). T-BE FAIL (A −4,93 / B −4,03pp; B meleset pita provisional 0,32pp). Integritas: 2 laga score-only (feed stub/null) dinull-kan pra-fit; cards stats-vs-events shape DK (kept). Virgin 2025/26 n=313; 2026/27 reserved |
-| England Championship | 48 | 2,963 | 100% | 99.9% | BUILDING — branch build/eng-championship, wt-eng-championship |
+| England Championship | 48 | 2,963 | 100% | 99.9% | BUILDING — builder interrupted after steps 1–6 + preregs (bff7782); RELAUNCHED as continuation in wt-eng-championship |
+| Germany 2. Bundesliga | 146 | 1,629 | 100% | 100% | BUILDING — builder interrupted after steps 1–6 (91b2c04); RELAUNCHED as continuation in wt-de-2bundesliga (preregs next) |
+| Mexico Liga MX | 230 | 1,829 | 100% | 100% | BUILDING — branch build/mx-ligamx, wt-mx-ligamx |
 
 ## Event log (append-only)
 
@@ -231,6 +233,20 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 17:56 — **SCO + SE JOINED THE DAILY RUNNER**
+  (merges 8ef6342, a0c78c4; both needed serialised conflict
+  resolution in active.yaml/README — the parallel-join pattern
+  now routine). Runner: **10 leagues / 27 markets**, goals
+  served for the first time (SCO DC Gate Zero).
+- 2026-11-09 17:55 — **TWO BUILDERS INTERRUPTED MID-FLIGHT —
+  RECORDED, NOT DROPPED** (continuity rule): ENG-Championship
+  builder died after committing steps 1–6 + preregs (bff7782,
+  17:31 WIB); DE-2Bundesliga builder died after committing
+  steps 1–6 (91b2c04, 17:43 WIB). Both worktrees/branches
+  intact. RELAUNCHED as continuations in the same worktrees
+  with the frozen preregs/designs binding (ENG-Ch: engines →
+  verdicts; DE-2BL: preregs first → verdicts). Mexico Liga MX
+  (id 230, n=1,829, 100%/100%) launched into the sixth slot.
 - 2026-11-09 17:44 — **BE-FirstDivisionA COMPLETE: 2 PASS / 3
   FAIL** (merged 0f429a5) — S RS provisional, K Gate Zero
   CLEAN. Goals note for the record: G-BE is the program's
