@@ -61,7 +61,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 22:21 WIB — **▶ Berjalan normal.** 36 leagues complete, 62 passing markets; **runner 21 leagues / 51 markets** (SA joined). In flight: joins ENG-L1, CO-A, BR-B, IT-B + builds FR-Ligue2, US-USL. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 22:50 WIB — **▶ Berjalan normal.** 36 leagues complete, 62 passing markets; **runner 22 leagues / 54 markets** (ENG-L1 joined). In flight: joins CO-A, BR-B, IT-B + builds FR-Ligue2, US-USL, PL-Ekstraklasa. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -273,6 +273,10 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 22:48 — **PHASE FINAL: ENG-LeagueOne JOINED**
+  (merged b392897, metode aman; YAML 22/54) — SOT GZ + corners
+  GZ (bersih) + total_shots C, 386 fixture × 3, tanpa fix.
+  **Runner: 22 leagues / 54 markets.** PL-Ekstraklasa launched.
 - 2026-11-09 22:19 — **PHASE FINAL: SA-ProLeague JOINED** (merged
   9984589, metode aman; YAML 21/51) — SOT RS + corners GZ +
   total_shots A, 193 fixture × 3, tanpa fix. Dua diskrepansi
