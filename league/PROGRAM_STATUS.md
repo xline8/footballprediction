@@ -22,7 +22,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 14:49 WIB — coordinator active; G-J3 merged (FAIL), G-J1 + G-J2 still building.
+- HEARTBEAT: 2026-11-09 14:51 WIB — coordinator active; G-J3 + G-J2 merged (both FAIL), G-J1 still building.
 
 ## Phase Final — Daily League Pipeline (DESIGNED, not built in this program)
 
@@ -62,8 +62,11 @@ Per-league / per-candidate next actions:
   `~/workspace/wt-g-j1`. Next: receive its report → spot-verify numbers
   against its verdict doc → merge branch → record verdict here →
   remove worktree.
-- G-J2: builder running, branch `build/g-j2`, worktree
-  `~/workspace/wt-g-j2`. Next: same merge flow.
+- G-J2: DONE, merged (b8ec72c), verdict FAIL at dev gate; virgin 2025
+  unburned by design. Diagnosis (for a possible future prereg, NOT
+  authorised now): unmodified DC gives extreme lambdas to 1–2-match
+  teams in season openers (OU leg dies there); a shrinkage arm would
+  need a NEW prereg. Worktree removable at cleanup.
 - G-J3: DONE, merged (16b40ab), verdict FAIL (see table). Worktree
   `~/workspace/wt-g-j3` can be removed at cleanup; branch kept as record.
 - Wave 2 (launch after Wave 1 merges): C-J1 (branch build/c-j1),
@@ -88,7 +91,7 @@ event log with the reason.
 | League | Steps 1–6 | Candidate | Market | Status | Verdict |
 |---|---|---|---|---|---|
 | J1 | done (in J1/analysis) | G-J1 | goals | BUILDING — Wave 1, branch build/g-j1, wt-g-j1 | — |
-| J2 | done (via J1 analysis) | G-J2 | goals | BUILDING — Wave 1, branch build/g-j2, wt-g-j2 | — |
+| J2 | done (via J1 analysis) | G-J2 | goals | DONE — merged b8ec72c | **FAIL** at dev gate: 1X2 LL/RPS legs pass, OU2.5 LL loses (0,746 vs base rate 0,690) for both arms. Virgin 2025 **deliberately NOT read** — remains virgin for one future read under a new prereg. Nothing ships. |
 | J3 | done (via J1 analysis) | G-J3 | goals | DONE — merged 16b40ab | **FAIL** — both arms dead at dev gate (OU LL loses to base rate); virgin calibration FAIL (home-win −7,7pp, J3 2025 home rate jumped to 47,0%). Nothing ships. |
 | J1 | done | C-J1 | corners | queued — Wave 2 | — |
 | J1 | done | K-J1 | cards | queued — Wave 2 | — |
@@ -157,6 +160,15 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 14:51 — G-J2 COMPLETED + MERGED (b8ec72c): verdict **FAIL**
+  at the dev gate (both arms; OU2.5 LL 0,746 vs base rate 0,690 while
+  1X2 LL/RPS legs passed). Virgin 2025 deliberately NOT read — the
+  window stays virgin. Builder caught and fixed 2 Codex bugs during
+  verification (RPS accumulation; virgin-training structure) and
+  reproduced the failure with the production DC class itself, so the
+  failure belongs to the reference pattern in J2 (extreme lambdas for
+  thin-data teams in season openers), not to the copy. Detail:
+  league/J2/reports/G_J2_VERDICT.md.
 - 2026-11-09 14:49 — G-J3 COMPLETED + MERGED (16b40ab): verdict **FAIL**,
   nothing ships. Prereg aeb720a preceded all fitting; builder's
   independent rerun reproduced Codex's results byte-for-byte, virgin
