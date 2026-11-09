@@ -72,9 +72,10 @@ against r = 0.890). Consumed by C-MX's territorial arm.
 ### X8 — Referee yellow rate (trailing) — ADOPTED (weak trait, coverage caveat)
 The appointed referee's trailing mean of unified (event) yellows
 per match within this league, shrunk toward the league mean with
-the shrinkage weight fixed in the prereg; referees with fewer than
-8 prior in-league matches — and matches with no named referee —
-take the shrunk league mean. Referee identity:
+the shrinkage weight fixed in the prereg (K = 8 match-equivalents,
+HL = 270, factor clamped to [0.8, 1.25] — the AR K prereg's frozen
+form); referees with no prior in-league matches — and matches with
+no named referee — get factor 1.0. Referee identity:
 `content.matchFacts.infoBox.Referee.text` (coverage **0% in the
 warm-up tournament**, 95–100% through 2024/2025 Clausura, **24.8%
 in 2025/2026 Apertura, 58.2% in the virgin block**). Leakage
