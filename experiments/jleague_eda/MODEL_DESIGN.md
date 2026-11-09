@@ -274,6 +274,36 @@ dies with it.
    without a reliability check — the EDA labelled those NOISE or
    descriptive (F12), and they stay out.
 
+## 7b. Amendment — user decisions, 2026-11-09 14:19 WIB (planning stage)
+
+1. **J1 feature set approved.** The user approved all J1 features as
+   consumed by the J1 candidates from `FEATURES.md` (X1–X9 as
+   applicable per candidate, including the variant arms). Approval
+   covers the feature/design level only — **nothing is built yet**;
+   the project remains in the planning stage by the user's own
+   statement, and building any candidate still needs his go.
+2. **Halves products required for J1.** Each J1 product must present
+   first-half, second-half, and full-time lines. The halves mechanism
+   is the only permitted one (global forbidden list #1; EDA **F3**
+   replicated the halves audit on this corpus): the full-time model
+   is split by **frozen J1 league constants** measured in F3 —
+   first-half share of goals **0.412**, SOT **0.448**, corners
+   **0.447**, total shots **0.455** — with the remainder assigned to
+   the second half, Poisson/NB plumbing mirroring production's
+   halves products. Per-match or per-team half modelling remains
+   forbidden: F3 measured the true variance of the per-match share
+   at zero or below the noise floor for all four stats.
+3. **Cards halves**: no F3 constant was measured for yellows. If a
+   cards halves presentation is wanted, its frozen constant is to
+   be measured from the J1 per-half stats (complete from 2024) in
+   the build phase, under the same variance-decomposition check —
+   if the true variance is again ~0, the constant is used; the
+   check result is reported either way.
+4. Because J1 carries real per-half stats (complete from 2024),
+   halves presentations are gradeable against actual half outcomes
+   once a product exists — the same grading treatment production
+   gives its halves lines.
+
 ## 8. Build order proposed (if approved)
 
 1. G-J1 (richest data, xG era complete) → G-J2 → G-J3 (same
