@@ -22,7 +22,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 14:52 WIB — coordinator active; G-J3 + G-J2 merged (both FAIL), G-J1 still building; Phase Final upgraded to a build item (trigger: first PASS — not yet triggered).
+- HEARTBEAT: 2026-11-09 14:54 WIB — coordinator active; Wave 1 closed 0/3 PASS (G-J1/G-J2/G-J3 all FAIL, recorded); Wave 2 launched (C-J1, K-J1, K-J2, S-J1 building; T-J1 queued Wave 2b); Phase Final NOT triggered.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -78,10 +78,14 @@ is reserved for the final audit pass only.
 
 Per-league / per-candidate next actions:
 
-- G-J1: builder running, branch `build/g-j1`, worktree
-  `~/workspace/wt-g-j1`. Next: receive its report → spot-verify numbers
-  against its verdict doc → merge branch → record verdict here →
-  remove worktree.
+- G-J1: DONE, merged (562baeb), verdict FAIL (virgin OU calibration;
+  see table). Worktree removable at cleanup.
+- Wave 2 builders (launched 14:54): C-J1 `build/c-j1` @ wt-c-j1,
+  K-J1 `build/k-j1` @ wt-k-j1, K-J2 `build/k-j2` @ wt-k-j2,
+  S-J1 `build/s-j1` @ wt-s-j1. Next per builder: report → verify →
+  merge → record. T-J1 (`build/t-j1`) launches when a slot frees.
+  Wave-2 preregs carry the Wave-1 lesson as a frozen rule: an arm
+  that fails its dev gate does NOT read the virgin window.
 - G-J2: DONE, merged (b8ec72c), verdict FAIL at dev gate; virgin 2025
   unburned by design. Diagnosis (for a possible future prereg, NOT
   authorised now): unmodified DC gives extreme lambdas to 1–2-match
@@ -116,14 +120,14 @@ event log with the reason.
 
 | League | Steps 1–6 | Candidate | Market | Status | Verdict |
 |---|---|---|---|---|---|
-| J1 | done (in J1/analysis) | G-J1 | goals | BUILDING — Wave 1, branch build/g-j1, wt-g-j1 | — |
+| J1 | done (in J1/analysis) | G-J1 | goals | DONE — merged 562baeb | **FAIL** — Gate Zero passes dev + virgin LL but fails virgin OU2.5 calibration (−4,56pp vs 1 SE 3,56pp; transitional 2026 ran hot, over 47,0% vs ~42% predicted); X2/X3 fail dev gate + sign check + OU calibration. Nothing ships. |
 | J2 | done (via J1 analysis) | G-J2 | goals | DONE — merged b8ec72c | **FAIL** at dev gate: 1X2 LL/RPS legs pass, OU2.5 LL loses (0,746 vs base rate 0,690) for both arms. Virgin 2025 **deliberately NOT read** — remains virgin for one future read under a new prereg. Nothing ships. |
 | J3 | done (via J1 analysis) | G-J3 | goals | DONE — merged 16b40ab | **FAIL** — both arms dead at dev gate (OU LL loses to base rate); virgin calibration FAIL (home-win −7,7pp, J3 2025 home rate jumped to 47,0%). Nothing ships. |
-| J1 | done | C-J1 | corners | queued — Wave 2 | — |
-| J1 | done | K-J1 | cards | queued — Wave 2 | — |
-| J2 | done | K-J2 | cards | queued — Wave 2 | — |
-| J1 | done | S-J1 | SOT | queued — Wave 2 | — |
-| J1 | done | T-J1 | total shots | queued — Wave 2 | — |
+| J1 | done | C-J1 | corners | BUILDING — Wave 2, branch build/c-j1, wt-c-j1 | — |
+| J1 | done | K-J1 | cards | BUILDING — Wave 2, branch build/k-j1, wt-k-j1 | — |
+| J2 | done | K-J2 | cards | BUILDING — Wave 2, branch build/k-j2, wt-k-j2 | — |
+| J1 | done | S-J1 | SOT | BUILDING — Wave 2, branch build/s-j1, wt-s-j1 | — |
+| J1 | done | T-J1 | total shots | queued — Wave 2b (launches when a Wave-2 slot frees) | — |
 
 ## Conveyor — world warehouse leagues (6-step process, then build)
 
@@ -186,6 +190,14 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 14:54 — WAVE 1 CLOSED: 0/3 PASS. G-J1 COMPLETED + MERGED
+  (562baeb): verdict **FAIL** — Gate Zero passed dev and the virgin LL
+  leg (1,0748 < klimatologi 1,0915) but failed virgin OU2.5
+  calibration (−4,56pp; breach 3,5636pp vs 1 SE 3,5589pp — the prereg
+  rule is mechanical and was applied as written); X2 died on dev
+  (frozen F4 offset punished promoted Machida Zelvia, a top finisher)
+  and X3 with it. WAVE 2 LAUNCHED: C-J1, K-J1, K-J2, S-J1 builders;
+  T-J1 queued as Wave 2b. Phase Final still untriggered (no PASS).
 - 2026-11-09 14:52 — Phase Final UPGRADED to a build item (user 14:50):
   the daily league runner is built as soon as the first candidate
   records a PASS — per-league activation, own daily cron at first
