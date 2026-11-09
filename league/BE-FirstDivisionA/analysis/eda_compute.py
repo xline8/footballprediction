@@ -101,7 +101,7 @@ for s in seasons:
         "cov_ref": round(100*sum(1 for r in rs if r["referee"])/len(rs), 1),
         "cov_touches": cov("touches_opp_box_home"), "cov_xg": cov("expected_goals_home"),
         "cov_cards_stats": cov("yellow_cards_home"),
-        "cards_sources": {src: sum(1 for r in rs if r["cards_source"] == src) for src in ("stats", "events")},
+        "cards_sources": {src: sum(1 for r in rs if r["cards_source"] == src) for src in ("stats", "events", "none")},
         "phases": {p: sum(1 for r in rs if r["phase"] == p) for p in sorted(set(x["phase"] for x in rs))},
         "teams": len(set([r["home_team_id"] for r in rs] + [r["away_team_id"] for r in rs])),
     }
@@ -163,18 +163,19 @@ out["xg_per_shot_rel"] = split_half_ratio(ratio_pairs("sm_xg", "sm_shots", side_
 ot = defaultdict(list)
 for r in ROWS:
     for side in ("home", "away"):
-        if int(r["sm_shots_" + side]) > 0: ot[r[f"{side}_team_id"]].append((int(r["sm_sot_" + side]), int(r["sm_shots_" + side])))
+        if r["sm_shots_" + side] not in ("", None) and int(r["sm_shots_" + side]) > 0: ot[r[f"{side}_team_id"]].append((int(r["sm_sot_" + side]), int(r["sm_shots_" + side])))
 out["on_target_rate_rel"] = split_half_ratio(ot)
 # xGOT era: coverage per season + reliability on fully-populated era
-out["xgot_cov_pct_of_shots"] = {s: round(100*sum(int(r["sm_xgot_n_home"])+int(r["sm_xgot_n_away"]) for r in ROWS if r["season"] == s) /
-                                        max(1, sum(int(r["sm_shots_home"])+int(r["sm_shots_away"]) for r in ROWS if r["season"] == s)), 1) for s in seasons}
+def _ism(r, k): return int(r[k]) if r[k] not in ("", None) else 0
+out["xgot_cov_pct_of_shots"] = {s: round(100*sum(_ism(r, "sm_xgot_n_home")+_ism(r, "sm_xgot_n_away") for r in ROWS if r["season"] == s) /
+                                        max(1, sum(_ism(r, "sm_shots_home")+_ism(r, "sm_shots_away") for r in ROWS if r["season"] == s)), 1) for s in seasons}
 xgot_era = [s for s in seasons if out["xgot_cov_pct_of_shots"][s] > 90]
 out["xgot_full_era"] = xgot_era
 xg = defaultdict(list)
 for r in ROWS:
     if r["season"] in xgot_era:
         for side in ("home", "away"):
-            if int(r["sm_xgot_n_" + side]) > 0: xg[r[f"{side}_team_id"]].append((f(r, "sm_xgot_" + side), int(r["sm_xgot_n_" + side])))
+            if r["sm_xgot_n_" + side] not in ("", None) and int(r["sm_xgot_n_" + side]) > 0: xg[r[f"{side}_team_id"]].append((f(r, "sm_xgot_" + side), int(r["sm_xgot_n_" + side])))
 out["xgot_rel_era"] = split_half_ratio(xg, min_n=10)
 
 # referee reliability

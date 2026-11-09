@@ -111,6 +111,20 @@ def main():
             rec[f"sm_xgot_{side}"]=round(sum(xgots),4); rec[f"sm_xgot_n_{side}"]=len(xgots)
             rec[f"sm_shots_fh_{side}"]=sum(1 for s in ss_ if s.get("period")=="FirstHalf")
         rec["has_events"]=int(len(evs)>0)
+        if not rec["has_events"] and not rec["has_shotmap"]:
+            # Score-only match: the stats feed is a stub (50/50 possession, 0 shots)
+            # or null, the event feed is empty and there is no shotmap — only the
+            # score is real. Null every stats-derived field; targets are absent,
+            # never zero. (3604331 stub feed, 4449361 null feed.)
+            for k in STAT_KEYS:
+                for pfx in ("", "fh_", "sh_"):
+                    rec[f"{pfx}{k}_home"]=None; rec[f"{pfx}{k}_away"]=None
+            rec["yellow_home"]=None; rec["yellow_away"]=None
+            rec["red_home"]=None; rec["red_away"]=None
+            rec["cards_source"]="none"
+            for side in ("home","away"):
+                for f_ in ("sm_shots_","sm_sot_","sm_xg_","sm_xgot_","sm_xgot_n_","sm_shots_fh_"):
+                    rec[f"{f_}{side}"]=None
         out.append(rec)
     assert len(out)==len(rows), (len(out),len(rows))
     ids=[r["match_id"] for r in out]; assert len(set(ids))==len(ids)

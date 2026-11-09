@@ -11,7 +11,7 @@ touched 2025/2026.
 
 | Season | Goals | SOT | Corners | Yellows | Shots | xG |
 |---|---|---|---|---|---|---|
-| 2021/2022 | 2.91 | 9.09 | 10.25 | 4.08 | 25.58 | 3.05 |
+| 2021/2022 | 2.91 | 9.12 | 10.28 | 4.08 | 25.66 | 3.05 |
 | 2022/2023 | 3.06 | 8.96 | 9.97 | 3.81 | 24.33 | 2.84 |
 | 2023/2024 | 2.82 | 9.29 | 9.85 | 3.64 | 26.22 | 2.91 |
 | 2024/2025 | 2.76 | 9.25 | 10.06 | 3.74 | 26.43 | 3.01 |
@@ -21,7 +21,7 @@ touched 2025/2026.
 
 Home/away goals 1.56/1.29 (home edge +0.27); HW/D/AW 42.8/24.9/32.3%;
 Over 2.5 = 54.0%, BTTS = 54.3%. Dispersion (var/mean): goals 1.00,
-SOT 1.10, corners 1.12, yellows 1.02, shots 1.38.
+SOT 1.09, corners 1.12, yellows 1.02, shots 1.36.
 
 Context: BE sits mid-pack in the program — goals 2.85 vs top-5 2.84,
 DK 2.90, CH 3.11, J1 2.55; SOT 9.11 vs J1 8.08; corners 10.10;
@@ -132,9 +132,11 @@ fitted ratings will absorb a consistent ~−8% finishing-under-xG
 level in 2024/2025–2025/2026 (the opposite sign of CH's +4%).
 
 **F13 — Feasibility.** Every target (goals, SOT, corners, yellows,
-total shots) exists for all 1,698 matches **including the virgin
-season 2025/2026** — all five candidates are buildable: G-BE, S-BE,
-C-BE, K-BE, T-BE. Windows: dev = 2021/2022–2024/2025 (n=1,286;
-scored walk-forward seasons 2022/2023–2024/2025, n=956), virgin =
-2025/2026 (n=313, complete), confirmatory 2026/2027 reserved
-un-read.
+total shots) exists for 1,696 of 1,698 matches (absent for the two
+score-only matches, DATA_UNDERSTANDING §2) **including every match
+of the virgin season 2025/2026** — all five candidates are
+buildable: G-BE, S-BE, C-BE, K-BE, T-BE. Windows: dev =
+2021/2022–2024/2025 (n=1,286; scored walk-forward seasons
+2022/2023–2024/2025, n=956 for goals, n=955 for the count markets —
+one scored-season match is score-only), virgin = 2025/2026 (n=313,
+complete), confirmatory 2026/2027 reserved un-read.

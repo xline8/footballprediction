@@ -28,7 +28,7 @@ notes:
   - PHASE RULE (frozen): all phases are ordinary rows in every fit; phase flagged in the CSV from general.leagueName; no phase feature anywhere. Point halving is standings arithmetic and does not touch per-match targets.
   - Per-half stats are complete only from 2023/2024 (3.3% in 2021/2022, 20.3% in 2022/2023) — halves constants use the complete era only.
   - Referee coverage: 41.2% in 2021/2022, 93–100% from 2022/2023 (~86% overall).
-  - Cards: stats feed is the unified source (exact stats-vs-events agreement 86.4%, stats lower in 11.5%, mean −0.10/match — the DK shape); event fallback for the 3 stats-less matches, which are also the only 3 xG-less matches.
+  - Cards: stats feed is the unified source (exact stats-vs-events agreement 86.4%, stats lower in 11.5%, mean −0.10/match — the DK shape); event fallback for 1 stats-less match (4206400); 2 score-only matches (3604331 stub feed, 4449361 null feed) have all stats fields nulled and are excluded from count markets; the same 3 matches are the only xG-less ones.
   - xGOT population rule breaks at 2024/2025 (only on-target shots populated before; ~99.7% from 2024/2025); X6 dropped on reliability anyway (era r=0.075).
   - touches_opp_box coverage: 70–81% in 2021/2022–2023/2024, 100% from 2024/2025.
   - Predictions-only: no BE odds/settlement source in-system.

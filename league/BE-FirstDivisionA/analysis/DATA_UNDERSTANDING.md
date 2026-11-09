@@ -80,9 +80,20 @@ for the play-offs is inconsistent: it restarts at 1 in 2021/2022 and
   20.3%). Halves constants are measured on the complete era only
   (2023/2024–2025/2026), exactly as CH/DK treated their partial eras.
 - Three matches lack the stats-feed cards/xG block (1 in 2021/2022,
-  2 in 2023/2024): their cards come from the event feed
-  (`cards_source='events'`, 3 rows) and their goals blend falls back
-  to goals-only, per the reference rule. Nothing is fabricated.
+  2 in 2023/2024). One of them (4206400) has a real event feed: its
+  cards come from events (`cards_source='events'`, 1 row) and its
+  goals blend falls back to goals-only. **The other two are
+  score-only matches** — 3604331 (2021/2022, stats feed is a stub:
+  50/50 possession, 0 shots in a 5–0 match) and 4449361 (2023/2024,
+  stats feed null) — with empty event feeds and no shotmap: only
+  the score is real. The builder nulls every stats-derived field
+  for such rows (`cards_source='none'`, 2 rows); their count-market
+  targets are **absent, never zero**, and the count-market loaders
+  exclude them (dev scored n = 955 for S/C/K/T; goals keeps them
+  via its goals-only fallback). Nothing is fabricated. This was
+  caught by the corners harness crashing on the null-feed match —
+  the stub-feed match would otherwise have poisoned trailing
+  windows with fake zeros.
 - `expectedGoalsOnTarget` (xGOT) population break, same shape as
   DK/CH: populated only for on-target shots through 2023/2024
   (~35–36% of shots), ~99.7% from 2024/2025. Any xGOT trait is

@@ -51,12 +51,20 @@ Reconciliation: index rows for league_id 40 = 1,698 → match rows
    blocked). `sm_xgot_n` records how many shots carried xGOT (the
    population rule changes by era — Phase 1 §2).
 7. **Cards, unified** (`yellow_*`, `red_*`) = stats feed where
-   present (`cards_source='stats'`, 1,695 rows); the three
-   stats-less matches take event-feed Yellow counts
-   (`cards_source='events'`). Event-feed counts (incl. separate
-   `ev_red_*` / `ev_yellowred_*`) are kept as cross-check columns
-   for every row. The stats-vs-events check behind this choice is
-   in DATA_UNDERSTANDING §4.
+   present (`cards_source='stats'`, 1,695 rows); the one
+   stats-less match with a real event feed (4206400) takes
+   event-feed Yellow counts (`cards_source='events'`, 1 row).
+   Event-feed counts (incl. separate `ev_red_*` / `ev_yellowred_*`)
+   are kept as cross-check columns for every row. The
+   stats-vs-events check behind this choice is in
+   DATA_UNDERSTANDING §4.
+7b. **Score-only matches** (no events AND no shotmap: 3604331 with a
+   stub stats feed, 4449361 with a null stats feed): every
+   stats-derived field is nulled and `cards_source='none'` — the
+   targets are absent, not zero. Count-market loaders exclude such
+   rows entirely (they neither score nor enter that market's
+   trailing state); the goals engine keeps them on its goals-only
+   fallback. See DATA_UNDERSTANDING §2.
 8. **Referee** = `matchFacts.infoBox.Referee.text`, empty string
    stored as-is (≈86% populated; see Phase 1 §2). Never imputed.
 9. **Flags, never silent repairs**: `has_stats_all`, `has_stats_half`,
@@ -68,9 +76,10 @@ Reconciliation: index rows for league_id 40 = 1,698 → match rows
 ## Missingness rules
 
 - Targets are never imputed. FT goals exist for all 1,698; SOT,
-  corners, yellows, total shots exist for all 1,698 (yellows via the
-  three event fallbacks); xG missing for exactly the same three
-  matches, where the goals blend uses its goals-only fallback.
+  corners, yellows, total shots exist for 1,696 (absent — not zero —
+  for the two score-only matches, rule 7b; yellows additionally via
+  the one event fallback); xG missing for exactly three matches,
+  where the goals blend uses its goals-only fallback.
 - Absent feed ≠ zero: partial-era half stats, early `touches_opp_box`
   gaps and early referee gaps stay NaN/empty and are absorbed by
   per-feature minimum-sample rules.

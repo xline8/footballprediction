@@ -10,6 +10,7 @@ def load(seasons):
     with DATA.open(newline="",encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["season"] not in seasons: continue
+            if r["yellow_home"] == "" or r["yellow_away"] == "": continue  # target absent (score-only match) — never imputed
             key=(r["date"]+"T00:00:00Z",r["match_id"]); yh=int(float(r["yellow_home"])); ya=int(float(r["yellow_away"]))
             out.append({"match_id":r["match_id"],"season":r["season"],"date":r["date"],"kickoff_utc":key[0],"key":key,"day":date.fromisoformat(r["date"]).toordinal(),"home_id":int(r["home_team_id"]),"away_id":int(r["away_team_id"]),"home":r["home_team"],"away":r["away_team"],"yh":yh,"ya":ya,"y":yh+ya,"referee":r.get("referee","")})
     out.sort(key=lambda x:x["key"]); return out

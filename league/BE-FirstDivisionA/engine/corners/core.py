@@ -25,6 +25,8 @@ def load(path, seasons):
         for raw in csv.DictReader(fh):
             if raw["season"] not in seasons:
                 continue
+            if raw["corners_home"] == "" or raw["corners_away"] == "":
+                continue  # target absent (score-only match) — never imputed; excluded from this market
             out.append({
                 "match_id": raw["match_id"], "season": raw["season"],
                 "date": date.fromisoformat(raw["date"]),
