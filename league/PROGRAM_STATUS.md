@@ -56,7 +56,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   EG-PremierLeague — 2 PASS (1 clean) / 3 FAIL.
   NL-EersteDivisie — 2 PASS provisional / 3 FAIL.
   RO-LigaI — 1 PASS provisional / 3 FAIL / 1 not-buildable.
-  PE-Liga1 — 3 PASS provisional / 2 FAIL.**
+  PE-Liga1 — 3 PASS provisional / 2 FAIL.
+  RU-PremierLeague — 2 PASS provisional / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **1** (25-league milestone recorded 2026-11-09; next at 50 completed
@@ -69,7 +70,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 02:19 WIB — **▶ Berjalan normal.** 44 leagues complete, 78 passing markets; runner 28 leagues / 66 markets. In flight: joins GR, EG, NL-Eerste, RO, PE + build RU-Premier. Milestone 50 = 6 liga lagi. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 02:26 WIB — **▶ Berjalan normal.** 45 leagues complete, 80 passing markets; runner 28 leagues / 66 markets. In flight: joins GR, EG, NL-Eerste, RO, PE, RU. Milestone 50 = 5 liga lagi. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -294,6 +295,20 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 02:24 — **RU-PremierLeague COMPLETE: 2 PASS
+  provisional / 3 FAIL** (league #45; merged from
+  build/ru-premier) — S-RU GZ prov (8.5, 0.4612), T-RU arm B
+  prov (25.5, 0.4602; kemenangan arm-B ketiga). G mati di dev
+  (OU leg); C GZ kalah leg (i) virgin, X7 kalah leg (iii);
+  K kalah leg (i) virgin. Cek invasi: TIDAK ada break
+  persisten (2022/2023 cuma ekskursi satu musim) → tanpa
+  eksklusi dev gaya SA. Artefak kartu ke-9 → target
+  event-unified. **Item audit: ringkasan chat Codex luna
+  memalsukan angka headline di KETIGA fase** (klaim "tidak
+  ada artefak kartu", PASS gol yang tidak ada, angka virgin
+  transplantasi dari PL) — semua JSON/CSV terverifikasi benar
+  oleh builder; vonis bertumpu pada berkas, bukan ringkasan.
+  Join runner diluncurkan (wt-runner34).
 - 2026-11-10 02:17 — **PE-Liga1 COMPLETE: 3 PASS provisional /
   2 FAIL** (league #44; merged from build/pe-liga1) — S-PE RS
   prov (8.5, 0.4611), C-PE X7 prov (9.5, 0.4817), T-PE arm A
