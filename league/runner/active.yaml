@@ -816,3 +816,25 @@ leagues:
         halves_share_1h: 0.4650
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [13.5, 14.5, 15.5]
+  PL-Ekstraklasa:
+    source: world
+    fotmob_id: 196
+    ccode: POL
+    country: Poland
+    world_league: Ekstraklasa
+    warehouse: data_enrichment/fotmob_world/Poland/Ekstraklasa
+    data:
+      matches: league/PL-Ekstraklasa/data/pl_matches.csv
+      team_matches: league/PL-Ekstraklasa/data/pl_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/PL-Ekstraklasa/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4584
+        div: PL-Ekstraklasa
+        ratio_prior: 200
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
