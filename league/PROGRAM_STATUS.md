@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **34**
+- Leagues fully completed (all buildable candidates through gates): **35**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -46,7 +46,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   ES-LaLiga2 — 3 PASS provisional / 2 FAIL (lengkap).
   DE-3Liga — 2 PASS provisional (C X7, T A) / 3 FAIL.
   ENG-LeagueOne — 3 PASS (1 clean) / 2 FAIL.
-  CO-PrimeraA — 3 PASS (2 clean) / 2 FAIL.**
+  CO-PrimeraA — 3 PASS (2 clean) / 2 FAIL.
+  BR-SerieB — 2 PASS provisional / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **1** (25-league milestone recorded 2026-11-09; next at 50 completed
@@ -59,7 +60,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 21:55 WIB — **▶ Berjalan normal.** 34 leagues complete, 58 passing markets; **runner 19 leagues / 46 markets** (ISL joined). In flight: joins SA, DE-3, ENG-L1, CO-A + builds BR-SerieB, IT-SerieB. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 21:59 WIB — **▶ Berjalan normal.** 35 leagues complete, 60 passing markets; runner 19 leagues / 46 markets. In flight: joins SA, DE-3, ENG-L1, CO-A, BR-B + build IT-SerieB. Next: FR-Ligue2. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -271,6 +272,14 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 21:57 — **BR-SerieB COMPLETE: 2 PASS provisional /
+  3 FAIL** (merged 23c1a4e) — S-BRB RS prov, C-BRB GZ prov
+  (β X7 = 0 lagi). G kalah semua kaki dari klimatologi;
+  T mati kalibrasi virgin (tembakan 2025 melonjak ke 27,26);
+  K era kartu rusak 2021–22 di kedua sumber. Gol pooled 2,14 —
+  terendah program. Bug kalibrasi Codex (garis 9,5 vs primer
+  10,5) tertangkap + dikoreksi, vonis tak berubah. Counter: 35
+  leagues, 60 passing markets. BR-B join launched.
 - 2026-11-09 21:53 — **PHASE FINAL: IN-ISL JOINED** (merged
   05df43a + fix 20796a6) — SOT GZ + corners GZ, 50 fixture.
   Proof bertahan dari badai OOM (10 percobaan, 2 run penuh
