@@ -25,14 +25,31 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Conveyor — world warehouse leagues (6-step process, then build)
 
-Batch 1 (6–8 richest by index depth flags): **selection pending** —
-computed from data_enrichment/fotmob_world_index.csv after Wave 1 lands.
+Batch 1 — SELECTED 2026-11-09 (richest by index depth flags, production
+top-5 excluded; stats% / shotmap% / n from the world index):
+
+| League | FotMob id | n | stats | shotmap | Status |
+|---|---|---|---|---|---|
+| Austria Bundesliga | 38 | 1,047 | 100% | 100% | queued — conveyor |
+| Denmark Superligaen | 46 | 1,049 | 100% | 100% | queued — conveyor |
+| Netherlands Eredivisie | 57 | 1,659 | 100% | 100% | queued — conveyor |
+| Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | queued — conveyor |
+| USA MLS | 130 | 3,054 | 100% | 100% | queued — conveyor |
+| Australia A-League | 113 | 857 | 100% | 99.9% | queued — conveyor |
+| Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | queued — conveyor |
+| Brazil Série A | 268 | 2,239 | 100% | 68.8% | queued — conveyor |
+
 Each league: steps 1–6, J1 feature template (X1–X9 analogues) adopted
 only where data exists AND reliability passes in that league; markets
 per its feasibility matrix; prereg + gate per candidate.
 
-Remaining queue (all other selected warehouse leagues, ordered by
-richness): recorded after Batch 1; the conveyor continues in later runs.
+Remaining queue (ordered by richness, after Batch 1): Scotland
+Premiership, Norway Eliteserien, Switzerland Super League, Sweden
+Allsvenskan, Belgium First Division A, England Championship, Germany
+2. Bundesliga, Mexico Liga MX, India ISL, South Korea K League 1,
+Turkiye Süper Lig, Saudi Pro League, then the rest of the 158 selected
+leagues in index-richness order (full ordering computed from the index
+when Batch 1 completes). The conveyor continues in later runs.
 
 ## Event log (append-only)
 
@@ -58,3 +75,8 @@ richness): recorded after Batch 1; the conveyor continues in later runs.
   builders in parallel, each own worktree+branch, Codex luna implementing,
   builder verifies independently — G-J1 (build/g-j1), G-J2 (build/g-j2),
   G-J3 (build/g-j3). Each must commit its prereg before any fitting.
+- 2026-11-09 14:47 — Conveyor Batch 1 selected from the world index by
+  depth richness (production top-5 excluded): Austria Bundesliga,
+  Denmark Superligaen, Netherlands Eredivisie, Portugal Liga Portugal,
+  USA MLS, Australia A-League, Argentina Liga Profesional, Brazil
+  Série A. Remaining queue ordered in the conveyor section above.
