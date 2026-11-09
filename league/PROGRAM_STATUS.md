@@ -33,7 +33,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 17:17 WIB — coordinator active; NO DONE (3 PASS incl. cards CLEAN), completed = 14; building: PT, BE + joins SCO, CH, SE, NO; ENG-Ch queued.
+- HEARTBEAT: 2026-11-09 17:24 WIB — coordinator active; **NO join STOPPED on target mismatch (correctly) → re-commissioned with cards_actual config fix**; building: PT, BE + joins SCO, CH, SE, NO-v2; ENG-Ch queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -66,7 +66,7 @@ runner first goes live.
 | SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-sco, wt-runner7) — the program's biggest join: **first GOALS adapter** (DC Gate Zero: 1X2 + OU ladder + halves via goals constant 0,4405; output/settlement design mirrors the count markets — primary OU 2.5 graded in the league ledger), sot/GZ (0,4492, primary 8.5), corners/gate_zero (0,4704, primary 10.5), **total_shots arm B (level layer — first arm-B runner support**; 0,4582, primary 24.5). Ladders + half-line sets from the SCO preregs/virgin CSVs. Settlement for goals: score from the league CSV (home/away goals); graded on the primary OU line like other markets (1X2 recorded in the daily CSV for the record) |
 | CH-SuperLeague | S/C/T-CH, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ch, wt-runner8) — config + proof (all adapters exist): sot/RS (0,453, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5, ratio_prior 20000; verify CH SOT engine accepts ratio_prior — add AU-pattern kwarg if missing), corners/gate_zero (0,471, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), total_shots/arm-A (0,456, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_CH) |
 | SE-Allsvenskan | S/C/T-SE, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-se, wt-runner9) — sot arm X4 (0,455, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5 — X4 = xG/shot quality-ratio arm; the join must prove numerically that the runner's SOT path reproduces the SE engine's X4 predictions, adding minimal arm dispatch if needed, AR-join pattern), corners arm x7 (0,473, primary 10.5, ladder 9.5/10.5/11.5, 1H 4.5/5.5/6.5, 2H 5.5/6.5/7.5 — the AR-proven opaque-arm path), total_shots/arm-A (0,457, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_SE). Sweden is off-season (2026 starts ~Mar 2026): expect few/no upcoming fixtures — synthetic or replay proof per the established pattern if none |
-| NO-Eliteserien | C/K/T-NO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-no, wt-runner10) — config + proof (adapters exist; cards adapter from AU): corners/gate_zero (0,473, primary 10.5; ladder + half lines from PREREG_C_NO), cards/gate_zero (0,317, primary 2.5, ladder 1.5/2.5/3.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5 — **cards target is EVENT-UNIFIED yellows: the join must verify the runner's settle mapping + the NO data builder produce the same actuals the gate used**), total_shots/arm-A (0,465, primary 26.5; ladder + half lines from PREREG_T_NO). Norway's 2025 season ends 2025-11-30 — late-season fixtures may exist; else replay proof |
+| NO-Eliteserien | C/K/T-NO, 2026-11-09 | **JOIN BLOCKED → RE-COMMISSIONED with the fix** (build/runner-no2, wt-runner11). First join builder STOPPED correctly on its target verification: the gate graded event-unified columns (`yellow_home/away`) but the runner's settle() reads stats-feed columns (`yellow_cards_home/away`) — for NO those disagree in 171/1.407 matches and 42 would flip at the 2,5 line. (For AU the stats columns ARE its target — league-dependent, hence per-league config.) Fix = Option A: `cards_actual` override in the market config (default unchanged → existing leagues bit-identical), NO sets [yellow_home, yellow_away]. Markets: corners/gate_zero (0,473, 10.5), cards/gate_zero (0,317, 2.5, ladder 1.5/2.5/3.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5), total_shots/arm-A (0,465, 26.5) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -229,6 +229,20 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 17:23 — **NO RUNNER JOIN STOPPED ON TARGET
+  VERIFICATION — the system working as designed.** The join
+  builder's crux check found that K-NO's gate graded the
+  event-unified columns (yellow_home/away) while the runner's
+  settle() reads the stats-feed columns (yellow_cards_home/
+  away): for NO they disagree in 171 of 1.407 matches and 42
+  matches would settle to the OPPOSITE over/under outcome at
+  the 2,5 line. The builder stopped with zero commits rather
+  than joining on the wrong target. (AU is the opposite case —
+  its stats columns are its target — so the fix is per-league
+  configuration, not a global change.) Remedy commissioned:
+  a `cards_actual` override in the market config (default =
+  current columns, existing leagues bit-identical), NO sets it
+  to the event-unified pair, then the join proceeds as briefed.
 - 2026-11-09 17:16 — NO-Eliteserien COMPLETED + MERGED
   (1665058): **3 PASS / 2 FAIL — league complete.** Headline:
   K-NO cards passes CLEAN (−0,84pp) on an event-unified target
