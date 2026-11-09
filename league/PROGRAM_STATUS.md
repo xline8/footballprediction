@@ -10,6 +10,54 @@ Conventions: step = 1 understanding · 2 preprocessing · 3 EDA ·
 Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 `league/<L>/reports/`. All timestamps WIB (Asia/Jakarta).
 
+## Program counters & heartbeat
+
+- Leagues fully completed (all buildable candidates through gates): **0**
+- Milestones reported to user: **0** (next milestone at 25 completed
+  leagues — when the count crosses a NEW multiple of 25, add a dated
+  MILESTONE line in the event log listing those 25 leagues + verdict
+  tallies, and increment this marker; never report the same multiple
+  twice. Delivery to the user happens from the main chat/watchdog
+  using that marker.)
+- HEARTBEAT: 2026-11-09 14:45 WIB — coordinator active; Wave 1 building.
+
+## Resume notes (for a fresh coordinator — read this first)
+
+State as of the heartbeat above. Repo: ~/workspace/footballprediction,
+coordinator branch: local/fotmob-source (ledger commits land here).
+Builders work in their own worktrees/branches and NEVER edit this file;
+the coordinator merges their branches locally (no push, ever) and
+records verdicts here. Codex: implementation = `~/.local/bin/codex
+exec -m gpt-5.6-luna` with stdin closed (`< /dev/null`); the sol model
+is reserved for the final audit pass only.
+
+Per-league / per-candidate next actions:
+
+- G-J1: builder running, branch `build/g-j1`, worktree
+  `~/workspace/wt-g-j1`. Next: receive its report → spot-verify numbers
+  against its verdict doc → merge branch → record verdict here →
+  remove worktree.
+- G-J2: builder running, branch `build/g-j2`, worktree
+  `~/workspace/wt-g-j2`. Next: same merge flow.
+- G-J3: builder running, branch `build/g-j3`, worktree
+  `~/workspace/wt-g-j3`. Next: same merge flow.
+- Wave 2 (launch after Wave 1 merges): C-J1 (branch build/c-j1),
+  K-J1 (build/k-j1), K-J2 (build/k-j2), S-J1 (build/s-j1),
+  T-J1 (build/t-j1) — briefs follow the Wave-1 pattern; K candidates
+  include the pre-match referee-availability operational check;
+  T-J1 prereg must state it runs ahead of the top-5 verdict by user
+  order with 3 frozen arms (v1 / v2 level layer / E9 trailing-r).
+- Conveyor Batch 1 (launch after Wave 2): the 8 leagues listed in the
+  conveyor section; each gets its own builder + branch
+  `build/<slug>` running steps 1–6 + builds.
+- Final pass (after all builds): ONE Codex sol audit session →
+  league/AUDIT.md; fix only clear bugs with re-tests.
+
+If a builder is found dead: relaunch a replacement builder on the
+SAME branch/worktree from its last commit (prereg/code commits are
+checkpoints); if it cannot be relaunched, record the blocker in the
+event log with the reason.
+
 ## J.League (design frozen; build mandated 2026-11-09)
 
 | League | Steps 1–6 | Candidate | Market | Status | Verdict |
@@ -80,3 +128,7 @@ when Batch 1 completes). The conveyor continues in later runs.
   Denmark Superligaen, Netherlands Eredivisie, Portugal Liga Portugal,
   USA MLS, Australia A-League, Argentina Liga Profesional, Brazil
   Série A. Remaining queue ordered in the conveyor section above.
+- 2026-11-09 14:45 — Milestone reporting + auto-resume adopted (user
+  14:43): counters & heartbeat section and resume notes added to this
+  ledger; milestone = every 25 fully completed leagues, reported once
+  per multiple.
