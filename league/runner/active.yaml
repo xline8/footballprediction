@@ -462,3 +462,49 @@ leagues:
         ratio_prior: 20000
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  TR-SuperLig:
+    source: world
+    fotmob_id: 71
+    ccode: TUR
+    country: Turkiye
+    world_league: Süper Lig
+    warehouse: data_enrichment/fotmob_world/Turkiye/Süper Lig
+    data:
+      matches: league/TR-SuperLig/data/tr_matches.csv
+      team_matches: league/TR-SuperLig/data/tr_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      goals:
+        arm: x3
+        engine_dir: league/TR-SuperLig/engine/goals
+        primary_line: 2.5
+        ladder: [1.5, 2.5, 3.5]
+        halves_share_1h: 0.4403
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+      sot:
+        arm: GZ
+        engine_dir: league/TR-SuperLig/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4435
+        div: TR-SuperLig
+        ratio_prior: 200
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      corners:
+        arm: gate_zero
+        engine_dir: league/TR-SuperLig/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.4801
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: A
+        engine_dir: league/TR-SuperLig/engine/total_shots
+        primary_line: 25.5
+        ladder: [24.5, 25.5, 26.5]
+        halves_share_1h: 0.4544
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
