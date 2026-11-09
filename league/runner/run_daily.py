@@ -443,7 +443,10 @@ def predict_corners(cfg, upcoming):
     feat_hist = core.FeatureBuilder(rows_hist).build()
     market = cfg["markets"]["corners"]
     arm = market["arm"]
-    share = market["halves_share_1h"]
+    # FT-only presentation for leagues whose feed has no period splits
+    # (RU-1Division); settlement reads only FT fields, so it is unaffected.
+    ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
+    share = None if ft_only else market["halves_share_1h"]
     ladder = market["ladder"]
     params = core.fit_params([r for r in feat_hist if r["prior_n"] >= 10], arm)
     fixture_rows = [{"match_id": str(f["match_id"]), "season": "current", "date": date.fromisoformat(f["date"]), "home_id": str(f.get("home_id") or ""), "away_id": str(f.get("away_id") or ""), "home": f["home"], "away": f["away"], "ch": 0, "ca": 0, "sh": None, "sa": None, "poss_h": None, "poss_a": None, "bc_h": None, "bc_a": None, "bt_h": None, "bt_a": None} for f in upcoming]
@@ -457,10 +460,10 @@ def predict_corners(cfg, upcoming):
             if row["match_id"] not in wanted: continue
             mu, r = core.model_prediction(row, params, arm)
             f = next(x for x in group if x["match_id"] == row["match_id"])
-            out = {"market": "corners", "arm": arm, "match_id": int(f["match_id"]), "date": f["date"].isoformat(), "home_team": f["home"], "away_team": f["away"], "exp_total": mu, "exp_1h": share * mu, "exp_2h": (1 - share) * mu}
+            out = {"market": "corners", "arm": arm, "match_id": int(f["match_id"]), "date": f["date"].isoformat(), "home_team": f["home"], "away_team": f["away"], "exp_total": mu, "exp_1h": "" if ft_only else share * mu, "exp_2h": "" if ft_only else (1 - share) * mu}
             out.update({f"p_over_{L}": core.over_prob(mu, r, L) for L in ladder})
-            out.update({f"p_1h_over_{L}": core.over_prob(share * mu, r, L) for L in market.get("ladder_1h", (3.5, 4.5, 5.5))})
-            out.update({f"p_2h_over_{L}": core.over_prob((1 - share) * mu, r, L) for L in market.get("ladder_2h", (4.5, 5.5, 6.5))})
+            out.update({f"p_1h_over_{L}": "" if ft_only else core.over_prob(share * mu, r, L) for L in market.get("ladder_1h", (3.5, 4.5, 5.5))})
+            out.update({f"p_2h_over_{L}": "" if ft_only else core.over_prob((1 - share) * mu, r, L) for L in market.get("ladder_2h", (4.5, 5.5, 6.5))})
             rows.append(out)
     return rows
 

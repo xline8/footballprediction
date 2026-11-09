@@ -1071,3 +1071,21 @@ leagues:
         shots_target: unified
         ladder_1h: [8.5, 9.5, 10.5]
         ladder_2h: [9.5, 10.5, 11.5]
+  RU-1Division:
+    source: world
+    fotmob_id: 338
+    ccode: RUS
+    country: Russia
+    world_league: 1. Division
+    warehouse: data_enrichment/fotmob_world/Russia/1. Division
+    data:
+      matches: league/RU-1Division/data/ru1_matches.csv
+      team_matches: league/RU-1Division/data/ru1_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/RU-1Division/engine/corners
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: null

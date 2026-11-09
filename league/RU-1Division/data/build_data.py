@@ -9,6 +9,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_WAREHOUSE = Path.home() / "workspace" / "footballprediction"
+MAIN_REPO = DEFAULT_WAREHOUSE
+INDEX = MAIN_REPO / "data_enrichment" / "fotmob_world_index.csv"
 STAT_KEYS = ("BallPossesion", "expected_goals", "expected_goals_set_play",
              "total_shots", "ShotsOnTarget", "big_chance", "touches_opp_box",
              "corners", "yellow_cards", "red_cards")
@@ -93,10 +95,8 @@ def build(index_row, warehouse_root):
     return row
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--warehouse-root", type=Path, default=DEFAULT_WAREHOUSE)
-    args = ap.parse_args(); index = args.warehouse_root / "data_enrichment" / "fotmob_world_index.csv"
-    rows = [build(r, args.warehouse_root) for r in csv.DictReader(index.open()) if r["league_id"] == "338"]
-    rows.sort(key=lambda r: (r["date"], r["match_id"])); assert len(rows) == 1756
+    rows = [build(r, MAIN_REPO) for r in csv.DictReader(INDEX.open()) if r["league_id"] == "338"]
+    rows.sort(key=lambda r: (r["date"], r["match_id"])); assert len(rows) >= 1756
     HERE.mkdir(parents=True, exist_ok=True)
     with (HERE / "ru1_matches.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
@@ -115,4 +115,10 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(team[0])); w.writeheader(); w.writerows(team)
     print(f"matches={len(rows)} team_rows={len(team)}")
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--warehouse-root", type=Path)
+    args = ap.parse_args()
+    if args.warehouse_root is not None:
+        MAIN_REPO = args.warehouse_root
+        INDEX = MAIN_REPO / "data_enrichment" / "fotmob_world_index.csv"
+    main()
