@@ -96,7 +96,8 @@ def main():
             rec[f"sm_shots_fh_{side}"] = sum(1 for s in ss if s.get("period") == "FirstHalf")
         rec["has_events"] = int(bool(events))
         rows.append(rec)
-    assert len(rows) == len(index_rows), (len(rows), len(index_rows))
+    # Frozen corpus is 6 seasons x 180 matches; it grows with 2027, while the index may list unplayed fixtures the builder skips.
+    assert len(rows) >= 1080, len(rows)
     assert len({r["match_id"] for r in rows}) == len(rows)
     with open(OUT / "ie_matches.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)

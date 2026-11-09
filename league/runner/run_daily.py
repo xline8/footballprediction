@@ -399,6 +399,12 @@ def predict_corners(cfg, upcoming):
     path = ROOT / cfg["data"]["matches"]
     raw = list(csv.DictReader(path.open(encoding="utf-8")))
     unified = cfg["markets"]["corners"].get("shots_target") == "unified"
+    # Opt-in per-league season exclusion (default inert, mirroring the
+    # total-shots arm-C precedent): IE-PremierDivision's frozen corners
+    # harness loads only 2022+ — its 2021 corners exist in just 35 of 180
+    # matches and its core.load cannot parse the empty rows — so its
+    # market config excludes "2021". Leagues without the key are unchanged.
+    exclude_seasons = set(cfg["markets"]["corners"].get("exclude_seasons", ()))
     # PE-Liga1 opts into the engine's unified shots and regular/non-awarded history.
     good = (raw if unified else [r for r in raw if r.get("corners_home", "") not in ("", None) and r.get("corners_away", "") not in ("", None)])
     seasons = {r["block"] for r in good} if unified else {r["season"] for r in good}
@@ -421,6 +427,8 @@ def predict_corners(cfg, upcoming):
         if unified and (r.get("phase") != "regular" or r.get("awarded") != "0"):
             continue
         season = r["block"] if unified else r["season"]
+        if season in exclude_seasons:
+            continue
         if season not in seasons:
             continue
         ch = None if r.get("corners_home", "") in ("", None) else int(float(r["corners_home"]))
