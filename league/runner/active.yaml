@@ -618,3 +618,31 @@ leagues:
         halves_share_1h: 0.458
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  DE-3Liga:
+    source: world
+    fotmob_id: 208
+    ccode: GER
+    country: Germany
+    world_league: 3. Liga
+    warehouse: data_enrichment/fotmob_world/Germany/3. Liga
+    data:
+      matches: league/DE-3Liga/data/de3_matches.csv
+      team_matches: league/DE-3Liga/data/de3_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: x7
+        engine_dir: league/DE-3Liga/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: 0.466
+        ladder_1h: [4.5, 5.5, 6.5]
+        ladder_2h: [5.5, 6.5, 7.5]
+      total_shots:
+        arm: A
+        engine_dir: league/DE-3Liga/engine/total_shots
+        primary_line: 26.5
+        ladder: [25.5, 26.5, 27.5]
+        halves_share_1h: 0.452
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
