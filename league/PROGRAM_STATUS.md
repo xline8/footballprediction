@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **18**
+- Leagues fully completed (all buildable candidates through gates): **19**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -28,7 +28,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   BE-FirstDivisionA — 2 PASS (K clean; S-RS provisional) / 3 FAIL.
   ENG-Championship — 2 PASS provisional (S-RS, C) / 3 FAIL.
   PT-LigaPortugal — 0 PASS / 5 FAIL.
-  DE-2Bundesliga — 2 PASS provisional (S-RS, K-X8) / 3 FAIL.**
+  DE-2Bundesliga — 2 PASS provisional (S-RS, K-X8) / 3 FAIL.
+  IN-ISL — 2 PASS provisional (S, C — Gate Zero) / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -40,7 +41,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
-- HEARTBEAT: 2026-11-09 19:05 WIB — coordinator active, NO quota-wait in effect; **18 leagues complete, 36 passing markets; runner 12 leagues / 32 markets**; building: MX, ISL, KR, TR, SA + joins ENG-Ch, DE-2. (Quota rule, user 17:12.)
+- Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
+- HEARTBEAT: 2026-11-09 19:14 WIB — coordinator active, NO quota-wait in effect; **19 leagues complete, 38 passing markets; runner 12 leagues / 32 markets**; building: MX, KR, TR, SA + joins ENG-Ch, DE-2; queued: ISL join, DE-3Liga. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -206,6 +208,8 @@ parallelised):
 | Mexico Liga MX | 230 | 1,829 | 100% | 100% | BUILDING — branch build/mx-ligamx, wt-mx-ligamx |
 | South Korea K League 1 | 9080 | 1,350 | 95.5% | 82.1% | BUILDING — branch build/kr-kleague1, wt-kr-kleague1 |
 | Turkiye Süper Lig | 71 | 1,849 | 98.4% | 78.5% | BUILDING — branch build/tr-superlig, wt-tr-superlig |
+| India ISL | 9478 | 653 | 100% | 100% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged fe621e5). S-IN **Gate Zero ships** (virgin LL 0,6721 ≤ naive 0,6729; RS LL terbaik tapi sign dev 1/3). C-IN **Gate Zero ships** (0,6835; β X7 = 0 lagi). G gagal kaki OU di dev; K gagal dev ke naive (target event-unified per preseden NO); T gagal virgin legs (i)+(ii). Virgin n=91 (SE ~5pp). Codex panic lagi → port langsung terverifikasi |
+| Germany 3. Liga | 208 | 1,992 | 99.9% | 0% | QUEUED — next free build slot (tanpa shotmap: fitur xG gugur by design, target stats-feed) |
 
 ## Event log (append-only)
 
@@ -240,6 +244,11 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 19:12 — **IN-ISL COMPLETE: 2 PASS provisional / 3
+  FAIL** (merged fe621e5) — counter 19 leagues, 38 passing
+  markets. ISL join commissioned (SOT GZ + corners GZ).
+  Germany 3. Liga launched (largest remaining pool; no
+  shotmap — an honest goals-only/count-stats build).
 - 2026-11-09 19:03 — **DE-2Bundesliga COMPLETE: 2 PASS
   provisional / 3 FAIL** (merged eaed158) — counter 18 leagues,
   36 passing markets. K-DE2's X8 is the program's first shipped
