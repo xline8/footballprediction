@@ -1,0 +1,26 @@
+# IL-Leumit (Israel Leumit League) — league config
+# Identity + inventory only (Step 1, 2026-11-09). Dev/virgin windows and
+# markets are frozen later in the prereg, before any fitting.
+league: IL-Leumit
+country: Israel
+fotmob_id: 128
+tier: 2
+warehouse: data_enrichment/fotmob_world/Israel/Leumit League
+seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+coverage:
+  matches: 1581
+  stats_pct: 0.0        # index has_stats: 0/1581
+  shotmap_pct: 0.0      # index has_shotmap: 0/1581
+format:
+  teams: 16
+  regular_rounds: [1, 30]
+  split_rounds: [31, 37]   # promotion/relegation split after round 30, phase-flagged
+feasibility:
+  goals: candidate       # G-IL, Dixon-Coles goals-only (no xG exists)
+  sot: not-buildable     # 0% stats coverage
+  corners: not-buildable # 0% stats coverage
+  cards: not-buildable   # 0% stats coverage
+  total_shots: not-buildable # 0% stats / 0% shotmap coverage
+notes:
+  - Build HELD at Step 1 by coordinator order 2026-11-09 18:30 WIB; resume on coordinator word.
+  - Ligat ha'Al (id 127) is in the warehouse (n=1270): the X2/SHRINK mover question exists; decided from EDA and frozen in the prereg.
