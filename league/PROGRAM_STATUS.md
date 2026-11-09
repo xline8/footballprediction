@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **25**
+- Leagues fully completed (all buildable candidates through gates): **26**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -35,7 +35,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   BG-SecondLeague — 0 PASS / 1 FAIL (G-BG2 dev) + 4 not-buildable.
   TR-SuperLig — 4 PASS (T-A clean; G-X3, S, C provisional) / 1 FAIL.
   GE-Erovnuli — 0 PASS / 1 FAIL (G dev) + 4 not-buildable.
-  MX-LigaMX — 1 PASS provisional (C) / 4 FAIL.**
+  MX-LigaMX — 1 PASS provisional (C) / 4 FAIL.
+  IL-Leumit — 0 PASS / 1 FAIL (G dev) + 4 not-buildable.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **1** (25-league milestone recorded 2026-11-09; next at 50 completed
@@ -48,7 +49,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 19:00 WIB — **🏁 25 LEAGUES COMPLETE (MILESTONE #1), 47 passing markets; runner 13 leagues / 34 markets.** Wave building: IL, ES, IT, PY, PT-2, CO. Wind-down: only the DE-2 join remains. Frozen (non-wave): ISL/KR/SA/TR/MX joins, DE-3Liga. Everything else PAUSED.
+- HEARTBEAT: 2026-11-09 19:06 WIB — **26 leagues complete, 47 passing markets; runner 13 leagues / 34 markets.** Wave building: ES, IT, PY, PT-2, CO. Wind-down: only the DE-2 join remains. Frozen (non-wave): ISL/KR/SA/TR/MX joins, DE-3Liga. Everything else PAUSED; PAUSED-BY-USER entry when wave + DE-2 join are recorded.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -260,6 +261,12 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 19:04 — **WAVE: IL-Leumit COMPLETE: G-IL FAIL**
+  (merged 0af33b4) — selesai 18:46 WIB, sebelum kickoff 00:00;
+  FAIL → tidak ada join/prediksi malam ini. Semua arm gugur di
+  dev (X2 kalah kaki RPS sebesar 0,0002 — margin rambut lain
+  yang diterapkan mekanis); virgin utuh tak dibaca. Counter:
+  26 leagues, 47 passing markets.
 - 2026-11-09 18:58 — **🏁 MILESTONE — 25 LEAGUES COMPLETE**
   (milestone #1; next at 50). The 25: J1 (3 PASS/2 FAIL),
   J2 (0/2), J3 (0/1), AT-Bundesliga (0/5), DK-Superligaen
