@@ -43,7 +43,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 19:38 WIB — **WIND-DOWN + EXCEPTION WAVE (user 18:28).** Wave building (kickoff order): BG-2, GE, IL, ES-LaLiga2; queued in wave: IT-SerieC, PY, PT-2, CO-B. Wind-down still finishing: MX, TR, SA + joins ENG-Ch, DE-2. Everything else PAUSED; PAUSED-BY-USER entry follows when wind-down AND the wave are recorded.
+- HEARTBEAT: 2026-11-09 18:32 WIB — **ESCALATION: BULGARIA SOLE FOCUS** (user 18:30). BG-2 building alone in the wave; GE/IL/ES held at checkpoints; IT/PY/PT-2/CO not launched. Wind-down still finishing: MX, TR, SA + joins ENG-Ch, DE-2. Everything else PAUSED.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -254,6 +254,17 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 18:31 — **ESCALATION (user 18:30 WIB): BULGARIA
+  IS THE SOLE FOCUS until it completes.** The three wave
+  builders already launched (GE/IL/ES) have been sent HOLD
+  instructions (finish the current step, commit, stop, report
+  checkpoint); the remaining four (IT/PY/PT-2/CO) are NOT
+  launched. Bulgaria's data supports goals only, so its width
+  is the single G-BG2 build (already running, first slot) with
+  the machine cleared around it; its runner-join brief is
+  pre-written (~/workspace/agent-briefs/runner-bg2-join-ready.md)
+  and fires the moment a PASS lands. After Bulgaria completes:
+  resume the tonight order GE → IL → ES → IT → PY → PT-2 → CO.
 - 2026-11-09 19:37 — **EXCEPTION WAVE (user 18:28 WIB) —
   TONIGHT FAST-TRACK, 8 LIGUES, FULL PROCESS.** Bulgaria Second
   Professional League (9096, n=1.735, stats 0% → goals-only;
