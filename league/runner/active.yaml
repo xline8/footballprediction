@@ -896,3 +896,43 @@ leagues:
         halves_share_1h: 0.4702
         ladder_1h: [9.5, 10.5, 11.5]
         ladder_2h: [11.5, 12.5, 13.5]
+  PE-Liga1:
+    source: world
+    fotmob_id: 131
+    ccode: PER
+    country: Peru
+    world_league: Liga 1
+    warehouse: data_enrichment/fotmob_world/Peru/Liga 1
+    data:
+      matches: league/PE-Liga1/data/pe_liga1_matches.csv
+      team_matches: league/PE-Liga1/data/pe_liga1_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: RS
+        engine_dir: league/PE-Liga1/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4611
+        div: PE-Liga1
+        ratio_prior: 20000
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      corners:
+        arm: x7
+        engine_dir: league/PE-Liga1/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.4817
+        shots_target: unified
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: A
+        engine_dir: league/PE-Liga1/engine/total_shots
+        primary_line: 19.5
+        ladder: [17.5, 18.5, 19.5, 20.5, 21.5]
+        halves_share_1h: 0.4662
+        shots_target: unified
+        ladder_1h: [8.5, 9.5, 10.5]
+        ladder_2h: [9.5, 10.5, 11.5]

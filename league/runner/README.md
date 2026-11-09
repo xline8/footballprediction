@@ -875,3 +875,100 @@ DK-Superligaen rebuild — and their partial rewrites were already
 bit-identical to the completed run's outputs; the completed
 runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
 which changes no output.
+
+PE-Liga1 has joined with SOT (arm RS, PROVISIONAL PASS in
+`reports/S_PE_VERDICT.md`: virgin LL 0.6856 at the primary 8.5 line,
+calibration −3.58pp within 1 SE of 2.96pp), corners (arm `x7`,
+PROVISIONAL PASS in `reports/C_PE_VERDICT.md`: virgin LL 0.6593 at
+9.5, calibration −3.42pp within 1 SE of 2.88pp), and total shots
+(arm A, PROVISIONAL PASS in `reports/T_PE_VERDICT.md`: virgin LL
+0.6862 at 19.5, calibration −2.69pp within 1 SE of 2.97pp); goals
+and cards failed their gates and are excluded. SOT configuration
+is primary 8.5, ladder 7.5/8.5/9.5, halves share 0.4611,
+`div: PE-Liga1`, ratio prior 20000, 1H ladder 2.5/3.5/4.5, and 2H
+ladder 3.5/4.5/5.5; corners is primary 9.5, ladder 8.5/9.5/10.5,
+halves share 0.4817, 1H ladder 3.5/4.5/5.5, and 2H ladder
+4.5/5.5/6.5; total shots is primary 19.5, ladder
+17.5/18.5/19.5/20.5/21.5, halves share 0.4662, 1H ladder
+8.5/9.5/10.5, and 2H ladder 9.5/10.5/11.5 — all read from the
+league's frozen preregs and `config.yaml` and cross-checked
+against the shipped virgin predictions (323 corners rows, 280
+scored SOT and total-shots rows). PE-Liga1 is the programme's only
+league whose shots target is unified — rich matches
+(`has_rich_stats` = 1) count `shotsontarget + shotsofftarget` per
+side, sparse matches the `total_shots` key as-is, because the
+feed's rich `total_shots` additionally includes blocked shots and
+differs from the unified total in 950 of 1,004 rich matches — and
+its engines fit only on regular-phase, non-awarded rows (15
+play-off and 9 awarded rows excluded). The corners and
+total-shots adapters therefore take an opt-in
+`shots_target: unified` flag (absent = unchanged for every other
+league): history construction then mirrors the engines' own
+loaders, including keeping missing-corner rows in the corners
+history (they feed the shot and territorial histories), and
+total-shots settlement grades the unified actual under the same
+flag. The C-PE caveat ships exactly as recorded in its verdict:
+the `x7` arm's fitted touches beta is 0.0 in both virgin block
+fits and in the live fit (gamma 0.3, r 1.3729, beta [0.0],
+fit_n 1,677), so the shipped product is the multiplier-free base
+under the `x7` label, not evidence that box touches predict
+corners in Peru. The dispatch was verified against the shipped
+virgin predictions before the join: the engine-side per-block
+reproduction matches all 323 virgin corners rows (mu, r, gamma,
+and P(over 9.5)) with max difference 0.0, and the runner's own
+`predict_corners` on pre-virgin history reproduces the earliest
+virgin date exactly for arm labels `x7` and `X7` alike, since the
+PE core treats every non-`gate_zero` arm as the box-touch branch;
+the shipped label is the lower-case `x7` of
+`fitted_params_virgin.json`. Spot recomputations of the shipped
+SOT and total-shots virgin files agree to within 5e-15 (a
+one-ulp difference on one SOT expectation field in the shipped
+CSV, deterministic in this environment; the live runner-versus-
+engine recompute below is bit-exact). The SOT engine and the
+data builder needed no change: the engine already accepts the
+runner's `ratio_prior` keyword exactly as shipped (20000 for RS,
+the AU pattern), `predict_sot` calls its own `load_matches`, the
+builder's per-season counts are already floors (each season
+>= its frozen expected count and >= 1,860 matches in total; all
+proof runs rebuilt exactly 1,860 matches and 3,720 team rows,
+season sizes 239/346/344/306/328/297 across the
+two-tournaments-per-year calendar format, so no fixed-size
+assert can fire as the in-progress 2026 season grows), missing
+values are empty fields throughout (no `nan` strings in either
+CSV), and the builder's lower-case stat keys are served by the
+existing adapter fallbacks (the `ballpossesion` possession
+spelling and the lower-case SOT settlement actuals). PE-Liga1 is
+a calendar-year world league (Peru, `Liga 1`, FotMob id 131)
+over seasons 2021–2026 with 2026 in progress; at the
+2026-11-09 join FotMob listed 9 unplayed 2026 fixtures (from
+2026-11-15), all predicted in all three markets with zero
+errors, and nothing settled (every ledger entry is a future
+fixture; the PE-Liga1 ledger holds 27 entries with no duplicate
+(market, match_id, run_date) key). An independent recompute of
+the first joined fixture (1000017308, Comerciantes
+Unidos–Sport Boys, 2026-11-15) through PE-Liga1's own engines in
+a separate process matched every daily-CSV field with max
+difference 0.0 in each market (12 SOT fields, 12 corners fields,
+14 total-shots fields), and a synthetic settlement on match
+3547652 (Carlos A. Mannucci–Alianza Atletico, 2021-04-26)
+graded SOT actual 17.0, corners actual 5.0, and total-shots
+actual 25.0 — the unified total, not the raw `total_shots` sum
+of 33.0 — settled each market exactly once (a second pass
+settled nothing), and left the artifacts md5-clean. Two full
+end-to-end proof runs (29 leagues, 69 markets) each produced
+9,377 predictions with zero errors anywhere; the second run
+fetched nothing new in any league, and every output was
+bit-identical between the two runs (214 files, md5 sets equal).
+The completed first run (9,386 predictions, zero errors,
+`fetched_new` 0 everywhere) differs from that pair only because
+two ES-LaLiga2 fixtures and one NO-Eliteserien fixture finished
+in the intervening hour, so the second run fetched 2 ES matches
+and settled 2 ES entries per market. Three further attempts
+were lost to infrastructure and are recorded plainly: one
+run-2 attempt died in a VM reboot after three leagues, its
+replacement was OOM-killed at the third league under three
+concurrent proof runs on this box, and a third attempt's
+supervising shell deadlocked on its own command-line pattern
+(the run itself was later completed as the proof pair above).
+All completed runs were made with `MALLOC_ARENA_MAX=2` on the
+runner process, which changes no output.
