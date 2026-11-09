@@ -225,3 +225,37 @@ pre-match in the pull. (Its settlement would have needed no override:
 the gate graded the stats-feed columns, and the builder's
 `yellow_home`/`yellow_away` equal `yellow_cards_home`/`yellow_cards_away`
 on all 1,629 matches, matching the runner's default cards actuals.)
+
+MX-LigaMX has joined with corners only (arm `gate_zero`; C-MX PASSED
+PROVISIONAL — the X7 arm tied Gate Zero exactly on the virgin, both
+fitted territorial betas 0.0, so the prereg tie clause ships Gate
+Zero). Primary line 9.5, ladder 8.5/9.5/10.5, halves share 0.465 (the
+frozen prereg/verdict constant; config.yaml's 0.465223 is the
+unrounded measurement, and the shipped virgin predictions use 0.465
+exactly), 1H ladder 3.5/4.5/5.5, 2H ladder 4.5/5.5/6.5. The corners
+engine needed no change: the runner's `predict_corners` calls
+(`FeatureBuilder`, `fit_params`, `model_prediction`, `over_prob`)
+match the MX core's signatures, and the corners path takes no
+ratio-prior-style keyword. The data builder needed one live-data
+fix: it excluded the in-progress tournament (`2026/2027 -
+Apertura`) wholesale, so a daily rebuild would never add
+current-season played matches — the fit would stay frozen at the
+virgin window and no MX prediction could ever settle. Regular-phase
+rows from the in-progress tournament are now included (block_idx 10,
+past the ten frozen blocks); the builder's frozen-block count
+assertions were already floors (`>=153` per block, `>=1530` rows)
+and are unchanged. Missing values: `touches_opp_box_*` is missing on
+195 home / 194 away rows of the frozen table, written as the string
+`nan` where other builders write empty fields, but Gate
+Zero reads only possession and big chances (complete on every row);
+the box-touch columns feed only the unshipped X7 arm, and the runner
+adapter's existing `nan` rule (AR join) already maps them to
+missing. The cards model's event-derived yellow target is
+irrelevant here: the corners adapter reads no event columns. All
+other MX markets failed their gates and are excluded. MX is a
+split-tournament world league (Apertura/Clausura blocks, regular
+phase only; Liguilla/play-in rows stay out of the training table by
+the builder's round rule, while unplayed current-season fixtures,
+playoffs included, are predicted like any other league's). At the
+2026-11-09 join, FotMob listed 22 unplayed fixtures in
+the in-progress 2026/2027 Apertura season.
