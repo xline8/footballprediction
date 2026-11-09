@@ -19,7 +19,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 14:47 WIB — coordinator active; Wave 1 building.
+- HEARTBEAT: 2026-11-09 14:49 WIB — coordinator active; G-J3 merged (FAIL), G-J1 + G-J2 still building.
 
 ## Phase Final — Daily League Pipeline (DESIGNED, not built in this program)
 
@@ -61,8 +61,8 @@ Per-league / per-candidate next actions:
   remove worktree.
 - G-J2: builder running, branch `build/g-j2`, worktree
   `~/workspace/wt-g-j2`. Next: same merge flow.
-- G-J3: builder running, branch `build/g-j3`, worktree
-  `~/workspace/wt-g-j3`. Next: same merge flow.
+- G-J3: DONE, merged (16b40ab), verdict FAIL (see table). Worktree
+  `~/workspace/wt-g-j3` can be removed at cleanup; branch kept as record.
 - Wave 2 (launch after Wave 1 merges): C-J1 (branch build/c-j1),
   K-J1 (build/k-j1), K-J2 (build/k-j2), S-J1 (build/s-j1),
   T-J1 (build/t-j1) — briefs follow the Wave-1 pattern; K candidates
@@ -86,7 +86,7 @@ event log with the reason.
 |---|---|---|---|---|---|
 | J1 | done (in J1/analysis) | G-J1 | goals | BUILDING — Wave 1, branch build/g-j1, wt-g-j1 | — |
 | J2 | done (via J1 analysis) | G-J2 | goals | BUILDING — Wave 1, branch build/g-j2, wt-g-j2 | — |
-| J3 | done (via J1 analysis) | G-J3 | goals | BUILDING — Wave 1, branch build/g-j3, wt-g-j3 | — |
+| J3 | done (via J1 analysis) | G-J3 | goals | DONE — merged 16b40ab | **FAIL** — both arms dead at dev gate (OU LL loses to base rate); virgin calibration FAIL (home-win −7,7pp, J3 2025 home rate jumped to 47,0%). Nothing ships. |
 | J1 | done | C-J1 | corners | queued — Wave 2 | — |
 | J1 | done | K-J1 | cards | queued — Wave 2 | — |
 | J2 | done | K-J2 | cards | queued — Wave 2 | — |
@@ -154,6 +154,10 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 14:49 — G-J3 COMPLETED + MERGED (16b40ab): verdict **FAIL**,
+  nothing ships. Prereg aeb720a preceded all fitting; builder's
+  independent rerun reproduced Codex's results byte-for-byte, virgin
+  isolation verified. Detail: league/J3/reports/G_J3_VERDICT.md.
 - 2026-11-09 14:46 — Phase Final (Daily League Pipeline) registered as
   a design note (user decision): FotMob-only daily fixtures/results,
   incremental pulls, CSV append, engine refit, predictions to
