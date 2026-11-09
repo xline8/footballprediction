@@ -261,3 +261,58 @@ history rows reproduce the harness exactly (an independent recompute of
 the first joined fixture from the engine code alone matched all twelve
 daily-CSV fields with max difference 0.0, with r = 500.0 as in the frozen
 fitted params).
+TR-SuperLig has joined with goals (arm X3, the program's second goals
+pass and its first non-Gate-Zero goals arm), SOT (arm GZ), corners
+(gate_zero), and total shots (arm A). Cards failed its gate and is
+excluded. The goals adapter's dispatch now accepts arm `x3` alongside
+`gate_zero`: for X3 it computes the frozen set-play multipliers from
+the training window (`arms.x3_multipliers(train, cutoff)`) and passes
+them to `adjusted_lambdas`, calling each league's engine with the
+signature it actually ships — SCO's engine takes the shrink counts as
+an argument (`match_counts`), while TR's reads them from the fitted
+model (`team_counts`, populated by its DC fit) and takes no counts
+argument. Gate Zero behaviour is unchanged: an old-versus-new probe of
+SCO goals predictions (including an unseen-team fixture) is
+byte-identical, and SCO's daily outputs were bit-identical across the
+two proof runs below. The X3 join passed its operational gate on
+evidence, not on label: the runner's match CSV carries the
+open-play/set-play xG columns the multiplier layer needs
+(`expected_goals_open_play_*`, `expected_goals_set_play_*`, populated
+from the 2022/2023 xG era onward, empty before it, exactly as the
+harness loads them), and a runner-flow recompute of the shipped virgin
+window (fit on all matches before 2025-08-08, X3 multipliers over the
+same window) reproduces all 306 shipped virgin predictions exactly —
+max absolute difference 0.0 across lambdas, 1X2, OU2.5 and BTTS —
+while Gate Zero over the same window differs materially (mean total
+lambda difference 0.274), so the daily product is the X3 product that
+passed the gate, not Gate Zero under an X3 label. In the live run the
+multiplier layer is active (25 of 26 teams carry a non-1.0 multiplier
+at the virgin cutoff; the sampled first live fixture carries att/def
+multipliers 1.506/0.734 at home). TR's data builder needed no floor
+change: its only count assertion is a match-id uniqueness check, and
+its awarded-row exclusion behaved live exactly as built — the two
+proof runs rebuilt 1,818 matches (3,636 team rows) with the builder
+reporting 31 awarded rows excluded (29 in 2022/2023, the earthquake
+forfeits, plus one each in 2023/2024 and 2024/2025) against the
+1,849-row world index for league 71. The SOT engine accepts the
+runner's `ratio_prior` keyword exactly as shipped (200 for GZ), and
+there are no `nan` strings in any column the adapters read (missing
+values are empty fields). One presentation note: TR's virgin CSV
+exports were written with the J1 template's presentation constants
+(goals 0.412, SOT 0.448, corners 0.447 — the same 0.412 artifact SCO's
+goals export carries), and the SOT export's 1H/2H line sets are the
+harness's (2.5/3.5/4.5 and 3.5/4.5/5.5); the runner instead uses TR's
+frozen halves constants from its config and preregs (goals 0.4403,
+SOT 0.4435, corners 0.4801, total shots 0.4544) with the shipped SOT
+line sets — halves are presentation-only in every case, and all gated
+quantities (primary lines, FT ladders, fitted parameters) agree
+between the preregs and the virgin predictions. The world index lists
+this league as country `Turkiye`, league `Süper Lig` (fotmob_id 71,
+ccode TUR), and the configuration uses those index spellings, which
+are also the warehouse path. TR is a split-year world league
+(2021/2022–2026/2027); its 2026/2027 season is in progress, with 207
+upcoming fixtures predicted in the proof runs (first matchday
+2026-11-21). Two end-to-end proof runs on 2026-11-09 predicted 207
+fixtures in each of the four markets with zero errors; the second run
+fetched nothing new anywhere and every pre-existing league's outputs
+were bit-identical between the runs (99 files, md5 sets equal).
