@@ -67,7 +67,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 01:36 WIB — **▶ Berjalan normal.** 42 leagues complete, 74 passing markets; runner 27 leagues / 64 markets (PL SOT-only + USL joined since the watchdog recovery). In flight: joins FR-L2, GR, EG, NL-Eerste + builds RU-Premier, PE-Liga1. Milestone 50 = 8 liga lagi. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 01:41 WIB — **▶ Berjalan normal.** 42 leagues complete, 74 passing markets; runner 28 leagues / 66 markets. In flight: joins GR, EG, NL-Eerste + builds RU-Premier, PE-Liga1 (relaunched after interruption — see log). Milestone 50 = 8 liga lagi. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -292,6 +292,21 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 01:39 — **FR-Ligue2 JOINED** (merged 6739f38;
+  active.yaml rebuilt + verified 28 leagues / 66 markets) —
+  corners gate_zero (8.5, 0.4803) + total_shots arm A (22.5,
+  0.4702). Proof: 2 runs, 198+198 predictions, run 2 fetched 0,
+  741 files bit-identical (selain run_log), recompute 0.0,
+  synthetic settle exact. Runner note (recorded in README):
+  the runner has NO phase filter — if FotMob ever lists a
+  Ligue 2 play-off fixture it will be predicted as a regular
+  fixture (the warehouse corpus itself is 1.859/1.859 regular).
+- 2026-11-10 01:40 — **PE-Liga1 builder INTERRUPTED +
+  RELAUNCHED.** First builder died with zero commits; its
+  uncommitted steps 1–4 work (EDA + charts + data CSVs) was
+  found intact in wt-pe-liga1. Relaunched on the same
+  branch/worktree with instructions to verify the inherited
+  work before trusting it, then continue from step 5.
 - 2026-11-10 01:36 — **LEDGER CLEANUP (coordinator).** The
   01:19 watchdog stall+recovery (commit 1d5becf) interleaved
   with coordinator writes: the PL join entry landed twice and
