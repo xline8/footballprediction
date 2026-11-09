@@ -1,5 +1,6 @@
 leagues:
   J1:
+    source: jleague
     fotmob_id: 223
     ccode: JPN
     warehouse: data_enrichment/fotmob_jleague
@@ -26,3 +27,27 @@ leagues:
         primary_line: 24.5
         ladder: [23.5, 24.5, 25.5]
         halves_share_1h: 0.455
+  DK-Superligaen:
+    source: world
+    fotmob_id: 46
+    ccode: DEN
+    country: Denmark
+    world_league: Superligaen
+    warehouse: data_enrichment/fotmob_world/Denmark/Superligaen
+    data:
+      matches: league/DK-Superligaen/data/dk_matches.csv
+      team_matches: league/DK-Superligaen/data/dk_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/DK-Superligaen/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.488
+      total_shots:
+        arm: C
+        engine_dir: league/DK-Superligaen/engine/total_shots
+        primary_line: 25.5
+        ladder: [24.5, 25.5, 26.5]
+        halves_share_1h: 0.470
