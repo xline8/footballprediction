@@ -35,9 +35,9 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- Phase Final activation — BE-FirstDivisionA: **JOIN COMMISSIONED** (build/runner-be, wt-runner12) — sot/RS + cards/gate_zero; the join builder reads primary lines, ladders, halves lines, div and ratio settings from BE's own frozen preregs (PREREG_S_BE / PREREG_K_BE) and MODEL_DESIGN, and verifies them against the shipped virgin predictions before writing config (coordinator does not transcribe numbers from summaries). Known halves constants: SOT 0,452, yellows 0,317; primary lines SOT 8.5, cards 3.5.
+- Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
-- HEARTBEAT: 2026-11-09 18:12 WIB — coordinator active, NO quota-wait in effect; **16 leagues complete, 34 passing markets**; building: PT, DE-2BL (continuation), MX, ISL + joins NO-v2, BE, ENG-Ch. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 18:22 WIB — coordinator active, NO quota-wait in effect; **16 leagues complete, 34 passing markets; runner 11 leagues / 29 markets**; building: PT, DE-2BL (continuation), MX, ISL, KR + joins NO-v2, ENG-Ch. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -201,6 +201,7 @@ parallelised):
 | England Championship | 48 | 2,963 | 100% | 99.9% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged 2538080). S-ENGCH **RS ships** (virgin LL 0,6798, kal −2,64pp). C-ENGCH **Gate Zero ships** (X7 seri, β=0; kal +1,11pp). G gagal gerbang OU di dev untuk SEMUA arm (X2 mover benar-benar bekerja di 1X2, −0,0074 LL — kaki total yang membunuh). K gagal dev (trait kartu tim noise murni r=−0,01, terlemah program). T gagal virgin legs (i)+(ii) (musim virgin panas: 25,22 tembakan/laga). Virgin n=555; G/K sengaja TIDAK dibaca. Proses: builder asli menyelesaikan virgin+verdict bersamaan dengan builder lanjutan, yang beralih ke verifikasi independen (recompute eksak) dan TIDAK membaca virgin dua kali — benar. Dua deviasi netral terungkap (S-X4 tak dibaca krn filter sign-leg dev; assert-n T dikoreksi pra-baca) → daftar audit final |
 | Germany 2. Bundesliga | 146 | 1,629 | 100% | 100% | BUILDING — builder interrupted after steps 1–6 (91b2c04); RELAUNCHED as continuation in wt-de-2bundesliga (preregs next) |
 | Mexico Liga MX | 230 | 1,829 | 100% | 100% | BUILDING — branch build/mx-ligamx, wt-mx-ligamx |
+| South Korea K League 1 | 9080 | 1,350 | 95.5% | 82.1% | BUILDING — branch build/kr-kleague1, wt-kr-kleague1 |
 
 ## Event log (append-only)
 
@@ -235,6 +236,9 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 18:20 — **BE-FirstDivisionA JOINED THE DAILY
+  RUNNER** (merged 88314c7) — 11 leagues / 29 markets.
+  South Korea K League 1 launched into the freed slot.
 - 2026-11-09 18:10 — **ENG-Championship COMPLETE: 2 PASS
   provisional / 3 FAIL** (merged 2538080) — counter 16 leagues,
   34 passing markets. ENG-Ch join commissioned (SOT RS +
