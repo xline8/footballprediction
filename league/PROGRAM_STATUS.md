@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **10**
+- Leagues fully completed (all buildable candidates through gates): **11**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -20,7 +20,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   AU-ALeague — 4 PASS (S-RS, C, K, T-A) / 1 FAIL (G-AU).
   US-MLS — 3 PASS (S, C, T-C) / 2 FAIL (G-US, K-US).
   BR-SerieA — 2 PASS (S-RS, T-C) / 3 FAIL.
-  AR-LigaProfesional — 1 PASS provisional (C-AR) / 4 FAIL.**
+  AR-LigaProfesional — 1 PASS provisional (C-AR) / 4 FAIL.
+  SCO-Premiership — 4 PASS (G, S, C provisional; T-B clean) / 1 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -29,7 +30,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:44 WIB — coordinator active; **SPEED-UP applied (user 16:41): ≤6 concurrent builders, joins parallelised**; building: PT + AR join + Batch 2 (SCO/NOR/SUI/SWE); BE + ENG-Ch queued.
+- HEARTBEAT: 2026-11-09 16:55 WIB — coordinator active; SCO DONE (4 PASS incl. first goals PASS), completed = 11; building: PT, NOR, SUI, SWE + joins AR & SCO; BE + ENG-Ch queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -59,6 +60,7 @@ runner first goes live.
 | US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with BR). Real fixtures existed after all (14 MLS playoff fixtures from 2026-11-20): predicted 14×3, recompute exact in all three markets. Defect fixed en route: MLS+BR SOT engines lacked the runner's ratio_prior kwarg (would have TypeError'd every SOT prediction); MLS builder count equalities floored |
 | BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with MLS). 41 real upcoming fixtures predicted ×2 markets; recompute exact (SOT RS + total shots arm C). The runner now serves **6 leagues / 16 markets** daily |
 | AR-LigaProfesional | C-AR, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ar, wt-runner6) — corners arm X7-as-fitted (engine league/AR-LigaProfesional/engine/corners/, fitted_params_virgin.json: gamma 0,15, r 1,1222, beta_bt 0,0; primary 9.5, ladder 8.5/9.5/10.5, halves constant 0,480; halves derived via the constant per PREREG_C_AR — half-line sets to be read off the shipped virgin predictions CSV). The join must prove the runner's corners adapter reproduces the AR harness's X7 configuration exactly (its covariate set differs from Gate Zero's only by the zero-weighted box-touch term — verify, don't assume) |
+| SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-sco, wt-runner7) — the program's biggest join: **first GOALS adapter** (DC Gate Zero: 1X2 + OU ladder + halves via goals constant 0,4405; output/settlement design mirrors the count markets — primary OU 2.5 graded in the league ledger), sot/GZ (0,4492, primary 8.5), corners/gate_zero (0,4704, primary 10.5), **total_shots arm B (level layer — first arm-B runner support**; 0,4582, primary 24.5). Ladders + half-line sets from the SCO preregs/virgin CSVs. Settlement for goals: score from the league CSV (home/away goals); graded on the primary OU line like other markets (1X2 recorded in the daily CSV for the record) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -181,7 +183,7 @@ parallelised):
 
 | League | FotMob id | n | stats | shotmap | Status |
 |---|---|---|---|---|---|
-| Scotland Premiership | 64 | 1,215 | 100% | 100% | BUILDING — branch build/sco-premiership, wt-sco-premiership |
+| Scotland Premiership | 64 | 1,215 | 100% | 100% | **DONE — 4 PASS / 1 FAIL** (merged 477dfe7). **G-SCO goals PROVISIONAL PASS — the program's FIRST goals pass** (Gate Zero; OU calibration within 1 SE). S-SCO GZ provisional; C-SCO GZ provisional (X7 beta 0, tie rule); **T-SCO arm B (v2 level layer) PASS CLEAN — first arm-B win anywhere** (calibration −0,03pp). K-SCO FAIL dev by 0,0002 LL (virgin unread). X8 referee noise here too (r=0,158). **League complete.** Joins runner — needs the first GOALS adapter + arm-B support (below). |
 | Norway Eliteserien | 59 | 1,407 | 100% | 100% | BUILDING — branch build/no-eliteserien, wt-no-eliteserien |
 | Switzerland Super League | 69 | 1,122 | 100% | 99.9% | BUILDING — branch build/ch-superleague, wt-ch-superleague |
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | BUILDING — branch build/se-allsvenskan, wt-se-allsvenskan |
@@ -221,6 +223,23 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:54 — SCO-Premiership COMPLETED + MERGED
+  (477dfe7): **4 PASS / 1 FAIL — league complete, and two
+  program firsts.** G-SCO is the FIRST goals candidate to pass
+  any gate final (provisional: OU calibration breach inside
+  1 SE) — Scotland's DC is honest because its trait spread is
+  extreme and stable (Old Firm career GD +1,73/+1,21 vs next
+  best +0,35; no clamping applied or needed). T-SCO is the
+  FIRST arm-B (v2 level layer) win anywhere, and clean
+  (calibration −0,03pp). K-SCO failed its dev gate by 0,0002
+  LL — reported as FAIL, gate not moved; its virgin stays
+  unread. Incident recorded: the Codex luna run for this build
+  PANICKED (`failed printing to stderr: Resource temporarily
+  unavailable`) and produced zero files; the builder implemented
+  directly from the DK ports under the fallback rule and
+  verified everything itself — no quota error was involved and
+  the 6-builder pace continues. SCO join commissioned: it needs
+  the runner's first goals adapter + first arm-B support.
 - 2026-11-09 16:44 — **SPEED-UP (user instruction 16:41 WIB)
   APPLIED.** (1) Conveyor waves widened from 3–4 to up to 6
   concurrent builders. (2) Runner joins parallelised: a league
