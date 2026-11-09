@@ -539,3 +539,59 @@ AR-LigaProfesional rebuild — and their partial rewrites were
 already bit-identical to the first run's outputs; the completed
 second run was made with `MALLOC_ARENA_MAX=2` on the runner
 process, which changes no output.
+
+US-USLChampionship has joined with SOT (GZ — the arm the USL verdict,
+virgin predictions, and `fitted_params_virgin.json` label `GZ`, i.e.
+Gate Zero; PROVISIONAL PASS, virgin calibration −2.36pp within 1 SE
+of 2.51pp; primary 8.5, ladder 7.5/8.5/9.5, halves share 0.456,
+`div: US-USLChampionship` (the matches CSV's `league` value), ratio
+prior 200, 1H ladder 2.5/3.5/4.5, 2H ladder 3.5/4.5/5.5) and total
+shots (arm B, PASS CLEAN, virgin calibration −0.59pp; primary 24.5,
+ladder 23.5/24.5/25.5, halves share 0.453, 1H ladder 10.5/11.5/12.5,
+2H ladder 12.5/13.5/14.5) — all read from the league's frozen
+preregs and cross-checked against the shipped virgin predictions
+(375 rows each, SOT arm `GZ` and total-shots arm `B` on every row).
+Goals, corners, and cards failed their gates and are excluded. The
+arm-B dispatch needed no extension: the runner's
+`predict_total_shots_arm_b` (the SCO-Premiership precedent) calls
+exactly the composition USL ships — USL's total-shots `model.py` is
+identical to SCO's except its docstring and the frozen level-layer
+mean `M_BAR` 24.4 (SCO: 24.9), with the same
+`ShotsRegressionStore` / `NaiveTracker` / `BaseRateTracker` /
+`LevelLayer` classes — and USL's `fitted_params.json` carries every
+field the dispatch reads (lambda 100.0, r_A 155.1855, level cell
+[30, 0.5, 50], ladder 23.5/24.5/25.5, half split [0.453, 0.547]).
+The SOT engine likewise needed no change: it already accepts the
+runner's `ratio_prior` keyword exactly as shipped (200 for GZ, the
+AU pattern; no-arg behaviour unchanged). The data builder needed
+one live-data fix: its frozen 2,590-match count was a hard equality
+(`len(rows)==2590`), now a floor, so a daily rebuild survives the
+next played match being appended; both proof runs rebuilt exactly
+2,590 matches and 5,180 team rows. The builder encodes missing
+values as empty fields — there are no `nan` strings anywhere in
+either CSV (`touches_opp_box_*` is empty on 972 early-era match
+rows, a column neither joined market reads; the SOT and total-shots
+adapter columns are complete on every row). US-USLChampionship is
+a calendar-year world league (United States, `USL Championship`,
+FotMob id 8972) over seasons 2021–2026; at the 2026-11-09 join its
+2026 season is in its playoff tail — FotMob listed 388 finished
+fixtures and exactly 2 unplayed ones (Charleston Battery–Louisville
+City FC on 2026-11-14 and New Mexico United–Sacramento Republic FC
+on 2026-11-16), both predicted in both markets with zero errors,
+and nothing settled (every ledger entry is a future fixture). An
+independent recompute of the first fixture (6580858) through USL's
+own engines in a separate process matched all 18 daily-CSV fields
+with max difference 0.0 in each market, and a synthetic settlement
+on match 6545882 (Sacramento Republic FC–El Paso Locomotive FC,
+2026-11-08) graded SOT actual 11.0 and total-shots actual 33.0
+correctly, settled each market exactly once (a second pass settled
+nothing), and left the artifacts md5-clean. Two end-to-end proof
+runs on 2026-11-09 (23 leagues, 56 markets) each predicted 8,210
+fixtures in total with zero errors; the second run fetched nothing
+new anywhere and every output was bit-identical between the runs
+(171 files, md5 sets equal). One earlier first-run attempt was cut
+by a VM reboot at the TR-SuperLig corners step after 15 leagues
+with zero errors; its 38 daily CSVs were already bit-identical to
+the completed run's outputs. The completed runs were made with
+`MALLOC_ARENA_MAX=2` on the runner process, which changes no
+output.
