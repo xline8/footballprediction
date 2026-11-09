@@ -1,5 +1,11 @@
-# G-TH goals engine
+# G-ZA goals engine
 
-Reads `data/th_matches.csv`; seed is 2021/2022 and DEV scores 2022/2023–2024/2025 (720 matches). Arms are Gate Zero and SHRINK. Calibration uses actual minus predicted. Outputs are `results_dev.json`, summary CSV, and `predictions_dev.csv`. Run `python3 league/TH-ThaiLeague/engine/goals/run_g_th.py dev`.
-
-DEV only; virgin is forbidden in Phase B.
+Reads `data/za_matches.csv` (regular-season rows only; team identity =
+FotMob team id). Seed fit 2021/2022; DEV scores 2022/2023–2024/2025
+(690 matches) under the season-blocked walk-forward. Arms are Gate Zero
+(production Dixon-Coles pattern, goals-only) and SHRINK. Calibration
+uses actual minus predicted. Outputs are `results_dev.json`, summary
+CSV, and `predictions_dev.csv`; on a dev pass, `results_virgin.json`,
+`fitted_params_virgin.json` and the shipped predictions CSV.
+Run `python3 league/ZA-PSL/engine/goals/run_g_za.py dev`
+(virgin: `run_g_za.py virgin`, dev-passing arms only).
