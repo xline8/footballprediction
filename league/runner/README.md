@@ -610,3 +610,67 @@ at 0.0 difference in all three markets, and a synthetic settlement
 exercise settled one entry per market — SOT's actual (13) read
 through the lower-case columns — before the artifacts were restored
 md5-clean.
+PL-Ekstraklasa has joined with SOT only (arm `GZ` — the arm label in
+the shipped `fitted_params_virgin.json` and virgin predictions;
+primary 8.5, ladder 7.5/8.5/9.5, halves share 0.4584, 1H ladder
+3.5/4.5/5.5, 2H ladder 4.5/5.5/6.5; PROVISIONAL PASS — virgin
+calibration −1.540pp breaches the 1.0pp boundary within 1 SE of
+2.805pp). Goals, corners, and total shots failed their gates and are
+absent. PL is a world league (FotMob 196, POL) over seasons
+2021/2022–2026/2027. Its SOT `Engine` takes the runner's
+`ratio_prior` keyword exactly as shipped (200 for GZ), its data
+builder's frozen 1,654-match count assertion is now a floor (both
+proof runs rebuilt exactly 1,654 matches and 3,308 team rows), and
+missing values are empty fields throughout — no `nan` strings in
+either CSV, and the builder keeps FotMob's capitalised stat keys, so
+no adapter fallback was needed. Cards (arm X8, a clean PASS and the
+programme's second referee-arm ship) did NOT join: it was stopped at
+the same operational gate as DE-2Bundesliga's X8. The X8 engine
+reproduces its shipped virgin predictions exactly (max difference
+0.0 over all 306 rows for expected total, P(over 3.5), and the
+referee multiplier, with r = 29.2075 as in the fitted params), and
+the virgin gate graded a mostly-real X8 product: 250 of 306
+predictions (81.7%) carried an active referee multiplier, 15 fell
+back on thin referee history, and 41 on unknown identity (named
+coverage 265/306 = 86.6%), and X8's virgin advantage (LL@3.5 0.6779
+vs Gate Zero 0.6968) comes only from the multiplier rows. But the
+referee is not available pre-match in the runner's data flow: the
+FotMob `leagues` payload that supplies upcoming fixtures carries no
+referee field at all, and `matchDetails` — fetched by the runner
+only for finished matches — holds
+`content.matchFacts.infoBox.Referee.text` empty for every one of the
+nearest 18 upcoming PL fixtures probed on 2026-11-09 (the
+2026-11-20–23 and 2026-11-27–30 matchdays, 11–21 days out), while
+the same endpoint returns the appointed referee for finished PL
+matches (e.g. match 5804037, Bartosz Frankowski). A daily run
+predicting all 182 remaining fixtures would therefore ship Gate
+Zero under the X8 label — a different product from the one that
+passed the gate — so cards stays out until referee appointments are
+available pre-match in the pull. Two notes for any future cards
+join: settlement would need the per-market override
+`cards_actual: [yellow_home, yellow_away]` (the NO/KR pattern),
+because the K-PL gate graded the unified target the builder writes
+to `yellow_home`/`yellow_away` — stats feed with an events fallback
+for all 306 matches of 2021/2022, where the runner's default
+stats-feed columns are empty — and the shipped virgin CSV's
+presentation-only `mean_1h`/`mean_2h` columns carry the 0.317 share
+hard-coded in the harness export (the NO-Eliteserien constant),
+not PL's frozen 0.3338 in `PREREG_K_PL.md` and `config.yaml`; the
+gate-graded FT columns are unaffected, and a runner block would use
+0.3338. At the 2026-11-09 join, FotMob listed 182 unplayed
+2026/2027 fixtures (from 2026-11-20), all predicted in SOT with no
+errors. An independent recompute of the first joined fixture
+(5804042, Piast Gliwice–Korona Kielce, 2026-11-20) from the PL
+engine code alone matched all twelve daily-CSV fields with max
+difference 0.0, and a synthetic settlement on match 5804035 (Legia
+Warszawa–Raków Częstochowa, 2026-11-08) graded its actual SOT
+total 11.0 correctly, settled nothing on a second pass, and left
+the artifacts md5-clean. Two end-to-end proof runs on 2026-11-09
+each predicted 182 fixtures in SOT (8,391 predictions across all
+leagues) with zero errors anywhere; the second run fetched nothing
+new in any league and every output was bit-identical between the
+runs (431 files, md5 sets equal). The first completed run was
+preceded by one attempt lost to a VM reboot at 2026-11-09 16:46
+WIB, which died after ten leagues with no errors and no fetched
+matches; its partial outputs were already identical to the
+completed runs'.
