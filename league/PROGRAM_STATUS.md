@@ -29,7 +29,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:33 WIB — coordinator active; AR DONE (1 PASS/4 FAIL), completed = 10; building: PT (Batch 1 last) + MLS/BR join; AR join queued.
+- HEARTBEAT: 2026-11-09 16:40 WIB — coordinator active; **MLS + BR LIVE in the runner (6 leagues / 16 markets)**; building: PT (Batch 1 last) + AR join (last join).
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -56,9 +56,9 @@ runner first goes live.
 | DK-Superligaen | C-DK + T-DK, 2026-11-09 | **JOINED 2026-11-09** — runner extension merged (4173106: world source kind, league-generic, arm-C adapter; one J1-literal residue in predict_sot parametrised). Coordinator's own post-merge run from the main checkout: DK predicted 48 corners + 48 total_shots, daily CSVs written, ledger created, 0 errors; J1 unchanged (240×3). Markets: corners/gate_zero (0,488, 9.5) + total_shots/arm-C (0,470, 25.5) |
 | NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOINED 2026-11-09** — merged a7b6de5. predict_sot conventions parametrised (div + ladder_1h/2h from config, J1 defaults preserved); NL data-builder count assert made a floor for daily rebuilds. Proof: 198 fixtures × 2 markets, run 2 fetched 0, J1+DK files bit-identical (11 md5s), independent recomputes exact on all 12 fields for both markets. Markets: sot/GZ (0,446, 9.5) + total_shots/arm-A (0,449, 26.5) |
 | AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOINED 2026-11-09** — merged 632f6a0. First cards adapter (gate_zero, total yellows) + ratio_prior as config (AU RS = 20,000; sensitivity proven: prior 200 gives different numbers, 20,000 reproduces the engine's RS exactly). Proof: 133 fixtures × 4 markets, run 2 fetched 0, J1/DK/NL bit-identical, 4-market recompute of one fixture exact, synthetic cards settlement hand-verified (log-loss to full precision), artifacts restored md5-clean. AU builder floor assert fixed like NL's |
-| US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOIN COMMISSIONED (combined with BR)** (build/runner-mls-br, wt-runner5) — config + proof only (all arms already supported): sot/GZ (0,450, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5), corners/gate_zero (0,464, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5), total_shots/arm-C (0,456, primary 25.5, ladder 24.5/25.5/26.5, 1H 9.5/10.5/11.5, 2H 11.5/12.5/13.5). Note: MLS is off-season until Feb 2026 — the join proof will show 0 upcoming fixtures; predictions start when FotMob lists the 2026 season |
-| BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOIN COMMISSIONED (combined with MLS)** (build/runner-mls-br, wt-runner5) — config + proof: sot/RS (0,462, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5, ratio_prior 20000), total_shots/arm-C (0,463, primary 26.5, ladder 25.5/26.5/27.5, 1H 11.5/12.5/13.5, 2H 12.5/13.5/14.5). Brazil's 2026 season starts ~Apr 2026; the runner will carry the config until fixtures appear |
-| AR-LigaProfesional | C-AR, 2026-11-09 | **JOIN QUEUED behind MLS/BR join** — corners arm X7-as-fitted (engine league/AR-LigaProfesional/engine/corners/, fitted_params_virgin.json: gamma 0,15, r 1,1222, beta_bt 0,0; primary 9.5, ladder 8.5/9.5/10.5, halves constant 0,480; halves lines from PREREG_C_AR). The join must prove the runner's corners adapter reproduces the AR harness's X7 configuration exactly (its covariate set differs from Gate Zero's only by the zero-weighted box-touch term — verify, don't assume) |
+| US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with BR). Real fixtures existed after all (14 MLS playoff fixtures from 2026-11-20): predicted 14×3, recompute exact in all three markets. Defect fixed en route: MLS+BR SOT engines lacked the runner's ratio_prior kwarg (would have TypeError'd every SOT prediction); MLS builder count equalities floored |
+| BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with MLS). 41 real upcoming fixtures predicted ×2 markets; recompute exact (SOT RS + total shots arm C). The runner now serves **6 leagues / 16 markets** daily |
+| AR-LigaProfesional | C-AR, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ar, wt-runner6) — corners arm X7-as-fitted (engine league/AR-LigaProfesional/engine/corners/, fitted_params_virgin.json: gamma 0,15, r 1,1222, beta_bt 0,0; primary 9.5, ladder 8.5/9.5/10.5, halves constant 0,480; halves derived via the constant per PREREG_C_AR — half-line sets to be read off the shipped virgin predictions CSV). The join must prove the runner's corners adapter reproduces the AR harness's X7 configuration exactly (its covariate set differs from Gate Zero's only by the zero-weighted box-touch term — verify, don't assume) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -208,6 +208,17 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:39 — **US-MLS + BR-SerieA JOINED THE DAILY
+  RUNNER** (merged 6f77f20). The off-season assumption was wrong
+  in the pleasant direction: FotMob already lists 14 MLS playoff
+  fixtures and 41 late-season Brazil fixtures, so all proofs ran
+  on real fixtures (MLS 14×3 markets, BR 41×2; recompute exact
+  in every market; run 2 fetched 0; all prior leagues
+  bit-identical). One real defect caught: the MLS and BR SOT
+  engines pre-dated the runner's ratio_prior interface and would
+  have thrown TypeError on every SOT prediction — fixed to the
+  AU pattern with no-arg behaviour unchanged. Runner now serves
+  6 leagues / 16 markets. AR join commissioned (last one).
 - 2026-11-09 16:32 — AR-LigaProfesional COMPLETED + MERGED
   (1f29a1e): **1 PASS provisional / 4 FAIL — league complete.**
   Only C-AR ships: the X7-labelled configuration won the virgin
