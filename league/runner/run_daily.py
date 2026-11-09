@@ -263,18 +263,20 @@ def import_from(directory, filename, module):
 
 
 def predict_sot(cfg, upcoming, run_date):
-    model = import_from(cfg["markets"]["sot"]["engine_dir"], "model.py", "daily_sot_model")
+    market = cfg["markets"]["sot"]
+    model = import_from(market["engine_dir"], "model.py", "daily_sot_model")
     matches = model.load_matches(ROOT / cfg["data"]["matches"])
-    eng = model.Engine(matches, "GZ")
+    eng = model.Engine(matches, market["arm"])
     for m in matches: eng.update(m)
+    share = market["halves_share_1h"]
     rows = []
     for f in upcoming:
         m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": "J1", "home": f["home"], "away": f["away"]}
         pred = eng.predict(m); total = pred["exp_h"] + pred["exp_a"]
-        out = {"market": "sot", "arm": "GZ", "match_id": f["match_id"], "date": f["date"], "home_team": f["home"], "away_team": f["away"], "exp_total": total, "exp_1h": .448 * total, "exp_2h": .552 * total}
-        out.update({f"p_over_{L}": pred["probs"][L] for L in (7.5, 8.5, 9.5)})
-        out.update({f"p_1h_over_{L}": model.nb_over(.448 * total, model.NB_R, L) for L in (2.5, 3.5, 4.5)})
-        out.update({f"p_2h_over_{L}": model.nb_over(.552 * total, model.NB_R, L) for L in (3.5, 4.5, 5.5)})
+        out = {"market": "sot", "arm": market["arm"], "match_id": f["match_id"], "date": f["date"], "home_team": f["home"], "away_team": f["away"], "exp_total": total, "exp_1h": share * total, "exp_2h": (1 - share) * total}
+        out.update({f"p_over_{L}": pred["probs"][L] for L in market["ladder"]})
+        out.update({f"p_1h_over_{L}": model.nb_over(share * total, model.NB_R, L) for L in (2.5, 3.5, 4.5)})
+        out.update({f"p_2h_over_{L}": model.nb_over((1 - share) * total, model.NB_R, L) for L in (3.5, 4.5, 5.5)})
         rows.append(out)
     return rows
 
