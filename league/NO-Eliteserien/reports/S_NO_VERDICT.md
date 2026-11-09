@@ -42,10 +42,10 @@ Actual over-8.5 rate 57.92%; mean total SOT 9.28.
 
 | Arm | LL@8.5 | Mean P(over 8.5) | Calib diff | Calib SE |
 |---|---|---|---|---|
-| Gate Zero | 0.6496 | 51.73% | −6.12pp | 3.07pp |
-| RS | 0.6483 | 51.77% | −6.21pp | 3.06pp |
+| Gate Zero | 0.6496 | 51.80% | −6.12pp | 3.07pp |
+| RS | 0.6483 | 51.70% | −6.21pp | 3.06pp |
 | Base rate | 0.6865 | 52.50% | −5.42pp | — |
-| Naive t-10 | 0.6623 | 51.87% | −5.91pp | — |
+| Naive t-10 | 0.6623 | 52.01% | −5.91pp | — |
 
 ## Per-leg verdicts
 
