@@ -35,7 +35,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOIN COMMISSIONED** (build/runner-be, wt-runner12) — sot/RS + cards/gate_zero; the join builder reads primary lines, ladders, halves lines, div and ratio settings from BE's own frozen preregs (PREREG_S_BE / PREREG_K_BE) and MODEL_DESIGN, and verifies them against the shipped virgin predictions before writing config (coordinator does not transcribe numbers from summaries). Known halves constants: SOT 0,452, yellows 0,317; primary lines SOT 8.5, cards 3.5.
-- HEARTBEAT: 2026-11-09 17:58 WIB — coordinator active, NO quota-wait in effect; **runner LIVE with 10 leagues / 27 markets**; building: PT, ENG-Ch (relaunched), DE-2BL (relaunched), MX + joins NO-v2, BE. Two builders interrupted mid-flight, both relaunched from committed checkpoints (see event log). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 18:04 WIB — coordinator active, NO quota-wait in effect; **runner LIVE 10 leagues / 27 markets, full merged-state run verified zero-error**; building: PT, ENG-Ch (relaunched), DE-2BL (relaunched), MX + joins NO-v2, BE. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -233,6 +233,13 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 18:02 — **MERGED-STATE RUNNER VERIFIED END-TO-END**:
+  one full run from the main checkout over all 10 active
+  leagues — 10/10 summaries, zero errors in any row (J1 240,
+  DK 48, NL 198, AU 133, MLS 14, BR 41, AR 8, CH 54, SCO 122,
+  SE 16 upcoming). (An earlier duplicate coordinator run was
+  SIGTERM'd by the runtime mid-flight — recorded for honesty;
+  the completed run above is the go-live evidence.)
 - 2026-11-09 17:56 — **SCO + SE JOINED THE DAILY RUNNER**
   (merges 8ef6342, a0c78c4; both needed serialised conflict
   resolution in active.yaml/README — the parallel-join pattern
