@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **15**
+- Leagues fully completed (all buildable candidates through gates): **16**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -25,7 +25,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   CH-SuperLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.
   SE-Allsvenskan — 3 PASS (T-A clean; S-X4, C-X7 provisional) / 2 FAIL.
   NO-Eliteserien — 3 PASS (K clean; C, T-A provisional) / 2 FAIL.
-  BE-FirstDivisionA — 2 PASS (K clean; S-RS provisional) / 3 FAIL.**
+  BE-FirstDivisionA — 2 PASS (K clean; S-RS provisional) / 3 FAIL.
+  ENG-Championship — 2 PASS provisional (S-RS, C) / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -35,7 +36,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOIN COMMISSIONED** (build/runner-be, wt-runner12) — sot/RS + cards/gate_zero; the join builder reads primary lines, ladders, halves lines, div and ratio settings from BE's own frozen preregs (PREREG_S_BE / PREREG_K_BE) and MODEL_DESIGN, and verifies them against the shipped virgin predictions before writing config (coordinator does not transcribe numbers from summaries). Known halves constants: SOT 0,452, yellows 0,317; primary lines SOT 8.5, cards 3.5.
-- HEARTBEAT: 2026-11-09 18:04 WIB — coordinator active, NO quota-wait in effect; **runner LIVE 10 leagues / 27 markets, full merged-state run verified zero-error**; building: PT, ENG-Ch (relaunched), DE-2BL (relaunched), MX + joins NO-v2, BE. (Quota rule, user 17:12.)
+- Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
+- HEARTBEAT: 2026-11-09 18:12 WIB — coordinator active, NO quota-wait in effect; **16 leagues complete, 34 passing markets**; building: PT, DE-2BL (continuation), MX, ISL + joins NO-v2, BE, ENG-Ch. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -196,7 +198,7 @@ parallelised):
 | Switzerland Super League | 69 | 1,122 | 100% | 99.9% | **DONE — 3 PASS provisional / 2 FAIL** (merged 538150a). S-CH RS, C-CH GZ (tie rule), T-CH arm A. G-CH FAIL dev (virgin unread); K-CH FAIL virgin legs (i)+(ii). Program's highest-scoring league (goals 3,11); virgin ran hot → all three passes provisional. Format break (10→12 teams + split, 2023/24) handled. **League complete.** Join commissioned (below). |
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | **DONE — 3 PASS / 2 FAIL** (merged 149a9d3). T-SE arm A PASS CLEAN; S-SE arm X4 PASS provisional; C-SE arm X7 PASS provisional (beta_bt 0 again — ships in its no-multiplier form per the gate). G-SE FAIL dev (OU leg by 0,0007; virgin unread); K-SE FAIL dev (GZ leg; X8 moot). Virgin = complete 2025 (n=240); 2026 confirmatory unread. **League complete.** Join commissioned (below). |
 | Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | **COMPLETE 2026-11-09: 2 PASS / 3 FAIL** (merged 0f429a5). All phases included, phase-flagged (frozen). S-BE **PASS provisional — RS ships** (cal +2,32pp; X4 gagal leg (i) meski dev terbaik). K-BE **PASS CLEAN — Gate Zero** (+0,19pp; X8 menang dev, kalah leg (i) virgin). G-BE FAIL — kandidat gol pertama yang lolos SEMUA arm di dev (GZ 1,0024 vs klim 1,0765), lalu OU virgin +4,95pp (musim virgin mendingin 2,67). C-BE FAIL virgin kalibrasi −4,34pp (β X7 = 0 lagi). T-BE FAIL (A −4,93 / B −4,03pp; B meleset pita provisional 0,32pp). Integritas: 2 laga score-only (feed stub/null) dinull-kan pra-fit; cards stats-vs-events shape DK (kept). Virgin 2025/26 n=313; 2026/27 reserved |
-| England Championship | 48 | 2,963 | 100% | 99.9% | BUILDING — builder interrupted after steps 1–6 + preregs (bff7782); RELAUNCHED as continuation in wt-eng-championship |
+| England Championship | 48 | 2,963 | 100% | 99.9% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged 2538080). S-ENGCH **RS ships** (virgin LL 0,6798, kal −2,64pp). C-ENGCH **Gate Zero ships** (X7 seri, β=0; kal +1,11pp). G gagal gerbang OU di dev untuk SEMUA arm (X2 mover benar-benar bekerja di 1X2, −0,0074 LL — kaki total yang membunuh). K gagal dev (trait kartu tim noise murni r=−0,01, terlemah program). T gagal virgin legs (i)+(ii) (musim virgin panas: 25,22 tembakan/laga). Virgin n=555; G/K sengaja TIDAK dibaca. Proses: builder asli menyelesaikan virgin+verdict bersamaan dengan builder lanjutan, yang beralih ke verifikasi independen (recompute eksak) dan TIDAK membaca virgin dua kali — benar. Dua deviasi netral terungkap (S-X4 tak dibaca krn filter sign-leg dev; assert-n T dikoreksi pra-baca) → daftar audit final |
 | Germany 2. Bundesliga | 146 | 1,629 | 100% | 100% | BUILDING — builder interrupted after steps 1–6 (91b2c04); RELAUNCHED as continuation in wt-de-2bundesliga (preregs next) |
 | Mexico Liga MX | 230 | 1,829 | 100% | 100% | BUILDING — branch build/mx-ligamx, wt-mx-ligamx |
 
@@ -233,6 +235,16 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 18:10 — **ENG-Championship COMPLETE: 2 PASS
+  provisional / 3 FAIL** (merged 2538080) — counter 16 leagues,
+  34 passing markets. ENG-Ch join commissioned (SOT RS +
+  corners GZ). India ISL launched. For the final audit:
+  ENG-Ch's two disclosed deviations (S-X4 virgin not read —
+  dev sign-leg used as pre-read filter, inconsistent with T's
+  B/C which were read despite failing sign legs; T virgin
+  assert n corrected pre-read) — both outcome-neutral, both
+  on the record; a one-line convention for future preregs is
+  the fix, not new virgin reads.
 - 2026-11-09 18:02 — **MERGED-STATE RUNNER VERIFIED END-TO-END**:
   one full run from the main checkout over all 10 active
   leagues — 10/10 summaries, zero errors in any row (J1 240,
