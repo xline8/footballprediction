@@ -22,13 +22,29 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 14:51 WIB — coordinator active; G-J3 + G-J2 merged (both FAIL), G-J1 still building.
+- HEARTBEAT: 2026-11-09 14:52 WIB — coordinator active; G-J3 + G-J2 merged (both FAIL), G-J1 still building; Phase Final upgraded to a build item (trigger: first PASS — not yet triggered).
 
-## Phase Final — Daily League Pipeline (DESIGNED, not built in this program)
+## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
-Registered 2026-11-09 14:46 WIB (user decision; design note only).
-**Activates per league on that league's first gate PASS.** Once a league
-has at least one PASSING market, it joins a daily run:
+Registered as a design note 2026-11-09 14:46 WIB; **upgraded to a build
+item by the user 2026-11-09 14:50 WIB**: do NOT wait for the whole
+program. **Trigger: the moment the first candidate records a PASS
+verdict, the coordinator builds the daily league runner** (its own
+builder + branch, same two-agent flow), and every subsequently passing
+league joins the same runner automatically (its config lists passing
+markets only). Activation per league is recorded in the table below
+and in the event log. The runner gets its **own daily cron**, created
+by the coordinator when it first goes live — separate from the 08:52
+top-5 report, which stays untouched.
+
+Activation state: **NOT YET TRIGGERED** (verdicts so far: G-J2 FAIL,
+G-J3 FAIL; G-J1 pending). Runner build status: waiting for first PASS.
+
+| League | First PASS (candidate, date) | Joined daily runner |
+|---|---|---|
+| — | — | — |
+
+Once a league has at least one PASSING market, it joins a daily run:
 
 1. Fixtures + results from **FotMob only** (fixtures endpoints per
    league-season; incremental matchDetails only for newly played
@@ -43,8 +59,12 @@ has at least one PASSING market, it joins a daily run:
 
 Per-league failures are isolated and logged; one league's failure never
 blocks the others. The top-5 morning report is **not** modified by this
-phase. Building this phase is a separate, later mandate — it is NOT
-part of the current build program.
+phase. Runner requirements (frozen at upgrade): FotMob-only
+fixtures/results; incremental matchDetails for newly played matches
+via the resumable puller; per-league CSV append + engine update;
+predictions to `league/<L>/predictions/` with halves via the league's
+frozen constants; settlement of yesterday's predictions into the
+league's grading ledger; per-league failure isolation + a run log.
 
 ## Resume notes (for a fresh coordinator — read this first)
 
@@ -78,6 +98,12 @@ Per-league / per-candidate next actions:
 - Conveyor Batch 1 (launch after Wave 2): the 8 leagues listed in the
   conveyor section; each gets its own builder + branch
   `build/<slug>` running steps 1–6 + builds.
+- Phase Final trigger watch: on the FIRST PASS verdict recorded in
+  this ledger, immediately spawn the daily-runner builder (branch
+  build/daily-runner) per the Phase Final section, and create its
+  daily cron when the runner first goes live (separate from the
+  08:52 report cron). Record each league's activation in the Phase
+  Final table.
 - Final pass (after all builds): ONE Codex sol audit session →
   league/AUDIT.md; fix only clear bugs with re-tests.
 
@@ -160,6 +186,10 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 14:52 — Phase Final UPGRADED to a build item (user 14:50):
+  the daily league runner is built as soon as the first candidate
+  records a PASS — per-league activation, own daily cron at first
+  go-live, morning report untouched. Not yet triggered (no PASS yet).
 - 2026-11-09 14:51 — G-J2 COMPLETED + MERGED (b8ec72c): verdict **FAIL**
   at the dev gate (both arms; OU2.5 LL 0,746 vs base rate 0,690 while
   1X2 LL/RPS legs passed). Virgin 2025 deliberately NOT read — the
