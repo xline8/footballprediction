@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **20**
+- Leagues fully completed (all buildable candidates through gates): **21**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -30,7 +30,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   PT-LigaPortugal — 0 PASS / 5 FAIL.
   DE-2Bundesliga — 2 PASS provisional (S-RS, K-X8) / 3 FAIL.
   IN-ISL — 2 PASS provisional (S, C — Gate Zero) / 3 FAIL.
-  KR-KLeague1 — 1 PASS provisional (K) / 4 FAIL.**
+  KR-KLeague1 — 1 PASS provisional (K) / 4 FAIL.
+  SA-ProLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -43,7 +44,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 18:32 WIB — **ESCALATION: BULGARIA SOLE FOCUS** (user 18:30). BG-2 building alone in the wave; GE/IL/ES held at checkpoints; IT/PY/PT-2/CO not launched. Wind-down still finishing: MX, TR, SA + joins ENG-Ch, DE-2. Everything else PAUSED.
+- HEARTBEAT: 2026-11-09 18:37 WIB — **BULGARIA SOLE WAVE FOCUS; wind-down nearly done.** SA recorded (21 leagues, 42 markets). In flight: BG-2 (wave), MX + TR builds, ENG-Ch + DE-2 joins. Held: GE/IL/ES at checkpoints. Frozen: ISL/KR/SA joins, DE-3Liga, IT/PY/PT-2/CO. Everything else PAUSED.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -211,6 +212,7 @@ parallelised):
 | Turkiye Süper Lig | 71 | 1,849 | 98.4% | 78.5% | BUILDING — branch build/tr-superlig, wt-tr-superlig |
 | India ISL | 9478 | 653 | 100% | 100% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged fe621e5). S-IN **Gate Zero ships** (virgin LL 0,6721 ≤ naive 0,6729; RS LL terbaik tapi sign dev 1/3). C-IN **Gate Zero ships** (0,6835; β X7 = 0 lagi). G gagal kaki OU di dev; K gagal dev ke naive (target event-unified per preseden NO); T gagal virgin legs (i)+(ii). Virgin n=91 (SE ~5pp). Codex panic lagi → port langsung terverifikasi |
 | Germany 3. Liga | 208 | 1,992 | 99.9% | 0% | QUEUED — next free build slot (tanpa shotmap: fitur xG gugur by design, target stats-feed) |
+| Saudi Pro League | 536 | 1,502 | 100% | 70.6% | **COMPLETE 2026-11-09: 3 PASS provisional / 2 FAIL** (merged 18739ae). S-SA **RS ships**, C-SA **Gate Zero ships** (seri persis, β X7 = 0 di virgin), T-SA **arm A ships**. G gagal kaki OU di dev (virgin tak dibaca); K gagal dev ke base rate (target event-unified; trait kartu lemah r=0,264). Regime break 2023/2024 terkonfirmasi data → dev dibatasi musim pasca-break (dibekukan pra-fit). Virgin 2025/2026 lengkap n=306; 2026/27 reserved. Join runner: QUEUED (beku) |
 
 ## Event log (append-only)
 
@@ -254,6 +256,18 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 18:36 — **WIND-DOWN: SA-ProLeague COMPLETE: 3 PASS
+  provisional / 2 FAIL** (merged 18739ae) — counter 21 leagues,
+  42 passing markets. SA join frozen in queue. Wave HOLD
+  checkpoints all confirmed clean: GE-Erovnuli held at Step 1
+  (commit 05d5fc0; goals-only confirmed from every payload —
+  events carry no cards either; virgin candidate 2025 n=180),
+  IL-Leumit held with Step 1 COMPLETE (64fb9a1; virgin
+  candidate 2025/2026 n=296), ES-LaLiga2 held at Step 1
+  inspection (ff982c4; key fact: shotmap exists effectively
+  only from 2025/2026 → xG arms era-dead there; stats 100%).
+  Still in flight: MX + TR builds, ENG-Ch + DE-2 joins, and
+  BG-SecondLeague as the wave's sole focus.
 - 2026-11-09 18:31 — **ESCALATION (user 18:30 WIB): BULGARIA
   IS THE SOLE FOCUS until it completes.** The three wave
   builders already launched (GE/IL/ES) have been sent HOLD
