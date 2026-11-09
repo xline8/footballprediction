@@ -59,6 +59,38 @@ left in its April–December season. In a deep off-season, when FotMob
 lists no unplayed fixtures for the current season, a run for either
 league simply predicts zero fixtures and settles nothing, with no error.
 
+AR-LigaProfesional has joined with corners only, using arm `x7` (the shipped
+arm in `reports/C_AR_VERDICT.md`), primary line 9.5, ladder 8.5/9.5/10.5,
+halves share 0.480, 1H ladder 3.5/4.5/5.5, and 2H ladder 4.5/5.5/6.5. One
+adapter fix was needed: `predict_corners`' row adapter now treats the string
+`nan` as missing, mirroring the engine cores' own `load` rule, because AR's
+builder writes `nan` for missing values (486 rows in `touches_opp_box_*`)
+where the other builders write an empty field; without it, NaN leaked into the
+territorial windows and the runner's numbers did not reproduce the harness's
+X7 predictions. The change is a no-op for the corners leagues already served
+(J1, DK, AU, US-MLS have no `nan` strings in the columns the adapter reads).
+The corners adapter passes the arm string to the engine's own fit/predict path,
+and the AR corners core's non-`gate_zero` branch is the X7 arm, using the
+box-touches covariate and BBT grid. The `x7`
+label is substantive: on the virgin fit window its box-touch beta fitted to
+exactly 0.0, but the fit is its own — gamma and r coincide with Gate Zero's,
+while Gate Zero's fit on the same window carries a nonzero big-chance beta
+(0.025) in place of the inert box-touch term — so virgin predictions differ
+genuinely:
+pooled virgin LL is 0.6881 versus 0.6944. Running AR as `gate_zero` would
+produce different numbers; the coordinator verified this numerically. One
+frozen-artifact presentation discrepancy remains: the shipped virgin
+predictions CSV's 1H/2H columns were written by the AR harness with a 0.462
+share (the league's total-shots constant), while the prereg and verdict freeze
+the corners constant at 0.480. The runner follows the prereg/verdict value,
+0.480; the shipped CSV's FT columns are unaffected and reproduce exactly. AR
+is a split-season world league, with Apertura/Clausura labels from 2025. Its
+builder models only the group phase, excluding playoffs from the training
+table by design, and now asserts its frozen counts (2,419 group matches, 45
+excluded playoffs, and per-block group counts) as floors, like AU/MLS.
+Unplayed current-season fixtures, including the Clausura playoff slate, are
+predicted like any other league's.
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
