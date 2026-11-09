@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **12**
+- Leagues fully completed (all buildable candidates through gates): **13**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -22,7 +22,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   BR-SerieA — 2 PASS (S-RS, T-C) / 3 FAIL.
   AR-LigaProfesional — 1 PASS provisional (C-AR) / 4 FAIL.
   SCO-Premiership — 4 PASS (G, S, C provisional; T-B clean) / 1 FAIL.
-  CH-SuperLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.**
+  CH-SuperLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.
+  SE-Allsvenskan — 3 PASS (T-A clean; S-X4, C-X7 provisional) / 2 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -31,7 +32,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 17:05 WIB — coordinator active; **AR LIVE in the runner (7 leagues / 17 markets)**; building: PT, NOR, SWE, BE + joins SCO, CH; ENG-Ch queued.
+- HEARTBEAT: 2026-11-09 17:10 WIB — coordinator active; SE DONE (3 PASS/2 FAIL), completed = 13; building: PT, NOR, BE + joins SCO, CH, SE; ENG-Ch queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -63,6 +64,7 @@ runner first goes live.
 | AR-LigaProfesional | C-AR, 2026-11-09 | **JOINED 2026-11-09** — merged fe8c6b2. Realised as option (a): arm label `x7` passed to the AR engine's own fit/predict path (option (b) proven numerically false — GZ params in the x7 path IndexError; mus differ). Proofs: virgin tie-in float-exact, history-truncated replay float-exact, 8 real playoff fixtures predicted, run 2 fetched 0. **Two catches:** (1) a latent runner adapter bug — AR's builder encodes missing touches as the string "nan", which leaked float NaN into 2,579 territorial feature values (multipliers clamped at 1.43); fixed in the adapter, proven no-op for the existing corners leagues; (2) AR prereg/verdict freeze the corners halves share at 0,480 but the harness's write_predictions hard-coded 0,462 — the shipped virgin CSV's halves sit at 0,462; the runner follows the prereg (0,480); FT unaffected, verdict unaffected (halves are presentation-only) — flagged for the final audit |
 | SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-sco, wt-runner7) — the program's biggest join: **first GOALS adapter** (DC Gate Zero: 1X2 + OU ladder + halves via goals constant 0,4405; output/settlement design mirrors the count markets — primary OU 2.5 graded in the league ledger), sot/GZ (0,4492, primary 8.5), corners/gate_zero (0,4704, primary 10.5), **total_shots arm B (level layer — first arm-B runner support**; 0,4582, primary 24.5). Ladders + half-line sets from the SCO preregs/virgin CSVs. Settlement for goals: score from the league CSV (home/away goals); graded on the primary OU line like other markets (1X2 recorded in the daily CSV for the record) |
 | CH-SuperLeague | S/C/T-CH, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ch, wt-runner8) — config + proof (all adapters exist): sot/RS (0,453, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5, ratio_prior 20000; verify CH SOT engine accepts ratio_prior — add AU-pattern kwarg if missing), corners/gate_zero (0,471, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), total_shots/arm-A (0,456, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_CH) |
+| SE-Allsvenskan | S/C/T-SE, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-se, wt-runner9) — sot arm X4 (0,455, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5 — X4 = xG/shot quality-ratio arm; the join must prove numerically that the runner's SOT path reproduces the SE engine's X4 predictions, adding minimal arm dispatch if needed, AR-join pattern), corners arm x7 (0,473, primary 10.5, ladder 9.5/10.5/11.5, 1H 4.5/5.5/6.5, 2H 5.5/6.5/7.5 — the AR-proven opaque-arm path), total_shots/arm-A (0,457, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_SE). Sweden is off-season (2026 starts ~Mar 2026): expect few/no upcoming fixtures — synthetic or replay proof per the established pattern if none |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -188,7 +190,7 @@ parallelised):
 | Scotland Premiership | 64 | 1,215 | 100% | 100% | **DONE — 4 PASS / 1 FAIL** (merged 477dfe7). **G-SCO goals PROVISIONAL PASS — the program's FIRST goals pass** (Gate Zero; OU calibration within 1 SE). S-SCO GZ provisional; C-SCO GZ provisional (X7 beta 0, tie rule); **T-SCO arm B (v2 level layer) PASS CLEAN — first arm-B win anywhere** (calibration −0,03pp). K-SCO FAIL dev by 0,0002 LL (virgin unread). X8 referee noise here too (r=0,158). **League complete.** Joins runner — needs the first GOALS adapter + arm-B support (below). |
 | Norway Eliteserien | 59 | 1,407 | 100% | 100% | BUILDING — branch build/no-eliteserien, wt-no-eliteserien |
 | Switzerland Super League | 69 | 1,122 | 100% | 99.9% | **DONE — 3 PASS provisional / 2 FAIL** (merged 538150a). S-CH RS, C-CH GZ (tie rule), T-CH arm A. G-CH FAIL dev (virgin unread); K-CH FAIL virgin legs (i)+(ii). Program's highest-scoring league (goals 3,11); virgin ran hot → all three passes provisional. Format break (10→12 teams + split, 2023/24) handled. **League complete.** Join commissioned (below). |
-| Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | BUILDING — branch build/se-allsvenskan, wt-se-allsvenskan |
+| Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | **DONE — 3 PASS / 2 FAIL** (merged 149a9d3). T-SE arm A PASS CLEAN; S-SE arm X4 PASS provisional; C-SE arm X7 PASS provisional (beta_bt 0 again — ships in its no-multiplier form per the gate). G-SE FAIL dev (OU leg by 0,0007; virgin unread); K-SE FAIL dev (GZ leg; X8 moot). Virgin = complete 2025 (n=240); 2026 confirmatory unread. **League complete.** Join commissioned (below). |
 | Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | BUILDING — branch build/be-firstdiva, wt-be-firstdiva |
 | England Championship | 48 | 2,963 | 100% | 99.9% | queued — Batch 2 next slot |
 
@@ -225,6 +227,16 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 17:09 — SE-Allsvenskan COMPLETED + MERGED
+  (149a9d3): **3 PASS / 2 FAIL — league complete.** T-SE arm A
+  clean; S-SE ships arm X4 (the xG/shot quality arm's first
+  win; its in-league trait was the program's weakest adopted,
+  r=0,268 — the gate, not the trait table, decides); C-SE ships
+  the X7 configuration whose box-touch beta is again 0 — it
+  wins in its no-multiplier form, recorded plainly. G-SE lost
+  the dev OU leg by 0,0007 and K-SE its dev gate; both virgins
+  unread. Sweden's corners (10,66) are the conveyor's highest.
+  SE join commissioned (X4/X7 numeric proofs, AR pattern).
 - 2026-11-09 17:04 — **AR-LigaProfesional JOINED THE DAILY
   RUNNER** (merged fe8c6b2) — corners arm `x7` through the AR
   engine's own fit/predict path; 8 Clausura playoff fixtures
