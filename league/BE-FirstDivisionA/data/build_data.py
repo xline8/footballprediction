@@ -126,7 +126,12 @@ def main():
                 for f_ in ("sm_shots_","sm_sot_","sm_xg_","sm_xgot_","sm_xgot_n_","sm_shots_fh_"):
                     rec[f"{f_}{side}"]=None
         out.append(rec)
-    assert len(out)==len(rows), (len(out),len(rows))
+    # Daily rebuilds: the world index grows as new matches are played and
+    # rows whose details are not finished are skipped above, so the old
+    # hard equality len(out)==len(rows) breaks on a live rebuild (the same
+    # trap NL's builder had). 1698 is the frozen build-time count; assert it
+    # as a floor instead.
+    assert len(out) >= 1698, len(out)
     ids=[r["match_id"] for r in out]; assert len(set(ids))==len(ids)
     with open(OUT/"be_matches.csv","w",newline="") as fh:
         w=csv.DictWriter(fh,fieldnames=list(out[0].keys())); w.writeheader(); w.writerows(out)
