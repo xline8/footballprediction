@@ -1,10 +1,10 @@
 # K-IN cards engine
 
-Reads AU `yellow_home`, `yellow_away` from `data/in_matches.csv`. It uses 2021/2022 warm-up and scores 2022/2023–2024/2025 at 3.5. This engine is Gate-Zero-only: the preregistered X8 referee arm is not built because AU referee coverage and the strictness trait failed the adoption criteria; no referee covariate is used.
+Production model_cards.py pattern, ported from the AU-ALeague engine. Target is EVENT-UNIFIED yellows (`yellow_home + yellow_away` in `league/IN-ISL/data/in_matches.csv`, built from the event feed per the pre-fitting decision in analysis/DATA_UNDERSTANDING.md §3). Gate-Zero-only: the X8 referee arm is not built because IN referee coverage is 13.5% in dev and 0% in the virgin, with no computable strictness trait. Primary line 4.5, ladder 3.5/4.5/5.5; halves presentation via frozen constant 0.366.
 
 ```text
-python3 league/IN-ISL/engine/cards/run_k_au.py dev
-python3 league/IN-ISL/engine/cards/run_k_au.py virgin --arms gate_zero
+.venv/bin/python league/IN-ISL/engine/cards/run_k_in.py dev
+.venv/bin/python league/IN-ISL/engine/cards/run_k_in.py virgin --arms gate_zero   # refuses non-passing arms
 ```
 
-Outputs include dev/virgin JSON and CSV artifacts, fitted parameters, and conditional `predictions/k_in_virgin_predictions.csv`.
+Verdict: FAIL at dev (naive trailing-10 won) — virgin not read; see `reports/K_IN_VERDICT.md`.
