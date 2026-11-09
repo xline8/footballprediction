@@ -13,15 +13,28 @@ all 323 rows, actuals blank on the 43 target-missing rows).
 
 | arm / baseline | LL@9.5 |
 |---|---|
-| Gate Zero | **0.682602** |
-| X7 | 0.684127 |
+| Gate Zero | 0.679867 |
+| X7 | **0.679829** |
 | league base rate (harness, NB) | 0.730644 |
 | naive trailing-10 | 0.726109 |
 
 Per-block LL@9.5 (Gate Zero / X7): 2022-Ap 0.672684 / 0.672684;
-2022-Cl 0.653495 / 0.649337; 2023-Ap 0.695002 / 0.706850;
-2023-Cl 0.703836 / 0.705695; 2024-Ap 0.693246 / 0.689661;
-2024-Cl 0.668989 / 0.671312.
+2022-Cl 0.651751 / 0.646887; 2023-Ap 0.680819 / 0.685040;
+2023-Cl 0.703836 / 0.705695; 2024-Ap 0.687172 / 0.689661;
+2024-Cl 0.677564 / 0.671312.
+
+> **Erratum (builder verification, 2026-11-10):** the first
+> version of this section carried dev figures from a superseded
+> intermediate corners run (the port's initial 8.5-fit-line run,
+> before the frozen 9.5 line was restored and dev re-run). The
+> table above is taken from the committed
+> `engine/corners/results_dev.json`, which the builder
+> independently re-ran and reproduced bit-identically, and whose
+> pooled values the coordinator's own re-run also matched. No
+> gate outcome changes: both arms beat both baselines under
+> either figure set, and the X7 sign check is 3 of 6 under the
+> corrected figures as well (blocks: 2022-Ap tie, 2022-Cl,
+> 2024-Cl).
 
 **Dev gate: both arms beat BOTH baselines — PASS** (also against
 the coordinator's constant block-prior-rate robustness baseline,
