@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **17**
+- Leagues fully completed (all buildable candidates through gates): **18**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -27,7 +27,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   NO-Eliteserien — 3 PASS (K clean; C, T-A provisional) / 2 FAIL.
   BE-FirstDivisionA — 2 PASS (K clean; S-RS provisional) / 3 FAIL.
   ENG-Championship — 2 PASS provisional (S-RS, C) / 3 FAIL.
-  PT-LigaPortugal — 0 PASS / 5 FAIL.**
+  PT-LigaPortugal — 0 PASS / 5 FAIL.
+  DE-2Bundesliga — 2 PASS provisional (S-RS, K-X8) / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -38,7 +39,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
-- HEARTBEAT: 2026-11-09 18:54 WIB — coordinator active, NO quota-wait in effect; **17 leagues complete (Batch 1 tuntas), 34 passing markets; runner 12 leagues / 32 markets, semua join terverifikasi dari checkout utama**; building: DE-2BL (continuation), MX, ISL, KR, TR + join ENG-Ch. (Quota rule, user 17:12.)
+- Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
+- HEARTBEAT: 2026-11-09 19:05 WIB — coordinator active, NO quota-wait in effect; **18 leagues complete, 36 passing markets; runner 12 leagues / 32 markets**; building: MX, ISL, KR, TR, SA + joins ENG-Ch, DE-2. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -200,7 +202,7 @@ parallelised):
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | **DONE — 3 PASS / 2 FAIL** (merged 149a9d3). T-SE arm A PASS CLEAN; S-SE arm X4 PASS provisional; C-SE arm X7 PASS provisional (beta_bt 0 again — ships in its no-multiplier form per the gate). G-SE FAIL dev (OU leg by 0,0007; virgin unread); K-SE FAIL dev (GZ leg; X8 moot). Virgin = complete 2025 (n=240); 2026 confirmatory unread. **League complete.** Join commissioned (below). |
 | Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | **COMPLETE 2026-11-09: 2 PASS / 3 FAIL** (merged 0f429a5). All phases included, phase-flagged (frozen). S-BE **PASS provisional — RS ships** (cal +2,32pp; X4 gagal leg (i) meski dev terbaik). K-BE **PASS CLEAN — Gate Zero** (+0,19pp; X8 menang dev, kalah leg (i) virgin). G-BE FAIL — kandidat gol pertama yang lolos SEMUA arm di dev (GZ 1,0024 vs klim 1,0765), lalu OU virgin +4,95pp (musim virgin mendingin 2,67). C-BE FAIL virgin kalibrasi −4,34pp (β X7 = 0 lagi). T-BE FAIL (A −4,93 / B −4,03pp; B meleset pita provisional 0,32pp). Integritas: 2 laga score-only (feed stub/null) dinull-kan pra-fit; cards stats-vs-events shape DK (kept). Virgin 2025/26 n=313; 2026/27 reserved |
 | England Championship | 48 | 2,963 | 100% | 99.9% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged 2538080). S-ENGCH **RS ships** (virgin LL 0,6798, kal −2,64pp). C-ENGCH **Gate Zero ships** (X7 seri, β=0; kal +1,11pp). G gagal gerbang OU di dev untuk SEMUA arm (X2 mover benar-benar bekerja di 1X2, −0,0074 LL — kaki total yang membunuh). K gagal dev (trait kartu tim noise murni r=−0,01, terlemah program). T gagal virgin legs (i)+(ii) (musim virgin panas: 25,22 tembakan/laga). Virgin n=555; G/K sengaja TIDAK dibaca. Proses: builder asli menyelesaikan virgin+verdict bersamaan dengan builder lanjutan, yang beralih ke verifikasi independen (recompute eksak) dan TIDAK membaca virgin dua kali — benar. Dua deviasi netral terungkap (S-X4 tak dibaca krn filter sign-leg dev; assert-n T dikoreksi pra-baca) → daftar audit final |
-| Germany 2. Bundesliga | 146 | 1,629 | 100% | 100% | BUILDING — builder interrupted after steps 1–6 (91b2c04); RELAUNCHED as continuation in wt-de-2bundesliga (preregs next) |
+| Germany 2. Bundesliga | 146 | 1,629 | 100% | 100% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged eaed158). S-DE2 **RS ships** (virgin LL 0,6622, kal +2,61pp). K-DE2 **X8 ships — arm wasit pertama yang lolos di program** (gain dev −0,0070 bertahan di virgin −0,0073; kal +1,08pp). G gagal kaki OU di dev (virgin tak dibaca). C gagal kalibrasi virgin +4,56pp (β X7 = 0 lagi). T: arm C lolos dev sebesar 0,00014 lalu kalah LL virgin dari base rate. Virgin = 2025/2026 LENGKAP (n=306; koreksi atas brief — 2026/27 parsial dicadangkan). Cards: shape BE/DK, stats kept tanpa amendemen. Sisa refactor X2 tak-tercommit di worktree DIREVERT koordinator pra-merge (bukan bagian catatan gerbang; G gugur di dev pada kedua versi) |
 | Mexico Liga MX | 230 | 1,829 | 100% | 100% | BUILDING — branch build/mx-ligamx, wt-mx-ligamx |
 | South Korea K League 1 | 9080 | 1,350 | 95.5% | 82.1% | BUILDING — branch build/kr-kleague1, wt-kr-kleague1 |
 | Turkiye Süper Lig | 71 | 1,849 | 98.4% | 78.5% | BUILDING — branch build/tr-superlig, wt-tr-superlig |
@@ -238,6 +240,14 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 19:03 — **DE-2Bundesliga COMPLETE: 2 PASS
+  provisional / 3 FAIL** (merged eaed158) — counter 18 leagues,
+  36 passing markets. K-DE2's X8 is the program's first shipped
+  referee arm. DE-2 join commissioned WITH AN OPERATIONAL
+  GATE: the runner must prove it can produce X8 cards
+  predictions for upcoming fixtures (pre-match referee data) —
+  if it cannot, the join stops and reports rather than shipping
+  a degraded arm. Saudi Pro League launched.
 - 2026-11-09 18:52 — **NO GO-LIVE VERIFIED FROM THE MAIN
   CHECKOUT**: a NO-only pass through the runner's own per-league
   functions (33 upcoming × 3 markets, zero errors) produced
