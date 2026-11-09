@@ -981,3 +981,33 @@ leagues:
         primary_line: 25.5
         ladder: [24.5, 25.5, 26.5]
         halves_share_1h: 0.451
+  RU-PremierLeague:
+    source: world
+    fotmob_id: 63
+    ccode: RUS
+    country: Russia
+    world_league: Premier League
+    warehouse: data_enrichment/fotmob_world/Russia/Premier League
+    data:
+      matches: league/RU-PremierLeague/data/ru_matches.csv
+      team_matches: league/RU-PremierLeague/data/ru_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/RU-PremierLeague/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4612
+        div: RU-PremierLeague
+        ratio_prior: 200
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: B
+        engine_dir: league/RU-PremierLeague/engine/total_shots
+        primary_line: 25.5
+        ladder: [24.5, 25.5, 26.5]
+        halves_share_1h: 0.4602
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
