@@ -42,6 +42,7 @@ for s in SEASONS:
             d = "down" if nm in bl else ("up" if nm in tl else "unknown")
             rec[nm] = d
         out[s] = rec
+        out.setdefault("ids", {})[s] = {tid: ("down" if idname[tid] in bl else ("up" if idname[tid] in tl else "unknown")) for tid in sorted(entrants)}
     prev_ids = ids
 
 def deltas(season_list):
