@@ -12,14 +12,15 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **9**
+- Leagues fully completed (all buildable candidates through gates): **10**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
   NL-Eredivisie — 2 PASS provisional (S-NL, T-NL arm A) / 3 FAIL.
   AU-ALeague — 4 PASS (S-RS, C, K, T-A) / 1 FAIL (G-AU).
   US-MLS — 3 PASS (S, C, T-C) / 2 FAIL (G-US, K-US).
-  BR-SerieA — 2 PASS (S-RS, T-C) / 3 FAIL.**
+  BR-SerieA — 2 PASS (S-RS, T-C) / 3 FAIL.
+  AR-LigaProfesional — 1 PASS provisional (C-AR) / 4 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -28,7 +29,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:28 WIB — coordinator active; **AU LIVE in the runner (4 leagues, 11 markets served daily)**; building: PT, Argentina + combined MLS/BR join.
+- HEARTBEAT: 2026-11-09 16:33 WIB — coordinator active; AR DONE (1 PASS/4 FAIL), completed = 10; building: PT (Batch 1 last) + MLS/BR join; AR join queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -57,6 +58,7 @@ runner first goes live.
 | AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOINED 2026-11-09** — merged 632f6a0. First cards adapter (gate_zero, total yellows) + ratio_prior as config (AU RS = 20,000; sensitivity proven: prior 200 gives different numbers, 20,000 reproduces the engine's RS exactly). Proof: 133 fixtures × 4 markets, run 2 fetched 0, J1/DK/NL bit-identical, 4-market recompute of one fixture exact, synthetic cards settlement hand-verified (log-loss to full precision), artifacts restored md5-clean. AU builder floor assert fixed like NL's |
 | US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOIN COMMISSIONED (combined with BR)** (build/runner-mls-br, wt-runner5) — config + proof only (all arms already supported): sot/GZ (0,450, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5), corners/gate_zero (0,464, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5), total_shots/arm-C (0,456, primary 25.5, ladder 24.5/25.5/26.5, 1H 9.5/10.5/11.5, 2H 11.5/12.5/13.5). Note: MLS is off-season until Feb 2026 — the join proof will show 0 upcoming fixtures; predictions start when FotMob lists the 2026 season |
 | BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOIN COMMISSIONED (combined with MLS)** (build/runner-mls-br, wt-runner5) — config + proof: sot/RS (0,462, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5, ratio_prior 20000), total_shots/arm-C (0,463, primary 26.5, ladder 25.5/26.5/27.5, 1H 11.5/12.5/13.5, 2H 12.5/13.5/14.5). Brazil's 2026 season starts ~Apr 2026; the runner will carry the config until fixtures appear |
+| AR-LigaProfesional | C-AR, 2026-11-09 | **JOIN QUEUED behind MLS/BR join** — corners arm X7-as-fitted (engine league/AR-LigaProfesional/engine/corners/, fitted_params_virgin.json: gamma 0,15, r 1,1222, beta_bt 0,0; primary 9.5, ladder 8.5/9.5/10.5, halves constant 0,480; halves lines from PREREG_C_AR). The join must prove the runner's corners adapter reproduces the AR harness's X7 configuration exactly (its covariate set differs from Gate Zero's only by the zero-weighted box-touch term — verify, don't assume) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -158,7 +160,7 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 | Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | BUILDING — Wave C1, branch build/pt-liga, wt-pt-liga |
 | USA MLS | 130 | 3,054 | 100% | 100% | **DONE — 3 PASS / 2 FAIL** (merged e026d3a). S-US GZ PASS provisional; C-US GZ PASS provisional; **T-US arm C PASS CLEAN** (second arm-C win; A also passed all legs, C ships on lower LL). G-US FAIL dev — climatology beat DC even on 1X2 (1,0579 vs 1,0671), a program first; K-US FAIL dev (GZ leg; X8 moot). G/K virgins unread. Virgin n=540, the program's largest. **League complete.** Joins runner queued behind AU join (below). |
 | Australia A-League | 113 | 857 | 100% | 99.9% | **DONE — 4 PASS / 1 FAIL** (merged f838d62). S-AU RS ships (provisional); C-AU Gate Zero PASS CLEAN (calibration −0,01pp, tightest in program); K-AU Gate Zero PASS (provisional; single-arm by design — X8 referee trait is NOISE here, r=0,06); T-AU arm A PASS CLEAN. G-AU FAIL dev (OU leg). Smallest pools (dev 508 / virgin 163) — SEs ~3,8–4,0pp noted. **League complete.** Joins runner pending cards adapter + RS prior (below). |
-| Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | BUILDING — Wave C2, branch build/ar-liga, wt-ar-liga |
+| Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | **DONE — 1 PASS provisional / 4 FAIL** (merged 1f29a1e). C-AR corners X7-as-fitted PASS (its box-touch beta is 0 as everywhere; the win came from GZ's big-chance beta hurting on the virgin — recorded honestly). G-AR FAIL dev; S-AR/K-AR FAIL virgin calibration (virgin ran hot on attack, cold on cards); T-AR FAIL — naive beat every arm (virgin shots 26,75 vs dev 24,15). Cards feed artefact caught pre-fitting (stats key undercounts; event-unified target). Virgin = complete 2026-Clausura group (n=240). **League complete.** Joins runner queued (below). |
 | Brazil Série A | 268 | 2,239 | 100% | 68.8% | **DONE — 2 PASS / 3 FAIL** (merged c77116f). S-BR RS PASS CLEAN; **T-BR arm C PASS provisional** (third arm-C win, by 0,00007 LL — DK's outcome replicated). G-BR FAIL dev (OU leg); C-BR FAIL virgin leg (i) to the plain base rate; K-BR FAIL dev (base-rate leg; the mechanical X8 virgin read recorded transparently would also fail). Feed break found + unified-cards target fixed (stats undercount 2021–22). 2026 confirmatory unread. **League complete.** Joins runner queued (below). |
 
 Each league: steps 1–6, J1 feature template (X1–X9 analogues) adopted
@@ -206,6 +208,23 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:32 — AR-LigaProfesional COMPLETED + MERGED
+  (1f29a1e): **1 PASS provisional / 4 FAIL — league complete.**
+  Only C-AR ships: the X7-labelled configuration won the virgin
+  on LL with provisional calibration — with the verdict stating
+  plainly that its box-touch beta is 0 (the F9 replication streak
+  continues: J1, DK, NL, BR, AR) and the margin came from Gate
+  Zero's big-chance beta hurting on a hot virgin. The other four
+  failed honestly: G-AR at dev (all arms lose to climatology),
+  S-AR and K-AR on virgin calibration (the virgin block ran hot
+  on attacking counts, cold on cards — decayed-level models lost
+  to the shift), T-AR beaten outright by naive trailing-10.
+  K-AR's X8 had the program's strongest referee trait (r=0,724,
+  dev sign 6/6) and still failed the virgin calibration leg.
+  Pre-fitting catch: the stats-feed yellow_cards key undercounts
+  the event feed in every block — K-AR's target is event-unified
+  yellows throughout. Argentina: goals 2,13 (program low),
+  yellows 4,89 (program high), draws ≈31%. AR join queued.
 - 2026-11-09 16:27 — **AU-ALeague JOINED THE DAILY RUNNER**
   (merged 632f6a0) with all four markets — SOT/RS, corners,
   cards (the runner's first cards adapter; total yellows only,
