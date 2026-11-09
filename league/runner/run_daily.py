@@ -327,8 +327,14 @@ def predict_corners(cfg, upcoming):
     good = [r for r in raw if r.get("corners_home", "") not in ("", None) and r.get("corners_away", "") not in ("", None)]
     seasons = {r["season"] for r in good}
     # Adapt core.load's small row shape in memory so incomplete corner rows
-    # are dropped before its int(float(...)) conversions.
-    def num(v): return None if v in ("", None) else float(v)
+    # are dropped before its int(float(...)) conversions. The num helper
+    # mirrors core.load's missing-value rule, including the "nan" string some
+    # builders write instead of an empty field.
+    def num(v):
+        if v in ("", None, "nan", "NaN"):
+            return None
+        x = float(v)
+        return None if math.isnan(x) else x
     rows_hist = []
     for r in good:
         if r["season"] not in seasons:

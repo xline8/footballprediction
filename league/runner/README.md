@@ -61,10 +61,17 @@ league simply predicts zero fixtures and settles nothing, with no error.
 
 AR-LigaProfesional has joined with corners only, using arm `x7` (the shipped
 arm in `reports/C_AR_VERDICT.md`), primary line 9.5, ladder 8.5/9.5/10.5,
-halves share 0.480, 1H ladder 3.5/4.5/5.5, and 2H ladder 4.5/5.5/6.5. No
-runner code change was needed: the corners adapter passes the arm string to
-the engine's own fit/predict path, and the AR corners core's non-`gate_zero`
-branch is the X7 arm, using the box-touches covariate and BBT grid. The `x7`
+halves share 0.480, 1H ladder 3.5/4.5/5.5, and 2H ladder 4.5/5.5/6.5. One
+adapter fix was needed: `predict_corners`' row adapter now treats the string
+`nan` as missing, mirroring the engine cores' own `load` rule, because AR's
+builder writes `nan` for missing values (486 rows in `touches_opp_box_*`)
+where the other builders write an empty field; without it, NaN leaked into the
+territorial windows and the runner's numbers did not reproduce the harness's
+X7 predictions. The change is a no-op for the corners leagues already served
+(J1, DK, AU, US-MLS have no `nan` strings in the columns the adapter reads).
+The corners adapter passes the arm string to the engine's own fit/predict path,
+and the AR corners core's non-`gate_zero` branch is the X7 arm, using the
+box-touches covariate and BBT grid. The `x7`
 label is substantive: on the virgin fit window its box-touch beta fitted to
 exactly 0.0, but the fit is its own — gamma and r coincide with Gate Zero's,
 while Gate Zero's fit on the same window carries a nonzero big-chance beta
