@@ -398,8 +398,10 @@ def predict_corners(cfg, upcoming):
     core = import_from(cfg["markets"]["corners"]["engine_dir"], "core.py", "daily_corners_core")
     path = ROOT / cfg["data"]["matches"]
     raw = list(csv.DictReader(path.open(encoding="utf-8")))
-    good = [r for r in raw if r.get("corners_home", "") not in ("", None) and r.get("corners_away", "") not in ("", None)]
-    seasons = {r["season"] for r in good}
+    unified = cfg["markets"]["corners"].get("shots_target") == "unified"
+    # PE-Liga1 opts into the engine's unified shots and regular/non-awarded history.
+    good = (raw if unified else [r for r in raw if r.get("corners_home", "") not in ("", None) and r.get("corners_away", "") not in ("", None)])
+    seasons = {r["block"] for r in good} if unified else {r["season"] for r in good}
     # Adapt core.load's small row shape in memory so incomplete corner rows
     # are dropped before its int(float(...)) conversions. The num helper
     # mirrors core.load's missing-value rule, including the "nan" string some
@@ -416,11 +418,25 @@ def predict_corners(cfg, upcoming):
         return None if math.isnan(x) else x
     rows_hist = []
     for r in good:
-        if r["season"] not in seasons:
+        if unified and (r.get("phase") != "regular" or r.get("awarded") != "0"):
             continue
-        rows_hist.append({"match_id": r["match_id"], "season": r["season"], "date": date.fromisoformat(r["date"]),
+        season = r["block"] if unified else r["season"]
+        if season not in seasons:
+            continue
+        ch = None if r.get("corners_home", "") in ("", None) else int(float(r["corners_home"]))
+        ca = None if r.get("corners_away", "") in ("", None) else int(float(r["corners_away"]))
+        if unified:
+            sh = (num(r.get("shotsontarget_home")) + num(r.get("shotsofftarget_home"))
+                  if r.get("has_rich_stats") == "1" and num(r.get("shotsofftarget_home")) is not None
+                  else num(r.get("total_shots_home")))
+            sa = (num(r.get("shotsontarget_away")) + num(r.get("shotsofftarget_away"))
+                  if r.get("has_rich_stats") == "1" and num(r.get("shotsofftarget_away")) is not None
+                  else num(r.get("total_shots_away")))
+        else:
+            sh, sa = num(r.get("total_shots_home")), num(r.get("total_shots_away"))
+        rows_hist.append({"match_id": r["match_id"], "season": season, "date": date.fromisoformat(r["date"]),
             "home_id": r["home_team_id"], "away_id": r["away_team_id"], "home": r["home_team"], "away": r["away_team"],
-            "ch": int(float(r["corners_home"])), "ca": int(float(r["corners_away"])), "sh": num(r.get("total_shots_home")), "sa": num(r.get("total_shots_away")),
+            "ch": ch, "ca": ca, "sh": sh, "sa": sa,
             "poss_h": num(r.get("BallPossesion_home", r.get("ballpossesion_home"))), "poss_a": num(r.get("BallPossesion_away", r.get("ballpossesion_away"))), "bc_h": num(r.get("big_chance_home")), "bc_a": num(r.get("big_chance_away")),
             "bt_h": num(r.get("touches_opp_box_home")), "bt_a": num(r.get("touches_opp_box_away"))})
     rows_hist.sort(key=lambda r: (r["date"], r["match_id"]))
@@ -464,14 +480,29 @@ def predict_total_shots(cfg, upcoming):
     ladder, half_split = tuple(params["ladder"]), tuple(params["half_split"])
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
+    unified = cfg["markets"]["total_shots"].get("shots_target") == "unified"
+    # PE-Liga1 opts into the engine's unified shots and regular/non-awarded history.
     for r in raw:
-        if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
-            continue
+        if unified:
+            if r.get("phase") != "regular" or r.get("awarded") != "0":
+                continue
+            shots_h = (float(r["shotsontarget_home"]) + float(r["shotsofftarget_home"])
+                       if r.get("has_rich_stats") == "1" and r.get("shotsofftarget_home") != ""
+                       else (float(r["total_shots_home"]) if r.get("total_shots_home") != "" else None))
+            shots_a = (float(r["shotsontarget_away"]) + float(r["shotsofftarget_away"])
+                       if r.get("has_rich_stats") == "1" and r.get("shotsofftarget_away") != ""
+                       else (float(r["total_shots_away"]) if r.get("total_shots_away") != "" else None))
+            if shots_h is None or shots_a is None:
+                continue
+        else:
+            if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
+                continue
+            shots_h, shots_a = float(r["total_shots_home"]), float(r["total_shots_away"])
         d = date.fromisoformat(r["date"])
-        matches.append({"match_id": str(r["match_id"]), "season": r["season"], "date": r["date"],
+        matches.append({"match_id": str(r["match_id"]), "season": r["block"] if unified else r["season"], "date": r["date"],
                         "day": d.toordinal(), "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
-                        "home": r["home_team"], "away": r["away_team"], "shots_h": float(r["total_shots_home"]),
-                        "shots_a": float(r["total_shots_away"])})
+                        "home": r["home_team"], "away": r["away_team"], "shots_h": shots_h,
+                        "shots_a": shots_a})
     matches.sort(key=lambda x: (x["day"], int(x["match_id"])))
     reg = model.ShotsRegressionStore(matches, [lam])
     naive = model.NaiveTracker()
@@ -663,6 +694,21 @@ def settle(name, market, cfg, rows, run_date):
         actual = tuple(c if c in header else c.lower() for c in actual)
     if actual is None:
         raise ValueError(f"unknown market: {market}")
+    unified = market == "total_shots" and cfg["markets"][market].get("shots_target") == "unified"
+    # PE-Liga1 opts into the engine's unified shots for settlement actuals.
+    def unified_total(row):
+        values = []
+        for side in ("home", "away"):
+            rich = row.get("has_rich_stats") == "1"
+            off = row.get(f"shotsofftarget_{side}")
+            if rich and off not in ("", None):
+                value = float(row[f"shotsontarget_{side}"]) + float(off)
+            elif row.get(f"total_shots_{side}") not in ("", None):
+                value = float(row[f"total_shots_{side}"])
+            else:
+                return None
+            values.append(value)
+        return sum(values)
     primary = cfg["markets"][market]["primary_line"]
     if ledger.exists():
         with report.open("a", encoding="utf-8") as out:
@@ -670,8 +716,14 @@ def settle(name, market, cfg, rows, run_date):
                 if not line.strip(): continue
                 x = json.loads(line); key = f"{market}:{x['match_id']}:{x['run_date']}"
                 r = csv_rows.get(str(x["match_id"]))
-                if x["market"] != market or key in settled or not r or any(r.get(c, "") in ("", None) for c in actual): continue
-                total = float(r[actual[0]]) + float(r[actual[1]]); y = int(total > primary); p = float(x["p_over_primary"]); pc = min(max(p, 1e-12), 1 - 1e-12)
+                if x["market"] != market or key in settled or not r: continue
+                if unified:
+                    total = unified_total(r)
+                    if total is None: continue
+                else:
+                    if any(r.get(c, "") in ("", None) for c in actual): continue
+                    total = float(r[actual[0]]) + float(r[actual[1]])
+                y = int(total > primary); p = float(x["p_over_primary"]); pc = min(max(p, 1e-12), 1 - 1e-12)
                 chosen = "over" if p >= .5 else "under"
                 out.write(json.dumps({"market": market, "arm": x["arm"], "match_id": x["match_id"], "run_date": x["run_date"], "match_date": x["date"], "home": x["home"], "away": x["away"], "actual_total": total, "primary_line": primary, "p_over_primary": p, "chosen_side": chosen, "hit": (chosen == "over") == (y == 1), "log_loss": -(y * math.log(pc) + (1-y) * math.log(1-pc))}) + "\n")
                 settled.add(key); added.append(key)
