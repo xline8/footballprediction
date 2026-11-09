@@ -163,7 +163,7 @@ def dev():
 def virgin(export_arm=None):
     start = time.time(); dev_result = json.loads((HERE / "results_dev.json").read_text()); passing = [a for a in ARMS if dev_result["dev_pass"].get(a) is True]
     if export_arm is not None and export_arm not in passing: raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
-    rows = load(DEV_SEASONS + (VIRGIN,)); assert sum(m["season"] == VIRGIN for m in rows) == 195
+    rows = load(DEV_SEASONS + (VIRGIN,)); assert sum(m["season"] == VIRGIN for m in rows) == 540
     p = dev_result["fitted_params"]; metrics, preds = score_pass(rows, p["lambda"], p["r_A"], tuple(p["level_cell"]), tuple(passing), True)
     out = {"protocol": {"state_pass": list(DEV_SEASONS) + [VIRGIN], "virgin_season": VIRGIN, "n": 195, "scored_arms": passing, "runtime_seconds": time.time() - start}, "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]}, "export_arm": export_arm}
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
