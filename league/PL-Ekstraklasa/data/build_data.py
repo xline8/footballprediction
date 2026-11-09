@@ -145,7 +145,8 @@ def main():
     index_rows = [r for r in csv.DictReader(INDEX.open()) if r["league_id"] == "196"]
     index_rows.sort(key=lambda r: (r["date"], r["match_id"]))
     rows = [build_match(r) for r in index_rows]
-    assert len(rows) == 1654, len(rows)
+    # 1654 is the frozen build-time count (2021/2022–2025/2026 complete at 306 each plus 124 played of 2026/2027); live rebuilds only grow it.
+    assert len(rows) >= 1654, len(rows)
     assert len({r["match_id"] for r in rows}) == len(rows)
     with (OUT / "pl_matches.csv").open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
