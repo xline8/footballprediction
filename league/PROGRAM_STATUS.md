@@ -12,9 +12,10 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **4**
+- Leagues fully completed (all buildable candidates through gates): **5**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
-  C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.**
+  C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
+  DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -23,7 +24,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:37 WIB — coordinator active; AT-Bundesliga DONE (0/5), completed leagues = 4; building now: DK, NL, PT (C1) + MLS (C2 first launch).
+- HEARTBEAT: 2026-11-09 15:45 WIB — coordinator active; DK DONE (2 PASS provisional), completed = 5; building: NL, PT, MLS, A-League + runner-DK extension; queued: Argentina, Brazil.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -47,6 +48,7 @@ runner first goes live.
 | League | First PASS (candidate, date) | Joined daily runner |
 |---|---|---|
 | J1 | S-J1, 2026-11-09 | **JOINED 2026-11-09** — runner merged (203372c); markets: SOT/GZ (0,448) + corners/gate_zero (0,447) + total_shots/arm-A (0,455); cron `league-daily-runner` created, daily ±07:52 WIB, separate from the 08:52 top-5 report; day-one ledger 720 entries (240/market), 0 settled as expected |
+| DK-Superligaen | C-DK + T-DK, 2026-11-09 | **JOIN PENDING runner extension** — the runner's fetch layer is J.League-specific (pull_fotmob_jleague) and its total-shots adapter implements arm A; DK needs world-warehouse fetching + its own data builder + an arm-C adapter. Extension builder commissioned (build/runner-dk, wt-runner2); markets on join: corners/gate_zero (0,488, 9.5, ladder 8.5/9.5/10.5) + total_shots/arm-C (0,470, 25.5, ladder 24.5/25.5/26.5) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -143,11 +145,11 @@ top-5 excluded; stats% / shotmap% / n from the world index):
 | League | FotMob id | n | stats | shotmap | Status |
 |---|---|---|---|---|---|
 | Austria Bundesliga | 38 | 1,047 | 100% | 100% | **DONE — 0 PASS / 5 FAIL** (merged f59df10). G-AT + K-AT FAIL at dev gate (virgins unread); S-AT/C-AT/T-AT FAIL virgin calibration — 2025/2026 ran cold on every count stat (calib +5,3…+7,7pp). X7 beta=0 replicated; K-AT's X8 dev gain (+0,0093 LL) moot under the frozen rule. **League complete.** |
-| Denmark Superligaen | 46 | 1,049 | 100% | 100% | BUILDING — Wave C1, branch build/dk-superligaen, wt-dk-superligaen |
+| Denmark Superligaen | 46 | 1,049 | 100% | 100% | **DONE — 2 PASS provisional / 3 FAIL** (merged 709d0cf). C-DK corners Gate Zero PASS; **T-DK total shots arm C (E9 trailing-r) PASS** — first variant-arm win of the program (by 0,00013 LL). G-DK/S-DK FAIL dev (virgins unread); K-DK FAIL virgin leg (i) despite full referee coverage. SHRINK arm degenerate under season-blocked fitting (recorded). **League complete.** Joins runner pending extension (below). |
 | Netherlands Eredivisie | 57 | 1,659 | 100% | 100% | BUILDING — Wave C1, branch build/nl-eredivisie, wt-nl-eredivisie |
 | Portugal Liga Portugal | 61 | 1,628 | 100% | 100% | BUILDING — Wave C1, branch build/pt-liga, wt-pt-liga |
 | USA MLS | 130 | 3,054 | 100% | 100% | BUILDING — Wave C2, branch build/us-mls, wt-us-mls |
-| Australia A-League | 113 | 857 | 100% | 99.9% | queued — Wave C2 |
+| Australia A-League | 113 | 857 | 100% | 99.9% | BUILDING — Wave C2, branch build/au-aleague, wt-au-aleague |
 | Argentina Liga Profesional | 112 | 2,464 | 100% | 72.6% | queued — Wave C2 |
 | Brazil Série A | 268 | 2,239 | 100% | 68.8% | queued — Wave C2 |
 
@@ -196,6 +198,26 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:44 — DK-Superligaen COMPLETED + MERGED (709d0cf):
+  **2 PASS (both provisional) / 3 FAIL — league complete.** C-DK
+  corners: Gate Zero ships on the tie rule (virgin arms identical,
+  betas 0 again). **T-DK total shots: arm C — the E9 trailing-r
+  mechanism — SHIPS**, the program's first variant-arm win (virgin
+  LL 0,68630 vs arm A 0,68643; sign check 2/3). G-DK and S-DK failed
+  the dev gate and their virgins stay unread; K-DK failed virgin
+  leg (i) (naive won) despite the program's first FULL referee
+  coverage (100%) making X8 honestly testable — it lost too.
+  Recorded degeneracy: G-DK's SHRINK arm is byte-identical to Gate
+  Zero under season-blocked fitting (the 1–5-match band never
+  occurs) — a biting version needs per-match refit cadence = new
+  prereg. DK levels near top-5 (goals 2,90; corners 1H share 0,488
+  vs J1 0,447). **Runner join is NOT config-only**: inspection of
+  league/runner/run_daily.py shows its fetch layer imports the
+  J.League puller and its total-shots adapter implements arm A —
+  DK needs a runner extension (world-warehouse fetch path, DK data
+  builder hookup, arm-C adapter). Extension builder commissioned;
+  DK's activation row above records the pending state honestly.
+  A-League builder launched into the freed C1 slot.
 - 2026-11-09 15:36 — AT-Bundesliga COMPLETED + MERGED (f59df10):
   **0 PASS / 5 FAIL — league complete.** Rich corpus (xG/splits
   100%, referee 91,8% in the virgin season) and an honest format
