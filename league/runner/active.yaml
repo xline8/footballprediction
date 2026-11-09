@@ -20,3 +20,9 @@ leagues:
         primary_line: 9.5
         ladder: [8.5, 9.5, 10.5]
         halves_share_1h: 0.447
+      total_shots:
+        arm: A
+        engine_dir: league/J1/engine/total_shots
+        primary_line: 24.5
+        ladder: [23.5, 24.5, 25.5]
+        halves_share_1h: 0.455

@@ -40,6 +40,9 @@ point has a hard-coded total-6228 assertion. This is intentionally a rebuild,
 not a true append. Engine season filters use the season values in the CSV;
 warehouse directory names use the puller's slash-to-dash convention.
 
+The J1 configuration runs SOT, corners, and arm A total shots; each market's
+engine and primary line are declared in `active.yaml`.
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its

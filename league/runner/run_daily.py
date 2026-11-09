@@ -233,6 +233,49 @@ def predict_corners(cfg, upcoming):
     return rows
 
 
+def predict_total_shots(cfg, upcoming):
+    model = import_from(cfg["markets"]["total_shots"]["engine_dir"], "model.py", "daily_ts_model")
+    engine_dir = ROOT / cfg["markets"]["total_shots"]["engine_dir"]
+    params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
+    lam, r_a = params["lambda"], params["r_A"]
+    ladder, half_split = tuple(params["ladder"]), tuple(params["half_split"])
+    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    matches = []
+    for r in raw:
+        if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
+            continue
+        d = date.fromisoformat(r["date"])
+        matches.append({"match_id": str(r["match_id"]), "season": r["season"], "date": r["date"],
+                        "day": d.toordinal(), "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
+                        "home": r["home_team"], "away": r["away_team"], "shots_h": float(r["total_shots_home"]),
+                        "shots_a": float(r["total_shots_away"])})
+    matches.sort(key=lambda x: (x["day"], int(x["match_id"])))
+    reg = model.ShotsRegressionStore(matches, [lam])
+    naive = model.NaiveTracker()
+    for m in matches:
+        naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
+    rows = []
+    for f in upcoming:
+        day = date.fromisoformat(f["date"]).toordinal()
+        home_id, away_id = int(f["home_id"]), int(f["away_id"])
+        eh, ea = reg.predict(home_id, away_id, day, lam)
+        lt = eh + ea
+        rh, ra = reg.league_mu(day, lam)
+        nh, na = naive.predict(home_id, away_id, rh, ra)
+        ln = nh + na
+        ens = (lt + ln) / 2.0
+        exp_1h, exp_2h = half_split[0] * ens, half_split[1] * ens
+        out = {"market": "total_shots", "arm": "A", "match_id": f["match_id"], "date": f["date"],
+               "home_team": f["home"], "away_team": f["away"], "exp_total": ens,
+               "exp_1h": exp_1h, "exp_2h": exp_2h}
+        out.update({f"p_over_{line}": 0.5 * model.nb_over(lt, r_a, line) + 0.5 * model.nb_over(ln, r_a, line)
+                    for line in ladder})
+        out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, r_a, line) for line in (10.5, 11.5, 12.5)})
+        out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, r_a, line) for line in (12.5, 13.5, 14.5)})
+        rows.append(out)
+    return rows
+
+
 def write_predictions(name, market, cfg, rows, run_date):
     pred_dir = ROOT / "league" / name / "predictions"; pred_dir.mkdir(parents=True, exist_ok=True)
     fields = list(rows[0]) if rows else ["market", "arm", "match_id", "date", "home_team", "away_team", "exp_total", "exp_1h", "exp_2h"]
@@ -258,7 +301,9 @@ def settle(name, market, cfg, rows, run_date):
     settled = set(json.loads(sidecar.read_text()) if sidecar.exists() else [])
     csv_rows = {str(r["match_id"]): r for r in rows}; ledger = pred_dir / "ledger.jsonl"; added = []
     report = ROOT / "league" / name / "reports" / "grading_ledger.jsonl"; report.parent.mkdir(parents=True, exist_ok=True)
-    actual_cols = ("ShotsOnTarget_home", "ShotsOnTarget_away") if market == "sot" else ("corners_home", "corners_away")
+    actual_cols = {"sot": ("ShotsOnTarget_home", "ShotsOnTarget_away"),
+                   "corners": ("corners_home", "corners_away"),
+                   "total_shots": ("total_shots_home", "total_shots_away")}[market]
     primary = cfg["markets"][market]["primary_line"]
     if ledger.exists():
         with report.open("a", encoding="utf-8") as out:
@@ -286,7 +331,14 @@ def run():
             match_rows = list(csv.DictReader(match_path.open(encoding="utf-8")))
             for market in cfg["markets"]:
                 try:
-                    pred = predict_sot(cfg, upcoming, run_date) if market == "sot" else predict_corners(cfg, upcoming)
+                    if market == "sot":
+                        pred = predict_sot(cfg, upcoming, run_date)
+                    elif market == "corners":
+                        pred = predict_corners(cfg, upcoming)
+                    elif market == "total_shots":
+                        pred = predict_total_shots(cfg, upcoming)
+                    else:
+                        raise ValueError(f"unknown market: {market}")
                     write_predictions(name, market, cfg, pred, run_date)
                     log_step(name, "predict", {"predicted": len(pred)}, market)
                 except Exception as exc:
