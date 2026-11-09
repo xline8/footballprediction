@@ -28,7 +28,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 16:21 WIB — coordinator active; BR DONE (2 PASS/3 FAIL), completed = 9; building: PT, Argentina + AU runner-join; joins queued: MLS, BR.
+- HEARTBEAT: 2026-11-09 16:28 WIB — coordinator active; **AU LIVE in the runner (4 leagues, 11 markets served daily)**; building: PT, Argentina + combined MLS/BR join.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -54,9 +54,9 @@ runner first goes live.
 | J1 | S-J1, 2026-11-09 | **JOINED 2026-11-09** — runner merged (203372c); markets: SOT/GZ (0,448) + corners/gate_zero (0,447) + total_shots/arm-A (0,455); cron `league-daily-runner` created, daily ±07:52 WIB, separate from the 08:52 top-5 report; day-one ledger 720 entries (240/market), 0 settled as expected |
 | DK-Superligaen | C-DK + T-DK, 2026-11-09 | **JOINED 2026-11-09** — runner extension merged (4173106: world source kind, league-generic, arm-C adapter; one J1-literal residue in predict_sot parametrised). Coordinator's own post-merge run from the main checkout: DK predicted 48 corners + 48 total_shots, daily CSVs written, ledger created, 0 errors; J1 unchanged (240×3). Markets: corners/gate_zero (0,488, 9.5) + total_shots/arm-C (0,470, 25.5) |
 | NL-Eredivisie | S-NL + T-NL, 2026-11-09 | **JOINED 2026-11-09** — merged a7b6de5. predict_sot conventions parametrised (div + ladder_1h/2h from config, J1 defaults preserved); NL data-builder count assert made a floor for daily rebuilds. Proof: 198 fixtures × 2 markets, run 2 fetched 0, J1+DK files bit-identical (11 md5s), independent recomputes exact on all 12 fields for both markets. Markets: sot/GZ (0,446, 9.5) + total_shots/arm-A (0,449, 26.5) |
-| AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-au, wt-runner4) — markets: sot/RS (0,456, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5; RS prior P=20,000 from config), corners/gate_zero (0,452, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), cards/gate_zero (0,308, primary 3.5, ladder 2.5/3.5/4.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5 — **first cards adapter**), total_shots/arm-A (0,451, primary 27.5, ladder 26.5/27.5/28.5, 1H 11.5/12.5/13.5, 2H 13.5/14.5/15.5) |
-| US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOIN QUEUED behind AU join** — config + proof only (all arms already supported): sot/GZ (0,450, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5), corners/gate_zero (0,464, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5), total_shots/arm-C (0,456, primary 25.5, ladder 24.5/25.5/26.5, 1H 9.5/10.5/11.5, 2H 11.5/12.5/13.5). Note: MLS is off-season until Feb 2026 — the join proof will show 0 upcoming fixtures; predictions start when FotMob lists the 2026 season |
-| BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOIN QUEUED behind MLS join** — config + proof (RS prior lands with the AU join; arm-C adapter exists): sot/RS (0,462, primary 8.5; ladder + halves lines from PREREG_S_BR), total_shots/arm-C (0,463, primary 26.5; ladder + halves lines from PREREG_T_BR). Brazil's 2026 season starts ~Apr 2026; the runner will carry the config until fixtures appear |
+| AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOINED 2026-11-09** — merged 632f6a0. First cards adapter (gate_zero, total yellows) + ratio_prior as config (AU RS = 20,000; sensitivity proven: prior 200 gives different numbers, 20,000 reproduces the engine's RS exactly). Proof: 133 fixtures × 4 markets, run 2 fetched 0, J1/DK/NL bit-identical, 4-market recompute of one fixture exact, synthetic cards settlement hand-verified (log-loss to full precision), artifacts restored md5-clean. AU builder floor assert fixed like NL's |
+| US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOIN COMMISSIONED (combined with BR)** (build/runner-mls-br, wt-runner5) — config + proof only (all arms already supported): sot/GZ (0,450, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5), corners/gate_zero (0,464, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5), total_shots/arm-C (0,456, primary 25.5, ladder 24.5/25.5/26.5, 1H 9.5/10.5/11.5, 2H 11.5/12.5/13.5). Note: MLS is off-season until Feb 2026 — the join proof will show 0 upcoming fixtures; predictions start when FotMob lists the 2026 season |
+| BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOIN COMMISSIONED (combined with MLS)** (build/runner-mls-br, wt-runner5) — config + proof: sot/RS (0,462, primary 8.5, ladder 7.5/8.5/9.5, 1H 2.5/3.5/4.5, 2H 3.5/4.5/5.5, ratio_prior 20000), total_shots/arm-C (0,463, primary 26.5, ladder 25.5/26.5/27.5, 1H 11.5/12.5/13.5, 2H 12.5/13.5/14.5). Brazil's 2026 season starts ~Apr 2026; the runner will carry the config until fixtures appear |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -206,6 +206,18 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 16:27 — **AU-ALeague JOINED THE DAILY RUNNER**
+  (merged 632f6a0) with all four markets — SOT/RS, corners,
+  cards (the runner's first cards adapter; total yellows only,
+  no referee component, exactly K-AU's shipped form), total
+  shots arm A. The RS ratio prior is now a config value across
+  all runner-served SOT engines (default arm behaviour when
+  unset). Proofs: 133 fixtures × 4 markets; second run fetched
+  0; J1/DK/NL bit-identical; one fixture recomputed exactly in
+  all four markets through AU's own engines; the cards settle
+  path proven synthetically with hand-checked log-loss, then
+  artifacts restored md5-clean. The runner now serves 4 leagues
+  / 11 markets daily. Combined MLS+BR join commissioned.
 - 2026-11-09 16:20 — BR-SerieA COMPLETED + MERGED (c77116f):
   **2 PASS / 3 FAIL — league complete.** S-BR ships RS with a
   CLEAN calibration (+0,27pp); T-BR ships arm C (third trailing-r
