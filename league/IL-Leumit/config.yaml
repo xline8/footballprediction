@@ -21,6 +21,14 @@ feasibility:
   corners: not-buildable # 0% stats coverage
   cards: not-buildable   # 0% stats coverage
   total_shots: not-buildable # 0% stats / 0% shotmap coverage
+windows:
+  dev_seed: "2021/2022"
+  dev_eval: ["2022/2023", "2023/2024", "2024/2025"]   # pooled n=888
+  virgin: "2025/2026"                                 # n=296, read once, dev-passing arms only
+  confirmatory_reserved: "2026/2027"                  # in progress, untouched
+markets:
+  goals: candidate   # G-IL only; FT presentation only (no period splits, no halves constants)
 notes:
-  - Build HELD at Step 1 by coordinator order 2026-11-09 18:30 WIB; resume on coordinator word.
-  - Ligat ha'Al (id 127) is in the warehouse (n=1270): the X2/SHRINK mover question exists; decided from EDA and frozen in the prereg.
+  - Build resumed 2026-11-09 evening (tonight wave, after Bulgaria) from the Step-1 hold checkpoint.
+  - Team identity by FotMob team ID: 2023/2024 name quirk resolved — 16 IDs; team 752833 'SC Kfar Kasem' is a spelling variant of 'SC Kafr Qasim'.
+  - EDA movers (entry seasons 2022/23–2025/26): down from Ligat ha'Al GF +0.291 / GA -0.239 vs mu (n=8); up from tier 3 GF -0.080 / GA +0.109 (n=8). X2 + SHRINK arms pre-registered from these.
