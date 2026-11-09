@@ -117,6 +117,8 @@ def virgin(dev, devrows, requested_arm=None):
         league_means[d] = {"home": mh, "away": ma}
     with open(os.path.join(OUT,"fitted_params_virgin.json"),"w") as f:
         json.dump({"arm":chosen,"nb_r":NB_R,"league_means":league_means,"regression":{d:{"teams":x["teams"],"theta":x["theta"].tolist()} for d,x in eng.reg.divs.items()}},f,indent=2)
+    out["shipped_arm"] = chosen if chosen in out["arms"] else None
+    with open(os.path.join(OUT,"results_virgin.json"),"w") as f: json.dump(out,f,indent=2)
     return out
 
 def virgin_metrics(rows):
@@ -127,9 +129,9 @@ def choose(out,dev):
     candidates=[]
     for a,v in out["arms"].items():
         if v["ll_7.5"] <= out["arms"].get("GZ",v)["ll_7.5"] and v["ll_7.5"] <= min(x["ll_7.5"] for x in out["baselines"].values()) and abs(v["calibration_diff"]) <= .01 + v["calibration_se"]: candidates.append(a)
-    return min(candidates,key=lambda a:(out["arms"][a]["ll_8.5"],ARMS.index(a))) if candidates else "GZ"
+    return min(candidates,key=lambda a:(out["arms"][a]["ll_7.5"],ARMS.index(a))) if candidates else "GZ"
 def write_predictions(rows,arm):
-    path=os.path.join(OUT,"..","..","predictions","s_br_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
+    path=os.path.join(OUT,"..","..","predictions","s_brb_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
     cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]+[f"1h_p_over_{L}" for L in (2.5,3.5,4.5)]+[f"2h_p_over_{L}" for L in (3.5,4.5,5.5)]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()

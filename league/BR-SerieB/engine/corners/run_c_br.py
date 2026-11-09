@@ -43,9 +43,13 @@ def main():
     if eligible:
         shipped = min(eligible, key=lambda a: (result[a]["ll_10.5"], 0 if a == "gate_zero" else 1))
         write_predictions(shipped, target, result[shipped]["params"])
+        result["shipped_arm"] = shipped
         print("shipped", shipped)
     else:
+        result["shipped_arm"] = None
         print("shipped FAIL (no arm passed)")
+    virgin_path = __import__("pathlib").Path(__file__).resolve().parent / "results_virgin.json"
+    virgin_path.write_text(__import__("json").dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":
