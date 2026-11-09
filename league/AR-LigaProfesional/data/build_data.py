@@ -161,8 +161,15 @@ def main():
     write(OUT / "ar_matches.csv", rows); write(OUT / "team_matches.csv", team_rows)
     from collections import Counter
     per_block = dict(Counter(r["season"] for r in rows))
-    assert per_block == EXPECTED_GROUP, per_block
-    assert len(rows) == 2419 and excluded == 45 and len({r['match_id'] for r in rows}) == len(rows) and len(team_rows) == 2 * len(rows)
+    # Frozen build-time counts are floors, not equalities (the AU/MLS
+    # pattern): the daily runner rebuilds this table after fetching newly
+    # played matches — each played playoff match raises `excluded` above
+    # its frozen 45 and any late group-stage file raises its block above
+    # EXPECTED_GROUP, so hard equality would break every daily rebuild
+    # from the first played playoff on. The floors still catch an
+    # incomplete warehouse: any block below its frozen count fails.
+    assert all(per_block.get(block, 0) >= n for block, n in EXPECTED_GROUP.items()), per_block
+    assert len(rows) >= 2419 and excluded >= 45 and len({r['match_id'] for r in rows}) == len(rows) and len(team_rows) == 2 * len(rows)
     print(json.dumps({"index_league_112": len(index_rows), "group_stage": len(rows), "excluded_playoffs": excluded, "team_rows": len(team_rows), "per_block": per_block, "touches_opp_box_key_present": touches_any, "stats_conflicts_checked": True}, indent=2))
 
 if __name__ == "__main__": main()
