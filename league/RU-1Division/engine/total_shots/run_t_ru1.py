@@ -14,7 +14,7 @@ from model import (BASE_HL, M_BAR, LevelLayer, NaiveTracker, BaseRateTracker,
 
 HERE = Path(__file__).resolve().parent
 J1 = HERE.parents[1] / "data" / "ru1_matches.csv"
-PRED = HERE / "predictions_dev.csv"
+PRED = HERE.parents[1] / "predictions" / "t_ru1_virgin_predictions.csv"
 LAM_GRID = [3.0, 10.0, 30.0, 100.0, 300.0]
 CELLS = [(hl, s, k) for hl in (30.0, 60.0, 120.0)
          for s in (0.5, 1.0) for k in (20.0, 50.0)]
@@ -234,27 +234,29 @@ def virgin(export_arm=None, requested_arms=None):
     if export_arm is not None and export_arm not in passing:
         raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
     rows = load(SEASONS + (VIRGIN,))
-    assert sum(m["season"] == VIRGIN for m in rows) == 240
+    assert sum(m["season"] == VIRGIN for m in rows) == 287
     p = dev_result["fitted_params"]; cell = tuple(p["level_cell"])
     metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True)
     out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN,
-                         "n": 240, "scored_arms": passing, "runtime_seconds": time.time() - start},
+                         "n": 287, "scored_arms": passing, "runtime_seconds": time.time() - start},
            "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]},
            "export_arm": export_arm}
     # Accumulators above only expose named seasons, so virgin is present even though
     # it is not part of the dev-only season set in the initial accumulator.
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
     eligible=[]
-    best_base=min(out["metrics"][a]["logloss"]["25.5"] for a in ("baseline_league","baseline_naive"))
-    reference="A" if "A" in passing else min(passing, key=lambda a: dev_result["metrics"][a]["pooled"]["logloss"]["25.5"])
+    best_base=min(out["metrics"][a]["logloss"]["15.5"] for a in ("baseline_league","baseline_naive"))
+    reference="A" if "A" in passing else min(passing, key=lambda a: dev_result["metrics"][a]["pooled"]["logloss"]["15.5"])
     for arm in passing:
-        v=out["metrics"][arm]; sign=arm==reference or sum(dev_result["metrics"][arm][s]["logloss"]["25.5"]<=dev_result["metrics"][reference][s]["logloss"]["25.5"] for s in ("2022/2023","2023/2024","2024/2025"))>=2
-        if v["logloss"]["25.5"]<=out["metrics"][reference]["logloss"]["25.5"] and v["logloss"]["25.5"]<=best_base and abs(v["calibration_pp"])<=1.0+v["calibration_se_pp"] and sign: eligible.append(arm)
-    chosen=min(eligible,key=lambda a:(out["metrics"][a]["logloss"]["25.5"],("A","B","C").index(a))) if eligible else None
+        v=out["metrics"][arm]; sign=arm==reference or sum(dev_result["metrics"][arm][s]["logloss"]["15.5"]<=dev_result["metrics"][reference][s]["logloss"]["15.5"] for s in ("2022/2023","2023/2024","2024/2025"))>=2
+        if v["logloss"]["15.5"]<=out["metrics"][reference]["logloss"]["15.5"] and v["logloss"]["15.5"]<=best_base and abs(v["calibration_pp"])<=1.0+v["calibration_se_pp"] and sign: eligible.append(arm)
+    chosen=min(eligible,key=lambda a:(out["metrics"][a]["logloss"]["15.5"],("A","B","C").index(a))) if eligible else None
     if chosen: out["shipped_arm"]=chosen
     else: out["shipped_arm"]=None
     write_predictions_all(preds, passing)
-    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arms":passing,"lambda":p["lambda"],"r_A":p["r_A"],"level_cell":list(cell),"half_split":[0.4602,0.5398],"trailing_r_window":200,"primary_line":25.5}, indent=2) + "\n")
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arms":passing,"shipped_arm":chosen,"lambda":p["lambda"],"r_A":p["r_A"],"level_cell":list(cell),"trailing_r_window":200,"primary_line":15.5}, indent=2) + "\n")
+    if chosen:
+        write_predictions(preds, chosen, p["r_A"])
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({"scored_arms": passing, "virgin": out["metrics"],
                       "runtime_seconds": out["protocol"]["runtime_seconds"]}, indent=2))
@@ -275,11 +277,10 @@ def write_predictions(predictions, arm, r_a):
                  "actual_total": m["shots_h"] + m["shots_a"]}
             for line in LINES: q["p_over_" + str(line).replace(".", "_")] = ft[line]
             w.writerow(q)
-    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell)}, indent=2) + "\n")
 
 def write_predictions_all(predictions, arms):
-    with (HERE / "predictions_virgin_all.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_24_5","p_over_25_5","p_over_26_5"]
+    with (HERE / "predictions_virgin.csv").open("w",newline="",encoding="utf-8") as f:
+        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_14_5","p_over_15_5","p_over_16_5"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for m,values,factor,r_c,arm_probs in predictions:
             for arm in arms:

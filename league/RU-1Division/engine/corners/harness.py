@@ -8,7 +8,7 @@ from core import FeatureBuilder, attach_naive, baseline_prediction, load, model_
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = ROOT / "data" / "ru1_matches.csv"
-PRED = HERE / "predictions_dev.csv"
+PRED = HERE.parents[1] / "predictions" / "c_ru1_virgin_predictions.csv"
 DEV_SEASONS = ("2021/2022", "2022/2023", "2023/2024", "2024/2025")
 TARGET_SEASONS = ("2022/2023", "2023/2024", "2024/2025")
 
@@ -122,14 +122,14 @@ def virgin(arms, dev_result):
     rows = feature_rows(DEV_SEASONS + ("2025/2026",))
     target = [r for r in rows if r["season"] == "2025/2026"]
     train = [r for r in rows if r["season"] != "2025/2026"]
-    result = {"protocol":{"league":"RU-PremierLeague","virgin_season":"2025/2026","n":len(target),"scored_arms":list(arms),"primary_line":9.5,"sign_convention":"actual_minus_predicted"}}
+    result = {"protocol":{"league":"RU-1Division","virgin_season":"2025/2026","n":len(target),"scored_arms":list(arms),"primary_line":8.5,"sign_convention":"actual_minus_predicted"}}
     params_out = {}
     for arm in arms:
         params = fit_params(train, arm)
         preds = [make_prediction(r, "model", params, arm) for r in target]
         m = metrics(target, preds, "2025/2026")
-        cal = m["actual_over_9.5"] - m["mean_p_9.5"]
-        errors = [p[9.5] - int(r["y"] > 9.5) for r, p in zip(target, preds)]
+        cal = m["actual_over_8.5"] - m["mean_p_8.5"]
+        errors = [int(r["y"] > 8.5) - p[8.5] for r, p in zip(target, preds)]
         mean_e = sum(errors) / len(errors)
         se = math.sqrt(sum((e - mean_e) ** 2 for e in errors) / (len(errors) - 1)) / math.sqrt(len(errors))
         m.update({"arm": arm, "calibration_diff": cal, "calibration_se": se, "params": params})
@@ -139,25 +139,27 @@ def virgin(arms, dev_result):
     for kind in ("league_base_rate", "naive_trailing_10"):
         preds = [make_prediction(r, kind) for r in target]
         result[kind] = metrics(target, preds, "2025/2026")
-    best_base = min(result["league_base_rate"]["ll_9.5"], result["naive_trailing_10"]["ll_9.5"])
+    best_base = min(result["league_base_rate"]["ll_8.5"], result["naive_trailing_10"]["ll_8.5"])
     eligible = []
     for arm in arms:
         v = result[arm]
-        sign = arm == "gate_zero" or sum(next(x for x in dev_result if x["arm"] == arm and x["season"] == s and x["kind"] == "model")["ll_9.5"] <= next(x for x in dev_result if x["arm"] == "gate_zero" and x["season"] == s and x["kind"] == "model")["ll_9.5"] for s in TARGET_SEASONS) >= 2
-        if v["ll_9.5"] <= result.get("gate_zero", v)["ll_9.5"] and v["ll_9.5"] <= best_base and abs(v["calibration_diff"]) <= .01 + v["calibration_se"] and sign:
+        sign = arm == "gate_zero" or sum(next(x for x in dev_result if x["arm"] == arm and x["season"] == s and x["kind"] == "model")["ll_8.5"] <= next(x for x in dev_result if x["arm"] == "gate_zero" and x["season"] == s and x["kind"] == "model")["ll_8.5"] for s in TARGET_SEASONS) >= 2
+        if v["ll_8.5"] <= result.get("gate_zero", v)["ll_8.5"] and v["ll_8.5"] <= best_base and abs(v["calibration_diff"] * 1.0) <= .01 + v["calibration_se"] and sign:
             eligible.append(arm)
-    result["shipped_arm"] = min(eligible, key=lambda a: (result[a]["ll_9.5"], ("gate_zero", "x7").index(a))) if eligible else None
-    all_fields = ["match_id","date","home_team","away_team","actual_corners_total","arm","mu","r","gamma","beta"] + ["p_over_"+str(x) for x in (8.5,9.5,10.5)]
+    result["shipped_arm"] = min(eligible, key=lambda a: (result[a]["ll_8.5"], ("gate_zero",).index(a))) if eligible else None
+    all_fields = ["match_id","season","date","home","away","actual_target","arm","predicted_mean","p_over_7_5","p_over_8_5","p_over_9_5","baseline_league_p_over_8_5","baseline_naive_p_over_8_5"]
     with (HERE / "predictions_virgin_all.csv").open("w", newline="", encoding="utf-8") as fh:
         w=csv.DictWriter(fh, fieldnames=all_fields); w.writeheader()
         for arm in arms:
             params=params_out[arm]
             for row in target:
                 mu,r=model_prediction(row,params,arm)
-                q={"match_id":row["match_id"],"date":row["date"].isoformat(),"home_team":row["home"],"away_team":row["away"],"actual_corners_total":row["y"],"arm":arm,"mu":mu,"r":r,"gamma":params["gamma"],"beta":json.dumps(params["beta"],separators=(",",":"))}
-                q.update({"p_over_"+str(x):over_prob(mu,r,x) for x in (8.5,9.5,10.5)}); w.writerow(q)
+                bl, br = baseline_prediction(row, "league_base_rate"); bn, bnr = baseline_prediction(row, "naive_trailing_10")
+                q={"match_id":row["match_id"],"season":row["season"],"date":row["date"].isoformat(),"home":row["home"],"away":row["away"],"actual_target":row["y"],"arm":arm,"predicted_mean":mu,"p_over_7_5":over_prob(mu,r,7.5),"p_over_8_5":over_prob(mu,r,8.5),"p_over_9_5":over_prob(mu,r,9.5),"baseline_league_p_over_8_5":over_prob(bl,br,8.5),"baseline_naive_p_over_8_5":over_prob(bn,bnr,8.5)}; w.writerow(q)
     (HERE / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n")
     (HERE / "fitted_params_virgin.json").write_text(json.dumps(params_out, indent=2) + "\n")
+    if result["shipped_arm"]:
+        write_predictions(result["shipped_arm"], target, params_out[result["shipped_arm"]])
     print_table(list(result.values()), "virgin")
     return result, target
 

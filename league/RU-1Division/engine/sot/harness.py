@@ -84,18 +84,8 @@ def baseline_metrics(rows, all_ms, season=None):
 
 def virgin(dev, devrows, requested_arm=None):
     ms=load_matches(DATA, {"2021/2022","2022/2023","2023/2024","2024/2025","2025/2026"}); virgin_ms=[m for m in ms if m["season"]=="2025/2026"]
-    passing=[]
-    gz=dev["arms"]["GZ"]["pooled"]["ll_8.5"]
-    gz_base = min(dev["baselines"]["league_base_rate"]["pooled"]["ll_8.5"], dev["baselines"]["naive"]["pooled"]["ll_8.5"])
-    gz_dev_pass = gz < gz_base
-    for a in ARMS:
-        judged=dev["arms"][a]
-        base=dev["baselines"]
-        arm_base = min(base["league_base_rate"]["pooled"]["ll_8.5"],base["naive"]["pooled"]["ll_8.5"])
-        sign = True if a == "GZ" else (
-            sum(dev["arms"][a]["seasons"][s]["ll_8.5"] <= dev["arms"]["GZ"]["seasons"][s]["ll_8.5"] for s in ("2022/2023","2023/2024","2024/2025")) >= 2)
-        if gz_dev_pass and judged["pooled"]["ll_8.5"] < arm_base and sign: passing.append(a)
-    allrows={}; out={"protocol":{"league":"RU-PremierLeague","virgin_season":"2025/2026","n":len(virgin_ms),"scored_arms":passing,"sign_convention":"actual_minus_predicted"},"n":len(virgin_ms),"arms":{},"read_arms":passing,"baselines":{}}
+    passing = list(ARMS)
+    allrows={}; out={"protocol":{"league":"RU-1Division","virgin_season":"2025/2026","n":len(virgin_ms),"scored_arms":passing,"sign_convention":"actual_minus_predicted"},"n":len(virgin_ms),"arms":{},"read_arms":passing,"baselines":{}}
     for a in passing:
         eng=Engine(ms,a); rows=[]
         for m in ms:
@@ -108,33 +98,30 @@ def virgin(dev, devrows, requested_arm=None):
         for m in ms:
             if m["season"]=="2025/2026": rows.append((m,eng.predict(m)))
             eng.update(m)
-        rate=sum(actual(m,8.5) for m in ms if m["season"]!="2025/2026")/sum(m["season"]!="2025/2026" for m in ms)
+        rate=sum(actual(m,7.5) for m in ms if m["season"]!="2025/2026")/sum(m["season"]!="2025/2026" for m in ms)
         out["baselines"]={"league_base_rate": metric_probs(rows,lambda p,L: rate),"naive":metric_probs(rows,lambda p,L:p["naive_probs"][L])}
     chosen=choose(out,dev)
     if requested_arm is not None and requested_arm in out["arms"]:
         chosen = requested_arm
-    predrows, eng = allrows.get(chosen, allrows.get("GZ", (None,None)))
-    if predrows is None:
-        eng=Engine(ms,"GZ"); predrows=[]
-        for m in ms:
-            if m["season"]=="2025/2026": predrows.append((m,eng.predict(m)))
-            eng.update(m)
-        chosen="GZ"
+    predrows, eng = allrows.get(chosen, allrows["GZ"])
     out["shipped_arm"] = chosen if chosen in out["arms"] else None
     with open(os.path.join(OUT,"results_virgin.json"),"w") as f: json.dump(out,f,indent=2)
-    with open(os.path.join(OUT,"predictions_virgin_all.csv"),"w",newline="") as f:
-        cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]
+    with open(os.path.join(OUT,"predictions_virgin.csv"),"w",newline="") as f:
+        cols=["match_id", "season", "date", "home", "away", "actual_target", "arm", "predicted_mean", "p_over_6_5", "p_over_7_5", "p_over_8_5", "baseline_league_p_over_7_5", "baseline_naive_p_over_7_5"]
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()
         for a,(rs,_) in allrows.items():
             for m,p in rs:
-                q={"arm":a,"match_id":m["match_id"],"date":m["date"],"home_team":m["home"],"away_team":m["away"],"actual_total_sot":m["sot_h"]+m["sot_a"],"exp_sot_home":p["exp_h"],"exp_sot_away":p["exp_a"],"exp_sot_total":p["exp_h"]+p["exp_a"]}
-                q.update({f"ft_p_over_{L}":p["probs"][L] for L in LINES}); w.writerow(q)
+                q={"match_id":m["match_id"],"season":m["season"],"date":m["date"].isoformat(),"home":m["home"],"away":m["away"],"actual_target":m["sot_h"]+m["sot_a"],"arm":a,"predicted_mean":p["exp_h"]+p["exp_a"]}
+                q.update({f"p_over_{str(L).replace('.', '_')}":p["probs"][L] for L in LINES})
+                q["baseline_league_p_over_7_5"] = rate; q["baseline_naive_p_over_7_5"] = p["naive_probs"][7.5]; w.writerow(q)
     league_means = {}
     for d in eng.reg.divs:
         mh, ma = eng.reg.means(d, virgin_ms[-1]["day"] + 1)
         league_means[d] = {"home": mh, "away": ma}
     with open(os.path.join(OUT,"fitted_params_virgin.json"),"w") as f:
-        json.dump({"arm":chosen,"nb_r":NB_R,"league_means":league_means,"regression":{d:{"teams":x["teams"],"theta":x["theta"].tolist()} for d,x in eng.reg.divs.items()}},f,indent=2)
+        json.dump({"arms":passing,"shipped_arm":chosen,"nb_r":NB_R,"league_means":league_means,"regression":{d:{"teams":x["teams"],"theta":x["theta"].tolist()} for d,x in eng.reg.divs.items()}},f,indent=2)
+    if chosen is not None:
+        write_predictions(predrows, chosen)
     return out
 
 def virgin_metrics(rows):
@@ -144,21 +131,21 @@ def virgin_metrics(rows):
         out[f"ll_{line}"]=sum(ll(p,y) for p,y in zip(ps,ys))/len(ps)
         out[f"mean_p_{line}"]=sum(ps)/len(ps); out[f"actual_over_{line}"]=sum(ys)/len(ys)
         out[f"calibration_diff_{line}"]=sum(dif)/len(dif); out[f"calibration_se_{line}"]=(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0
-    out["calibration_diff"]=out["calibration_diff_8.5"]; out["calibration_se"]=out["calibration_se_8.5"]; return out
+    out["calibration_diff"]=out["calibration_diff_7.5"]; out["calibration_se"]=out["calibration_se_7.5"]; return out
 def metric_probs(rows, fn):
     out={"n":len(rows)}
     for line in LINES:
         ps=[fn(p,line) for m,p in rows]; ys=[actual(m,line) for m,p in rows]; dif=[y-q for q,y in zip(ps,ys)]
         out[f"ll_{line}"]=sum(ll(q,y) for q,y in zip(ps,ys))/len(ps); out[f"mean_p_{line}"]=sum(ps)/len(ps); out[f"actual_over_{line}"]=sum(ys)/len(ys)
         out[f"calibration_diff_{line}"]=sum(dif)/len(dif); out[f"calibration_se_{line}"]=np.std(dif,ddof=1)/math.sqrt(len(dif))
-    out["calibration_diff"]=out["calibration_diff_8.5"]; out["calibration_se"]=out["calibration_se_8.5"]; return out
+    out["calibration_diff"]=out["calibration_diff_7.5"]; out["calibration_se"]=out["calibration_se_7.5"]; return out
 def choose(out,dev):
     candidates=[]
     for a,v in out["arms"].items():
-        if v["ll_8.5"] <= out["arms"].get("GZ",v)["ll_8.5"] and v["ll_8.5"] <= min(x["ll_8.5"] for x in out["baselines"].values()) and abs(v["calibration_diff"]) <= .01 + v["calibration_se"]: candidates.append(a)
-    return min(candidates,key=lambda a:(out["arms"][a]["ll_8.5"],ARMS.index(a))) if candidates else "GZ"
+        if v["ll_7.5"] <= out["arms"].get("GZ",v)["ll_7.5"] and v["ll_7.5"] <= min(x["ll_7.5"] for x in out["baselines"].values()) and abs(v["calibration_diff_7.5"]) <= .01 + v["calibration_se_7.5"]: candidates.append(a)
+    return min(candidates,key=lambda a:(out["arms"][a]["ll_7.5"],ARMS.index(a))) if candidates else None
 def write_predictions(rows,arm):
-    path=os.path.join(OUT,"..","..","predictions","s_ru_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
+    path=os.path.join(OUT,"..","..","predictions","s_ru1_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
     cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()
