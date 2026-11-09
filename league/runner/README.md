@@ -94,6 +94,8 @@ predicted like any other league's.
 CH-SuperLeague has joined with SOT (RS), corners (gate_zero), and total
 shots (arm A).
 
+BE-FirstDivisionA has joined with SOT (RS) and cards (gate_zero).
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
