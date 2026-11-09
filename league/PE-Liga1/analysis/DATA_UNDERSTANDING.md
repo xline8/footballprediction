@@ -66,7 +66,7 @@ All numbers below were measured from the payloads on 2026-11-10
   identical values; the builder de-duplicates by first occurrence.
 - **Period splits** are effectively a 2025+ phenomenon: 8 matches in
   2021–2024 combined, 199/328 in 2025, 297/297 in 2026.
-- **Events** are complete for goals (`events_exact` on 1,852/1,860;
+- **Events** are complete for goals (`events_exact` on 1,851/1,860;
   HT score recoverable for all but 7 matches, all in 2023) — but see
   the cards defect in EDA.md: **plain-yellow Card events do not
   exist in 2021–2022 payloads at all** (only YellowRed/Red appear),
