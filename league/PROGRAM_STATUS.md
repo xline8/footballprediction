@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **14**
+- Leagues fully completed (all buildable candidates through gates): **15**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -24,7 +24,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   SCO-Premiership — 4 PASS (G, S, C provisional; T-B clean) / 1 FAIL.
   CH-SuperLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.
   SE-Allsvenskan — 3 PASS (T-A clean; S-X4, C-X7 provisional) / 2 FAIL.
-  NO-Eliteserien — 3 PASS (K clean; C, T-A provisional) / 2 FAIL.**
+  NO-Eliteserien — 3 PASS (K clean; C, T-A provisional) / 2 FAIL.
+  BE-FirstDivisionA — 2 PASS (K clean; S-RS provisional) / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -33,7 +34,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 17:40 WIB — coordinator active, NO quota-wait in effect; **CH LIVE in the runner (8 leagues / 20 markets)**; building: PT, BE, ENG-Ch + joins SCO, SE, NO-v2. (Quota rule, user 17:12 — see event log.)
+- Phase Final activation — BE-FirstDivisionA: **JOIN COMMISSIONED** (build/runner-be, wt-runner12) — sot/RS + cards/gate_zero; the join builder reads primary lines, ladders, halves lines, div and ratio settings from BE's own frozen preregs (PREREG_S_BE / PREREG_K_BE) and MODEL_DESIGN, and verifies them against the shipped virgin predictions before writing config (coordinator does not transcribe numbers from summaries). Known halves constants: SOT 0,452, yellows 0,317; primary lines SOT 8.5, cards 3.5.
+- HEARTBEAT: 2026-11-09 17:46 WIB — coordinator active, NO quota-wait in effect; **15 leagues complete, 32 passing markets**; building: PT, ENG-Ch + joins SCO, SE, NO-v2, BE. (Quota rule, user 17:12 — see event log.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -193,7 +195,7 @@ parallelised):
 | Norway Eliteserien | 59 | 1,407 | 100% | 100% | **DONE — 3 PASS / 2 FAIL** (merged 1665058). **K-NO cards Gate Zero PASS CLEAN** (calibration −0,84pp; event-unified target after a documented pre-virgin feed amendment — stats feed undercounts yellows in every season, third league with the artefact). C-NO GZ provisional; T-NO arm A provisional. G-NO FAIL dev (virgin unread); S-NO FAIL virgin calibration (−6,1pp). **League complete.** Join commissioned (below). |
 | Switzerland Super League | 69 | 1,122 | 100% | 99.9% | **DONE — 3 PASS provisional / 2 FAIL** (merged 538150a). S-CH RS, C-CH GZ (tie rule), T-CH arm A. G-CH FAIL dev (virgin unread); K-CH FAIL virgin legs (i)+(ii). Program's highest-scoring league (goals 3,11); virgin ran hot → all three passes provisional. Format break (10→12 teams + split, 2023/24) handled. **League complete.** Join commissioned (below). |
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | **DONE — 3 PASS / 2 FAIL** (merged 149a9d3). T-SE arm A PASS CLEAN; S-SE arm X4 PASS provisional; C-SE arm X7 PASS provisional (beta_bt 0 again — ships in its no-multiplier form per the gate). G-SE FAIL dev (OU leg by 0,0007; virgin unread); K-SE FAIL dev (GZ leg; X8 moot). Virgin = complete 2025 (n=240); 2026 confirmatory unread. **League complete.** Join commissioned (below). |
-| Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | BUILDING — branch build/be-firstdiva, wt-be-firstdiva |
+| Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | **COMPLETE 2026-11-09: 2 PASS / 3 FAIL** (merged 0f429a5). All phases included, phase-flagged (frozen). S-BE **PASS provisional — RS ships** (cal +2,32pp; X4 gagal leg (i) meski dev terbaik). K-BE **PASS CLEAN — Gate Zero** (+0,19pp; X8 menang dev, kalah leg (i) virgin). G-BE FAIL — kandidat gol pertama yang lolos SEMUA arm di dev (GZ 1,0024 vs klim 1,0765), lalu OU virgin +4,95pp (musim virgin mendingin 2,67). C-BE FAIL virgin kalibrasi −4,34pp (β X7 = 0 lagi). T-BE FAIL (A −4,93 / B −4,03pp; B meleset pita provisional 0,32pp). Integritas: 2 laga score-only (feed stub/null) dinull-kan pra-fit; cards stats-vs-events shape DK (kept). Virgin 2025/26 n=313; 2026/27 reserved |
 | England Championship | 48 | 2,963 | 100% | 99.9% | BUILDING — branch build/eng-championship, wt-eng-championship |
 
 ## Event log (append-only)
@@ -229,6 +231,14 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 17:44 — **BE-FirstDivisionA COMPLETE: 2 PASS / 3
+  FAIL** (merged 0f429a5) — S RS provisional, K Gate Zero
+  CLEAN. Goals note for the record: G-BE is the program's
+  first goals candidate to pass every dev arm and it STILL
+  failed the frozen virgin OU calibration (+4.95pp on a
+  cooled virgin season). BE join commissioned immediately
+  (SOT RS + cards GZ; config read from BE's own frozen preregs
+  by the join builder, verified against shipped predictions).
 - 2026-11-09 17:39 — **CH-SuperLeague JOINED THE DAILY RUNNER**
   (merged 4b63dea) — the program's first parallel-join merge
   conflict (AR and CH both appended to active.yaml/README from
