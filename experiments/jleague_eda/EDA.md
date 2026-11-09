@@ -171,6 +171,32 @@ per-half stats complete only from 2024 (86% in 2023). Per the locked
 design rule, model scope is set per league by this matrix — the
 architecture is shared, the menu is not.
 
+**F14 — Yellow-card half share: the F3 constant for cards (measured
+2026-11-09, `cards_halves.py`).** Source: Phase 2 match table,
+stats-feed period splits (`has_stats_half == True`: 1,362 matches;
+analysis set = 1,263 matches with FT yellows > 0, 3,440 yellows).
+The pooled first-half share over all flagged rows is 0.357, but the
+2023 splits are artefact-suspect: their 1H share is **0.263** against
+**0.336** from the event feed on the same matches, while in every
+complete-era season the two instruments agree to ≤0.003 (2024: 0.395
+vs 0.393; 2025: 0.369 vs 0.368; 2026: 0.368 vs 0.365; 2026/27: 0.401
+vs 0.401). The constant is therefore taken from the complete era
+only (per-half stats complete from 2024, F13): **frozen J1 1H yellow
+share = 0.383** (ratio of sums; n = 1,016 matches, 2,707 yellows;
+event-feed cross-check on the same matches: 0.381). Variance
+decomposition, same instrument as F3: the two full normal seasons
+sit at or below the binomial noise floor (**2024: −0.00094; 2025:
+−0.00028**); pooled 2024+ excess is +0.00403, carried by the two
+small-n seasons (transitional 2026, n=182: +0.01792; partial
+2026/27, n=133: +0.00922 — each within ~1.4 SE of zero for a
+variance estimate at that n) and by between-season drift of the
+constant itself; the all-rows pooled excess (+0.00690) is further
+inflated by mixing in the biased 2023 splits. Team-level 1H yellow
+share split-half r = **0.097** (26 teams) — no team tendency.
+Verdict: **NOISE — constant adopted.** Cards halves join F3's four
+stats under the frozen-constant mechanism: J1 yellows split
+**0.383 / 0.617**. This book stays closed.
+
 ## What is genuinely new here vs the master spine
 
 1. Per-shot xG **and xGOT** with situation/location (J1 2022+) —

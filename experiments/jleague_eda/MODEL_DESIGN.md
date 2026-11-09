@@ -293,12 +293,19 @@ dies with it.
    halves products. Per-match or per-team half modelling remains
    forbidden: F3 measured the true variance of the per-match share
    at zero or below the noise floor for all four stats.
-3. **Cards halves**: no F3 constant was measured for yellows. If a
-   cards halves presentation is wanted, its frozen constant is to
-   be measured from the J1 per-half stats (complete from 2024) in
-   the build phase, under the same variance-decomposition check —
-   if the true variance is again ~0, the constant is used; the
-   check result is reported either way.
+3. **Cards halves**: wanted (user, 2026-11-09) and measured the
+   same day — EDA **F14** (`cards_halves.py`). Frozen J1 first-half
+   yellow share = **0.383** (ratio of sums over the complete
+   per-half-stats era, 2024+: n = 1,016 matches, 2,707 yellows;
+   event-feed cross-check on the same matches 0.381). The
+   variance-decomposition check passed the F3 standard: the two
+   full normal seasons sit at or below the binomial noise floor
+   (2024: −0.00094; 2025: −0.00028) and the team-level split-half
+   is r = 0.097, so cards halves use the frozen constant exactly
+   like the other four stats. (The all-rows pooled share, 0.357,
+   was rejected as the constant: the partial 2023 splits understate
+   the 1H share — 0.263 vs the event feed's 0.336 on the same
+   matches.)
 4. Because J1 carries real per-half stats (complete from 2024),
    halves presentations are gradeable against actual half outcomes
    once a product exists — the same grading treatment production
