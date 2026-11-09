@@ -21,7 +21,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:04 WIB — coordinator active; K-J2 merged (FAIL), J2 league complete; C-J1, K-J1, S-J1 still building; T-J1 queued Wave 2b; Phase Final NOT triggered.
+- HEARTBEAT: 2026-11-09 15:06 WIB — coordinator active; K-J1 merged (FAIL); C-J1, S-J1, T-J1 still building; Phase Final NOT triggered.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -79,12 +79,11 @@ Per-league / per-candidate next actions:
 
 - G-J1: DONE, merged (562baeb), verdict FAIL (virgin OU calibration;
   see table). Worktree removable at cleanup.
-- Wave 2 builders (launched 14:54): C-J1 `build/c-j1` @ wt-c-j1,
-  K-J1 `build/k-j1` @ wt-k-j1, K-J2 DONE merged d1104ad (FAIL),
-  S-J1 `build/s-j1` @ wt-s-j1. Next per builder: report → verify →
-  merge → record. T-J1 (`build/t-j1`) launches when a slot frees.
-  NOTE for K-J1: J1 referee coverage is partial (~50–57% by season),
-  so its X8 arm is real but half the fixtures fall back to Gate Zero.
+- Wave 2 builders: C-J1 `build/c-j1` @ wt-c-j1 (running),
+  K-J1 DONE merged 4b840d1 (FAIL), K-J2 DONE merged d1104ad (FAIL),
+  S-J1 `build/s-j1` @ wt-s-j1 (running), T-J1 `build/t-j1` @ wt-t-j1
+  (running, launched 15:05). Next per builder: report → verify →
+  merge → record.
   Wave-2 preregs carry the Wave-1 lesson as a frozen rule: an arm
   that fails its dev gate does NOT read the virgin window.
 - G-J2: DONE, merged (b8ec72c), verdict FAIL at dev gate; virgin 2025
@@ -125,7 +124,7 @@ event log with the reason.
 | J2 | done (via J1 analysis) | G-J2 | goals | DONE — merged b8ec72c | **FAIL** at dev gate: 1X2 LL/RPS legs pass, OU2.5 LL loses (0,746 vs base rate 0,690) for both arms. Virgin 2025 **deliberately NOT read** — remains virgin for one future read under a new prereg. Nothing ships. |
 | J3 | done (via J1 analysis) | G-J3 | goals | DONE — merged 16b40ab | **FAIL** — both arms dead at dev gate (OU LL loses to base rate); virgin calibration FAIL (home-win −7,7pp, J3 2025 home rate jumped to 47,0%). Nothing ships. |
 | J1 | done | C-J1 | corners | BUILDING — Wave 2, branch build/c-j1, wt-c-j1 | — |
-| J1 | done | K-J1 | cards | BUILDING — Wave 2, branch build/k-j1, wt-k-j1 | — |
+| J1 | done | K-J1 | cards | DONE — merged 4b840d1 | **FAIL** — both arms pass dev (X8 helps: 0,6785 vs GZ 0,6872) and virgin calibration (PROVISIONAL PASS), but virgin LL leg fails vs naive trailing-10 (0,6807 vs GZ 0,6829 / X8 0,6831). Referee coverage: 51,6% overall but **0,5% in the virgin season** — X8 effectively untested there. Nothing ships. |
 | J2 | done | K-J2 | cards | DONE — merged d1104ad | **FAIL** at dev gate: Gate Zero beats base rate (0,6564 vs 0,6668) but loses to naive trailing-10 (0,6554) by +0,0010. **Referee coverage in J2 = 0/2.318** — X8 inactive by construction (FotMob simply carries no referee for J2; same extractor finds referees in J1). Virgin 2025 NOT read. Nothing ships. |
 | J1 | done | S-J1 | SOT | BUILDING — Wave 2, branch build/s-j1, wt-s-j1 | — |
 | J1 | done | T-J1 | total shots | BUILDING — Wave 2b, branch build/t-j1, wt-t-j1 | — |
@@ -191,6 +190,19 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:05 — K-J1 COMPLETED + MERGED (4b840d1): verdict **FAIL**
+  — the closest candidate so far. Both arms passed the dev gate and
+  X8 (referee) genuinely helped there (LL@2.5 0,6785 vs Gate Zero
+  0,6872; sign check 3/4). On the virgin both arms took PROVISIONAL
+  PASS on calibration (+2,0pp, SE 3,5pp) but failed LL leg (i):
+  naive trailing-10 was the best virgin performer (0,6807 vs GZ
+  0,6829 / X8 0,6831). Referee coverage overall 51,6% (dev 54,6%)
+  but **0,5% in the virgin season (1/200)** — the X8 arm was
+  effectively untested on the window that decides. Operational
+  check concluded honestly: warehouse records are post-match
+  snapshots; pre-match referee publication cannot be proven from
+  them; the no-imputation fallback is the operating rule. Detail:
+  league/J1/reports/K_J1_VERDICT.md.
 - 2026-11-09 15:05 — T-J1 LAUNCHED (Wave 2b, slot freed by K-J2):
   builder on build/t-j1 @ wt-t-j1; three frozen arms (v1 / v2 level
   layer / E9 trailing-r), prereg must open with the ahead-of-verdict
