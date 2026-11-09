@@ -281,6 +281,61 @@ def predict_sot(cfg, upcoming, run_date):
     return rows
 
 
+def predict_goals(cfg, upcoming):
+    market = cfg["markets"]["goals"]
+    if market["arm"] != "gate_zero":
+        raise ValueError(f"unknown goals arm: {market['arm']}")
+    dc = import_from(market["engine_dir"], "dc.py", "daily_goals_dc")
+    arms = import_from(market["engine_dir"], "arms.py", "daily_goals_arms")
+    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+
+    def num(value):
+        return None if value in ("", None) else float(value)
+
+    games = []
+    for r in raw:
+        games.append({"match_id": str(r["match_id"]), "season": r["season"],
+                      "date": date.fromisoformat(r["date"]), "hi": int(r["home_team_id"]),
+                      "ai": int(r["away_team_id"]), "home": r["home_team"],
+                      "away": r["away_team"], "yh": int(r["home_goals"]),
+                      "ya": int(r["away_goals"]), "xgh": num(r["expected_goals_home"]),
+                      "xga": num(r["expected_goals_away"]),
+                      "oph": num(r["expected_goals_open_play_home"]),
+                      "opa": num(r["expected_goals_open_play_away"]),
+                      "sph": num(r["expected_goals_set_play_home"]),
+                      "spa": num(r["expected_goals_set_play_away"])})
+    games.sort(key=lambda g: (g["date"], g["match_id"]))
+
+    groups = {}
+    for f in upcoming:
+        groups.setdefault(date.fromisoformat(f["date"]), []).append(f)
+    rows = []
+    share = float(market["halves_share_1h"])
+    for cutoff in sorted(groups):
+        group = sorted(groups[cutoff], key=lambda f: int(f["match_id"]))
+        train = [g for g in games if g["date"] < cutoff]
+        model = dc.DC().fit(train, cutoff)
+        counts = arms.match_counts(train)
+        for f in group:
+            hi, ai = int(f["home_id"]), int(f["away_id"])
+            lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], set(), {}, counts)
+            p = model.probs(lh, la)
+            total = lh + la
+            out = {"market": "goals", "arm": market["arm"], "match_id": int(f["match_id"]),
+                   "date": f["date"], "home_team": f["home"], "away_team": f["away"],
+                   "exp_total": total, "exp_1h": share * total,
+                   "exp_2h": (1 - share) * total, "lambda_home": lh,
+                   "lambda_away": la, "p_home": p["ph"], "p_draw": p["pd"],
+                   "p_away": p["pa"], "p_btts": p["btts"]}
+            out.update({f"p_over_{line}": model.over(lh, la, line) for line in market["ladder"]})
+            out.update({f"p_1h_over_{line}": model.over(lh * share, la * share, line)
+                        for line in market.get("ladder_1h", (0.5, 1.5, 2.5))})
+            out.update({f"p_2h_over_{line}": model.over(lh * (1 - share), la * (1 - share), line)
+                        for line in market.get("ladder_2h", (1.5, 2.5, 3.5))})
+            rows.append(out)
+    return rows
+
+
 def predict_cards(cfg, upcoming):
     market = cfg["markets"]["cards"]
     if market["arm"] != "gate_zero":
@@ -374,6 +429,8 @@ def predict_total_shots(cfg, upcoming):
     arm = cfg["markets"]["total_shots"]["arm"]
     if arm == "C":
         return predict_total_shots_arm_c(cfg, upcoming)
+    if arm == "B":
+        return predict_total_shots_arm_b(cfg, upcoming)
     if arm != "A":
         raise ValueError(f"unknown total_shots arm: {arm}")
     model = import_from(cfg["markets"]["total_shots"]["engine_dir"], "model.py", "daily_ts_model")
@@ -471,6 +528,64 @@ def predict_total_shots_arm_c(cfg, upcoming):
     return rows
 
 
+def predict_total_shots_arm_b(cfg, upcoming):
+    market = cfg["markets"]["total_shots"]
+    model = import_from(market["engine_dir"], "model.py", "daily_ts_model_b")
+    engine_dir = ROOT / market["engine_dir"]
+    params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
+    lam, r_a = params["lambda"], params["r_A"]
+    ladder, half_split = tuple(params["ladder"]), tuple(params["half_split"])
+    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    matches = []
+    for r in raw:
+        if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
+            continue
+        d = date.fromisoformat(r["date"])
+        matches.append({"match_id": str(r["match_id"]), "season": r["season"], "date": r["date"],
+                        "day": d.toordinal(), "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
+                        "home": r["home_team"], "away": r["away_team"], "shots_h": float(r["total_shots_home"]),
+                        "shots_a": float(r["total_shots_away"])})
+    matches.sort(key=lambda x: (x["day"], int(x["match_id"])))
+    reg = model.ShotsRegressionStore(matches, [lam])
+    naive = model.NaiveTracker()
+    base = model.BaseRateTracker()
+    layer = model.LevelLayer([tuple(params["level_cell"])])
+    fixture_dates = sorted({date.fromisoformat(f["date"]).toordinal() for f in upcoming})
+    groups = {d: [] for d in fixture_dates}
+    for f in upcoming:
+        groups[date.fromisoformat(f["date"]).toordinal()].append(f)
+    pointer = 0
+    rows = []
+    for day in fixture_dates:
+        while pointer < len(matches) and matches[pointer]["day"] < day:
+            m = matches[pointer]
+            eh, ea = reg.predict(m["home_id"], m["away_id"], m["day"], lam)
+            rh, ra = reg.league_mu(m["day"], lam)
+            nh, na = naive.predict(m["home_id"], m["away_id"], rh, ra)
+            ens = (eh + ea + nh + na) / 2.0
+            naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
+            base.update(m["day"], m["shots_h"], m["shots_a"])
+            layer.update(0, m["day"], m["shots_h"] + m["shots_a"], ens)
+            pointer += 1
+        for f in groups[day]:
+            hid, aid = int(f["home_id"]), int(f["away_id"])
+            eh, ea = reg.predict(hid, aid, day, lam); lt = eh + ea
+            rh, ra = reg.league_mu(day, lam); nh, na = naive.predict(hid, aid, rh, ra); ln = nh + na
+            ens = (lt + ln) / 2.0; factor = layer.factor(0, day); mu = ens * factor
+            exp_1h, exp_2h = half_split[0] * mu, half_split[1] * mu
+            out = {"market": "total_shots", "arm": "B", "match_id": f["match_id"], "date": f["date"],
+                   "home_team": f["home"], "away_team": f["away"], "exp_total": mu,
+                   "exp_1h": exp_1h, "exp_2h": exp_2h}
+            out.update({f"p_over_{line}": 0.5 * model.nb_over(lt * factor, r_a, line) +
+                        0.5 * model.nb_over(ln * factor, r_a, line) for line in ladder})
+            out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, r_a, line)
+                        for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
+            out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, r_a, line)
+                        for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
+            rows.append(out)
+    return rows
+
+
 def write_predictions(name, market, cfg, rows, run_date):
     pred_dir = ROOT / "league" / name / "predictions"; pred_dir.mkdir(parents=True, exist_ok=True)
     fields = list(rows[0]) if rows else ["market", "arm", "match_id", "date", "home_team", "away_team", "exp_total", "exp_1h", "exp_2h"]
@@ -496,7 +611,8 @@ def settle(name, market, cfg, rows, run_date):
     settled = set(json.loads(sidecar.read_text()) if sidecar.exists() else [])
     csv_rows = {str(r["match_id"]): r for r in rows}; ledger = pred_dir / "ledger.jsonl"; added = []
     report = ROOT / "league" / name / "reports" / "grading_ledger.jsonl"; report.parent.mkdir(parents=True, exist_ok=True)
-    actual_cols = {"sot": ("ShotsOnTarget_home", "ShotsOnTarget_away"),
+    actual_cols = {"goals": ("home_goals", "away_goals"),
+                   "sot": ("ShotsOnTarget_home", "ShotsOnTarget_away"),
                    "corners": ("corners_home", "corners_away"),
                    "total_shots": ("total_shots_home", "total_shots_away"),
                    "cards": ("yellow_cards_home", "yellow_cards_away")}
@@ -539,6 +655,8 @@ def run():
                 try:
                     if market == "sot":
                         pred = predict_sot(cfg, upcoming, run_date)
+                    elif market == "goals":
+                        pred = predict_goals(cfg, upcoming)
                     elif market == "cards":
                         pred = predict_cards(cfg, upcoming)
                     elif market == "corners":
