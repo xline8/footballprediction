@@ -38,7 +38,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
-- HEARTBEAT: 2026-11-09 18:33 WIB — coordinator active, NO quota-wait in effect; **17 leagues complete (Batch 1 tuntas), 34 passing markets; runner 11 leagues / 29 markets**; building: DE-2BL (continuation), MX, ISL, KR + joins NO-v2, ENG-Ch. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 18:42 WIB — coordinator active, NO quota-wait in effect; **17 leagues complete (Batch 1 tuntas), 34 passing markets; runner 12 leagues / 32 markets**; building: DE-2BL (continuation), MX, ISL, KR, TR + join ENG-Ch. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -71,7 +71,7 @@ runner first goes live.
 | SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOINED 2026-11-09** — merged 8ef6342 after the coordinator resolved an interleaved active.yaml conflict by rewriting the AR/CH/SCO tail (all three blocks verified present; YAML parses). Proof (join builder): 122 fixtures × 4 markets, all four recomputed bit-exact in separate processes incl. leak checks (train strictly before each fixture date), synthetic goals settlement exact to <1e-12, run 2 fetched 0, all 28 prior-league files bit-identical. One Codex defect (row builders read `away` instead of `away_team`) caught by proof run 1 and fixed pre-merge. Runner now serves goals for the first time |
 | CH-SuperLeague | S/C/T-CH, 2026-11-09 | **JOINED 2026-11-09** — merged 4b63dea (merge conflict in active.yaml + README vs the AR join resolved by the coordinator's serialised edit — both league blocks kept, exactly the speed-up rule's collision case). Proof: 54 fixtures × 3 markets, recompute exact in all three (RS sensitivity shown again), run 2 fetched 0, all prior leagues bit-identical; CH SOT engine needed the ratio_prior kwarg (third engine with that trap). Coordinator's own post-merge run from the main checkout: 8 leagues, CH predicted 54, errors []. Runner now serves **8 leagues / 20 markets** |
 | SE-Allsvenskan | S/C/T-SE, 2026-11-09 | **JOINED 2026-11-09** — merged a0c78c4 (active.yaml + README conflicts resolved serially; SE block appended after SCO). Proof: Sweden is NOT off-season after all — 16 live fixtures (2026 season's final rounds) × 3 markets, every field float-exact on recompute; X4-vs-GZ dispatch proven real (AIK–Degerfors exp 8,6499 vs 9,0589); SE SOT engine was the fourth missing the ratio_prior kwarg (fixed, no-arg identical); data builder needed no floor change; run 2 fetched 0, all 52 prior files bit-identical. Runner now serves **10 leagues / 27 markets** |
-| NO-Eliteserien | C/K/T-NO, 2026-11-09 | **JOIN BLOCKED → RE-COMMISSIONED with the fix** (build/runner-no2, wt-runner11). First join builder STOPPED correctly on its target verification: the gate graded event-unified columns (`yellow_home/away`) but the runner's settle() reads stats-feed columns (`yellow_cards_home/away`) — for NO those disagree in 171/1.407 matches and 42 would flip at the 2,5 line. (For AU the stats columns ARE its target — league-dependent, hence per-league config.) Fix = Option A: `cards_actual` override in the market config (default unchanged → existing leagues bit-identical), NO sets [yellow_home, yellow_away]. Markets: corners/gate_zero (0,473, 10.5), cards/gate_zero (0,317, 2.5, ladder 1.5/2.5/3.5, 1H 0.5/1.5/2.5, 2H 1.5/2.5/3.5), total_shots/arm-A (0,465, 26.5) |
+| NO-Eliteserien | C/K/T-NO, 2026-11-09 | **JOINED 2026-11-09** — merged 53ebff0 (active.yaml conflict resolved serially; NO block appended last). The cards_actual fix (faafadc) was inspected by the coordinator directly in the diff: settle() uses the override only when the cards block carries it, default = the old stats pair, so AU/BE are bit-identical by construction. NO's join-builder completion handoff was the second one lost across compaction — the coordinator caught it via a full branch sweep and verified the fix commit itself; the merged-state full run (below) is the go-live evidence. Runner now serves **12 leagues / 32 markets** |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -203,6 +203,7 @@ parallelised):
 | Germany 2. Bundesliga | 146 | 1,629 | 100% | 100% | BUILDING — builder interrupted after steps 1–6 (91b2c04); RELAUNCHED as continuation in wt-de-2bundesliga (preregs next) |
 | Mexico Liga MX | 230 | 1,829 | 100% | 100% | BUILDING — branch build/mx-ligamx, wt-mx-ligamx |
 | South Korea K League 1 | 9080 | 1,350 | 95.5% | 82.1% | BUILDING — branch build/kr-kleague1, wt-kr-kleague1 |
+| Turkiye Süper Lig | 71 | 1,849 | 98.4% | 78.5% | BUILDING — branch build/tr-superlig, wt-tr-superlig |
 
 ## Event log (append-only)
 
@@ -237,6 +238,14 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 18:40 — **NO-Eliteserien JOINED THE DAILY RUNNER**
+  (merged 53ebff0) — 12 leagues / 32 markets. Second lost
+  handoff caught by the coordinator's branch sweep (the NO
+  join had committed its completion at 17:52 WIB); coordinator
+  inspected the cards_actual diff directly. Standing lesson
+  from PT + NO: the coordinator now sweeps all build/* branch
+  tips against HEAD after every completion round. Turkiye
+  Süper Lig launched.
 - 2026-11-09 18:31 — **PT-LigaPortugal COMPLETE: 0 PASS / 5
   FAIL** (merged 685451f) — **BATCH 1 FULLY DONE (8/8)**.
   Coordinator-side catch-up, recorded honestly: the PT builder
