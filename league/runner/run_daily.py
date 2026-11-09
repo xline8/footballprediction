@@ -297,7 +297,7 @@ def predict_goals(cfg, upcoming):
         games.append({"match_id": str(r["match_id"]), "season": r["season"],
                       "date": date.fromisoformat(r["date"]), "hi": int(r["home_team_id"]),
                       "ai": int(r["away_team_id"]), "home": r["home_team"],
-                      "away": r["away"], "yh": int(r["home_goals"]),
+                      "away": r["away_team"], "yh": int(r["home_goals"]),
                       "ya": int(r["away_goals"]), "xgh": num(r["expected_goals_home"]),
                       "xga": num(r["expected_goals_away"]),
                       "oph": num(r["expected_goals_open_play_home"]),
@@ -537,7 +537,7 @@ def predict_total_shots_arm_b(cfg, upcoming):
         d = date.fromisoformat(r["date"])
         matches.append({"match_id": str(r["match_id"]), "season": r["season"], "date": r["date"],
                         "day": d.toordinal(), "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
-                        "home": r["home_team"], "away": r["away"], "shots_h": float(r["total_shots_home"]),
+                        "home": r["home_team"], "away": r["away_team"], "shots_h": float(r["total_shots_home"]),
                         "shots_a": float(r["total_shots_away"])})
     matches.sort(key=lambda x: (x["day"], int(x["match_id"])))
     reg = model.ShotsRegressionStore(matches, [lam])
