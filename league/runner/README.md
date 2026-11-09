@@ -153,7 +153,26 @@ ratio prior of 200, while AU RS uses 20000. Defaults preserve the old J1
 values. The cards adapter is Gate-Zero-only by design and has no referee
 component. It re-estimates the negative-binomial `r` walk-forward with the
 engine's `estimate_r` over all played history and settles on total yellow
-cards using `yellow_cards_home`/`yellow_cards_away`. Corners and total-shots
+cards. Settlement reads the match CSV's `yellow_cards_home`/`yellow_cards_away`
+columns by default, but a cards market block may override the settlement
+actuals with `cards_actual: [col_home, col_away]`. The override exists
+because the graded target is league-dependent: AU's gate graded the
+stats-feed columns (its builder's `yellow_home` IS `yellow_cards_home`),
+while NO's gate graded the event-unified columns `yellow_home`/`yellow_away`
+(the stats feed undercounts NO yellows — 171 of 1,407 matches disagree,
+42 of them flipping the over/under outcome at the 2.5 line). Prediction
+already reads `yellow_home`/`yellow_away` in both leagues; only settlement
+needed the per-league columns. With `cards_actual` absent, settlement
+resolves to exactly the old column pair, so existing leagues are unchanged.
+
+NO-Eliteserien has joined with corners (gate_zero, primary 10.5, halves
+share 0.473), cards (gate_zero, primary 2.5, halves share 0.317,
+`cards_actual: [yellow_home, yellow_away]`), and total shots (arm A,
+primary 26.5, halves share 0.465). It is a calendar-year world league
+(seasons 2021–2026); at the 2026-11-09 join, 33 late-season 2026 fixtures
+were upcoming. Its data builder's count assertion compares the built rows
+to the world index itself (`len(rows) == len(idx)`), so daily rebuilds
+needed no floor change. Corners and total-shots
 1H/2H ladders come from market configuration, with the previous hard-coded
 sets as defaults. The AU data builder asserts its frozen 857-match count as
 a floor for daily rebuilds.
