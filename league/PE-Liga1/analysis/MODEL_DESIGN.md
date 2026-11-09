@@ -17,8 +17,13 @@ identical everywhere, and are frozen per candidate in
   (Apertura + Clausura, n = 323), the last complete season, read
   ONCE and only for arms passing the dev gate. 2026 is the reserved
   confirmatory window (in progress) and is not read anywhere.
-- **Windows (K, cards era — EDA F-feed-1):** seed = 2023
-  (n = 334); dev eval = 2024 (n = 306); virgin = 2025 (n = 323).
+- **Windows (K, cards era — EDA F-feed-1):** the cards reference
+  harness is an online walk-forward, so K uses its own blocking:
+  seed = 2023 - Apertura (n = 165); dev eval = 2023 - Clausura …
+  2024 - Clausura (3 blocks, n = 475); virgin = 2025 (n = 323).
+  (Refined from the design-stage sketch — seed 2023 / dev 2024 —
+  to the reference harness's exact form, recorded here before any
+  fitting and frozen in PREREG_K_PE.)
 - Fits are block-blocked walk-forward: for target block S, fit on
   all corpus matches strictly before S's first match date.
 - Targets: goals = FT score; SOT = stats-feed `ShotsOnTarget` sum
@@ -82,7 +87,8 @@ second yellows (F-feed-1 — the stats-vs-events artefact is present
 and era-flipped; the stats target is additionally unusable because
 rich stats are absent from every dev Clausura block). Arms:
 **Gate Zero**; **X8** = Gate Zero plus the referee multiplier
-(X8, F8: r = 0.769). Windows are the cards-era windows above.
+(X8, F8: r = 0.769). Windows are the cards-era windows above
+(online walk-forward, seed 2023 - Apertura).
 
 ## T-PE — total shots (shots family, unified target)
 
