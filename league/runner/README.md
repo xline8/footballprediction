@@ -474,3 +474,62 @@ float-exact (max difference 0.0). A synthetic settlement on RW
 Essen–1860 München (2025-08-01) graded corners actual 15.0 and
 total-shots actual 22.0 from the match CSV, and the artifacts were
 restored md5-clean.
+
+IT-SerieB has joined with corners (arm `gate_zero`, PROVISIONAL
+PASS in `reports/C_ITB_VERDICT.md`: virgin LL 0.6995 at the primary
+9.5 line, calibration +3.29pp within 1 SE of 2.55pp) and total
+shots (arm A, PASS clean in `reports/T_ITB_VERDICT.md`: virgin LL
+0.6666 at 25.5, calibration +0.81pp); goals, SOT, and cards failed
+their gates and are excluded. Corners configuration is primary
+9.5, ladder 8.5/9.5/10.5, halves share 0.4734, 1H ladder
+3.5/4.5/5.5, and 2H ladder 4.5/5.5/6.5; total shots is primary
+25.5, ladder 24.5/25.5/26.5, halves share 0.4650, 1H ladder
+11.5/12.5/13.5, and 2H ladder 13.5/14.5/15.5 — all read from the
+league's frozen preregs and cross-checked against the shipped
+virgin predictions (390 rows each; the corners file's 1H share is
+exactly 0.4734 and the total-shots file's exactly 0.4650 on every
+row; the shipped corners virgin fit is gamma 0.15, beta
+[0.0, +0.025], r 1.1914). Total shots arm A reads its
+lambda/r/ladder/half-split from the engine's `fitted_params.json`,
+which matches the virgin params (lambda 300, r_A 123.5225,
+half_split 0.465/0.535). No engine or builder change was needed:
+the data builder's count assertion is already a floor
+(`>= 2059`, plus match-id uniqueness), its Reggiana alias
+(`959006` -> `6500`) is a generic id map applied to every row,
+not a frozen match list, and the live rebuild returns exactly 20
+distinct team ids in every season (Reggiana reaches its full 38
+matches in 2023/2024 only through the alias); missing values are
+empty fields — there are no `nan` strings in any column, corners,
+total shots, and possession are complete on all 2,059 rows,
+`big_chance_*` is empty on 1 row per side and
+`touches_opp_box_*` on 194 (the box-touch columns feed only the
+unshipped X7 arm, and the corners adapter's missing-value rule
+already handles the empty fields). Neither joining engine takes
+an argument the runner does not pass (the `ratio_prior` trap is
+SOT-only, and IT-SerieB has no SOT market). Play-off and play-out
+fixtures are ordinary rows in every IT-SerieB fit (40 promotion
+play-off and 9 relegation play-out rows in the corpus, phase
+recorded, no phase feature), and upcoming knockout fixtures are
+predicted as listed. It is a world league (Italy, `Serie B`,
+FotMob id 86) with seasons 2021/2022–2026/2027; at the
+2026-11-09 join, FotMob listed 270 unplayed 2026/2027 fixtures
+(110 played of 380), all predicted in both markets with zero
+errors, and nothing settled (every ledger entry is a future
+fixture; the IT-SerieB ledger holds 540 entries with no duplicate
+(market, match_id, run_date) key). Two full end-to-end runs
+(21 leagues, 50 markets) both completed with zero errors and
+`fetched_new` 0 everywhere (the shared warehouse was already
+current), 7,009 predictions per run and run logs identical
+ignoring timestamps; of 709 snapshotted output files, all were
+bit-identical between the runs except the append-only
+`run_log.jsonl` itself. The first fixture of each market
+(Hellas Verona–Cesena, 2026-11-20) was recomputed through
+IT-SerieB's own engines in a separate process with every field
+float-exact (max difference 0.0; corners live fit gamma 0.15,
+r 1.1708, beta [0.0, 0.0], fit_n 2,049), and a synthetic
+settlement on LR Vicenza–Catanzaro (2026-08-21) graded corners
+actual 16.0 and total-shots actual 36.0 from the match CSV, with
+artifacts restored md5-clean. The proof ran alongside two to
+four other runner proofs on this box: no attempt was OOM-killed
+or otherwise lost, and the two runs took about 37 and 34 minutes
+of wall time under that contention.
