@@ -953,3 +953,31 @@ leagues:
         halves_share_1h: 0.4459
         ladder_1h: [9.5, 10.5, 11.5]
         ladder_2h: [11.5, 12.5, 13.5]
+  NL-EersteDivisie:
+    source: world
+    fotmob_id: 111
+    ccode: NED
+    country: Netherlands
+    world_league: Eerste Divisie
+    warehouse: data_enrichment/fotmob_world/Netherlands/Eerste Divisie
+    data:
+      matches: league/NL-EersteDivisie/data/nl_eerste_matches.csv
+      team_matches: league/NL-EersteDivisie/data/team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/NL-EersteDivisie/engine/sot
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.451
+        div: NL-EersteDivisie
+        ratio_prior: 200
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: A
+        engine_dir: league/NL-EersteDivisie/engine/total_shots
+        primary_line: 25.5
+        ladder: [24.5, 25.5, 26.5]
+        halves_share_1h: 0.451
