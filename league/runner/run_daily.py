@@ -1,0 +1,357 @@
+"""One idempotent, config-driven daily FotMob league run."""
+from __future__ import annotations
+
+import ast
+import csv
+import importlib.util
+import json
+import math
+import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "data_enrichment"))
+sys.path.insert(0, str(ROOT / "league"))
+
+from pull_fotmob_jleague import (HEADERS, INDEX, LEAGUES, SEASON_PARAMS, STORE,
+                                  fetch_one, flags_of, get, load_index,
+                                  score_of, season_dir, write_index)
+
+RUNNER = ROOT / "league" / "runner"
+RUN_LOG = RUNNER / "run_log.jsonl"
+
+
+def _scalar(value):
+    value = value.strip()
+    if not value:
+        return {}
+    if value.startswith("[") and value.endswith("]"):
+        return [_scalar(x) for x in value[1:-1].split(",") if x.strip()]
+    try:
+        return ast.literal_eval(value)
+    except (ValueError, SyntaxError):
+        if value.lower() in ("true", "false"):
+            return value.lower() == "true"
+        return value
+
+
+def _strip_comment(line):
+    quoted = False
+    out = []
+    for ch in line:
+        if ch == '"':
+            quoted = not quoted
+        if ch == "#" and not quoted:
+            break
+        out.append(ch)
+    return "".join(out).rstrip()
+
+
+def read_yaml_subset(path):
+    """Parse the runner's nested-map/scalar-list YAML subset without PyYAML."""
+    root = {}
+    stack = [(-1, root)]
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = _strip_comment(raw)
+        if not line.strip() or line.lstrip().startswith("-"):
+            raise ValueError("active.yaml supports maps and scalar lists only")
+        indent = len(line) - len(line.lstrip(" "))
+        key, sep, value = line.strip().partition(":")
+        if not sep:
+            raise ValueError(f"invalid YAML line: {raw}")
+        while stack[-1][0] >= indent:
+            stack.pop()
+        parent = stack[-1][1]
+        if value.strip():
+            parent[key] = _scalar(value)
+        else:
+            parent[key] = {}
+            stack.append((indent, parent[key]))
+    return root
+
+
+def atomic_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def log_step(league, step, counts=None, market=None):
+    counts = counts or {}
+    row = {"ts": datetime.now(timezone.utc).isoformat(), "league": league,
+           "step": step, "market": market, "fetched_new": counts.get("fetched_new", 0),
+           "fixtures_upcoming": counts.get("fixtures_upcoming", 0),
+           "predicted": counts.get("predicted", 0), "settled": counts.get("settled", 0),
+           "errors": counts.get("errors", [])}
+    with RUN_LOG.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def pull_and_fixtures(name, cfg):
+    import httpx
+    from stealth import proxy_url
+    league_id = int(cfg["fotmob_id"])
+    ccode = cfg["ccode"]
+    by_id, current = {}, []
+    errors = []
+    with httpx.Client(headers=HEADERS, timeout=60, follow_redirects=True, proxy=proxy_url()) as client:
+        for param in cfg["seasons"]:
+            try:
+                payload = get(client, "leagues", {"id": league_id, "ccode3": ccode, "season": param}, 0.0)
+                canonical = str((payload.get("details") or {}).get("selectedSeason") or param)
+                fixtures = ((payload.get("fixtures") or {}).get("allMatches") or [])
+                if fixtures:
+                    current = (canonical, fixtures)
+                for fixture in fixtures:
+                    status = fixture.get("status") or {}
+                    if status.get("finished") and not status.get("cancelled"):
+                        mid = int(fixture["id"])
+                        if mid not in by_id:
+                            by_id[mid] = {"match_id": mid, "league": name, "season": canonical,
+                                          "date": str(status.get("utcTime") or "")[:10],
+                                          "home": (fixture.get("home") or {}).get("name") or "",
+                                          "away": (fixture.get("away") or {}).get("name") or "",
+                                          "score": score_of(fixture, None)}
+            except Exception as exc:
+                errors.append(f"season {param}: {exc!r}")
+    index = load_index()
+    missing = [x for x in by_id.values() if not (STORE / name / season_dir(x["season"]) / f"{x['match_id']}.json").exists()]
+    fetched = 0
+    outcomes = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [pool.submit(fetch_one, item, 0.0) for item in missing]
+        for future in as_completed(futures):
+            outcome = future.result(); outcomes.append(outcome)
+            if outcome.get("origin") == "http": fetched += 1
+            if "error" in outcome or "provider_stop" in outcome:
+                errors.append(f"match {outcome['item']['match_id']}: {outcome.get('error', outcome.get('provider_stop'))}")
+            else:
+                item = outcome["item"]
+                index[str(item["match_id"])] = {"match_id": item["match_id"], "league": name,
+                    "season": item["season"], "date": item["date"], "home": item["home"],
+                    "away": item["away"], "score": outcome["score"], **flags_of({})}
+                index[str(item["match_id"])].update({k: outcome[k] for k in ("has_shotmap", "has_stats", "has_lineup", "has_period_splits")})
+                index[str(item["match_id"])] ["path"] = str(Path("data_enrichment") / "fotmob_jleague" / name / season_dir(item["season"]) / f"{item['match_id']}.json")
+    if missing or index:
+        write_index(index)
+    upcoming = []
+    if current:
+        _, fixtures = current
+        for f in fixtures:
+            s = f.get("status") or {}
+            if not s.get("finished") and not s.get("cancelled"):
+                upcoming.append({"match_id": int(f["id"]), "date": str(s.get("utcTime") or "")[:10],
+                    "home": (f.get("home") or {}).get("name") or "", "away": (f.get("away") or {}).get("name") or "",
+                    "home_id": (f.get("home") or {}).get("id"), "away_id": (f.get("away") or {}).get("id")})
+    log_step(name, "pull_fixtures", {"fetched_new": fetched, "fixtures_upcoming": len(upcoming), "errors": errors})
+    return upcoming, errors
+
+
+def rebuild_csv(name, cfg):
+    from build_league_data import parse_match, team_rows
+    warehouse = ROOT / cfg["warehouse"] / name
+    rows = []
+    seen = set()
+    for sdir in sorted(p for p in warehouse.iterdir() if p.is_dir()):
+        for path in sorted(sdir.glob("*.json")):
+            row = parse_match(name, sdir.name, path)
+            if row["match_id"] in seen: raise ValueError(f"duplicate match id {row['match_id']}")
+            seen.add(row["match_id"]); rows.append(row)
+    rows.sort(key=lambda r: (r["date"], r["match_id"]))
+    out = ROOT / cfg["data"]["matches"]; out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
+    trows = [x for row in rows for x in team_rows(row)]
+    tout = ROOT / cfg["data"]["team_matches"]
+    with tout.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(trows[0])); writer.writeheader(); writer.writerows(trows)
+    return out, rows
+
+
+def import_from(directory, filename, module):
+    spec = importlib.util.spec_from_file_location(module, ROOT / directory / filename)
+    mod = importlib.util.module_from_spec(spec); sys.modules[module] = mod; spec.loader.exec_module(mod); return mod
+
+
+def predict_sot(cfg, upcoming, run_date):
+    model = import_from(cfg["markets"]["sot"]["engine_dir"], "model.py", "daily_sot_model")
+    matches = model.load_matches(ROOT / cfg["data"]["matches"])
+    eng = model.Engine(matches, "GZ")
+    for m in matches: eng.update(m)
+    rows = []
+    for f in upcoming:
+        m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": "J1", "home": f["home"], "away": f["away"]}
+        pred = eng.predict(m); total = pred["exp_h"] + pred["exp_a"]
+        out = {"market": "sot", "arm": "GZ", "match_id": f["match_id"], "date": f["date"], "home_team": f["home"], "away_team": f["away"], "exp_total": total, "exp_1h": .448 * total, "exp_2h": .552 * total}
+        out.update({f"p_over_{L}": pred["probs"][L] for L in (7.5, 8.5, 9.5)})
+        out.update({f"p_1h_over_{L}": model.nb_over(.448 * total, model.NB_R, L) for L in (2.5, 3.5, 4.5)})
+        out.update({f"p_2h_over_{L}": model.nb_over(.552 * total, model.NB_R, L) for L in (3.5, 4.5, 5.5)})
+        rows.append(out)
+    return rows
+
+
+def predict_corners(cfg, upcoming):
+    core = import_from(cfg["markets"]["corners"]["engine_dir"], "core.py", "daily_corners_core")
+    path = ROOT / cfg["data"]["matches"]
+    raw = list(csv.DictReader(path.open(encoding="utf-8")))
+    good = [r for r in raw if r.get("corners_home", "") not in ("", None) and r.get("corners_away", "") not in ("", None)]
+    seasons = {r["season"] for r in good}
+    # Adapt core.load's small row shape in memory so incomplete corner rows
+    # are dropped before its int(float(...)) conversions.
+    def num(v): return None if v in ("", None) else float(v)
+    rows_hist = []
+    for r in good:
+        if r["season"] not in seasons:
+            continue
+        rows_hist.append({"match_id": r["match_id"], "season": r["season"], "date": date.fromisoformat(r["date"]),
+            "home_id": r["home_team_id"], "away_id": r["away_team_id"], "home": r["home_team"], "away": r["away_team"],
+            "ch": int(float(r["corners_home"])), "ca": int(float(r["corners_away"])), "sh": num(r.get("total_shots_home")), "sa": num(r.get("total_shots_away")),
+            "poss_h": num(r.get("BallPossesion_home")), "poss_a": num(r.get("BallPossesion_away")), "bc_h": num(r.get("big_chance_home")), "bc_a": num(r.get("big_chance_away")),
+            "bt_h": num(r.get("touches_opp_box_home")), "bt_a": num(r.get("touches_opp_box_away"))})
+    rows_hist.sort(key=lambda r: (r["date"], r["match_id"]))
+    feat_hist = core.FeatureBuilder(rows_hist).build()
+    params = core.fit_params([r for r in feat_hist if r["prior_n"] >= 10], "gate_zero")
+    fixture_rows = [{"match_id": str(f["match_id"]), "season": "current", "date": date.fromisoformat(f["date"]), "home_id": str(f.get("home_id") or ""), "away_id": str(f.get("away_id") or ""), "home": f["home"], "away": f["away"], "ch": 0, "ca": 0, "sh": None, "sa": None, "poss_h": None, "poss_a": None, "bc_h": None, "bc_a": None, "bt_h": None, "bt_a": None} for f in upcoming]
+    rows = []
+    by_date = {}
+    for frow in fixture_rows: by_date.setdefault(frow["date"], []).append(frow)
+    for d, group in sorted(by_date.items()):
+        feats = core.FeatureBuilder(rows_hist + group).build()
+        wanted = {x["match_id"] for x in group}
+        for row in feats:
+            if row["match_id"] not in wanted: continue
+            mu, r = core.model_prediction(row, params, "gate_zero")
+            f = next(x for x in group if x["match_id"] == row["match_id"])
+            out = {"market": "corners", "arm": "gate_zero", "match_id": int(f["match_id"]), "date": f["date"].isoformat(), "home_team": f["home"], "away_team": f["away"], "exp_total": mu, "exp_1h": .447 * mu, "exp_2h": .553 * mu}
+            out.update({f"p_over_{L}": core.over_prob(mu, r, L) for L in (8.5, 9.5, 10.5)})
+            out.update({f"p_1h_over_{L}": core.over_prob(.447 * mu, r, L) for L in (3.5, 4.5, 5.5)})
+            out.update({f"p_2h_over_{L}": core.over_prob(.553 * mu, r, L) for L in (4.5, 5.5, 6.5)})
+            rows.append(out)
+    return rows
+
+
+def predict_total_shots(cfg, upcoming):
+    model = import_from(cfg["markets"]["total_shots"]["engine_dir"], "model.py", "daily_ts_model")
+    engine_dir = ROOT / cfg["markets"]["total_shots"]["engine_dir"]
+    params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
+    lam, r_a = params["lambda"], params["r_A"]
+    ladder, half_split = tuple(params["ladder"]), tuple(params["half_split"])
+    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    matches = []
+    for r in raw:
+        if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
+            continue
+        d = date.fromisoformat(r["date"])
+        matches.append({"match_id": str(r["match_id"]), "season": r["season"], "date": r["date"],
+                        "day": d.toordinal(), "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
+                        "home": r["home_team"], "away": r["away_team"], "shots_h": float(r["total_shots_home"]),
+                        "shots_a": float(r["total_shots_away"])})
+    matches.sort(key=lambda x: (x["day"], int(x["match_id"])))
+    reg = model.ShotsRegressionStore(matches, [lam])
+    naive = model.NaiveTracker()
+    for m in matches:
+        naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
+    rows = []
+    for f in upcoming:
+        day = date.fromisoformat(f["date"]).toordinal()
+        home_id, away_id = int(f["home_id"]), int(f["away_id"])
+        eh, ea = reg.predict(home_id, away_id, day, lam)
+        lt = eh + ea
+        rh, ra = reg.league_mu(day, lam)
+        nh, na = naive.predict(home_id, away_id, rh, ra)
+        ln = nh + na
+        ens = (lt + ln) / 2.0
+        exp_1h, exp_2h = half_split[0] * ens, half_split[1] * ens
+        out = {"market": "total_shots", "arm": "A", "match_id": f["match_id"], "date": f["date"],
+               "home_team": f["home"], "away_team": f["away"], "exp_total": ens,
+               "exp_1h": exp_1h, "exp_2h": exp_2h}
+        out.update({f"p_over_{line}": 0.5 * model.nb_over(lt, r_a, line) + 0.5 * model.nb_over(ln, r_a, line)
+                    for line in ladder})
+        out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, r_a, line) for line in (10.5, 11.5, 12.5)})
+        out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, r_a, line) for line in (12.5, 13.5, 14.5)})
+        rows.append(out)
+    return rows
+
+
+def write_predictions(name, market, cfg, rows, run_date):
+    pred_dir = ROOT / "league" / name / "predictions"; pred_dir.mkdir(parents=True, exist_ok=True)
+    fields = list(rows[0]) if rows else ["market", "arm", "match_id", "date", "home_team", "away_team", "exp_total", "exp_1h", "exp_2h"]
+    with (pred_dir / f"daily_{run_date}_{market}.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields); w.writeheader(); w.writerows(rows)
+    ledger = pred_dir / "ledger.jsonl"; keys = set()
+    if ledger.exists():
+        for line in ledger.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                x = json.loads(line); keys.add((x["market"], str(x["match_id"]), x["run_date"]))
+    primary = cfg["markets"][market]["primary_line"]
+    with ledger.open("a", encoding="utf-8") as fh:
+        for r in rows:
+            key = (market, str(r["match_id"]), run_date)
+            if key in keys: continue
+            ladder = cfg["markets"][market]["ladder"]
+            entry = {"market": market, "arm": r["arm"], "match_id": r["match_id"], "date": r["date"], "home": r["home_team"], "away": r["away_team"], "exp_total": r["exp_total"], "p_over": {str(line): r[f"p_over_{line}"] for line in ladder}, "primary_line": primary, "p_over_primary": r[f"p_over_{primary}"], "run_date": run_date}
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def settle(name, market, cfg, rows, run_date):
+    pred_dir = ROOT / "league" / name / "predictions"; sidecar = pred_dir / "settled_keys.json"
+    settled = set(json.loads(sidecar.read_text()) if sidecar.exists() else [])
+    csv_rows = {str(r["match_id"]): r for r in rows}; ledger = pred_dir / "ledger.jsonl"; added = []
+    report = ROOT / "league" / name / "reports" / "grading_ledger.jsonl"; report.parent.mkdir(parents=True, exist_ok=True)
+    actual_cols = {"sot": ("ShotsOnTarget_home", "ShotsOnTarget_away"),
+                   "corners": ("corners_home", "corners_away"),
+                   "total_shots": ("total_shots_home", "total_shots_away")}[market]
+    primary = cfg["markets"][market]["primary_line"]
+    if ledger.exists():
+        with report.open("a", encoding="utf-8") as out:
+            for line in ledger.read_text(encoding="utf-8").splitlines():
+                if not line.strip(): continue
+                x = json.loads(line); key = f"{market}:{x['match_id']}:{x['run_date']}"
+                r = csv_rows.get(str(x["match_id"]))
+                if x["market"] != market or key in settled or not r or any(r.get(c, "") in ("", None) for c in actual_cols): continue
+                total = float(r[actual_cols[0]]) + float(r[actual_cols[1]]); y = int(total > primary); p = float(x["p_over_primary"]); pc = min(max(p, 1e-12), 1 - 1e-12)
+                chosen = "over" if p >= .5 else "under"
+                out.write(json.dumps({"market": market, "arm": x["arm"], "match_id": x["match_id"], "run_date": x["run_date"], "match_date": x["date"], "home": x["home"], "away": x["away"], "actual_total": total, "primary_line": primary, "p_over_primary": p, "chosen_side": chosen, "hit": (chosen == "over") == (y == 1), "log_loss": -(y * math.log(pc) + (1-y) * math.log(1-pc))}) + "\n")
+                settled.add(key); added.append(key)
+    atomic_json(sidecar, sorted(settled))
+    return len(added)
+
+
+def run():
+    config = read_yaml_subset(RUNNER / "active.yaml"); run_date = date.today().isoformat()
+    for name, cfg in config.get("leagues", {}).items():
+        try:
+            upcoming, pull_errors = pull_and_fixtures(name, cfg)
+            rebuild_csv(name, cfg)
+            log_step(name, "data_refresh", {"errors": pull_errors})
+            match_path = ROOT / cfg["data"]["matches"]
+            match_rows = list(csv.DictReader(match_path.open(encoding="utf-8")))
+            for market in cfg["markets"]:
+                try:
+                    if market == "sot":
+                        pred = predict_sot(cfg, upcoming, run_date)
+                    elif market == "corners":
+                        pred = predict_corners(cfg, upcoming)
+                    elif market == "total_shots":
+                        pred = predict_total_shots(cfg, upcoming)
+                    else:
+                        raise ValueError(f"unknown market: {market}")
+                    write_predictions(name, market, cfg, pred, run_date)
+                    log_step(name, "predict", {"predicted": len(pred)}, market)
+                except Exception as exc:
+                    log_step(name, "predict", {"errors": [repr(exc)]}, market)
+                try:
+                    settled = settle(name, market, cfg, match_rows, run_date)
+                    log_step(name, "settle", {"settled": settled}, market)
+                except Exception as exc:
+                    log_step(name, "settle", {"errors": [repr(exc)]}, market)
+            log_step(name, "summary", {"fixtures_upcoming": len(upcoming), "errors": pull_errors})
+        except Exception as exc:
+            log_step(name, "league", {"errors": [repr(exc)]})
+
+
+if __name__ == "__main__":
+    run()

@@ -1,0 +1,28 @@
+leagues:
+  J1:
+    fotmob_id: 223
+    ccode: JPN
+    warehouse: data_enrichment/fotmob_jleague
+    data:
+      matches: league/J1/data/j1_matches.csv
+      team_matches: league/J1/data/j1_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/J1/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.448
+      corners:
+        arm: gate_zero
+        engine_dir: league/J1/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.447
+      total_shots:
+        arm: A
+        engine_dir: league/J1/engine/total_shots
+        primary_line: 24.5
+        ladder: [23.5, 24.5, 25.5]
+        halves_share_1h: 0.455

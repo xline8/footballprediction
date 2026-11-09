@@ -1,0 +1,51 @@
+# Daily league runner
+
+The runner reads `active.yaml`; a league or market absent from that file is
+never run. It uses FotMob only. Each run lists every configured season once,
+deduplicates match ids using the first canonical season returned by FotMob,
+fetches only missing played-match `matchDetails`, rebuilds the active league's
+two CSVs, predicts every remaining unplayed fixture in the current season,
+then settles eligible ledger entries from the refreshed match CSV.
+
+The exact cron command, run from the repository root, is:
+
+```text
+.venv/bin/python league/runner/run_daily.py
+```
+
+The small YAML reader in `run_daily.py` is a standard-library parser for this
+runner's controlled subset (nested maps and scalar lists); PyYAML is not
+available in the runtime environment.
+
+Prediction and settlement errors are isolated per league and per market and
+are written to `run_log.jsonl`. There is no fixture horizon: all remaining
+current-season fixtures are predicted, so an early-season daily CSV can be
+large and an off-season or international-break run can have zero or very
+far-future fixtures.
+
+The same-day daily CSV is overwritten. The prediction ledger is deduplicated
+by `(market, match_id, run_date)`. Settlement uses the per-league
+`predictions/settled_keys.json` JSON-list sidecar, so each ledger entry is
+settled at most once. The sidecar is runtime state like the daily CSVs, the
+ledgers, and the run log: it lives beside them in the working tree and is not
+part of the committed runner (only `active.yaml`, `run_daily.py`, and this
+README are). If the sidecar is lost, already-settled entries would settle
+again on the next run; the grading ledger's
+`(market, match_id, run_date)` keys make such duplicates detectable.
+
+CSV refresh is a deterministic full rebuild of the active league only. It
+reuses `build_league_data.parse_match` and `team_rows`, sorts by `(date,
+match_id)`, and does not call `build_league_data.main()` because that entry
+point has a hard-coded total-6228 assertion. This is intentionally a rebuild,
+not a true append. Engine season filters use the season values in the CSV;
+warehouse directory names use the puller's slash-to-dash convention.
+
+The J1 configuration runs SOT, corners, and arm A total shots; each market's
+engine and primary line are declared in `active.yaml`.
+
+To add a league or an existing market type, add its passing configuration to
+`active.yaml` when its engine layout matches. A new market type also needs an
+adapter function in `run_daily.py`; configuration alone cannot define its
+model math. Known limits include no odds (predictions only), corners requiring
+corner counts on historical rows, and the all-current-season prediction set
+described above.
