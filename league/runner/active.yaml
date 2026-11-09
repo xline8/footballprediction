@@ -133,3 +133,71 @@ leagues:
         halves_share_1h: 0.451
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [13.5, 14.5, 15.5]
+  US-MLS:
+    source: world
+    fotmob_id: 130
+    ccode: USA
+    country: United States
+    world_league: MLS
+    warehouse: data_enrichment/fotmob_world/United States/MLS
+    data:
+      matches: league/US-MLS/data/us_matches.csv
+      team_matches: league/US-MLS/data/us_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/US-MLS/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.450
+        div: US-MLS
+        ratio_prior: 200
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      corners:
+        arm: gate_zero
+        engine_dir: league/US-MLS/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.464
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: C
+        engine_dir: league/US-MLS/engine/total_shots
+        primary_line: 25.5
+        ladder: [24.5, 25.5, 26.5]
+        halves_share_1h: 0.456
+        ladder_1h: [9.5, 10.5, 11.5]
+        ladder_2h: [11.5, 12.5, 13.5]
+  BR-SerieA:
+    source: world
+    fotmob_id: 268
+    ccode: BRA
+    country: Brazil
+    world_league: Série A
+    warehouse: data_enrichment/fotmob_world/Brazil/Série A
+    data:
+      matches: league/BR-SerieA/data/br_matches.csv
+      team_matches: league/BR-SerieA/data/br_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: RS
+        engine_dir: league/BR-SerieA/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.462
+        div: BR-SerieA
+        ratio_prior: 20000
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      total_shots:
+        arm: C
+        engine_dir: league/BR-SerieA/engine/total_shots
+        primary_line: 26.5
+        ladder: [25.5, 26.5, 27.5]
+        halves_share_1h: 0.463
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [12.5, 13.5, 14.5]
