@@ -474,3 +474,16 @@ float-exact (max difference 0.0). A synthetic settlement on RW
 Essen–1860 München (2025-08-01) graded corners actual 15.0 and
 total-shots actual 22.0 from the match CSV, and the artifacts were
 restored md5-clean.
+SA-ProLeague has joined with SOT (RS), corners (gate_zero), and total
+shots (arm A). All three engines needed no change for the join: the SOT
+engine already accepts the runner's `ratio_prior` keyword (20000 for RS;
+no-arg behaviour unchanged), the data builder carries no frozen count
+assertion (only a match-id uniqueness check), so daily rebuilds needed
+no floor change, and it encodes missing values as empty fields — there
+are no `nan` strings in any column the adapters read (the corners
+adapter's `nan` rule is a no-op here). The league's regime break at
+2023/2024 was handled in its build (dev scored post-break only); the
+live engines fit on the full configured history exactly as coded, with
+no join-time change to fit behaviour. Goals and cards failed their gates
+and are excluded. SA is a split-year world league
+(2021/2022–2026/2027); its 2026/2027 season is in progress.
