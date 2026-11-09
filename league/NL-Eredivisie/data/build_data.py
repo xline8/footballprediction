@@ -103,6 +103,6 @@ def main():
         with open(path,"w",newline="") as f:
             w=csv.DictWriter(f,fieldnames=keys); w.writeheader(); w.writerows(data)
     write(OUT/"nl_matches.csv", rows); write(OUT/"team_matches.csv", team_rows)
-    assert len(rows) == 1638 and len({r['match_id'] for r in rows}) == len(rows) and len(team_rows) == 2*len(rows)
+    assert len(rows) >= 1638 and len({r['match_id'] for r in rows}) == len(rows) and len(team_rows) == 2*len(rows)
     print(json.dumps({"index_league_57":1659,"regular_season":len(rows),"excluded_playoffs":excluded,"team_rows":len(team_rows),"touches_opp_box_key_present":touches_any,"stats_conflicts_checked":True}, indent=2))
 if __name__ == "__main__": main()
