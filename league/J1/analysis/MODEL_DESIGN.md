@@ -1,8 +1,10 @@
-# Phase 4 — Model Design: J.League Candidates (DOCUMENT ONLY — nothing built)
+# Phase 4 — Model Design: J.League Candidates
 
-Status: design proposal awaiting the user's approval. No model code was
-written in this phase, and none may be built until the user approves the
-design (order of 2026-11-09 13:52).
+Status: **BUILD APPROVED by the user, 2026-11-09 14:38 WIB.** This
+document governs the J.League build program (league/J1|J2|J3, tracked in
+league/PROGRAM_STATUS.md). The feature set was approved at 14:19 the
+same day (§7b). Amendments after approval are recorded in §7b, never
+edited silently into the frozen text.
 
 Rules of construction, per the user's refinement (13:54):
 
@@ -11,10 +13,15 @@ Rules of construction, per the user's refinement (13:54):
   conceptually identical, and lists only the changes the J.League EDA
   justifies — each tied to a numbered finding in `EDA.md` with its
   reliability verdict.
-- **1 league = 1 model**, one CSV per league (Phase 2), shared
-  architecture everywhere (user's locked design decision). Differences
-  between leagues come from their data and their coverage (EDA F13),
-  never from bespoke per-league code.
+- **1 league = 1 model**, one CSV per league (Phase 2). Per the user's
+  structure decision of 2026-11-09 14:33 (§7b.5, superseding the earlier
+  shared-architecture lock): each league has **its own engine** under
+  `league/<L>/engine/`, seeded from the proven reference implementation
+  named in its candidate section and diverging only as that league's
+  own design (this document) justifies in writing, through that
+  league's gate. Differences between leagues come from their data,
+  their coverage (EDA F13), and their documented design — never from
+  undocumented drift.
 - Anything the audits closed stays forbidden (§3), including where the
   J.League EDA re-tested it.
 - **Feature consumption rule (Phase 3.5)**: candidates may use only
@@ -235,20 +242,22 @@ gate (its provenance differs from J1's stats-first target — the
 gate, not optimism, decides); for either league, if the virgin
 calibration leg fails.
 
-## 6. Deferred — total shots (J1)
+## 6. Total shots (J1) — candidate T-J1 (deferral overridden by user)
 
-Not proposed for building now. The data would support it (stats
-feed totals + halves; dispersion 1.35, NB-friendly), but the
-reference design family for total shots (v2's level layer / the
-E9 per-division-r variant) is **under a frozen prospective trial
-on the top-5 right now**, with its verdict due at n≥1,200 or
-season end. Picking a J1 total-shots design before that verdict
-lands would contaminate the choice with an unproven reference.
-Status: **deferred, with the explicit trigger** — revisit after
-the top-5 prospective verdict, reusing whichever design the
-verdict validates, under a J1-specific pre-registration with its
-own virgin window. If the verdict kills the family, this candidate
-dies with it.
+Originally deferred: the reference family (v2 level layer / E9
+per-division trailing-r) is under a frozen prospective trial on the
+top-5, verdict due at n≥1,200 or season end, and this document
+recommended not picking a J1 design before that verdict. **The user
+overrode the deferral explicitly (2026-11-09 14:17, reaffirmed in the
+14:38 build mandate)** — T-J1 is built now, ahead of the top-5 verdict,
+on the J.League corpus only; the top-5 prospective trial is untouched
+and neither result contaminates the other (different corpus, different
+virgin window, no shared fitting). T-J1's prereg freezes three arms —
+the v1 pattern (ratings + NB + naive ensemble), the v2 pattern
+(+ level layer), and the E9 mechanism (NB r from a trailing window;
+single-league analogue: league-level trailing r) — and records this
+provenance in its first paragraph. J1 virgin windows as in the shared
+frame (transitional 2026 primary).
 
 ## 7. Global forbidden list (audits + this EDA; no candidate may use)
 
@@ -268,8 +277,11 @@ dies with it.
    nothing here revives it).
 6. Post-match snapshot features (`content.table`, `h2h`,
    teamForm) — leakage by construction.
-7. Bespoke per-league architectures (locked user decision: shared
-   architecture, per-league fits and gates).
+7. ~~Bespoke per-league architectures~~ — SUPERSEDED 2026-11-09 14:33
+   by the user's structure decision (§7b.5): per-league engines are
+   now the rule. What remains forbidden under this item is divergence
+   WITHOUT a written design justification in the league's own
+   MODEL_DESIGN and a pass through that league's own gate.
 8. Any feature whose only support is a within-sample pattern
    without a reliability check — the EDA labelled those NOISE or
    descriptive (F12), and they stay out.
@@ -310,6 +322,26 @@ dies with it.
    halves presentations are gradeable against actual half outcomes
    once a product exists — the same grading treatment production
    gives its halves lines.
+5. **Structure decision (user, 2026-11-09 14:33) — per-league
+   engines.** The final project structure is `league/<L>/` per league
+   (config, analysis, data, engine, predictions, prereg, reports),
+   and **each league's engine is its own code**, seeded from the
+   proven reference implementations and diverging only as that
+   league's design justifies. This supersedes the earlier
+   shared-architecture lock (forbidden item 7 amended accordingly).
+   Rationale (user's): every league passes the same six-step process
+   (understanding → preprocessing → EDA → visualization → feature
+   engineering → design) but produces different features and models,
+   so the engine is an output of the league's own process and lives
+   in the league's own home.
+6. **Build mandate (user, 2026-11-09 14:35–14:38).** All eight
+   J.League candidates (G-J1, G-J2, G-J3, C-J1, K-J1, K-J2, S-J1,
+   T-J1) are built now under this design. Every other warehouse
+   league repeats the six-step process and its models are built
+   immediately after its data work, using the J1 feature set (X1–X9)
+   as the template where the league's data allows AND the feature's
+   reliability check passes in that league. Program state is tracked
+   in `league/PROGRAM_STATUS.md`.
 
 ## 8. Build order proposed (if approved)
 
