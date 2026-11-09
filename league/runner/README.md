@@ -875,3 +875,74 @@ DK-Superligaen rebuild — and their partial rewrites were already
 bit-identical to the completed run's outputs; the completed
 runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
 which changes no output.
+RO-LigaI ships one market: corners (arm gate_zero, primary 8.5,
+ladder 7.5/8.5/9.5, halves share 0.477, 1H ladder 3.5/4.5/5.5, 2H
+ladder 4.5/5.5/6.5; PROVISIONAL PASS — virgin calibration −3.00pp
+with SE 2.74pp, the breach within 1 SE of the 1.0pp boundary).
+Goals, SOT, and cards failed their gates and total shots was not
+buildable, so all four are absent. The corners candidate is a
+preregistered SINGLE arm: the X7 box-touches and big-chance
+variants were dropped before fitting because both keys exist only
+from 2025/2026, so there was no variant arm to dispatch. RO-LigaI
+is a world league (FotMob 189, ROU, Romania `Liga I`) over seasons
+2021/2022–2026/2027. No adapter or engine fix was needed: the
+runner's corners calls match the engine's signatures exactly
+(`FeatureBuilder` / `fit_params` / `model_prediction` /
+`over_prob`), and the builder needed no count fix — its only
+equality assert is self-referential (finished rows out == index
+rows in), not a frozen count. Both proof runs rebuilt exactly
+1,702 matches and 3,404 team rows (season sizes 316/317/317/315/
+317/120; the build had 1,701 with 119 played in 2026/2027 — run 1
+fetched the 120th, match 5853548 Botoșani–Oțelul Galați,
+2026-11-09). The builder encodes missing values as empty fields —
+there are no `nan` strings anywhere in either CSV, the
+`BallPossesion` casing is the standard one, 26 early-era rows lack
+corners entirely and are dropped by the adapter, and no row has
+corners without total shots, so the core's stats window is safe.
+Phase: the corpus holds regular 1,319 / championship-group 150 /
+relegation-group 225 / ECL play-off 7. The league models regular,
+championship-group, and relegation-group matches as ordinary
+fixtures and excluded the ECL play-off from its build corpus
+(its own `core.load` filters `phase == "ecl_playoff"`), but the
+runner has no phase filter (the FR-Ligue2 precedent, recorded
+there): the 7 ECL play-off matches sit in the rebuilt CSV and
+enter the runner's history and fit like any other fixture, and a
+future ECL play-off fixture would be predicted the same way. No
+filter was added. On the full current history at the join the
+live corners fit is gamma 0.0, r 1.1515, beta [0.0025], fit_n
+1,665 (the virgin fit was gamma 0.0, r 1.1080, beta [0.0025] on
+n 1,223). An independent recompute of the first joined fixture
+(5853557, Botoșani–FC Voluntari, 2026-11-20) from the engine code
+alone matched all twelve daily-CSV fields with max difference
+0.0, and a synthetic settlement on match 5853548 graded its
+actual corners total 3.0 correctly (log loss exact), settled
+nothing on a second pass, and left the artifacts md5-clean. Two
+end-to-end proof runs on 2026-11-09 (29 leagues, 67 markets)
+each finished with zero errors anywhere; run 1 predicted 9,479
+fixtures in total (RO: 120 corners predictions, 1 fetched, 0
+settled) and the completed run 2 predicted 9,470 with
+`fetched_new` 0 in every league. Run 2 took three attempts: the
+first was killed by a VM reboot at 2026-11-09 20:38 UTC at the
+ES-LaLiga2 step after 16 leagues with zero errors and nothing
+fetched, and the second was OOM-killed at the AR-LigaProfesional
+rebuild under parallel proof load from other worktrees — the
+same spot recorded in the FR-Ligue2 paragraph; the third attempt
+ran clean. Outputs were bit-identical between the completed runs
+except ES-LaLiga2's three daily CSVs: two ES fixtures and one
+NO-Eliteserien fixture dated 2026-11-09 finished between the
+runs and left the upcoming lists (their JSONs had been fetched
+into the shared warehouse by concurrent worktree runs, so this
+worktree's index never absorbed them and those leagues' rebuilt
+histories were unchanged; the remaining ES predictions match run
+1 exactly at the primary lines for corners and total shots, and
+within 0.00018 for SOT — the SOT engine was verified
+deterministic on the final CSV by an exact recompute, so the
+micro-difference traces to run 1 reading pre-revision shot
+stats). RO-LigaI's own outputs were bit-identical between the
+runs. One deviation from the usual join practice: the world
+index line for match 5853548 is committed with this join,
+because run 1 fetched that file into the shared store — without
+the line, the production index would never absorb the match
+(the runner's missing check is file-existence based). The
+completed runs were made with `MALLOC_ARENA_MAX=2` on the runner
+process, which changes no output.
