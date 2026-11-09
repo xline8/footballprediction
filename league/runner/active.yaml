@@ -462,3 +462,23 @@ leagues:
         ratio_prior: 20000
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  MX-LigaMX:
+    source: world
+    fotmob_id: 230
+    ccode: MEX
+    country: Mexico
+    world_league: Liga MX
+    warehouse: data_enrichment/fotmob_world/Mexico/Liga MX
+    data:
+      matches: league/MX-LigaMX/data/mx_matches.csv
+      team_matches: league/MX-LigaMX/data/team_matches.csv
+    seasons: ["2021/2022 - Apertura", "2021/2022 - Clausura", "2022/2023 - Apertura", "2022/2023 - Clausura", "2023/2024 - Apertura", "2023/2024 - Clausura", "2024/2025 - Apertura", "2024/2025 - Clausura", "2025/2026 - Apertura", "2025/2026 - Clausura", "2026/2027 - Apertura"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/MX-LigaMX/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.465
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
