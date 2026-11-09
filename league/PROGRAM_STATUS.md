@@ -33,7 +33,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 17:24 WIB — coordinator active; **NO join STOPPED on target mismatch (correctly) → re-commissioned with cards_actual config fix**; building: PT, BE + joins SCO, CH, SE, NO-v2; ENG-Ch queued.
+- HEARTBEAT: 2026-11-09 17:27 WIB — coordinator active, NO quota-wait in effect; building: PT, BE + joins SCO, CH, SE, NO-v2; ENG-Ch queued. (Quota rule, user 17:12 — see event log: broad Codex limit failures ⇒ ledger "QUOTA-WAIT until <time> WIB" + coordination quiet until the watchdog resumes it; isolated single error ⇒ one retry after a short pause.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -229,6 +229,22 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 17:26 — **QUOTA RULE (user 17:12 WIB) ADOPTED,
+  superseding the earlier drop-to-3–4 fallback where they
+  conflict.** If Codex returns quota / 5-hour-limit errors
+  BROADLY (builders can no longer run): stop launching new
+  Codex work; write a prominent ledger entry "QUOTA-WAIT until
+  <time> WIB" (reset time from the Codex error if given, else
+  limit-hit time + 5 hours) and mirror it in the heartbeat;
+  coordination then goes quiet and the watchdog relaunches it
+  from this ledger after the wait; builders resume at full
+  width (6). A SINGLE isolated quota error is not a full stop:
+  retry that run once after a short pause. Every quota hit and
+  the resume get event-log entries. Status at adoption: no
+  quota failure observed yet (Batch 2's Codex incidents were a
+  panic and two silent no-output runs — different failure
+  modes, builders fell back to direct implementation); no
+  QUOTA-WAIT is in effect.
 - 2026-11-09 17:23 — **NO RUNNER JOIN STOPPED ON TARGET
   VERIFICATION — the system working as designed.** The join
   builder's crux check found that K-NO's gate graded the
