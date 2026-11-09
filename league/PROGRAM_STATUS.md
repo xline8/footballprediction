@@ -31,7 +31,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 17:00 WIB — coordinator active; CH DONE (3 PASS prov), completed = 12; building: PT, NOR, SWE + joins AR, SCO, CH; BE + ENG-Ch queued.
+- HEARTBEAT: 2026-11-09 17:05 WIB — coordinator active; **AR LIVE in the runner (7 leagues / 17 markets)**; building: PT, NOR, SWE, BE + joins SCO, CH; ENG-Ch queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -60,7 +60,7 @@ runner first goes live.
 | AU-ALeague | S-AU + C-AU + K-AU + T-AU, 2026-11-09 | **JOINED 2026-11-09** — merged 632f6a0. First cards adapter (gate_zero, total yellows) + ratio_prior as config (AU RS = 20,000; sensitivity proven: prior 200 gives different numbers, 20,000 reproduces the engine's RS exactly). Proof: 133 fixtures × 4 markets, run 2 fetched 0, J1/DK/NL bit-identical, 4-market recompute of one fixture exact, synthetic cards settlement hand-verified (log-loss to full precision), artifacts restored md5-clean. AU builder floor assert fixed like NL's |
 | US-MLS | S-US + C-US + T-US, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with BR). Real fixtures existed after all (14 MLS playoff fixtures from 2026-11-20): predicted 14×3, recompute exact in all three markets. Defect fixed en route: MLS+BR SOT engines lacked the runner's ratio_prior kwarg (would have TypeError'd every SOT prediction); MLS builder count equalities floored |
 | BR-SerieA | S-BR + T-BR, 2026-11-09 | **JOINED 2026-11-09** — merged 6f77f20 (combined with MLS). 41 real upcoming fixtures predicted ×2 markets; recompute exact (SOT RS + total shots arm C). The runner now serves **6 leagues / 16 markets** daily |
-| AR-LigaProfesional | C-AR, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ar, wt-runner6) — corners arm X7-as-fitted (engine league/AR-LigaProfesional/engine/corners/, fitted_params_virgin.json: gamma 0,15, r 1,1222, beta_bt 0,0; primary 9.5, ladder 8.5/9.5/10.5, halves constant 0,480; halves derived via the constant per PREREG_C_AR — half-line sets to be read off the shipped virgin predictions CSV). The join must prove the runner's corners adapter reproduces the AR harness's X7 configuration exactly (its covariate set differs from Gate Zero's only by the zero-weighted box-touch term — verify, don't assume) |
+| AR-LigaProfesional | C-AR, 2026-11-09 | **JOINED 2026-11-09** — merged fe8c6b2. Realised as option (a): arm label `x7` passed to the AR engine's own fit/predict path (option (b) proven numerically false — GZ params in the x7 path IndexError; mus differ). Proofs: virgin tie-in float-exact, history-truncated replay float-exact, 8 real playoff fixtures predicted, run 2 fetched 0. **Two catches:** (1) a latent runner adapter bug — AR's builder encodes missing touches as the string "nan", which leaked float NaN into 2,579 territorial feature values (multipliers clamped at 1.43); fixed in the adapter, proven no-op for the existing corners leagues; (2) AR prereg/verdict freeze the corners halves share at 0,480 but the harness's write_predictions hard-coded 0,462 — the shipped virgin CSV's halves sit at 0,462; the runner follows the prereg (0,480); FT unaffected, verdict unaffected (halves are presentation-only) — flagged for the final audit |
 | SCO-Premiership | G/S/C/T-SCO, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-sco, wt-runner7) — the program's biggest join: **first GOALS adapter** (DC Gate Zero: 1X2 + OU ladder + halves via goals constant 0,4405; output/settlement design mirrors the count markets — primary OU 2.5 graded in the league ledger), sot/GZ (0,4492, primary 8.5), corners/gate_zero (0,4704, primary 10.5), **total_shots arm B (level layer — first arm-B runner support**; 0,4582, primary 24.5). Ladders + half-line sets from the SCO preregs/virgin CSVs. Settlement for goals: score from the league CSV (home/away goals); graded on the primary OU line like other markets (1X2 recorded in the daily CSV for the record) |
 | CH-SuperLeague | S/C/T-CH, 2026-11-09 | **JOIN COMMISSIONED** (build/runner-ch, wt-runner8) — config + proof (all adapters exist): sot/RS (0,453, primary 9.5, ladder 8.5/9.5/10.5, 1H 3.5/4.5/5.5, 2H 4.5/5.5/6.5, ratio_prior 20000; verify CH SOT engine accepts ratio_prior — add AU-pattern kwarg if missing), corners/gate_zero (0,471, primary 10.5, ladder 9.5/10.5/11.5, halves lines as SOT), total_shots/arm-A (0,456, primary 26.5, ladder 25.5/26.5/27.5; half lines from PREREG_T_CH) |
 
@@ -189,7 +189,7 @@ parallelised):
 | Norway Eliteserien | 59 | 1,407 | 100% | 100% | BUILDING — branch build/no-eliteserien, wt-no-eliteserien |
 | Switzerland Super League | 69 | 1,122 | 100% | 99.9% | **DONE — 3 PASS provisional / 2 FAIL** (merged 538150a). S-CH RS, C-CH GZ (tie rule), T-CH arm A. G-CH FAIL dev (virgin unread); K-CH FAIL virgin legs (i)+(ii). Program's highest-scoring league (goals 3,11); virgin ran hot → all three passes provisional. Format break (10→12 teams + split, 2023/24) handled. **League complete.** Join commissioned (below). |
 | Sweden Allsvenskan | 67 | 1,424 | 100% | 99.9% | BUILDING — branch build/se-allsvenskan, wt-se-allsvenskan |
-| Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | queued — Batch 2 next slot |
+| Belgium First Division A | 40 | 1,698 | 99.9% | 99.9% | BUILDING — branch build/be-firstdiva, wt-be-firstdiva |
 | England Championship | 48 | 2,963 | 100% | 99.9% | queued — Batch 2 next slot |
 
 ## Event log (append-only)
@@ -225,6 +225,19 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 17:04 — **AR-LigaProfesional JOINED THE DAILY
+  RUNNER** (merged fe8c6b2) — corners arm `x7` through the AR
+  engine's own fit/predict path; 8 Clausura playoff fixtures
+  predicted; all proofs float-exact. The join earned its keep
+  twice over: it exposed a latent adapter defect (the string
+  "nan" from AR's builder leaking into territorial features as
+  float NaN — would have silently degraded AR corners daily;
+  fixed, proven no-op for the other corners leagues) and a
+  prereg-vs-harness inconsistency inside AR's own artifacts
+  (halves share 0,480 frozen vs 0,462 hard-coded in
+  write_predictions; FT and the verdict unaffected; the runner
+  follows the prereg). Runner now serves 7 leagues / 17
+  markets. Belgium builder launched into the freed slot.
 - 2026-11-09 16:59 — CH-SuperLeague COMPLETED + MERGED
   (538150a): **3 PASS (all provisional) / 2 FAIL — league
   complete.** Switzerland is the program's highest-scoring
