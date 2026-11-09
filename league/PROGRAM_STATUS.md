@@ -14,9 +14,9 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 | League | Steps 1–6 | Candidate | Market | Status | Verdict |
 |---|---|---|---|---|---|
-| J1 | done (in J1/analysis) | G-J1 | goals | queued — Wave 1 | — |
-| J2 | done (via J1 analysis) | G-J2 | goals | queued — Wave 1 | — |
-| J3 | done (via J1 analysis) | G-J3 | goals | queued — Wave 1 | — |
+| J1 | done (in J1/analysis) | G-J1 | goals | BUILDING — Wave 1, branch build/g-j1, wt-g-j1 | — |
+| J2 | done (via J1 analysis) | G-J2 | goals | BUILDING — Wave 1, branch build/g-j2, wt-g-j2 | — |
+| J3 | done (via J1 analysis) | G-J3 | goals | BUILDING — Wave 1, branch build/g-j3, wt-g-j3 | — |
 | J1 | done | C-J1 | corners | queued — Wave 2 | — |
 | J1 | done | K-J1 | cards | queued — Wave 2 | — |
 | J2 | done | K-J2 | cards | queued — Wave 2 | — |
@@ -54,3 +54,7 @@ richness): recorded after Batch 1; the conveyor continues in later runs.
   program rule: this ledger is updated at every transition, failures
   included; dead builders are relaunched from their last commit or the
   blocker is recorded here with its reason.
+- 2026-11-09 14:43 — Wave 0 committed (d1011e1). Wave 1 LAUNCHED: three
+  builders in parallel, each own worktree+branch, Codex luna implementing,
+  builder verifies independently — G-J1 (build/g-j1), G-J2 (build/g-j2),
+  G-J3 (build/g-j3). Each must commit its prereg before any fitting.
