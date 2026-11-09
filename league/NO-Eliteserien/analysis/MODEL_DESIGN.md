@@ -86,15 +86,19 @@ Gate Zero where its window is thin).
 ## 4. K-NO — cards (yellows)
 Reference: `model_cards.py` via the J1 engine `cards/` (team card
 ratings, count distribution; referee not used in production).
-Target: unified yellows (stats feed, 100% coverage — Phase 2 rule 7).
-Primary line 2.5 (dev mean 3.01 yellows; J1's primary was also 2.5 at
-a 2.34 mean — the line follows this league's dev distribution, per
-the template).
-Arms: **Gate Zero only**. **No X8 arm**: the referee trait failed its
-reliability check in this league (F8, r=0.291 < 0.3 noise-zone line)
-and is dropped at the feature step — the AU-ALeague single-arm
-precedent. Referee coverage (100% in the virgin season) is reported
-for the record; it cannot rescue a trait that does not reproduce.
+Target: unified yellows (event feed, 100% coverage — Phase 2
+rule 7 as amended; the stats feed undercounts in this league).
+Primary line 2.5 (dev mean 3.14 event yellows, dev over-rate 62.2%;
+J1's primary was also 2.5 at a 2.34 mean — the line follows this
+league's dev distribution, per the template).
+Arms: **Gate Zero**; **X8** — referee covariate (X8, F8 r=0.316 on
+the corrected target; coverage 100% in the virgin season). Binding
+conditions as K-J1: must beat Gate Zero on dev; fixtures without a
+named referee fall back to the base arm (no imputation). Amendment
+record: the first design pass dropped X8 on a stats-feed trait
+reading (r=0.291) taken before the cards-feed audit; on the
+corrected target the trait passes and the arm is restored — see
+FEATURES X8 and the PREREG_K_NO amendment header.
 
 ## 5. T-NO — total shots
 Reference: the shots family via the J1 engine `total_shots/`.

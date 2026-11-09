@@ -39,7 +39,7 @@ Consumed by S-NO's quality-input arm.
 ### X5 — Trailing target-rate means — **ADOPTED**
 Naive/ensemble component and harness baseline for every count market.
 Justification: F2 (SOT-for 0.759, corners-for 0.832, yellows-for
-0.401, shots-for 0.844). Availability: all seasons, all markets.
+0.423 on the event-unified target, shots-for 0.844). Availability: all seasons, all markets.
 
 ### X6 — Attacking xGOT per shot (trailing, era-guarded) — **DROPPED (era starts in the virgin season)**
 Era guard applied as in J1 (only matches from 2025, where the field
@@ -59,15 +59,23 @@ absorbs the ramp. Justification: F9 (for r = **0.935**, against
 r = **0.766**; per-match corr with corners 0.600 vs possession 0.449).
 Consumed by C-NO's territorial-multiplier arm.
 
-### X8 — Referee yellow rate (trailing) — **DROPPED (reliability failed)**
+### X8 — Referee yellow rate (trailing) — **ADOPTED (arm only) — as amended**
 Definition as J1 (trailing mean of unified yellows within the league,
 shrunk to the league mean; <8 prior matches → shrunk league mean;
 fixture without a named referee → base arm, no imputation).
-Availability is not the obstacle: named referee in 95.9% of matches
-(76.3% in the 2021 warm-up season, 100% from 2022, 100% in the virgin
-season). The trait itself fails: F8, split-half r = **0.291** — below
-the 0.3 noise-zone line, against J1's 0.646 and AT's 0.547. Dropped,
-never faked (AU-ALeague precedent). K-NO runs **Gate Zero only**.
+Availability: named referee in 95.9% of matches (76.3% in the 2021
+warm-up season, 100% from 2022, 100% in the virgin season).
+Justification: F8, split-half r = **0.316** on the corrected
+event-unified target (independent second stream: 0.348) — modest,
+above the 0.3 noise-zone line, far below J1's 0.646 / AT's 0.547.
+**Amendment record**: this feature was first recorded DROPPED on a
+reading of r = 0.291 taken on the stats-feed yellows, before the
+per-match audit showed that feed undercounts yellows in every season
+(Phase 1 §3.5). On the corrected target the trait clears the bar, so
+X8 is adopted as an arm, exactly as the template prescribes for a
+passing trait. The amendment predates any cards fitting on the
+corrected target; the discarded stats-target dev run is documented
+in PREREG_K_NO. Consumed by K-NO's referee arm.
 
 ### X9 — Reference territorial covariates (corners Gate Zero) — **ADOPTED**
 Trailing possession + big-chance rates, production `model_corners_v3`
@@ -118,5 +126,5 @@ yellow cards 0.317 (complete period-split era 2023–2025).
 | G-NO | X1 (blend) | thin-team shrinkage arm (F4/G-J2 lesson); X3 set-play tilt arm |
 | S-NO | X5 + v5 architecture (§2 ratio component) | ratio-shrink arm (§2); X4 quality-input arm |
 | C-NO | X5, X9 (Gate Zero multiplier) | X7 box-touch multiplier arm |
-| K-NO | X5 | — (single arm: X8 dropped, F8) |
+| K-NO | X5 | X8 referee arm (as amended, F8) |
 | T-NO | X5 + shots architecture | E9 trailing-r arm (mechanism, not a feature) |

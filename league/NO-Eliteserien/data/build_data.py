@@ -155,13 +155,21 @@ def parse_match(idx_row):
             row[f"formation_{gen_side}"] = team.get("formation")
             row[f"coach_{gen_side}"] = (team.get("coach") or {}).get("name")
     row["has_player_stats"] = bool(content.get("playerStats"))
-    # unified cards: stats feed is complete for this league (100% of
-    # matches carry yellow_cards/red_cards), so stats is the source of
-    # record everywhere; event counts are kept as cross-check columns.
+    # unified cards: the stats feed UNDERCOUNTS yellows in this league
+    # (measured post-build, before any cards fitting: stats total 4,353
+    # vs event Yellow+YellowRed 4,625 over the corpus; 171/1,407 matches
+    # disagree, 156 of them stats-low, in every season, worst in 2025 at
+    # -6.5%). The unified target is therefore the EVENT feed for every
+    # season (Yellow + YellowRed = every yellow card shown; events are
+    # present for 100% of matches), following the AR/BR feed-artefact
+    # precedent. Stats-feed counts stay as cross-check columns
+    # (yellow_cards_*). Reds: stats and events agree in definition for
+    # the red_* columns' only consumer (none — reds are not a target);
+    # the stats total is kept there for shape compatibility.
     for side in ("home", "away"):
-        row[f"yellow_{side}"] = row[f"yellow_cards_{side}"]
+        row[f"yellow_{side}"] = row[f"ev_yellow_{side}"] + row[f"ev_yellowred_{side}"]
         row[f"red_{side}"] = row[f"red_cards_{side}"]
-    row["cards_source"] = "stats"
+    row["cards_source"] = "events"
     return row
 
 

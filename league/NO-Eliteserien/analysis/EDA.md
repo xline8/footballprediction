@@ -19,7 +19,7 @@ weak evidence at best — the same practical bar as AT.
 | Total shots | 26.68 | 24.9 | 24.8 | ~25.6 |
 | SOT | 9.14 | 8.52 | 8.08 | — |
 | Corners | 10.62 | 9.76 | 9.47 | — |
-| Yellow cards | 3.09 | 4.07 | 2.34 | 4.04 |
+| Yellow cards | 3.26 | 4.07 | 2.34 | 4.04 |
 | Red cards | 0.127 | 0.235 | 0.11 | — |
 | Team xG (stats feed) | 3.00 | 2.89 | 2.52 | — |
 
@@ -27,8 +27,8 @@ Norway is the **highest-scoring league in the conveyor so far**:
 3.12 goals/match, above the top-5 spine (2.84), with the program's
 strongest home edge (+0.42 goals; home teams win 46.9%). Counting
 stats run high across the board (shots 26.7, corners 10.6, SOT 9.1)
-while discipline is mild (3.09 yellows — between J1's 2.34 and AT's
-4.07). The virgin season (2025) sat close to dev levels on every
+while discipline is mild (3.26 yellows on the event-unified target — between J1's 2.34 and AT's
+4.07; the stats feed's 3.09 is an undercount, Phase 1 §3.5). The virgin season (2025) sat close to dev levels on every
 counting stat (goals 3.18 vs dev 3.06; SOT 9.28 vs 8.98; corners
 10.68 vs 10.55) — unlike AT's cold virgin, no level shift is visible
 in the raw means here; the gates will judge the models, not the means.
@@ -43,14 +43,15 @@ mechanism's home ground.
 
 **F1 — League levels drift by season.** Goals by season: 3.05, 3.25,
 3.12, 2.84, 3.18 (complete seasons); SOT 8.99 → 9.28 with a 2024 dip
-(8.55); corners stable 10.37–10.88; yellows 2.86–3.20 with no trend.
+(8.55); corners stable 10.37–10.88; yellows (event target) 2.91–3.39 with no trend.
 Home edge +0.42 goals pooled, home-win rate 41.7–50.8% by season.
 Verdict: **SIGNAL** (descriptive fact) — per-league levels with
 time-decayed fitting, as in production.
 
 **F2 — Core team traits are strongly reliable.** Career split-half r:
 xG-for 0.878, shots-for 0.844, corners-for 0.832, goals-for 0.830,
-goals-against 0.636, SOT-for 0.759, yellows-for 0.401. Verdict:
+goals-against 0.636, SOT-for 0.759, yellows-for 0.423 (event target;
+0.401 on the defective stats feed). Verdict:
 **SIGNAL-CANDIDATE (strong)** — a ratings architecture has real signal
 in every market here, cards included (weakest, as everywhere).
 
@@ -109,15 +110,22 @@ gate discipline forbids. This is the BR-SerieA X6 situation exactly.
 Verdict: **DROPPED at the feature step (era/dev mismatch)** — S-NO
 has no xGOT arm. A future prereg with 2025 in dev could test it.
 
-**F8 — Referee strictness FAILS its reliability check here.**
-Cards per match by referee: split-half r = **0.291** (20 referees
-with ≥20 matches, 1,350 matches with a named referee). Below the 0.3
-noise-zone line and far below J1's 0.646 / AT's 0.547. Coverage is
-not the problem (95.9% overall, 100% in the virgin season) — the
-trait itself does not reproduce. Verdict: **NOISE — DROPPED** at the
-feature step (the AU-ALeague precedent: K-AU ran single-arm when its
-referee trait read 0.06). K-NO is a **single-arm Gate Zero** candidate
-by design.
+**F8 — Referee strictness is a real but modest trait — and the
+measurement depends on fixing the cards target first.** Cards per
+match by referee (20 referees with ≥20 matches, 1,350 matches with a
+named referee): split-half r = **0.291 on the defective stats feed**
+(below the 0.3 noise-zone line) but **0.316 on the corrected
+event-unified target** (canonical EDA stream; an independent
+recompute on a second seeded stream gives 0.348 — both event-target
+readings sit above the line, both stats readings below it). Coverage
+is not a constraint (95.9% overall, 100% in the virgin season).
+Verdict: **SIGNAL-CANDIDATE (modest)** on the corrected target —
+justifies the gated X8 referee arm, as in J1, subject to the
+walk-forward gate and the pre-match availability fallback. The
+feature step's first pass dropped X8 on the stats-feed reading; the
+amendment is recorded in FEATURES and PREREG_K_NO. Either way the
+trait here is far weaker than J1's 0.646 / AT's 0.547 — expectations
+for the arm should be set accordingly.
 
 **F9 — Territorial pressure: box touches are the corners proxy, and
 the strongest trait in this EDA.** Team opp-box-touches split-half
@@ -151,5 +159,5 @@ goals/SOT/corners/cards/total-shots targets exist for 100% of matches
 in both the dev seasons and the virgin season. The constraints are
 feature-side only: period splits before 2023 (halves constants
 therefore measured on the complete era, F3), box touches before 2024
-(F9 caveat), xGOT era (F7), referee trait (F8), referee names in 2021
+(F9 caveat), xGOT era (F7), referee names in 2021
 (76.3% — that season is warm-up only in every count market anyway).

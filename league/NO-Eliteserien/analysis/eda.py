@@ -152,7 +152,11 @@ out["halves"]["goals"] = dict(share=share, true_var=float(p.var(ddof=1) - np.mea
 for name, fh, ft in [("sot", ("fh_ShotsOnTarget_home", "fh_ShotsOnTarget_away"), ("ShotsOnTarget_home", "ShotsOnTarget_away")),
                      ("corners", ("fh_corners_home", "fh_corners_away"), ("corners_home", "corners_away")),
                      ("shots", ("fh_total_shots_home", "fh_total_shots_away"), ("total_shots_home", "total_shots_away")),
-                     ("yellow", ("fh_yellow_cards_home", "fh_yellow_cards_away"), ("yellow_home", "yellow_away"))]:
+                     # halves share for yellows is measured within the stats feed
+                     # (the only period-split source); the FT cards TARGET is
+                     # event-unified (PREPROCESSING rule 7) — within-feed ratio,
+                     # presentation only.
+                     ("yellow", ("fh_yellow_cards_home", "fh_yellow_cards_away"), ("yellow_cards_home", "yellow_cards_away"))]:
     out["halves"][name] = half_share(fh[0], fh[1], ft[0], ft[1])
 # team-level 1H share split-half (goals)
 def team_share_split(reps=30):

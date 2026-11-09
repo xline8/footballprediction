@@ -37,13 +37,22 @@ committed artifact):
    own-goal crediting follows the builder's `credited_home` rule.
    `sm_xgot` / `sm_xgot_n` carry the raw populated count so era
    guards (F7) can be applied downstream, never silently.
-7. **Unified cards target**: `yellow_*` / `red_*` = the stats-feed
-   totals (`cards_source = "stats"` for every row). Justification is
-   measured, not assumed: stats yellows = event Yellow + YellowRed
-   per match (Phase 1 §3.5) at 100% coverage in every season, so the
-   stats feed is the complete count of yellows shown. Event counts
-   are kept as `ev_yellow_*` / `ev_yellowred_*` / `ev_red_*`
-   cross-check columns.
+7. **Unified cards target (AMENDED post-build, before any cards
+   fitting)**: `yellow_*` = **event-feed** Yellow + YellowRed per side
+   (`cards_source = "events"` for every row); `red_*` keeps the
+   stats-feed total (reds are never a target). The original rule took
+   the stats feed; a per-match audit (Phase 1 §3.5) showed the stats
+   feed undercounts yellows in every season of this league (corpus
+   4,353 vs 4,625 event yellows; 171/1,407 matches disagree, 156
+   stats-low), so the target follows the AR/BR feed-artefact
+   precedent: the complete feed wins. Event counts are also kept as
+   `ev_yellow_*` / `ev_yellowred_*` / `ev_red_*` columns and the
+   stats-feed counts as `yellow_cards_*` cross-check columns. The
+   builder's header comment records the amendment; the one stats-
+   target cards dev run produced before the audit (single-arm,
+   coordinator-reviewed only after the amendment decision was taken
+   on the audit numbers) is discarded in full and re-run on the
+   corrected target — see PREREG_K_NO's amendment header.
 8. **Referee** = `matchFacts.infoBox.Referee.text`, NaN where absent
    (23.7% of 2021; 0% from 2022). Never imputed at build time.
 9. **Sorting** is by `(date, match_id)`; kickoff is

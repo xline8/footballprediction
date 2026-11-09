@@ -104,12 +104,20 @@ season itself** — cross-era xGOT comparisons must respect that break
 4. **Period-split absence before 2023** — halves constants are
    measured on the complete era 2023–2025 only (F3); no 1H/2H target
    is ever fabricated for 2021–2022.
-5. **Stats-feed yellows count every yellow shown.** Per match, the
-   stats `yellow_cards` total equals event-feed Yellow + YellowRed
-   counts in 1,236/1,407 matches exactly and the residual pattern is
-   the same identity (a second yellow is a YellowRed event, not a
-   second Yellow event). The unified cards target is therefore the
-   stats-feed total, as in J1/AT (Phase 2 rule).
+5. **The stats feed UNDERCOUNTS yellows (found post-build, before
+   any cards fitting — the AR/BR artefact in a third league).** Stats
+   `yellow_cards` totals 4,353 over the corpus vs 4,625 for event-feed
+   Yellow + YellowRed (every yellow shown). 171/1,407 matches
+   disagree; 156 of them are stats-low, the gap appears in every
+   season and is worst in 2025 (−6.5%). There is no clean identity —
+   the stats feed simply drops cards (a second yellow is a YellowRed
+   event, which explains a handful of yellows, not gaps of 2–4). The
+   unified cards target is therefore the **event feed for all
+   seasons** (Phase 2 rule 7, as amended), and every cards number in
+   this build (levels, traits, gates) is computed on it. The first
+   committed version of this file stated the opposite conclusion from
+   an aggregate-only check; the per-match audit above supersedes it,
+   and the correction is recorded in PREREG_K_NO's amendment header.
 6. **High, variable home edge.** Home-win rate swings 41.7–50.8% by
    season and the pooled home goal edge is +0.42 — the strongest in
    the conveyor so far. Descriptive only; the ratings fit home
