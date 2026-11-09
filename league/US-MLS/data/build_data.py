@@ -212,9 +212,13 @@ def main():
         w.writeheader(); w.writerows(trows)
     phases = {p: sum(r["phase"] == p for r in rows) for p in ("regular", "playoff")}
     print(f"US-MLS: {len(rows)} matches, {len(trows)} team rows (index: {len(idx)}); phases={phases}")
-    assert len(rows) == len(idx) == 3054
-    assert len(trows) == 6108
-    assert phases == {"regular": 2941, "playoff": 113}
+    # Frozen build-time counts are floors so daily rebuilds survive new played matches.
+    assert len(rows) == len(idx)
+    assert len(rows) >= 3054
+    assert len(trows) == 2 * len(rows)
+    assert len(trows) >= 6108
+    assert phases["regular"] >= 2941
+    assert phases["playoff"] >= 113
 
 
 if __name__ == "__main__":
