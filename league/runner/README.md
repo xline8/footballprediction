@@ -261,3 +261,51 @@ history rows reproduce the harness exactly (an independent recompute of
 the first joined fixture from the engine code alone matched all twelve
 daily-CSV fields with max difference 0.0, with r = 500.0 as in the frozen
 fitted params).
+
+DE-3Liga has joined with corners (arm `x7`, PROVISIONAL PASS in
+`reports/C_DE3_VERDICT.md`: virgin LL 0.6959 at the primary 10.5 line,
+calibration +3.29pp within 1 SE of 2.57pp) and total shots (arm A,
+PROVISIONAL PASS: virgin LL 0.6874 at 26.5, calibration +2.69pp within
+1 SE of 2.55pp); goals, SOT, and cards failed their gates and are
+excluded. Corners configuration is primary 10.5, ladder 9.5/10.5/11.5,
+halves share 0.466, 1H ladder 4.5/5.5/6.5, and 2H ladder 5.5/6.5/7.5;
+total shots is primary 26.5, ladder 25.5/26.5/27.5, halves share 0.452,
+1H ladder 11.5/12.5/13.5, and 2H ladder 13.5/14.5/15.5 — all read from
+the league's frozen preregs and cross-checked against the shipped
+virgin predictions (380 rows each; the corners file's 1H share is
+exactly 0.466 and the total-shots file's exactly 0.452 on every row).
+The X7 composition check matters here: DE-3's X7 is not the Gate Zero
+fit under another label, but its virgin box-touch beta fitted to
+exactly 0.0 (all 380 shipped rows carry beta [0.0], and
+`active_with_nonzero_beta_share` is 0.0 in `results_virgin.json`),
+while Gate Zero's virgin beta is [0.0025, 0.0] on possession. The arms
+differ structurally — a single box-touch covariate on the BBT grid
+versus possession + big-chance on the BP×BBC grid — so virgin
+predictions differ genuinely (LL 0.6959 versus 0.7018). The runner
+needs no dispatch extension: `predict_corners` passes the arm string
+opaquely into DE-3's own `fit_params`/`multiplier`, whose
+non-`gate_zero` branch is exactly the X7 composition, as for AR and
+SE. On the full current history at the join, the live fit is gamma
+0.15, r 1.1705, beta_bt [0.0], fit_n 1,977 — the multiplier is inert
+again, by the engine's own fit. Total shots arm A reads its
+lambda/r/ladder/half-split from the engine's `fitted_params.json`,
+which matches the virgin params (r_A 101.4033, half_split
+0.452/0.548). DE-3's data builder needed no change: its count
+assertions compare the built rows to the world index itself (1,992
+matches at the join), so daily rebuilds are self-consistent, like
+DE-2's and KR's, and it encodes missing values as empty fields — there
+are no `nan` strings in any column the adapters read
+(`touches_opp_box_*` is empty on 319 early-era matches, where the X7
+min-8 rule makes the multiplier inactive, as the prereg states).
+Neither joining engine takes an argument the runner does not pass
+(the `ratio_prior` trap is SOT-only, and DE-3 has no SOT market). It
+is a world league (Germany, `3. Liga`, FotMob id 208) with seasons
+2021/2022–2026/2027; at the 2026-11-09 join, FotMob listed 250
+unplayed 2026/2027 fixtures (130 played of 380), all predicted in both
+markets with zero errors, and the coordinator recomputed the first
+fixture of each market (TSV Havelse–Viktoria Köln 1904, 2026-11-20)
+through DE-3's own engines in a separate process with every field
+float-exact (max difference 0.0). A synthetic settlement on RW
+Essen–1860 München (2025-08-01) graded corners actual 15.0 and
+total-shots actual 22.0 from the match CSV, and the artifacts were
+restored md5-clean.
