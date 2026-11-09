@@ -283,7 +283,7 @@ def predict_sot(cfg, upcoming, run_date):
 
 def predict_goals(cfg, upcoming):
     market = cfg["markets"]["goals"]
-    if market["arm"] != "gate_zero":
+    if market["arm"] not in ("gate_zero", "x3"):
         raise ValueError(f"unknown goals arm: {market['arm']}")
     dc = import_from(market["engine_dir"], "dc.py", "daily_goals_dc")
     arms = import_from(market["engine_dir"], "arms.py", "daily_goals_arms")
@@ -315,10 +315,19 @@ def predict_goals(cfg, upcoming):
         group = sorted(groups[cutoff], key=lambda f: int(f["match_id"]))
         train = [g for g in games if g["date"] < cutoff]
         model = dc.DC().fit(train, cutoff)
-        counts = arms.match_counts(train)
+        # Arm X3 layers the frozen set-play multipliers over the SHRINK
+        # adjustment; Gate Zero keeps the empty multiplier map. Some
+        # engines take the shrink counts as an argument (match_counts),
+        # others read them from the fitted model (team_counts) and take
+        # no counts argument — call each engine as it is written.
+        multipliers = arms.x3_multipliers(train, cutoff) if market["arm"] == "x3" else {}
+        counts = arms.match_counts(train) if hasattr(arms, "match_counts") else None
         for f in group:
             hi, ai = int(f["home_id"]), int(f["away_id"])
-            lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], set(), {}, counts)
+            if counts is None:
+                lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], set(), multipliers)
+            else:
+                lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], set(), multipliers, counts)
             p = model.probs(lh, la)
             total = lh + la
             out = {"market": "goals", "arm": market["arm"], "match_id": int(f["match_id"]),
