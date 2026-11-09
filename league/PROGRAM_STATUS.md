@@ -22,7 +22,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:15 WIB — coordinator active; **J.League build COMPLETE: 8 candidates, 3 PASS / 5 FAIL**; J1 complete with 3 passing markets; daily-runner builder running (config now 3 J1 markets); conveyor Batch 1 launches next.
+- HEARTBEAT: 2026-11-09 15:23 WIB — coordinator active; **Phase Final LIVE for J1** (runner merged + cron `league-daily-runner` daily ±07:52 WIB); conveyor Wave C1 building (AT/DK/NL/PT); Wave C2 queued.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -45,7 +45,7 @@ runner first goes live.
 
 | League | First PASS (candidate, date) | Joined daily runner |
 |---|---|---|
-| J1 | S-J1, 2026-11-09 | pending runner go-live (markets: SOT/GZ + corners/GZ + total_shots/arm-A — C-J1 and T-J1 also passed 2026-11-09; runner builder notified to include all three in the initial config) |
+| J1 | S-J1, 2026-11-09 | **JOINED 2026-11-09** — runner merged (203372c); markets: SOT/GZ (0,448) + corners/gate_zero (0,447) + total_shots/arm-A (0,455); cron `league-daily-runner` created, daily ±07:52 WIB, separate from the 08:52 top-5 report; day-one ledger 720 entries (240/market), 0 settled as expected |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -195,6 +195,29 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:22 — **PHASE FINAL GO-LIVE: J1 JOINED THE DAILY
+  RUNNER.** Runner merged (203372c: league/runner/ run_daily.py +
+  active.yaml + README, config-driven, per-league and per-market
+  failure isolation). Two consecutive proof runs on real data:
+  run B fetched 0 new, all three daily prediction CSVs byte-
+  identical, ledger stable at 720 entries (240 per market), 0
+  settled (day-one expectation; the virgin predictions CSV is an
+  evaluation artifact, not part of the daily ledger). One Codex bug
+  caught in the builder's review (column `away` vs `away_team`
+  would have KeyError'd total_shots every run). Independent
+  recompute of a total_shots fixture matched the daily CSV
+  bit-for-bit. Cron created: `league-daily-runner`, daily ±07:52
+  WIB (flexible slot), own job, separate from the 08:52 top-5
+  report; first scheduled run Tue 2026-11-10. Every future PASS
+  league joins by adding its block to active.yaml (passing markets
+  only).
+- 2026-11-09 15:17 — Conveyor Wave C1 LAUNCHED: Austria Bundesliga
+  (build/at-bundesliga), Denmark Superligaen (build/dk-superligaen),
+  Netherlands Eredivisie (build/nl-eredivisie), Portugal Liga
+  Portugal (build/pt-liga) — each steps 1–6 then build, per the
+  shared template brief (~/workspace/agent-briefs/
+  BRIEF_CONVEYOR_LEAGUE_TEMPLATE.md). Wave C2 (MLS, A-League,
+  Argentina, Brazil) launches as C1 slots free.
 - 2026-11-09 15:14 — T-J1 COMPLETED + MERGED (ffec3aa): verdict **PASS
   (provisional calibration)** — arm A (the plain v1 pattern) ships.
   All three arms passed dev (LL@24,5: A 0,6548 / B 0,6551 / C 0,6549
