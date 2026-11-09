@@ -56,7 +56,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 19:46 WIB — **▶ RESUMED, full width.** 31 leagues complete, 50 passing markets; **runner 15 leagues / 36 markets** (KR joined). Building: DE-3Liga + joins ISL, SA, TR, MX, ES. Next: conveyor batch berikutnya dari indeks. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 20:14 WIB — **▶ RECOVERED dari stall koordinator (19:46→20:12); semua builder hidup.** 31 leagues complete, 50 passing markets; runner 15 leagues / 36 markets. In flight: DE-3Liga (engine phase) + joins ISL, SA, TR, MX, ES (proof phase). Merges follow each report. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -268,6 +268,19 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 20:14 — **⚠ STALL + RECOVERY (watchdog)**: tidak
+  ada commit/ledger dari koordinator ~19:46→20:12 (koordinator
+  terhenti; builder TIDAK mati). Sweep branch penuh saat
+  recovery: build/runner-in (config commit 203b2aa, proof
+  berjalan — aktivitas file 20:12), runner-sa (config+README
+  6b70303, proof berjalan), runner-mx (21c020f + fix builder,
+  berjalan), runner-es (8bd28f1 + ekstensi dispatch SOT
+  team_key, berjalan), runner-tr (belum commit, aktif),
+  build/de-3liga (prereg ter-commit 19:59, fase engine).
+  Tidak ada pekerjaan selesai-yang-terlantar; tidak ada
+  relaunch diperlukan — semua item in-flight hidup dan
+  dilanjutkan; merge menyusul laporan masing-masing seperti
+  biasa. Heartbeat disegarkan.
 - 2026-11-09 19:44 — **PHASE FINAL: KR-KLeague1 JOINED the
   runner** (merged c306817) — cards GZ + override cards_actual
   terbukti lewat sintetis divergen (events 4,0 vs stats 3,0).
