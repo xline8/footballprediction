@@ -181,13 +181,15 @@ class NaiveTracker:
 
 
 class Engine:
-    def __init__(self, matches, arm):
+    def __init__(self, matches, arm, *, ratio_prior=None):
+        self.ratio_prior = ratio_prior
         self.arm = arm; self.matches = matches; self.reg = RegressionStore(matches); self.ratings = Ratings(); self.naive = NaiveTracker()
     def predict(self, m):
         d, div, h, a = m["day"], m["div"], m["home"], m["away"]
         rh, ra = self.reg.predict(div, h, a, d); sh, sa = self.ratings.predict(div, h, a, d)
-        rhoh = self.ratings.ratio(div, h, "h", d, 20000.0 if self.arm == "RS" else 200.0)
-        rhoa = self.ratings.ratio(div, a, "a", d, 20000.0 if self.arm == "RS" else 200.0)
+        prior = self.ratio_prior if self.ratio_prior is not None else (20000.0 if self.arm == "RS" else 200.0)
+        rhoh = self.ratings.ratio(div, h, "h", d, prior)
+        rhoa = self.ratings.ratio(div, a, "a", d, prior)
         if self.arm in ():
             before = m["date"]; lq = self.quality.league_q(before)
             def qratio(team, venue, rho):

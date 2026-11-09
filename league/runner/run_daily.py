@@ -271,7 +271,17 @@ def predict_sot(cfg, upcoming, run_date):
     share = market["halves_share_1h"]
     rows = []
     for f in upcoming:
-        m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": market.get("div", "J1"), "home": f["home"], "away": f["away"]}
+        # Most SOT engines key team state on the team name (their
+        # load_matches "home" field); ES-LaLiga2's keys on the FotMob
+        # team_id instead (its load_matches "home" is home_team_id, and
+        # 10 of its 42 ids carry two name spellings). A market may opt in
+        # with team_key: id; absent the key the name is passed, exactly
+        # as before, so existing leagues are unchanged.
+        if market.get("team_key") == "id":
+            home_key, away_key = str(f["home_id"]), str(f["away_id"])
+        else:
+            home_key, away_key = f["home"], f["away"]
+        m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": market.get("div", "J1"), "home": home_key, "away": away_key}
         pred = eng.predict(m); total = pred["exp_h"] + pred["exp_a"]
         out = {"market": "sot", "arm": market["arm"], "match_id": f["match_id"], "date": f["date"], "home_team": f["home"], "away_team": f["away"], "exp_total": total, "exp_1h": share * total, "exp_2h": (1 - share) * total}
         out.update({f"p_over_{L}": pred["probs"][L] for L in market["ladder"]})

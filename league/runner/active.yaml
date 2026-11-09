@@ -529,3 +529,42 @@ leagues:
         halves_share_1h: 0.4544
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [13.5, 14.5, 15.5]
+  ES-LaLiga2:
+    source: world
+    fotmob_id: 140
+    ccode: ESP
+    country: Spain
+    world_league: LaLiga2
+    warehouse: data_enrichment/fotmob_world/Spain/LaLiga2
+    data:
+      matches: league/ES-LaLiga2/data/es_matches.csv
+      team_matches: league/ES-LaLiga2/data/es_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/ES-LaLiga2/engine/sot
+        primary_line: 7.5
+        ladder: [6.5, 7.5, 8.5]
+        halves_share_1h: 0.4491
+        div: ES-LaLiga2
+        ratio_prior: 200
+        team_key: id
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      corners:
+        arm: x7
+        engine_dir: league/ES-LaLiga2/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.4692
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: C
+        engine_dir: league/ES-LaLiga2/engine/total_shots
+        primary_line: 23.5
+        ladder: [22.5, 23.5, 24.5]
+        halves_share_1h: 0.4522
+        ladder_1h: [9.5, 10.5, 11.5]
+        ladder_2h: [11.5, 12.5, 13.5]

@@ -85,7 +85,9 @@ def main():
             rec[f'sm_shots_fh_{side}'] = sum(1 for s in ss if s.get('period') == 'FirstHalf')
         rec['has_events'] = int(bool(evs))
         out.append(rec)
-    assert len(out) == 2478, len(out)
+    # 2478 is the frozen build-time count; assert it as a floor so daily
+    # rebuilds survive new played matches (the AU/ENGCH pattern).
+    assert len(out) >= 2478, len(out)
     assert len({r['match_id'] for r in out}) == len(out)
     with open(OUT / 'es_matches.csv', 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)

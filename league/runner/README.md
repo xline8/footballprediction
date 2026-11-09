@@ -316,3 +316,52 @@ upcoming fixtures predicted in the proof runs (first matchday
 fixtures in each of the four markets with zero errors; the second run
 fetched nothing new anywhere and every pre-existing league's outputs
 were bit-identical between the runs (99 files, md5 sets equal).
+ES-LaLiga2 has joined with SOT (GZ — the arm the ES verdict and virgin
+predictions label `GZ`, i.e. Gate Zero; primary 7.5, ladder 6.5/7.5/8.5,
+halves share 0.4491, 1H ladder 2.5/3.5/4.5, 2H ladder 3.5/4.5/5.5),
+corners (arm `x7`, primary 9.5, ladder 8.5/9.5/10.5, halves share
+0.4692, 1H ladder 3.5/4.5/5.5, 2H ladder 4.5/5.5/6.5), and total shots
+(arm C, primary 23.5, ladder 22.5/23.5/24.5, halves share 0.4522,
+1H ladder 9.5/10.5/11.5, 2H ladder 11.5/12.5/13.5). All three are
+PROVISIONAL PASSes; goals and cards failed their gates and are absent.
+ES is a world league (FotMob 140, ESP) over seasons 2021/2022–2026/2027;
+at the 2026-11-09 join, FotMob listed 321 unplayed 2026/2027 fixtures
+(from that night's Las Palmas–Eldense and Sabadell–Real Sociedad B,
+02:30 WIB, out to the June play-off dates), all predicted in the three
+markets with no errors. Two adapter-level facts are specific to ES.
+First, its SOT engine is the programme's only one keying team state on
+the FotMob team_id: its `load_matches` "home" field is `home_team_id`,
+by design, because 10 of the league's 42 ids carry two name spellings
+(accented and unaccented) and name-keying would split those clubs'
+histories. `predict_sot` therefore accepts an opt-in `team_key: id`
+market key that passes the fixture's `home_id`/`away_id` as strings to
+the engine; with the key absent the team name is passed exactly as
+before, so every existing league is unchanged (coordinator-verified:
+name-keying ES changes its numbers — exp_away 3.654 versus 3.884
+id-keyed on a live test fixture — while the runner's id-keyed output
+reproduces an engine-only recompute of both of tonight's fixtures at
+0.0 difference on every field, in all three markets). The ES SOT
+engine also takes the runner's `ratio_prior` argument exactly like the
+AU engine (200 for GZ; no-arg behaviour is unchanged, verified
+identical). Second, corners `x7` needed no dispatch extension: the
+runner passes the arm string opaquely into the league-local core, and
+ES's X7 composition is the AR/SE one — the `mu_cs` core mean with a
+single box-touch territorial multiplier (`touches_opp_box` for/against
+difference, min-8-of-last-10 validity, clamped [0.70, 1.43], single
+beta on the ±{0, .01, .02, .03, .04} grid scored at the league's 9.5
+primary, which ES's core hard-codes exactly as AR's does). The
+construction fact from the verdict reproduces exactly through this
+path: ES's virgin fit is gamma 0.0, r 1.0957916247921453, beta [0.0],
+fit_n 1861 — identical to the shipped `fitted_params_virgin.json` —
+while Gate Zero on the same window fits beta [0.0, 0.025]; X7's virgin
+edge is the absence of that big-chance tilt, not a box-touch effect,
+and the first 25 shipped virgin predictions reproduce at 0.0
+difference. On the full current history at the join the live X7 fit is
+gamma 0.15, r 1.1338, beta [0.0], fit_n 2467 (the box-touch beta is
+still exactly 0.0). ES's data builder asserts its frozen 2,478-match
+count as a floor, like AU/ENGCH, and encodes missing values as empty
+fields (283 empty `touches_opp_box_*` rows per side, no `nan` strings
+anywhere), so the corners adapter's AR `nan` rule is a no-op here.
+Play-off fixtures are ordinary rows in every ES fit (30 in the corpus:
+20 semi-finals at matchRound `1/2`, 10 finals; no phase feature), and
+upcoming play-off fixtures are predicted like any other.
