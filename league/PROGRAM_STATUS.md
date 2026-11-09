@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **22**
+- Leagues fully completed (all buildable candidates through gates): **23**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -32,7 +32,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   IN-ISL — 2 PASS provisional (S, C — Gate Zero) / 3 FAIL.
   KR-KLeague1 — 1 PASS provisional (K) / 4 FAIL.
   SA-ProLeague — 3 PASS provisional (S-RS, C, T-A) / 2 FAIL.
-  BG-SecondLeague — 0 PASS / 1 FAIL (G-BG2 dev) + 4 not-buildable.**
+  BG-SecondLeague — 0 PASS / 1 FAIL (G-BG2 dev) + 4 not-buildable.
+  TR-SuperLig — 4 PASS (T-A clean; G-X3, S, C provisional) / 1 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **0** (next milestone at 25 completed
@@ -45,7 +46,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
 - Phase Final activation — DE-2Bundesliga: **JOIN COMMISSIONED** (build/runner-de2, wt-runner14) — sot/RS (primary 9.5, halves 0,443) + cards/**X8** (primary 4.5, halves 0,346) — config read from DE-2's frozen preregs; X8 referee availability for upcoming fixtures is the join's gating proof.
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-09 18:40 WIB — **BULGARIA DONE (FAIL, recorded); tonight wave RESUMED in order.** Building: GE (continuation), IL (continuation), ES (continuation), IT-SerieC + wind-down MX, TR, ENG-Ch join, DE-2 join. Wave queue: PY, PT-2, CO. Frozen (non-wave): ISL/KR/SA joins, DE-3Liga. Everything else PAUSED.
+- HEARTBEAT: 2026-11-09 18:46 WIB — **23 leagues complete, 46 passing markets.** Wave building: GE, IL, ES, IT, PY; wave queue: PT-2, CO. Wind-down in flight: MX build, ENG-Ch + DE-2 joins. Frozen (non-wave): ISL/KR/SA/TR joins, DE-3Liga. Everything else PAUSED; PAUSED-BY-USER entry when wind-down + wave are recorded.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -210,7 +211,7 @@ parallelised):
 | Germany 2. Bundesliga | 146 | 1,629 | 100% | 100% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged eaed158). S-DE2 **RS ships** (virgin LL 0,6622, kal +2,61pp). K-DE2 **X8 ships — arm wasit pertama yang lolos di program** (gain dev −0,0070 bertahan di virgin −0,0073; kal +1,08pp). G gagal kaki OU di dev (virgin tak dibaca). C gagal kalibrasi virgin +4,56pp (β X7 = 0 lagi). T: arm C lolos dev sebesar 0,00014 lalu kalah LL virgin dari base rate. Virgin = 2025/2026 LENGKAP (n=306; koreksi atas brief — 2026/27 parsial dicadangkan). Cards: shape BE/DK, stats kept tanpa amendemen. Sisa refactor X2 tak-tercommit di worktree DIREVERT koordinator pra-merge (bukan bagian catatan gerbang; G gugur di dev pada kedua versi) |
 | Mexico Liga MX | 230 | 1,829 | 100% | 100% | BUILDING — branch build/mx-ligamx, wt-mx-ligamx |
 | South Korea K League 1 | 9080 | 1,350 | 95.5% | 82.1% | **COMPLETE 2026-11-09: 1 PASS provisional / 4 FAIL** (merged 528fb30). K-KR **Gate Zero ships** (virgin LL 0,6765, kal −1,74pp; target event-unified → join butuh cards_actual [yellow_home, yellow_away] gaya NO). G gagal kaki OU di dev; S gagal dev (semua arm); C gagal kalibrasi virgin −5,52pp (β X7 = 0); T kalah leg (i) dari naive + kalibrasi (tembakan 2025 melonjak 26,07). Virgin = 2025 lengkap n=228; 2026 reserved. Cacat tercatat utk audit: arm X2 gol konstruksinya tidak valid (tak memengaruhi verdict — GZ gugur duluan); kebocoran konstanta babak gaya AR tertangkap pra-ship (0,370 SE di harness kartu, 0,543 di total_shots — dikoreksi, virgin tak dibaca ulang). Join runner: QUEUED (beku oleh stop order) |
-| Turkiye Süper Lig | 71 | 1,849 | 98.4% | 78.5% | BUILDING — branch build/tr-superlig, wt-tr-superlig |
+| Turkiye Süper Lig | 71 | 1,849 | 98.4% | 78.5% | **COMPLETE 2026-11-09: 4 PASS / 1 FAIL** (merged 90b8e05). G-TR **X3 PASS provisional — kandidat gol kedua yang lolos program** (set-play arm; OU bersih −0,86pp). S-TR GZ prov, C-TR GZ prov (seri, β=0), T-TR **arm A PASS CLEAN**. K-TR FAIL + **INSIDEN INTEGRITAS (terungkap sendiri)**: builder salah membaca aturan beku dan membaca virgin X8 (LL 0,6740 — seandainya provisional) padahal GZ gugur di dev → kandidat gugur; artefak shipping dihapus, bacaan hangus tercatat transparan di verdict, virgin K-TR terbakar. Jalur sah X8 = prereg baru + virgin segar (2026/2027) — keputusan koordinator/user, bukan sekarang. 31 baris forfeit gempa dikeluarkan by flag. Join runner: QUEUED (beku) |
 | India ISL | 9478 | 653 | 100% | 100% | **COMPLETE 2026-11-09: 2 PASS provisional / 3 FAIL** (merged fe621e5). S-IN **Gate Zero ships** (virgin LL 0,6721 ≤ naive 0,6729; RS LL terbaik tapi sign dev 1/3). C-IN **Gate Zero ships** (0,6835; β X7 = 0 lagi). G gagal kaki OU di dev; K gagal dev ke naive (target event-unified per preseden NO); T gagal virgin legs (i)+(ii). Virgin n=91 (SE ~5pp). Codex panic lagi → port langsung terverifikasi |
 | Germany 3. Liga | 208 | 1,992 | 99.9% | 0% | QUEUED — next free build slot (tanpa shotmap: fitur xG gugur by design, target stats-feed) |
 | Saudi Pro League | 536 | 1,502 | 100% | 70.6% | **COMPLETE 2026-11-09: 3 PASS provisional / 2 FAIL** (merged 18739ae). S-SA **RS ships**, C-SA **Gate Zero ships** (seri persis, β X7 = 0 di virgin), T-SA **arm A ships**. G gagal kaki OU di dev (virgin tak dibaca); K gagal dev ke base rate (target event-unified; trait kartu lemah r=0,264). Regime break 2023/2024 terkonfirmasi data → dev dibatasi musim pasca-break (dibekukan pra-fit). Virgin 2025/2026 lengkap n=306; 2026/27 reserved. Join runner: QUEUED (beku) |
@@ -257,6 +258,15 @@ parallelised):
   report confirms its merged proof and pins the parallel-run
   OOM peak to AR's rebuild, ~2,1–2,8 GB RSS per runner —
   proof archive ~/workspace/no2proof/.)
+- 2026-11-09 18:44 — **WIND-DOWN: TR-SuperLig COMPLETE: 4 PASS /
+  1 FAIL** (merged 90b8e05) — counter 23 leagues, 46 passing
+  markets. **FINAL-AUDIT ITEM #1: the K-TR spoiled virgin
+  read** (builder misread the frozen Gate-Zero-fails rule,
+  read X8's virgin anyway, self-reported, artifacts removed,
+  FAIL applied as written; K-TR virgin burned — any X8 future
+  needs a new prereg + the 2026/2027 virgin). Paraguay
+  launched (wave order). Still in flight: MX build, ENG-Ch +
+  DE-2 joins; wave: GE, IL, ES, IT, PY.
 - 2026-11-09 18:38 — **BULGARIA COMPLETE: G-BG2 FAIL (dev OU
   leg) — verdict landed BEFORE tonight's 19:30 WIB kickoff,
   but a FAIL ships nothing: no runner join, no prediction for
