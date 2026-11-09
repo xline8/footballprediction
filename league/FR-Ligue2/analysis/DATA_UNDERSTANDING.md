@@ -39,3 +39,15 @@ Source: French FotMob warehouse JSONs indexed under league_id 110. Counts and co
 - Phase counts: {'regular': 108, 'playoff': 0}.
 
 Observed feed rounds are numeric 1–38 only; no promotion play-off or relegation play-out rows are present in this warehouse slice. The team count falls from 20 to 18 in 2024/2025.
+
+## Coordinator addendum (2026-11-09, verified directly from the warehouse)
+
+The promotion/relegation play-off matches involving Ligue 2 clubs DO
+exist in the warehouse, but they are filed under Ligue 1: 15 JSONs in
+the `France/Ligue 2/` season folders carry `leagueId 53 /
+parentLeagueId 110` (e.g. 2023/2024: Saint-Étienne–Metz ×2, Metz–
+Saint-Étienne ×1) and are NOT rows of the league_id-110 index. The
+frozen phase rule therefore stands as built: the Ligue 2 corpus is
+the regular season only; play-off matches are out of scope for every
+candidate (they belong to the Ligue 1 slice). This also explains the
+21st "team" seen in a naive directory scan of 2023/2024.
