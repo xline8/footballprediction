@@ -46,6 +46,19 @@ engine and primary line are declared in `active.yaml`.
 AU-ALeague has joined with SOT (RS), corners (gate_zero), cards
 (gate_zero—the runner's first cards adapter), and total shots (arm A).
 
+US-MLS has joined with SOT (GZ), corners (gate_zero), and total shots
+(arm C), and BR-SerieA has joined with SOT (RS) and total shots (arm C).
+Both are calendar-year world leagues. Their SOT engines take the runner's
+`ratio_prior` argument exactly like the AU engine (200 for MLS GZ, 20000
+for BR RS), and the MLS data builder's frozen build-time counts are
+asserted as floors, like AU's. BR-SerieA's builder carries no frozen
+count, so it needed no change. Both leagues are seasonal: at the
+2026-11-09 join, MLS's only unplayed listed fixtures were its 2026
+playoff slate (14, from 2026-11-20) and BR-SerieA had 41 league fixtures
+left in its April–December season. In a deep off-season, when FotMob
+lists no unplayed fixtures for the current season, a run for either
+league simply predicts zero fixtures and settles nothing, with no error.
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
