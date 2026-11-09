@@ -191,7 +191,8 @@ def write_dev_csv(result):
 def dev():
     start = time.time(); rows = load(SEASONS)
     counts = {s: sum(m["season"] == s for m in rows) for s in SEASONS}
-    assert counts == {"2021/2022": 330, "2022/2023": 330, "2023/2024": 313, "2024/2025": 313}, counts
+    # target-present counts: the 2 score-only matches (3604331, 4449361) are excluded by load()
+    assert counts == {"2021/2022": 329, "2022/2023": 330, "2023/2024": 312, "2024/2025": 313}, counts
     assert not any(m["season"] in ("2025/2026", "2026/2027") for m in rows)
     lam, r_a, tune_lam = tune(rows)
     cell, tune_layer = choose_cell(rows, lam, r_a)
