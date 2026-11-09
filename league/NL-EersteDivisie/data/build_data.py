@@ -193,7 +193,8 @@ def main():
     team_matches.sort(key=lambda r: (r["date"], int(r["match_id"]), r["home_away"]))
     write_csv(OUT / "nl_eerste_matches.csv", matches)
     write_csv(OUT / "team_matches.csv", team_matches)
-    assert len(matches) == 2039 and len({r["match_id"] for r in matches}) == len(matches)
+    # 2039 is the frozen build-time count asserted as a floor for daily rebuilds.
+    assert len(matches) >= 2039 and len({r["match_id"] for r in matches}) == len(matches)
     assert len(team_matches) == 2 * len(matches)
     print(json.dumps({"index_rows": len(selected), "matches": len(matches), "team_rows": len(team_matches), "excluded_name": excluded_name}, indent=2))
 

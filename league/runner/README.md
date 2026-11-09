@@ -187,6 +187,10 @@ grouped by fixture date: state for date D includes only matches dated before
 D. Unknown sources and unknown arms are logged as errors isolated to their
 league or market.
 
+NL-EersteDivisie has joined with SOT (GZ) and total shots (arm A), both with
+halves share 0.451; its data builder's frozen 2,039-match count is asserted as
+a floor for daily rebuilds.
+
 SCO-Premiership has joined with goals (Gate Zero—the runner's first goals
 adapter: Dixon-Coles walk-forward refit per fixture date on matches strictly
 before that date, 1X2/BTTS recorded in the daily CSV, settlement grades only
