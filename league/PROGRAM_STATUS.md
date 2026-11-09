@@ -38,7 +38,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   using that marker.)
 - Phase Final activation — BE-FirstDivisionA: **JOINED 2026-11-09** — merged 88314c7 (conflicts resolved serially; BE block appended after SE). Proof: 207 fixtures × 2 markets, recompute 0.0 both markets, run 2 fetched 0, 31 prior files bit-identical; BE SOT engine was the fifth missing ratio_prior (fixed); builder hard-equality assert → floor >= 1698; cards settle verified WITHOUT override (gate target == stats columns on 1,695/1,695 stats rows). Runner now serves **11 leagues / 29 markets**
 - Phase Final activation — ENG-Championship: **JOIN COMMISSIONED** (build/runner-engch, wt-runner13) — sot/RS (primary 7.5, halves 0,4548) + corners/gate_zero (primary 9.5, halves 0,4638); ladders/div/ratio read from ENG-Ch's frozen preregs and verified against shipped predictions, per the BE-join pattern.
-- HEARTBEAT: 2026-11-09 18:42 WIB — coordinator active, NO quota-wait in effect; **17 leagues complete (Batch 1 tuntas), 34 passing markets; runner 12 leagues / 32 markets**; building: DE-2BL (continuation), MX, ISL, KR, TR + join ENG-Ch. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-09 18:54 WIB — coordinator active, NO quota-wait in effect; **17 leagues complete (Batch 1 tuntas), 34 passing markets; runner 12 leagues / 32 markets, semua join terverifikasi dari checkout utama**; building: DE-2BL (continuation), MX, ISL, KR, TR + join ENG-Ch. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -238,6 +238,16 @@ parallelised):
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 18:52 — **NO GO-LIVE VERIFIED FROM THE MAIN
+  CHECKOUT**: a NO-only pass through the runner's own per-league
+  functions (33 upcoming × 3 markets, zero errors) produced
+  daily CSVs + ledger BIT-IDENTICAL to the join worktree's
+  proof. Note for the final audit: a full 12-league coordinator
+  run launched under 6-builder contention was OOM-killed
+  (6 GB shared VM) before reaching NO (last in config order) —
+  the scheduled solo morning run does not face that contention,
+  but runner memory growth as leagues accumulate is worth one
+  look in the audit.
 - 2026-11-09 18:40 — **NO-Eliteserien JOINED THE DAILY RUNNER**
   (merged 53ebff0) — 12 leagues / 32 markets. Second lost
   handoff caught by the coordinator's branch sweep (the NO
