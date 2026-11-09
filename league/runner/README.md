@@ -127,6 +127,8 @@ predicts zero fixtures until the next season is listed.
 
 BE-FirstDivisionA has joined with SOT (RS) and cards (gate_zero).
 
+ENG-Championship has joined with SOT (RS) and corners (gate_zero).
+
 To add a league or an existing market type, add its passing configuration to
 `active.yaml` when its engine layout matches. A new market type also needs an
 adapter function in `run_daily.py`; configuration alone cannot define its
