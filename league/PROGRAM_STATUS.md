@@ -21,7 +21,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
   using that marker.)
-- HEARTBEAT: 2026-11-09 15:06 WIB — coordinator active; K-J1 merged (FAIL); C-J1, S-J1, T-J1 still building; Phase Final NOT triggered.
+- HEARTBEAT: 2026-11-09 15:09 WIB — coordinator active; **FIRST PASS recorded (S-J1)**; Phase Final TRIGGERED, daily-runner builder launching; C-J1 + T-J1 still building.
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -36,12 +36,15 @@ and in the event log. The runner gets its **own daily cron**, created
 by the coordinator when it first goes live — separate from the 08:52
 top-5 report, which stays untouched.
 
-Activation state: **NOT YET TRIGGERED** (verdicts so far: G-J2 FAIL,
-G-J3 FAIL; G-J1 pending). Runner build status: waiting for first PASS.
+Activation state: **TRIGGERED 2026-11-09 15:08 WIB** — first PASS:
+S-J1 (Gate Zero ships). Runner build status: BUILDING (branch
+build/daily-runner) with J1/SOT as the first active league-market;
+the runner's own daily cron is created by the coordinator when the
+runner first goes live.
 
 | League | First PASS (candidate, date) | Joined daily runner |
 |---|---|---|
-| — | — | — |
+| J1 | S-J1, 2026-11-09 | pending runner go-live (markets: SOT/Gate Zero only) |
 
 Once a league has at least one PASSING market, it joins a daily run:
 
@@ -102,12 +105,13 @@ Per-league / per-candidate next actions:
 - Conveyor Batch 1 (launch after Wave 2): the 8 leagues listed in the
   conveyor section; each gets its own builder + branch
   `build/<slug>` running steps 1–6 + builds.
-- Phase Final trigger watch: on the FIRST PASS verdict recorded in
-  this ledger, immediately spawn the daily-runner builder (branch
-  build/daily-runner) per the Phase Final section, and create its
-  daily cron when the runner first goes live (separate from the
-  08:52 report cron). Record each league's activation in the Phase
-  Final table.
+- Phase Final: TRIGGERED 2026-11-09 (S-J1 PASS). Daily-runner
+  builder running on `build/daily-runner` @ wt-runner. Next: verify
+  its report → merge → create the runner's daily cron (coordinator,
+  cron tools; suggested slot ±07:15 WIB, MUST stay separate from the
+  08:52 top-5 report) → mark J1 "joined" in the Phase Final table.
+  Later PASSes (any league) join by adding their passing markets to
+  the runner config — no new runner build needed.
 - Final pass (after all builds): ONE Codex sol audit session →
   league/AUDIT.md; fix only clear bugs with re-tests.
 
@@ -126,7 +130,7 @@ event log with the reason.
 | J1 | done | C-J1 | corners | BUILDING — Wave 2, branch build/c-j1, wt-c-j1 | — |
 | J1 | done | K-J1 | cards | DONE — merged 4b840d1 | **FAIL** — both arms pass dev (X8 helps: 0,6785 vs GZ 0,6872) and virgin calibration (PROVISIONAL PASS), but virgin LL leg fails vs naive trailing-10 (0,6807 vs GZ 0,6829 / X8 0,6831). Referee coverage: 51,6% overall but **0,5% in the virgin season** — X8 effectively untested there. Nothing ships. |
 | J2 | done | K-J2 | cards | DONE — merged d1104ad | **FAIL** at dev gate: Gate Zero beats base rate (0,6564 vs 0,6668) but loses to naive trailing-10 (0,6554) by +0,0010. **Referee coverage in J2 = 0/2.318** — X8 inactive by construction (FotMob simply carries no referee for J2; same extractor finds referees in J1). Virgin 2025 NOT read. Nothing ships. |
-| J1 | done | S-J1 | SOT | BUILDING — Wave 2, branch build/s-j1, wt-s-j1 | — |
+| J1 | done | S-J1 | SOT | DONE — merged cc5f927 | **PASS — Gate Zero (unmodified v5 pattern) SHIPS.** Dev LL@8.5 0,6658 beats both baselines; virgin LL 0,6815 best of all arms + baselines; virgin calibration −0,30pp clean PASS. Variants RS/X4/X6 were slightly better on dev and reversed on the virgin — Gate Zero ships alone. **→ Triggers Phase Final: J1 joins the daily runner with SOT.** |
 | J1 | done | T-J1 | total shots | BUILDING — Wave 2b, branch build/t-j1, wt-t-j1 | — |
 
 ## Conveyor — world warehouse leagues (6-step process, then build)
@@ -190,6 +194,21 @@ when Batch 1 completes). The conveyor continues in later runs.
   14:43): counters & heartbeat section and resume notes added to this
   ledger; milestone = every 25 fully completed leagues, reported once
   per multiple.
+- 2026-11-09 15:08 — **S-J1 COMPLETED + MERGED (cc5f927): verdict PASS
+  — the program's FIRST PASS.** Gate Zero (the unmodified v5 pattern)
+  passes every leg: dev LL@8.5 0,6658 vs base rate 0,6864 / naive
+  0,6714; virgin LL 0,6815, best of all arms and baselines; virgin
+  calibration −0,30pp (SE 3,50pp), clean pass. The three variants
+  were marginally better on dev and all reversed on the virgin
+  (RS neutral — the F6 ratio-trait noise verdict confirmed in
+  market; X4/X6 over-predicted 2026). Verification was strong: an
+  independent recompute through the production model_sot.py code
+  path matched all 200 virgin matches to 7e-15; a silent Codex key
+  bug that had neutered X4/X6 in run 1 was caught in verification
+  and fixed via a narrow re-brief. **Phase Final TRIGGERED**: J1
+  joins the daily runner with SOT (Gate Zero) as its only passing
+  market; runner builder launched (build/daily-runner). Detail:
+  league/J1/reports/S_J1_VERDICT.md.
 - 2026-11-09 15:05 — K-J1 COMPLETED + MERGED (4b840d1): verdict **FAIL**
   — the closest candidate so far. Both arms passed the dev gate and
   X8 (referee) genuinely helped there (LL@2.5 0,6785 vs Gate Zero
