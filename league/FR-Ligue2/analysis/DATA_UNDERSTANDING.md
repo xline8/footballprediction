@@ -51,3 +51,18 @@ frozen phase rule therefore stands as built: the Ligue 2 corpus is
 the regular season only; play-off matches are out of scope for every
 candidate (they belong to the Ligue 1 slice). This also explains the
 21st "team" seen in a naive directory scan of 2023/2024.
+
+## CORRECTION to the addendum above (coordinator, 2026-11-09, verified by full recursive scan)
+
+The addendum's mechanism was WRONG. A complete recursive scan of the
+France warehouse tree (5,197 JSONs) finds **zero** files with
+`leagueId 53 / parentLeagueId 110` and **zero** non-numeric
+`matchRound` values anywhere. The Ligue 1/Ligue 2 promotion play-off
+matches (e.g. Saint-Étienne–Metz, June 2024) are simply **absent
+from the warehouse entirely** — they are not filed under Ligue 1
+either. The frozen phase rule and every downstream result are
+unaffected: the Ligue 2 corpus is the regular season only, because
+that is all the warehouse holds. The addendum text above is kept
+for the record; this correction supersedes it. (The erroneous claim
+came from a background scan result the coordinator failed to verify
+before committing — recorded plainly as a coordinator defect.)
