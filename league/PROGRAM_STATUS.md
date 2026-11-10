@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **148**
+- Leagues fully completed (all buildable candidates through gates): **149**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -239,11 +239,13 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   BD-FootballLeague — 0 PASS / 1 FAIL (G-BD dev OU2.5 leg, +0.0784) /
   4 NOT BUILDABLE.
   IS-1Deild — 0 PASS / 1 FAIL (G-IS1 dev, all 3 legs) / 4 NOT
+  BUILDABLE.
+  MY-LigaSuper — 0 PASS / 1 FAIL (G-MY dev, OU + RPS legs) / 4 NOT
   BUILDABLE.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **5** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; **125-league milestone recorded 2026-11-10** — see MILESTONE #5 line in the event log; next at 150 completed
-  leagues (2 to go) — when the count crosses a NEW multiple of 25, add a dated
+  leagues (1 to go) — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
@@ -252,7 +254,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 19:54 WIB — **▶ Berjalan normal.** 148 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. IS-1Deild merged #148 (8d6a307e) — 0/5, nothing ships (G-IS1 FAIL dev, all 3 legs; virgin not read). Builds in flight (4/5): Panama LPF (9039), Malaysia Liga Super (8985), Iceland 2. Deild (10226), Hungary NB II (9117, launched 19:52) — New Zealand Championship (8870, 229) launching as the IS-1Deild refill. Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). Queue: 2 remain after NZ — Uzbekistan Superliga (540, 215) → Faroe Islands Løgmanssteypið (9523, 6 — cup, assess buildability). Next milestone 150 (2 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 19:57 WIB — **▶ Berjalan normal.** 149 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. MY-LigaSuper merged #149 (e82c6932) — 0/5, nothing ships (G-MY FAIL dev, OU + RPS legs; virgin not read). Builds in flight (4/5): Panama LPF (9039), Iceland 2. Deild (10226), Hungary NB II (9117), New Zealand Championship (8870) — Uzbekistan Superliga (540, 215) launching as the MY refill. Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). Queue: 1 remains after UZ — Faroe Islands Løgmanssteypið (9523, 6 — cup, assess buildability). Next milestone 150 (1 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -368,7 +370,11 @@ as #147 at 19:50 — counter 147, passing markets 122, milestone
 150 is 3 leagues away. IS-1Deild merged as #148 at 19:54
 (8d6a307e); NZ-Championship (8870, 229) launching as the IS-1Deild
 refill 2026-11-10 19:54; queue head now Uzbekistan Superliga
-(540, 215); milestone 150 is 2 leagues away.
+(540, 215); milestone 150 is 2 leagues away. MY-LigaSuper merged
+as #149 at 19:57 (e82c6932); UZ-Superliga (540, 215) launching as
+the MY refill 2026-11-10 19:57; queue head now Faroe Islands
+Løgmanssteypið (9523, 6 — cup, assess buildability); milestone
+150 is 1 league away.
 Queue RECOMPUTED 2026-11-10
 18:42 (plain-n order, 127 consumed config ids + external/in-flight
 excluded): 21 leagues remain — head Kazakhstan Premier League (225,
@@ -1690,6 +1696,65 @@ parallelised):
   8870, 229) launching as the IS-1Deild refill**; queue head now
   Uzbekistan Superliga (540, 215). Next milestone 150 — 2 leagues
   to go.
+- 2026-11-10 19:57 — **MY-LigaSuper COMPLETE + MERGED (league #149,
+  e82c6932; branch build/my-ligasuper, commits c3d1a0cf Phase A incl.
+  prereg / f6924722 engine / 49675c13 verdict — prereg in the Phase A
+  commit, before any fitting; 33 files).** **0 PASS / 1 FAIL / 4 NOT
+  BUILDABLE. G-MY FAIL at dev, TWO legs:** pooled n=469 (warm-up
+  2021, eval 2022/2023/2024-25), Gate Zero 0.952659/0.203229/0.709253
+  vs climatology 1.054775/0.237650/0.681050 and naive trailing-10
+  1.003148/0.198540/0.768844 — wins 1X2 LL vs both baselines and RPS
+  vs climatology, but loses OU2.5 LL to climatology by +0.0282 and
+  RPS to naive by +0.0047 (4/6 legs won). Per-season: OU loses to
+  clim in 2022 (0.7642 vs 0.6858) and 2023 (0.7034 vs 0.6731),
+  wins only 2024/2025 (0.6693 vs 0.6864); the RPS loss to naive is
+  driven by 2023 alone (0.1923 vs 0.1774). SHRINK numerically
+  identical to Gate Zero on all 469 rows (the 1–5 prior-match band
+  never occurs). Virgin 2025/2026 (n=156, complete) deliberately
+  UNREAD — only the `{"virgin_read": false}` marker; 2026/2027
+  partial (n=35) untouched as confirmatory reserve. Diagnosis:
+  Gate Zero systematically under-predicts overs — mean P(over 2.5)
+  0.5176 vs actual 0.5885 (−7.08pp), worst in 2022 (−12.22pp) and
+  2023 (−9.30pp), absent in 2024/2025 (−0.11pp); the expanding fit
+  lags a rising-goals era (2.70 → 2.94 → 3.43 → 3.05 goals/match).
+  S/C/K/T NOT BUILDABLE (preregistered Phase A: stats null +
+  shotmap empty 793/793; K: plain Yellow events 0 — only Red 88 +
+  YellowRed 39; referee named 0/793). Corpus: single double
+  round-robin, no split/playoff — 12 teams 2021–22, 14 in 2023 (26
+  rounds × 7; the 182-count is a team-count change, not a format
+  split), 13 in 2024/25–2025/26. 2023 is a whole calendar-year
+  season, never split across windows. Team identity by FotMob id
+  (name aliases: Kelantan United id 1124836 → Kelantan DNFC/TRW;
+  Imigresen FC id 1783759 → Star City). One awarded match 4480811
+  (JDT 3–0 Selangor, 2024-05-10) excluded from fit/score. Goal
+  events = scores in 792/792 non-awarded matches; HT cross-check
+  759/759. Frozen goals 1H share 0.4534 (1125/2481; obs var
+  0.097829 vs binomial noise 0.105540, true var 0). Split-half
+  traits strong: GF r=0.8381, GA r=0.7715 (dev window, 39
+  team-seasons). No Malaysian sibling league exists → no X2 mover
+  prior. Fitted h/rho per season: 2022: 0.2139/−0.15; 2023:
+  0.3851/0.00; 2024/2025: 0.2630/0.00. **Defect found and fixed:**
+  Codex's SHRINK bucket diagnostic counted training-window teams
+  that never play the target season (e.g. Perak, UiTM), reporting
+  (2,0,12,0)/(4,0,4,10)/(0,0,6,12) vs frozen (2,0,10,0)/(4,0,2,8)/
+  (0,0,3,10) — diagnostic-only: fixed to count target-season teams,
+  re-ran, `results_dev.csv` byte-identical (md5 937fea76…),
+  `fitted_params_dev.json` byte-identical, counts now match the
+  prereg exactly. Coordinator recomputed pooled LL/RPS/OU for all
+  four arms from per-match results_dev.csv exactly (GZ 0.952659/
+  0.203229/0.709253; SHRINK ≡ GZ 469/469; clim 1.054775/0.237650/
+  0.681050; naive RPS 0.198540 + OU 0.768844 exact); prereg
+  c3d1a0cf precedes fitting f6924722; results_dev.csv (469
+  per-match rows) committed by the builder. **Audit note:** the
+  naive trailing-10 assigns P=0 on 5 rows (SLO degenerate edge,
+  same class as the SLO-L1 note) — its LL depends on the harness's
+  epsilon choice (eps 1e-6 → 0.9737, 1e-9 → 0.9884, json 1.0031);
+  the RPS and OU legs are epsilon-independent and the verdict does
+  not depend on naive LL. Counter 149; passing markets stay 122.
+  **Build lane refill: Uzbekistan Superliga (FotMob 540, 215)
+  launching as the MY refill**; queue head now Faroe Islands
+  Løgmanssteypið (9523, 6 — cup, assess buildability). **Next
+  milestone 150 — 1 league to go.**
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
