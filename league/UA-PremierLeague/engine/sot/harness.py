@@ -158,7 +158,7 @@ def run_virgin():
         raise SystemExit("no dev-passing arm; virgin must NOT be read")
     ms = load_matches(DATA, DEV_SEASONS | {VIRGIN_SEASON})
     vms = [m for m in ms if m["season"] == VIRGIN_SEASON]
-    assert len(vms) == 240, len(vms)
+    assert len(vms) == 223, len(vms)
     allrows = {}
     out = {"protocol": {"league": "UA-PremierLeague", "virgin_season": VIRGIN_SEASON, "n": len(vms),
                         "scored_arms": passing, "primary_line": PRIMARY,

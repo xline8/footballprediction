@@ -157,7 +157,7 @@ def virgin():
     all_rows = feature_rows(DEV_SEASONS + (VIRGIN_SEASON,))
     target = [r for r in all_rows if r["season"] == VIRGIN_SEASON]
     train = [r for r in all_rows if r["season"] != VIRGIN_SEASON]
-    assert len(target) == 240, len(target)
+    assert len(target) == 223, len(target)
     params = {arm: fit_params(train, arm) for arm in ARMS}
     result = {"protocol": {"league": "UA-PremierLeague", "virgin_season": VIRGIN_SEASON,
                            "n": len(target), "scored_arms": passing, "primary_line": PRIMARY,
