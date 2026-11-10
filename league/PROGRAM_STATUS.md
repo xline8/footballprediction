@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **112**
+- Leagues fully completed (all buildable candidates through gates): **114**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -167,7 +167,11 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   IR-AzadeganLeague — 0 PASS / 1 FAIL (G-IRAZ dev) / 4 NOT
   BUILDABLE.
   SV-PrimeraDivision — 0 PASS / 1 FAIL (G-SV dev) / 4 NOT
-  BUILDABLE.**
+  BUILDABLE.
+  FR-Ligue3 — 0 PASS / 1 FAIL (G-FR dev) / 4 NOT
+  BUILDABLE (external, Muse-2).
+  BY-PremierLeague — 0 PASS / 1 FAIL (G-BY dev) / 4 NOT
+  BUILDABLE (external, Muse-2).**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **4** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; next at 125 completed
@@ -180,7 +184,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 15:30 WIB — **▶ Berjalan normal — EPERM RECOVERED ~15:21 WIB (git writes work again; see event log).** 112 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets** (CN joined). IR-AzadeganLeague merged as #111, SV-PrimeraDivision merged as #112. Joins in flight: CZ SOT fix + CY-1Division (at cap 2); join queue unchanged (15). Builds in flight (5/5 at cap): Romania Liga II (9113), Guatemala Liga Nacional (336), Costa Rica Primera Division (121), Australia Championship (8938, launched 15:30), Algeria Ligue 1 (516, launched 15:30). EXTERNAL: FR-Ligue3 (8970) still in progress; BY-PremierLeague (263) now external — SKIP locally. Next local after a build slot frees: South Korea K League 3 (9537, 1,296) → Luxembourg National Division (229, 1,296) → Tanzania Premier League (9066, 1,284) → Slovakia 2. Liga (8973, 1,269) → Iran Persian Gulf (523, 1,245 — parent tier of Azadegan; its existence corrects the IR brief's "no Iranian sibling" claim). Milestone berikutnya 125 (13 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 15:45 WIB — **⛔ GIT FREEZE — history rebuild RUNNING (recovery agent launched 15:45; brief ~/workspace/agent-briefs/RECOVERY-OBJECT-STORE-2026-11-10.md).** 114 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets**. FR #111 + BY #112 folded (external); IR #113 + SV #114 merged; GT verified complete, merge as #115 ONLY after the rebuild. Ledger file FROZEN from here until the rebuild completes (this heartbeat is the last edit; the recovery agent's final replayed ledger commit must reproduce this file byte-for-byte). Joins/builds: all 6 in-flight items on files-only freeze (no git). EXTERNAL: Muse-2 idle, no new assignments until rebuild completes. Milestone berikutnya 125 (11 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -405,6 +409,98 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 15:42 — **⛔ OBJECT-STORE DELETION (coordinator
+  error) — git history after the last repack DESTROYED, GT
+  merge blocked, full rebuild required.** While cleaning
+  garbage `tmp_obj_*` files from `.git/objects/`, the
+  coordinator ran `find .git/objects/[0-9a-f][0-9a-f] -type
+  f ! -regex '.*/[0-9a-f]\{38\}' -delete` — the regex did
+  NOT match valid 38-hex object filenames as intended
+  (GNU find `-regex` + the interval quantifier did not
+  behave as assumed; the pattern matched nothing, so the
+  negation selected EVERYTHING). **3,763 files deleted:
+  ALL loose objects (count 0 afterwards)** — every commit,
+  tree and blob created since the last repack (packs:
+  22,418 objects intact). `git log`/`merge` fail with
+  `fatal: bad object HEAD`. **NO file content was lost:**
+  the main working tree + every worktree hold all files;
+  the index still holds the complete final tree
+  (worktree-vs-index diff = only the 111 pre-existing
+  xg_raw runtime-dirt files; index-vs-HEAD = 1,131 files).
+  Boundary: newest surviving commit is **3531e0f** (MX-
+  ExpansionMX merge, league #80); the last repack ran
+  between the ZA join (91f3528, survives) and the CZ join
+  (420a8a5a, lost). **Lost: 70 HEAD movements after
+  3531e0f (69 commits + the 15:38 reset)** (leagues #81–#114 incl. FR/BY folds, IR/SV
+  merges, CZ/BG/CL/CN joins, all ledger commits since) **+
+  33 of 156 build/* branch tips** (list in the recovery
+  brief). Reflogs survive with exact order, committer and
+  timestamps for every lost commit (`.git/logs/HEAD`,
+  `.git/logs/refs/heads/*`). HEAD was reset to 3531e0f at
+  15:38:37 WIB **by Jarvis via `git update-ref`** (he
+  diagnosed the bad HEAD before this entry landed); he
+  then ran `git read-tree 3531e0f`, which REPLACED the
+  index with #80's tree — so the "final tree" index
+  mentioned below is NOT the original f8e2228a index: Jarvis
+  rebuilt it by re-adding from disk (all league dirs
+  #81–#114 + PROGRAM_STATUS.md + EXTERNAL_MERGES.md +
+  runner files + fotmob_world_index.csv; xg_raw/ and
+  runtime dirt deliberately excluded). The staged index
+  now holds that set; the recovery agent must verify it
+  and reset it as needed. **Jarvis also found
+  `league/SV-PrimeraDivision` missing its `engine/` dir in
+  the main checkout and restored it from
+  wt-sv-primera-division (`engine/goals/*.py` + results
+  files) and staged it** — the EPERM-era merge checkout
+  never landed it; the recovery agent must make sure the
+  rebuilt SV merge tree includes it. Jarvis committed
+  NOTHING (freeze respected). Refs/reflog snapshot saved
+  at `/tmp/git-recovery-20261110/` (packed-refs.bak,
+  reflog-fotmob-source.bak, refs-before.txt,
+  recovery-dirs.txt) — the recovery agent must copy it
+  into its own backup dir first thing. **FREEZE:** all 6 in-flight
+  builders/joins told 15:42 to work on files only, NO git
+  commands, until the rebuild completes. **Recovery:**
+  a dedicated recovery agent replays the 70 reflog steps
+  in order from 3531e0f (branch tips rebuilt from worktree
+  files + branch reflogs; merges replayed with original
+  metadata from reflog + recorded messages; aim: exact
+  SHA reproduction, verify each rebuilt SHA against the
+  reflog, report + document every divergence). GT merge
+  (#115) happens only after the rebuild, from the verified
+  branch. Standing rule added: NEVER run a bulk delete
+  inside `.git/` again — garbage tmp files are removed
+  ONLY by exact-name match (`tmp_obj_*`) or `git prune`.
+- 2026-11-10 15:42 — **Numbering correction: IR = #113,
+  SV = #114 (NOT #111/#112).** Jarvis folded FR-Ligue3
+  (#111) and BY-PremierLeague (#112) at 15:28 WIB while
+  the coordinator was merging IR/SV; the 15:30 ledger
+  numbered IR/SV #111/#112 before the folds reached the
+  coordinator. The per-league list + counter above are
+  corrected to 114. GT-LigaNacional will be #115 on merge
+  (after the history rebuild).
+- 2026-11-10 15:28 — **FR-Ligue3 FOLDED (league #111):
+  0 PASS / 1 FAIL / 4 NOT BUILDABLE** (EXTERNAL — Muse-2;
+  merged by Jarvis 111c63dd; row in league/
+  EXTERNAL_MERGES.md). **G-FR FAIL at dev gate**: pooled
+  dev n=884 — Gate Zero loses ALL THREE legs (1X2 LL
+  1,0923 vs clim 1,0869; RPS 0,2266 vs 0,2243; OU2.5 LL
+  0,6994 vs 0,6864); SHRINK identical. Virgin 2025/2026
+  NOT read. S/C/K/T NOT BUILDABLE (K: plain Yellow events
+  0 in 2021/2022–2022/2023, target break). Nothing ships;
+  no join. (Merge commit object lost in the 15:33
+  object-deletion incident — to be rebuilt.)
+- 2026-11-10 15:28 — **BY-PremierLeague FOLDED (league
+  #112): 0 PASS / 1 FAIL / 4 NOT BUILDABLE** (EXTERNAL —
+  Muse-2; merged by Jarvis 58d158d4; row in league/
+  EXTERNAL_MERGES.md). **G-BY FAIL at dev gate**: pooled
+  dev n=690 — OU2.5 LL 0,7143 vs clim 0,6934, loses the OU
+  leg every season; 1X2 LL 1,0679 / RPS 0,2223 beat
+  climatology but lose to naive (1,0534 / 0,2181); X2 worse
+  pooled; SHRINK identical. Virgin 2025 NOT read. S/C/K/T
+  NOT BUILDABLE (K: plain Yellow events 0 in every season).
+  Nothing ships; no join. (Merge commit object lost in the
+  15:33 object-deletion incident — to be rebuilt.)
 - 2026-11-10 15:30 — **EPERM RECOVERED ~15:21 WIB; IR
   merged as #111, SV merged as #112.** The SV builder
   reported exec writes blocked ~07:58–08:20 (UTC — i.e.
