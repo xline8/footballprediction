@@ -332,6 +332,21 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 10:57 — **ZA join — formal builder report
+  received; matches the merged state above.** Proof pair:
+  11,016 / 11,013 predictions, fetched_new 0 in all 37
+  leagues on its base, 0 errors; the run-2 delta (−3) is a
+  CO-PrimeraA fixture vanishing from FotMob's listing
+  between runs (ES source-drift precedent, not a join
+  defect). **NEW FINAL-AUDIT ITEM: BR-SerieB daily outputs
+  differ run-to-run on identical inputs (corners ≤1,6e-14,
+  SOT exp_total ≤3,0e-4) — pre-existing nondeterminism in
+  the BR-SerieB path, untouched by this join; the auditor
+  should find its source.** Process note: the proof pair
+  took seven launches (runtime restart, VM reboot, memory
+  pressure from 3–5 concurrent join proofs, one filesystem
+  EPERM window) — all partial logs archived under the
+  builder's agent dir; nothing traced to ZA code.
 - 2026-11-10 10:56 — **ZA-PSL JOINED the daily runner**
   (merged 91f3528; conflicts in active.yaml + README resolved
   by the coordinator: HEAD active.yaml kept, ZA block appended
