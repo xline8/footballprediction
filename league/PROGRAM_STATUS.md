@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **129**
+- Leagues fully completed (all buildable candidates through gates): **130**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -202,6 +202,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   WAL-CymruPremier — 0 PASS / 1 FAIL (G-WAL dev OU2.5 leg, +0.0188) / 4
   NOT BUILDABLE.
   HN-LigaNacional — 0 PASS / 1 FAIL (G-HN dev OU2.5 leg, +0.0103) / 4
+  NOT BUILDABLE.
+  TN-LigueI — 0 PASS / 1 FAIL (G-TN virgin OU calibration +8.02pp) / 4
   NOT BUILDABLE.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
@@ -215,7 +217,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 18:45 WIB — **▶ Berjalan normal.** 129 leagues complete, 120 passing markets. Runner **42 leagues / 94 markets**. HN-LigaNacional merged #129 (3e3cc48d) — 0/5, nothing ships. Builds in flight (4/5): Tunisia Ligue I (544), Lithuania Toplyga (228), Kazakhstan Premier League (225), Bosnia-Herzegovina Premier League (267). Joins in flight (2/2): CY-1Division (rebasing) + NO-OBOSLigaen corners (launched). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue (recomputed 18:42, 21 remain): next Ireland First Division (218, 1,028) → North Macedonia Prva Liga (249) → Montenegro 1. CFL (232). Next milestone 150 (21 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 18:48 WIB — **▶ Berjalan normal.** 130 leagues complete, 120 passing markets. Runner **42 leagues / 94 markets**. TN-LigueI merged #130 (d9b575bb) — 0/5, nothing ships (dev PASS, virgin calibration FAIL). Builds in flight (4/5): Lithuania Toplyga (228), Kazakhstan Premier League (225), Bosnia-Herzegovina Premier League (267), Ireland First Division (218). Joins in flight (2/2): CY-1Division (rebasing) + NO-OBOSLigaen corners (launched). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue (recomputed 18:42, 21 remain): next North Macedonia Prva Liga (249, 1,022) → Montenegro 1. CFL (232) → Vietnam V-League (9088). Next milestone 150 (20 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -280,14 +282,14 @@ coordinator branch: local/fotmob-source (ledger commits land here).
 **POST-REBUILD STATE (2026-11-10 17:51 WIB — read this first, the
 per-league notes below are stale Wave-2-era text):** history rebuilt
 (HEAD c375260a; SHAs diverge from originals, content verified; map in
-~/workspace/recovery-backup-2026-11-10/ref_updates.json). 129 leagues
+~/workspace/recovery-backup-2026-11-10/ref_updates.json). 130 leagues
 complete, 120 passing markets, runner 42/94. MILESTONE #5 recorded
 2026-11-10 18:29 (leagues 101–125: 0 PASS / 25 FAIL / 100 NOT
 BUILDABLE). Merges done post-rebuild:
 GT #115, RO #116, CR #117, AU #118, DZ #119, CZ SOT fix, LU #120,
 SK-2Liga #121, IR-PersianGulf #122, KR-KLeague3 #123, TZ-PremierLeague
 #124, NI-Premiership #125, CY-2Division #126, UY-SegundaDivision #127,
-WAL-CymruPremier #128, HN-LigaNacional #129.
+WAL-CymruPremier #128, HN-LigaNacional #129, TN-LigueI #130.
 In flight:
 CY-1Division join (branch build/runner-cy @ wt-runner44 — rebasing
 after unfreeze). Join queue (PASS order, 15): NO-OBOS → SE-Superettan
@@ -302,7 +304,8 @@ WAL-CymruPremier (116, 1,103) launched as the IR/KR3/TZ refills,
 TN-LigueI (544, 1,060) launched as the NI refill, LT-Toplyga (228,
 1,044) launched as the CY-2 refill, KZ-PremierLeague (225, 1,124)
 launched as the UY-Segunda refill, BA-PremierLeague (267, 1,036)
-launched as the WAL refill. Queue RECOMPUTED 2026-11-10
+launched as the WAL refill, IE-FirstDivision (218, 1,028) launched
+as the HN refill. Queue RECOMPUTED 2026-11-10
 18:42 (plain-n order, 127 consumed config ids + external/in-flight
 excluded): 21 leagues remain — head Kazakhstan Premier League (225,
 1,124) → Bosnia Premier League (267, 1,036) → Ireland First Division
@@ -838,6 +841,34 @@ parallelised):
   final audit. Counter 129; passing markets stay 120; milestone
   150 is 21 leagues away. Build lane 4/5 running (TN, LT, KZ,
   BA); next refill Ireland First Division (218) launching now.
+- 2026-11-10 18:48 — **TN-LigueI COMPLETE + MERGED
+  (league #130, d9b575bb, 33 files).** G-TN **PASSED dev, FAILED
+  virgin calibration** — the first dev-pass → virgin-fail since
+  the milestone block. Dev pooled n=602: Gate Zero 1.0043/0.2000/
+  0.6338 vs climatology 1.0637/0.2194/0.6425 — dev gate PASS 6/6.
+  Virgin 2025/26 (n=237, read ONCE, legitimately): 1X2 LL 0.9785
+  vs climatology 1.0639 — leg (i) PASS; calibration HW −3.74pp
+  (SE 2.96pp, PROVISIONAL PASS) but OU2.5 **+8.02pp** (SE 2.87pp,
+  FAIL — 2.45 SE beyond the 1pp boundary); leg (iii) PASS.
+  SHRINK ≡ Gate Zero. Winner NONE, nothing ships, no predictions
+  file. Cause measured: 2025/26 is a goals-level regime shift —
+  1.72 goals/match, OU2.5 0.270 vs dev 2.00/0.339 — while the
+  270-day-decay fit predicted a 0.350 over-rate. S/C/K/T NOT
+  BUILDABLE (stats null + shotmap empty in all 1,060 payloads; 0
+  plain Yellows; referee text empty 1,060/1,060). Format: group
+  era 2021/22–2023/24 (2 groups + championship/relegation
+  groups) then single 16-team table; ALL phases enter model data;
+  9 awarded matches excluded. Frozen goals 1H share 0.4539.
+  Coordinator recomputed dev pooled from results_dev.json
+  per-season values exactly and checked the virgin calibration
+  arithmetic against the frozen rule (HW |−3.74|−1 = 2.74 ≤ SE
+  2.96 provisional; OU 8.02−1 = 7.02 > SE 2.87 FAIL). One crashed
+  virgin-load attempt before any fit/score wrote nothing — the
+  successful run was the only read. results_dev.csv force-added
+  by the builder. Counter 130; passing markets stay 120;
+  milestone 150 is 20 leagues away. Build lane 4/5 running (LT,
+  KZ, BA, IE); next refill North Macedonia Prva Liga (249)
+  launching now.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
