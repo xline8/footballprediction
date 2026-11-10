@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **153**
+- Leagues fully completed (all buildable candidates through gates): **154**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -251,7 +251,9 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   partials; no gateable dev window; virgin unread).
   UZ-Superliga — 0 PASS / 0 FAIL / 5 NOT BUILDABLE (one partial
   season only, 2026 215/240 in progress; zero complete seasons; no
-  gateable dev window; virgin unread).**
+  gateable dev window; virgin unread).
+  NZ-Championship — 0 PASS / 1 FAIL (G-NZ dev, all 3 legs) / 4 NOT
+  BUILDABLE.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **6** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; **125-league milestone recorded 2026-11-10**; **150-league milestone recorded 2026-11-10** — see MILESTONE #6 line in the event log; next at 175 completed
@@ -264,7 +266,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 20:22 WIB — **▶ Berjalan normal.** 153 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. UZ-Superliga merged #153 (c84853bd) — 0/0/5 NOT BUILDABLE; one partial season only (2026, 215/240), zero complete seasons, virgin unread — coordinator verified index count (215 rows, all 2026) and no fitting anywhere. Builds in flight (3/5): Panama LPF (9039), New Zealand Championship (8870), Faroe Islands Premier League (250). Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). Queue local: 0 remain after Faroe Premier. Next work after it: external tail batch (if Jarvis announces one) + the final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (22 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 20:24 WIB — **▶ Berjalan normal.** 154 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. NZ-Championship merged #154 (277c7ff9) — 0/1/4, G-NZ FAIL dev all 3 legs, virgin unread; coordinator recomputed all pooled legs from results_dev.csv (exact). Builds in flight (2/5): Panama LPF (9039), Faroe Islands Premier League (250). Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). Queue local: 0 remain after Faroe Premier. Next work after it: external tail batch (if Jarvis announces one) + the final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (21 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -2028,6 +2030,64 @@ parallelised):
   153; passing markets stay 122. Builds in flight now 3/5 (PA, NZ,
   FO-Premier); local queue exhausted after Faroe Premier. Next
   milestone 175 (22 to go).
+- 2026-11-10 20:24 — **NZ-Championship COMPLETE + MERGED (league
+  #154, 277c7ff9; branch build/nz-championship, commits 18a957f0
+  Phase A / 1238af2d prereg / 5de28ce2 engine + dev / 5c81fbd7
+  verdict; 25 files).** **0 PASS / 1 FAIL / 4 NOT BUILDABLE.**
+  G-NZ Gate Zero **FAILS dev, all 3 legs, pooled n=92 (2023–2024):
+  1X2 LL 1.127229 vs climatology 1.057336; RPS 0.263013 vs 0.250859;
+  OU2.5 LL 0.598031 vs frozen base-rate 0.562335.** SHRINK is
+  bit-identical to Gate Zero (0 lambda diffs both seasons) and
+  fails identically; sign check 2/2 on ties, moot. Per-season
+  split: 2023 passes all legs (LL 0.969155 vs 1.054884); 2024 fails
+  all badly (LL 1.285303 vs 1.059789) and sinks the pooled gate.
+  Diagnosis: model is home-tilted and goal-shy vs reality in both
+  seasons (2024 predicted AW 0.383 vs actual 0.435, OU2.5 0.647 vs
+  0.761) — team traits barely replicate here (split-half GF
+  r=0.2293, GA r=0.2570). S/C/K/T NOT BUILDABLE (prereg, Phase A).
+  **Virgin deliberately NOT read** — Gate Zero failed dev (frozen
+  rule); marker in `engine/goals/results_virgin.json`
+  (`{"virgin_read": false, "virgin_season": "2025", ...}`).
+  Per-match dev predictions committed in
+  `engine/goals/results_dev.csv` (184 rows = 92 matches × 2 arms,
+  force-added past the `*.csv` gitignore). League facts: 221 played
+  matches from 229 index rows — **8 unplayed 2022 fixtures**
+  (finished=false, index `0-0` is a placeholder) excluded; seed
+  2022 is 38 matches, not 46. 10 teams 2022–24, 11 teams 2025–26,
+  single round robin + one final; 2025's +10 is the 11th team, not
+  a playoff. Scores-only: stats 0/221, shotmaps present-but-empty
+  221/221, lineups 0/221, referees 0/221; 2022 event blackout; only
+  Red/YellowRed card events (34), no plain Yellow. 2024/2025 finals
+  stored at 90-min 1-1 (ET goals excluded, event-derived). Levels
+  3.41–4.13 goals/match; 1H share frozen 0.4123 (observed variance
+  below binomial noise floor); dev OU2.5 over-rate frozen 0.75
+  (69/92). No NZ sibling league → no X2 arm. X1 adopted
+  goals-only; X2–X9 dropped with reasons. **Defects / corrections:**
+  (1) The Phase A brief counted 229 rows as played — the 8
+  unplayed 2022 fixtures and their phantom 0-0s inflated the
+  brief's 2022 levels (3.24 vs true 3.92); builder caught it via
+  the finished-filter; all docs/prereg carry corrected numbers.
+  (2) Codex's first builder draft inverted the ET rule (`recorded
+  if et`) — caught in diff review before any run, fixed to 90-min
+  scores. (3) Codex's `eda.py` shipped with a syntax error
+  (unclosed dict) — fixed with one `}`. (4) Codex's chat table
+  mis-transcribed 2024 climatology RPS by 3e-10; JSON + independent
+  recompute agree. (5) Codex Phase A run had to be killed mid-way
+  (looping on the brief's own wrong assertion); builder finished
+  Phase A docs/charts directly. **Process deviation (no gate
+  impact, same as UZ):** Phase A analysis commit (18a957f0) precedes
+  the prereg commit (1238af2d); prereg still precedes all fitting
+  (engine commit 5de28ce2) — recorded as a final-audit item (prereg
+  must be the FIRST commit). **Coordinator verification:** recomputed
+  all pooled legs independently from `results_dev.csv` — LL
+  1.127229, RPS 0.263013 (with the standard 1/(K−1) normalisation),
+  OU LL 0.598031, over-rate 0.7500, per-season LLs 0.969155 /
+  1.285303 — all exact; probs sum to 1; SHRINK lambdas identical;
+  seasons 2023/2024 only, no virgin leak. Index confirms 229 rows
+  (46/46/46/56/35 by season 2022–2026). Merge 277c7ff9 clean (25
+  files, NZ only). Counter 154; passing markets stay 122. Builds in
+  flight now 2/5 (PA, FO-Premier); local queue exhausted after
+  Faroe Premier. Next milestone 175 (21 to go).
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
