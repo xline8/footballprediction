@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **108**
+- Leagues fully completed (all buildable candidates through gates): **110**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -159,7 +159,11 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   GH-PremierLeague — 0 PASS / 1 FAIL (G-GH dev) / 4 NOT
   BUILDABLE.
   PT-Liga3 — 0 PASS / 1 FAIL (G-PT3 dev) / 4 NOT
-  BUILDABLE.**
+  BUILDABLE.
+  PL-IILiga — 0 PASS / 1 FAIL (G-PL-II dev) / 4 NOT
+  BUILDABLE.
+  CN-LeagueOne — 0 PASS / 1 FAIL (G-CN dev) / 4 NOT
+  BUILDABLE (external, Muse-2).**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **4** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; next at 125 completed
@@ -172,7 +176,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 14:46 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 108 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets** (CN joined). Joins in flight: CZ SOT fix + CY-1Division (at cap 2); join queue: NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (11th), IS-BestaDeildin (12th), SA-FirstDivision SOT (13th), LV-Virsliga SOT (14th), AR-PrimeraBNacional cards X8 (15th — operational gate must run first). Builds in flight (5/5 at cap): Poland II Liga (8935), Iran Azadegan League (9372), Romania Liga II (9113), El Salvador Primera Division (335), Guatemala Liga Nacional (336 — launched 14:46). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); NO-2Divisjon folded (#94); SE-Ettan folded (#97); UY-LigaAUF folded (#103); FI-Ykkonen folded (#105); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); IQ-StarsLeague (524) external assignment VOID (local launched first, Jarvis posted STOP); **CN-LeagueOne (FotMob 9137) still external, in progress — SKIP locally; FR-Ligue3 (FotMob 8970) NOW EXTERNAL — SKIP locally.** Next local after a build slot frees: Belarus Premier League (263, 1,394) → Costa Rica Primera Division (121, 1,350) → next by n after recompute. Milestone berikutnya 125 (17 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 14:49 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 110 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets** (CN joined). Joins in flight: CZ SOT fix + CY-1Division (at cap 2); join queue: NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (11th), IS-BestaDeildin (12th), SA-FirstDivision SOT (13th), LV-Virsliga SOT (14th), AR-PrimeraBNacional cards X8 (15th — operational gate must run first). Builds in flight (5/5 at cap): Iran Azadegan League (9372), Romania Liga II (9113), El Salvador Primera Division (335), Guatemala Liga Nacional (336), Costa Rica Primera Division (121 — launched 14:49). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); NO-2Divisjon folded (#94); SE-Ettan folded (#97); UY-LigaAUF folded (#103); FI-Ykkonen folded (#105); CN-LeagueOne folded (#110); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); IQ-StarsLeague (524) external assignment VOID (local launched first, Jarvis posted STOP); **FR-Ligue3 (FotMob 8970) still external, in progress — SKIP locally; BY-PremierLeague (FotMob 263) NOW EXTERNAL — SKIP locally (was next in the local queue).** Next local after a build slot frees: recompute by n (top of the remaining list after 121). Milestone berikutnya 125 (15 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -397,6 +401,68 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 14:50 — **PL-IILiga COMPLETE (league #109):
+  0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged 5a5bee86;
+  branch build/pl-ii-liga, commits 68ae692b/bc16c516/
+  415768db — prereg before fitting; diff 23 files, all
+  under league/PL-IILiga/). **G-PL-II FAIL at dev gate**:
+  pooled dev n=927 — Gate Zero loses ALL THREE legs (1X2
+  LL 1,085122 vs clim 1,073300; RPS 0,233701 vs 0,229922;
+  OU2.5 LL 0,711110 vs 0,692977); SHRINK ≡ Gate Zero
+  exactly (0 teams in the 1–5 prior-match band every
+  season; 0-prior teams 7/6/6; the two returning teams with
+  priors carry a full 34 matches each). Per-season model
+  worse every dev season on LL and OU2.5. Coordinator
+  recomputed all 12 dev cells from results_dev.csv with an
+  independent driver (production model_v2.DC directly):
+  match to <1.2e-14. Virgin 2025/2026 (n=309) NOT read — no
+  virgin/prediction/fitted-params files exist. Diagnosis: a
+  level failure — predicted mean total goals 2,48–2,49 vs
+  actual 2,63–2,81; mean P(over 2.5) 0,4497 vs actual
+  0,5200; 39% churn (7 of 18 teams new every season) meets
+  the DC's a=d=0 anchor (λ_H≈1.23–1.26, λ_A=1.00 vs league
+  1.52/1.25), with 33–39% of target appearances on that
+  anchor. S/C/T/K NOT BUILDABLE: stats null 1,679/1,679;
+  shotmap empty 1,679/1,679; no referee, no period splits.
+  Event feed has zero plain-Yellow Card events (173 Red +
+  192 YellowRed only) — documented, not treated as missing
+  data. Format: 18 teams/season; 306 regular + 3 promotion-
+  playoff matches per complete season; `2. Division` (196
+  matches) is a mid-season 2021/22 rename of the regular
+  season; B teams ordinary (391 matches, 25.3%); frozen
+  goals 1H share 0.4270 (n=1,522 validated; split-half
+  r=−0.180, true variance ≈0); X2 measured not consumed
+  (relegated −0.057/−0.060 n=9, from-below +0.113/−0.023
+  n=12). Two brief-vs-Codex discrepancies resolved in
+  Codex's favour with cause found (B-team GF/GA 1.315/1.592
+  per-appearance, n=409; newcomer gaps are mean-of-per-row-
+  gaps); docs corrected, builders re-run byte-identical.
+  Nothing ships; no join. **Build slot refilled:**
+  Costa Rica Primera Division (FotMob 121, 1,350 matches —
+  id verified from the warehouse index) launched on branch
+  build/cr-primera-division; build lane back at 5/5.
+- 2026-11-10 14:50 — **CN-LeagueOne FOLDED (league #110):
+  0 PASS / 1 FAIL / 4 NOT BUILDABLE** (EXTERNAL — Muse-2;
+  merged by Jarvis a1000bbc; row in league/
+  EXTERNAL_MERGES.md). **G-CN FAIL at dev gate**: pooled
+  dev n=786 — Gate Zero beats climatology on 1X2 LL
+  (1,0286 vs 1,0886) and RPS (0,2096 vs 0,2293) but loses
+  the OU2.5 leg (0,6927 vs 0,6919 — miss ≈0,0007);
+  SHRINK identical. Coordinator recomputed the pooled
+  numbers from results_dev.json in the merged tree exactly.
+  Virgin 2025 NOT read — no results_virgin.json exists.
+  S/C/T/K NOT BUILDABLE (plain Yellow events 0 in all
+  1,572 matches). **Id correction:** the merge row
+  initially carried FotMob id 8970 (that's FR-Ligue3);
+  Jarvis fixed it to **9137** in commit 528048c3 —
+  configs are authoritative, 9137 is used here. Nothing
+  ships; no join.
+- 2026-11-10 14:48 — **External lane: BY-PremierLeague
+  (Belarus Premier League, FotMob 263) assigned EXTERNALLY
+  to Muse-2 — SKIP locally.** It was next in the local
+  queue (1,394 matches); the local slot went to Costa Rica
+  Primera Division (121) instead. FR-Ligue3 (8970) still
+  in progress externally.
 - 2026-11-10 14:46 — **PT-Liga3 COMPLETE (league #108):
   0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged ae3c7756;
   branch build/pt-liga3, commits ff3a5b07/d88320fb/
