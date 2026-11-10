@@ -117,7 +117,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 11:50 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2). EPERM episode CLEARED ~11:32 — all merges below landed after recovery.** 81 leagues complete, 117 passing markets. Runner **39 leagues / 84 markets** (CZ corners-only joined). Joins in flight: BG-FirstLeague + CZ SOT fix (at cap 2; CZ fix takes the next slot ahead of CL); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th). Builds in flight (at cap 5): Bolivia Primera Division (144), Saudi First Division (10721), Latvia Virsliga (226, relaunched), Estonia (248), Czechia FNL (253). EXTERNAL: CH-163 folded (#73); EC-SerieA (246) + RS-SuperLiga (182) folded (#78/#79); IL-LigatHaAl (127) + QA-QatarStars (535) now assigned EXTERNALLY to Muse-2 — never assign locally. Milestone berikutnya 100. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 11:56 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 81 leagues complete, 117 passing markets. Runner **40 leagues / 87 markets** (BG joined, all 3 markets FT-only). Joins in flight: CZ SOT fix + CL-LigaDePrimera (at cap 2); join queue: CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th). Builds in flight (at cap 5): Bolivia Primera Division (144, resumed), Saudi First Division (10721, resumed), Latvia Virsliga (226, relaunched), Estonia (248), Czechia FNL (253). EXTERNAL: CH-163 folded (#73); EC-SerieA (246) + RS-SuperLiga (182) folded (#78/#79); IL-LigatHaAl (127) + QA-QatarStars (535) assigned EXTERNALLY to Muse-2 — never assign locally. Milestone berikutnya 100. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -342,6 +342,51 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 11:56 — **BG-FirstLeague JOINED the daily
+  runner — merged 5a05e478; runner now 40 leagues / 87
+  markets.** Branch build/runner-bg (57985d7e, old base)
+  merged with the safe method: active.yaml = HEAD + BG
+  block verbatim (sot GZ 8.5 null + corners gate_zero 9.5
+  null + total_shots arm A 17.5 null); README conflicts
+  resolved (opt-in section generalised; BG section's
+  SOT-opt-in sentence corrected — the SOT code is the
+  identical opt-in that landed with the CZ join; BG
+  generalised it to total shots). run_daily.py: the ONLY
+  conflict was the predict_sot comment (both joins
+  implemented the SOT FT-only opt-in identically); BG's
+  genuine new code — total-shots FT-only for arms A/B/C
+  incl. removing the fitted_params half_split requirement
+  — auto-merged. One world-index line added with the join
+  (CO match 1000014224, fetched + settled during BG's
+  proof window; RO precedent). Merged-state verification
+  by the coordinator: one-league run reproduces ALL THREE
+  BG daily files + both data CSVs BIT-IDENTICAL to the
+  branch proof pair (corners 73e9616c…, SOT a06d42bb…,
+  total shots 5c509bc0…), 85 fixtures × 3 markets,
+  fetched_new 0, 0 settled, ledger 255 entries. BG builder
+  fixes recorded: hard-equality asserts → floors +
+  INDEX/MAIN_REPO contract. SOT keying note: BG's SOT
+  engine is name-keyed and BG has exactly the 2 unstable
+  ids (10144 CSKA Sofia variants, 10135 Etar variants) —
+  the runner mirrors the gated engine exactly (variants
+  are separate regression entries, as in the virgin
+  product); recorded, not patched. **Join slot freed →
+  CL-LigaDePrimera join LAUNCHED** (build/runner-cl @
+  wt-runner42; sot RS 8.5 + corners GZ 9.5 + total_shots
+  arm A 25.5). Join lane back to 2/2 (CZ SOT fix + CL).
+- 2026-11-10 11:56 — **Bolivia + Saudi First Division
+  builders INTERRUPTED, then RESUMED.** Both builders
+  (BO build/bo-primera @ wt-bo-primera, tip afa6b0fb —
+  engines + dev committed: G FAIL, S PASS per its commit
+  subject; SA-1 build/sa-firstdiv @ wt-sa-firstdiv, tip
+  334857be — S-SAFD CLEAN PASS committed) showed status
+  "interrupted" in the runtime after the coordinator's
+  context compaction; no work was lost (all progress is
+  in their branch commits). Both RESUMED from their last
+  commits per the continuity rule; they continue to
+  verdict + report as usual. (Coordinator silence ≠
+  builder death — here the reverse: the runtime marked
+  them interrupted while their commits were safe.)
 - 2026-11-10 11:52 — **BRANCH SWEEP CATCH: PE-Liga1 erratum
   merged late.** The sweep after the recovery merges found
   build/pe-liga1 carrying one unmerged commit (0068119e,
