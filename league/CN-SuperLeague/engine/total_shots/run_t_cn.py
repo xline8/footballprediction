@@ -271,6 +271,10 @@ def write_predictions(predictions, arm, r_a):
     with PRED.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
         for m, values, factor, r_c, arm_probs in predictions:
+            # Coordinator correction (CN build): the TH original exported
+            # dev-season rows into the virgin predictions file as well;
+            # the shipped file must contain the virgin window only.
+            if m["season"] != VIRGIN: continue
             mu, rr = values[arm]; r = r_c if arm == "C" else r_a
             ft = arm_probs[arm]
             q = {"match_id": m["match_id"], "date": m["date"], "home_team": m["home"],

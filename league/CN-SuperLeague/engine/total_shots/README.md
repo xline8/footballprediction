@@ -13,3 +13,8 @@ Run from this directory:
 - `python3 run_t_cn.py virgin` → results_virgin.json + predictions_virgin.csv
   (+ predictions/t_cn_virgin_predictions.csv + fitted_params_virgin.json
   on PASS); refuses arms that did not pass the recorded dev gate.
+
+Coordinator correction: the TH original's shipped-predictions export
+also wrote dev-season rows into the virgin file; the CN runner filters
+to the virgin season (the originally exported CN file was likewise
+trimmed from 720 to the 240 virgin rows, values unchanged).
