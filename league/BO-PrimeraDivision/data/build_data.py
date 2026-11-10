@@ -74,7 +74,7 @@ def main():
                "events_incomplete": int(not (any(e.get("type") == "Half" for e in events) and any(e.get("type") == "Substitution" for e in events))),
                "stats_present": int(bool((content.get("stats") or {}).get("Periods"))),
                "period_splits_present": int(all(("FirstHalf", "SecondHalf") and flat.get((p, "total_shots")) is not None for p in ("FirstHalf", "SecondHalf"))),
-               "referee": ((info.get("Referee") or {}).get("text") or "") or "null",
+               "referee": ((info.get("Referee") or {}).get("text") or ""),
                "shotmap_n": len((content.get("shotmap") or {}).get("shots") or [])}
         for key in STAT_KEYS:
             for per, suffix in (("All", ""), ("FirstHalf", "_1h"), ("SecondHalf", "_2h")):
