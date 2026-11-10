@@ -5950,4 +5950,13 @@ parallelised):
   0.4405/0.4403), b7881d90 (gate-arithmetic tokens vs prereg, all
   verified outcome-neutral). Systemic latent class recorded in
   AUDIT.md §5.7 (unguarded sealed-read CLI paths; procedural guard
-  held in every verdict). AUDIT HEARTBEAT: 2026-11-11 02:05 WIB.
+  held in every verdict). AUDIT HEARTBEAT: 2026-11-11 02:25 WIB.
+- AUDIT PROGRESS 2026-11-11 ~02:25 WIB: batches 01–04 classified
+  (260/785). Fix batch 4 committed (62800ae2): T-family level prior
+  M_BAR = J1's 24.9 found in ~45 engines; fixed where the league's
+  own documents state its dev mean (CH/CN/CL/CY). CN-SuperLeague
+  ships arm B — its ship-selection over arm A (margin 0.0010 LL)
+  ran under the wrong prior and the daily runner imports the
+  engine live, so CN daily T used the wrong prior until the fix;
+  pass itself unaffected (both arms eligible). CY T eligibility
+  helper at wrong line 17.5 verified outcome-neutral, fixed.

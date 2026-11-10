@@ -187,6 +187,63 @@ will invoke again. It becomes a build-checklist proposal in §6
   "for the record only". Verdicts govern (FAIL is stated plainly);
   the shape is misleading but documented in the verdicts themselves.
 
+### 5.9 The total-shots level prior M_BAR — J1's mean in ~45 engines (FIXED where documented, commit 62800ae2)
+
+The T-family `model.py` (copied league to league; one header still
+reads "the preregistered T-RU model") carries `M_BAR = 24.9` — J1's
+dev mean total shots (24.898, per PREREG_T_J1) — as the level prior
+for the level layer (arm B) and the trailing-r estimator (arm C).
+About 45 of 60 T engines keep the template value verbatim; the
+minority that set their own (AR 24.15, BO 30.04, CO 25.06, NL-Eredivisie
+27.01, PE 19.727, US-USLLeagueOne 24.8 "frozen: dev mean"…) show the
+intended definition: **M_BAR is the league's own dev mean**.
+
+Where the league's own documents state a dev mean differing from
+24.9, the constant is a documented divergence and is fixed: CH 27.44
+(T_CH_VERDICT), CN 27.25 (PREREG_T_CN), CL ≈26.4 (PREREG_T_CL),
+CY 18.369 (eda_numbers.json). Exposure assessment:
+
+- Arm A (v1) never touches M_BAR. Every shipped T arm except two is
+  arm A → no shipped exposure (CH, CL, CY, NO-Eliteserien, TR…).
+- **CN-SuperLeague ships arm B** (the level layer). Its both-pass
+  selection of B over A was by **0.0010 LL**, computed under the
+  wrong prior; both arms were eligible and the pass itself does not
+  depend on the selection, but the selection arithmetic did. The
+  daily runner imports the league's `model.py` live, so CN daily T
+  predictions also used the wrong prior until this fix (distortion
+  bounded by the level-layer clamp [0.90, 1.10], cell k=50).
+- SCO-Premiership ships arm B with a small divergence (data mean
+  ≈25.5 vs 24.9) — recorded, not adjusted (no league document states
+  a frozen M_BAR value to restore).
+- For the remaining ~41 carriers, all-rows data means computed in
+  this audit differ from 24.9 by >1.0 shots in at least 15 leagues
+  (BG 17.4, RU-1Division 15.2, SE-Superettan 20.2, NO-OBOS 20.9,
+  CY 18.2, AU 28.1…) — their arm B/C gate numbers were computed
+  under the same template prior. None of those B/C arms shipped.
+  Constants left as-is where no league document states the intended
+  value; the class feeds §6 (template constants must be re-derived
+  per league and stated in the prereg).
+
+### 5.10 CY total-shots eligibility helper at the wrong line (FIXED, commit 62800ae2)
+
+`run_t_cy.py` computed its virgin eligibility (best-baseline min,
+reference selection, sign check, leg (i), ship selection, persisted
+`primary_line`) at 17.5 where PREREG_T_CY freezes 18.5. Verified
+outcome-neutral from `results_virgin.json`: the verdict's numbers
+match the JSON's 18.5 ladder to 6dp, and at 17.5 arms B (0.684573)
+and C (0.685886) still lose leg (i) to A (0.684430) — the eligible
+set is {A} under both lines. Helper now uses 18.5 throughout.
+
+### 5.11 Sign conventions differ by template family (recorded)
+
+DE-3Liga's SOT/corners/cards harnesses store calibration as
+predicted − actual where its preregs freeze actual − predicted;
+the verdicts reverse the displayed sign and |diff| eligibility is
+unchanged. BR-SerieA vs BR-SerieB corners harnesses likewise use
+opposite conventions (each internally consistent, each stated in
+its verdict). No fix: the conventions are per-engine historical
+facts; §6 proposes one frozen convention for any future program.
+
 _(further batch findings appended as the classification proceeds)_
 
 ## 6. Proposals for a future program
