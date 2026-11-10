@@ -1297,3 +1297,21 @@ leagues:
         exclude_seasons: ["2021", "2022"]
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [13.5, 14.5, 15.5]
+  NO-OBOSLigaen:
+    source: world
+    fotmob_id: 203
+    ccode: NOR
+    country: Norway
+    world_league: OBOS-ligaen
+    warehouse: data_enrichment/fotmob_world/Norway/OBOS-ligaen
+    data:
+      matches: league/NO-OBOSLigaen/data/no_obos_matches.csv
+      team_matches: league/NO-OBOSLigaen/data/no_obos_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/NO-OBOSLigaen/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: null
