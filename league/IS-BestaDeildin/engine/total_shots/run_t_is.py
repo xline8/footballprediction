@@ -20,6 +20,7 @@ CELLS = [(hl, s, k) for hl in (30.0, 60.0, 120.0)
          for s in (0.5, 1.0) for k in (20.0, 50.0)]
 LINES = (26.5, 27.5, 28.5)
 SEASONS = ("2023", "2024", "2025")
+VIRGIN = "2026"
 
 
 def load(seasons):
@@ -135,7 +136,7 @@ def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False):
     reg = ShotsRegressionStore(rows, [lam]); naive = NaiveTracker(); base = BaseRateTracker()
     layer = LevelLayer([cell]); trailing = TrailingR(r_a)
     methods = list(arms) + ["baseline_league", "baseline_naive"]
-    by = {a: {s: Acc() for s in ("2023", "2024", "2025", "pooled")} for a in methods}
+    by = {a: {s: Acc() for s in ("2023", "2024", "2025", VIRGIN, "pooled")} for a in methods}
     predictions = []
     for m in rows:
         total = m["shots_h"] + m["shots_a"]
@@ -155,13 +156,13 @@ def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False):
             "C": {line: 0.5 * nb_over(lt, r_c, line) +
                   0.5 * nb_over(ln, r_c, line) for line in LINES},
         }
-        if m["season"] in ("2024", "2025"):
+        if m["season"] in ("2024", "2025", VIRGIN):
             for arm in methods:
                 point, rr = values[arm]
                 pp = arm_probs[arm] if arm in arm_probs else probs(point, rr, nb=rr is not None)
                 by[arm][m["season"]].add(pp, point, total)
                 by[arm]["pooled"].add(pp, point, total) if m["season"] in ("2024", "2025") else None
-            if collect_predictions and m["season"] in ("2024", "2025"):
+            if collect_predictions and m["season"] == VIRGIN:
                 predictions.append((m, values, f, r_c, arm_probs))
         naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
         base.update(m["day"], m["shots_h"], m["shots_a"])
@@ -183,6 +184,37 @@ def write_dev_csv(result):
                             "ll_27_5": x["logloss"]["27.5"],
                             "ll_28_5": x["logloss"]["28.5"],
                             "calibration_pp": x["calibration_pp"], "mae": x["mae"]})
+
+def write_predictions(predictions, arm):
+    path = HERE / ".." / ".." / "predictions" / "t_is_virgin_predictions.csv"; path.parent.mkdir(parents=True, exist_ok=True)
+    fields = ["arm", "match_id", "date", "home", "away", "actual_total_shots", "pred_total_ft", "p_over_26_5", "p_over_27_5", "p_over_28_5", "pred_total_1h", "pred_total_2h"]
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
+        for m, values, factor, r_c, arm_probs in predictions:
+            mu, _ = values[arm]; mu1, mu2 = mu * .4623, mu * .5377
+            w.writerow({"arm": arm, "match_id": m["match_id"], "date": m["date"], "home": m["home"], "away": m["away"], "actual_total_shots": m["shots_h"] + m["shots_a"], "pred_total_ft": mu, "p_over_26_5": arm_probs[arm][26.5], "p_over_27_5": arm_probs[arm][27.5], "p_over_28_5": arm_probs[arm][28.5], "pred_total_1h": mu1, "pred_total_2h": mu2})
+
+def virgin():
+    dev_result = json.loads((HERE / "results_dev.json").read_text())
+    passing = [a for a in ("A", "B", "C") if dev_result["dev_pass"].get(a) is True]
+    rows = load(SEASONS + (VIRGIN,)); assert sum(m["season"] == VIRGIN for m in rows) == 162
+    p = dev_result["fitted_params"]
+    metrics, preds = score_pass(rows, p["lambda"], p["r_A"], tuple(p["level_cell"]), tuple(passing), True)
+    out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN, "n": 162, "read_arms": passing}, "dev_pass": dev_result["dev_pass"], "arms": {a: metrics[a][VIRGIN] for a in passing}, "baselines": {a: metrics[a][VIRGIN] for a in ("baseline_league", "baseline_naive")}, "legs": {}}
+    eligible = []; best_base = min(out["baselines"][a]["logloss"]["27.5"] for a in out["baselines"])
+    for a, v in out["arms"].items():
+        ref = out["arms"].get("A", v); leg1 = v["logloss"]["27.5"] <= ref["logloss"]["27.5"] and v["logloss"]["27.5"] <= best_base
+        leg2 = abs(v["calibration_pp"]) <= 1.0 + v["calibration_se_pp"]
+        leg3 = a == "A" or sum(dev_result["metrics"][a][s]["logloss"]["27.5"] <= dev_result["metrics"]["A"][s]["logloss"]["27.5"] for s in ("2024", "2025")) >= 1
+        out["legs"][a] = {"ll": leg1, "calibration": leg2, "dev_sign": leg3}
+        if leg1 and leg2 and leg3: eligible.append(a)
+    chosen = min(eligible, key=lambda a: (out["arms"][a]["logloss"]["27.5"], ("A", "B", "C").index(a))) if eligible else None
+    out["shipped_arm"] = chosen
+    if chosen:
+        write_predictions(preds, chosen)
+        (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": chosen, "lambda": p["lambda"], "r_A": p["r_A"], "level_cell": p["level_cell"], "half_split": [0.4623, 0.5377]}, indent=2) + "\n")
+    (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps(out, indent=2))
 
 
 def dev():
@@ -229,9 +261,10 @@ def dev():
 
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="step", required=True)
-    sub.add_parser("dev")
+    sub.add_parser("dev"); sub.add_parser("virgin")
     args = ap.parse_args()
-    dev()
+    if args.step == "dev": dev()
+    else: virgin()
 
 
 if __name__ == "__main__":

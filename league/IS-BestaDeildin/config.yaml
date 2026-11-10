@@ -16,11 +16,11 @@ halves_constants:
   total_shots_1h_share: 0.4623
   yellow_cards_1h_share: 0.3499
 markets:
-  goals: G-IS
-  sot: S-IS
-  corners: C-IS
-  cards: K-IS
-  total_shots: T-IS
+  goals: G-IS  # FAIL — dev Gate Zero failed; virgin not read
+  sot: S-IS  # PASS provisional (calibration) — Gate Zero ships
+  corners: C-IS  # PASS provisional (calibration) — X7 ships
+  cards: K-IS  # FAIL — dev Gate Zero failed; virgin not read
+  total_shots: T-IS  # PASS provisional (calibration) — arm B ships
 notes:
   - 2021 is regular-only; 2022-2026 each have 132 regular, 15 championship and 15 relegation matches.
   - 2021-2022 have goals/events only; 2023-2026 have stats. No xG key or populated shotmap occurs in any payload.
