@@ -116,6 +116,13 @@ def build(index_row, warehouse_root):
         "match_id": index_row["match_id"], "season": index_row["season"], "date": index_row["date"],
         "home_id": home.get("id"), "away_id": away.get("id"),
         "home_name": home.get("name") or "", "away_name": away.get("name") or "",
+        # TH-shape aliases so the copied league engines load this CSV
+        # with only season/path changes; xG does not exist in this corpus.
+        "league": "Super League",
+        "home_team_id": home.get("id"), "away_team_id": away.get("id"),
+        "home_team": home.get("name") or "", "away_team": away.get("name") or "",
+        "expected_goals_home": "", "expected_goals_away": "",
+        "expected_goals_set_play_home": "", "expected_goals_set_play_away": "",
         "home_goals": hg, "away_goals": ag, "phase": phase,
         "tournament_id": tournament_id, "tournament_name": tournament_name, "referee": referee,
         "has_stats": int(("All", "total_shots") in stats),
