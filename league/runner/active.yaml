@@ -1358,3 +1358,22 @@ leagues:
         ladder: [2.5, 3.5, 4.5]
         halves_share_1h: 0.3344
         cards_actual: [yellow_home, yellow_away]
+  FI-Veikkausliiga:
+    source: world
+    fotmob_id: 51
+    ccode: FIN
+    country: Finland
+    world_league: Veikkausliiga
+    warehouse: data_enrichment/fotmob_world/Finland/Veikkausliiga
+    data:
+      matches: league/FI-Veikkausliiga/data/fi_matches.csv
+      team_matches: league/FI-Veikkausliiga/data/fi_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      cards:
+        arm: gate_zero
+        engine_dir: league/FI-Veikkausliiga/engine/cards
+        primary_line: 3.5
+        ladder: [2.5, 3.5, 4.5]
+        halves_share_1h: 0.3109
+        cards_actual: [yellow_home, yellow_away]
