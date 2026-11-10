@@ -143,7 +143,7 @@ def write_predictions(rows,arm):
         for m,p in rows:
             total=p["exp_h"]+p["exp_a"]; row={"arm":arm,"match_id":m["match_id"],"date":m["date"],"home_team":m["home"],"away_team":m["away"],"actual_total_sot":m["sot_h"]+m["sot_a"],"exp_sot_home":p["exp_h"],"exp_sot_away":p["exp_a"],"exp_sot_total":total}
             for L in LINES: row[f"ft_p_over_{L}"]=p["probs"][L]
-            for L in (2.5,3.5,4.5): row[f"1h_p_over_{L}"]=nb_over(.448*total,NB_R,L)
-            for L in (3.5,4.5,5.5): row[f"2h_p_over_{L}"]=nb_over(.552*total,NB_R,L)
+            for L in (2.5,3.5,4.5): row[f"1h_p_over_{L}"]=nb_over(.4435*total,NB_R,L)
+            for L in (3.5,4.5,5.5): row[f"2h_p_over_{L}"]=nb_over(.5565*total,NB_R,L)
             w.writerow(row)
 

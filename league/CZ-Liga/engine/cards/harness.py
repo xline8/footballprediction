@@ -57,5 +57,5 @@ def predict(arm):
     with PRED.open("w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for row,p in tar:
-            q={"match_id":row["match_id"],"date":row["date"],"home_team":row["home"],"away_team":row["away"],"referee":p["referee"],"referee_known":bool(p["referee"]),"n_prior":p["n_prior"],"multiplier":p["multiplier"],"fallback":p["fallback"],"fallback_reason":p["fallback_reason"],"expected_home":p["eh"],"expected_away":p["ea"],"expected_total":p["model"],"mean_1h":p["model"]*.330,"mean_2h":p["model"]*.670,"arm":arm}; q.update({f"p_over_{str(l).replace('.','_')}":nb_over(p["model"],rm["model"],l) for l in (3.5,4.5,5.5)}); w.writerow(q)
+            q={"match_id":row["match_id"],"date":row["date"],"home_team":row["home"],"away_team":row["away"],"referee":p["referee"],"referee_known":bool(p["referee"]),"n_prior":p["n_prior"],"multiplier":p["multiplier"],"fallback":p["fallback"],"fallback_reason":p["fallback_reason"],"expected_home":p["eh"],"expected_away":p["ea"],"expected_total":p["model"],"mean_1h":p["model"]*.315,"mean_2h":p["model"]*.685,"arm":arm}; q.update({f"p_over_{str(l).replace('.','_')}":nb_over(p["model"],rm["model"],l) for l in (3.5,4.5,5.5)}); w.writerow(q)
     (HERE/"fitted_params_virgin.json").write_text(json.dumps({"arm":arm,"r":rm},indent=2)+"\n")

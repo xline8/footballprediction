@@ -98,7 +98,7 @@ def predict(arm):
         for row,p in targets:
             q={"match_id":row["match_id"],"date":row["date"],"home_team":row["home"],"away_team":row["away"],"referee":p["referee"],"referee_known":bool(p["referee"]),"n_prior":p["n_prior"],"multiplier":p["multiplier"],"fallback":p["fallback"],"fallback_reason":p["fallback_reason"],"expected_home":p["eh"],"expected_away":p["ea"],"expected_total":p["model"]}
             for L in (3.5,4.5,5.5): q[f"p_over_{str(L).replace('.','_')}"]=nb_over(p["model"],rmap["model"],L)
-            q.update({"mean_1h":p["model"]*.341,"mean_2h":p["model"]*.659,"p_over_1h_0_5":nb_over(p["model"]*.341,rmap["model"],.5),"p_over_1h_1_5":nb_over(p["model"]*.341,rmap["model"],1.5),"p_over_1h_2_5":nb_over(p["model"]*.341,rmap["model"],2.5),"p_over_2h_1_5":nb_over(p["model"]*.659,rmap["model"],1.5),"p_over_2h_2_5":nb_over(p["model"]*.659,rmap["model"],2.5),"p_over_2h_3_5":nb_over(p["model"]*.659,rmap["model"],3.5),"arm":arm}); w.writerow(q)
+            q.update({"mean_1h":p["model"]*.369,"mean_2h":p["model"]*.631,"p_over_1h_0_5":nb_over(p["model"]*.369,rmap["model"],.5),"p_over_1h_1_5":nb_over(p["model"]*.369,rmap["model"],1.5),"p_over_1h_2_5":nb_over(p["model"]*.369,rmap["model"],2.5),"p_over_2h_1_5":nb_over(p["model"]*.631,rmap["model"],1.5),"p_over_2h_2_5":nb_over(p["model"]*.631,rmap["model"],2.5),"p_over_2h_3_5":nb_over(p["model"]*.631,rmap["model"],3.5),"arm":arm}); w.writerow(q)
     (HERE/"fitted_params_virgin.json").write_text(json.dumps({"HL":270,"K_PRIOR":8,"K_REF":8,"r":rmap,"arm":arm,"cutoff_state":cutoff_state},indent=2)+"\n")
 
 def _print_dev(o):

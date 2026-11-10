@@ -111,7 +111,7 @@ def _write_predictions(rows, preds, arm, model, counts, mult):
     out = []
     for r, p in zip(rows, preds):
         def poisson_over(lh, la, line): return 1 - sum(math.exp(-(lh+la)) * (lh+la)**k / math.factorial(k) for k in range(int(line)+1))
-        l1h, l1a, l2h, l2a = p["lh"]*.445, p["la"]*.445, p["lh"]*.555, p["la"]*.555
+        l1h, l1a, l2h, l2a = p["lh"]*.459, p["la"]*.459, p["lh"]*.541, p["la"]*.541
         out.append({"match_id": r["match_id"], "date": r["date"].isoformat(), "home_team": r["home"], "away_team": r["away"], "home_goals": r["yh"], "away_goals": r["ya"], "lam_home": p["lh"], "lam_away": p["la"], "ph": p["ph"], "pd": p["pd"], "pa": p["pa"], "p_over_2_5": p["over25"], "p_over_1h_0_5": poisson_over(l1h,l1a,.5), "p_over_1h_1_5": poisson_over(l1h,l1a,1.5), "p_over_2h_1_5": poisson_over(l2h,l2a,1.5), "p_over_2h_2_5": poisson_over(l2h,l2a,2.5), "arm": arm})
     with open(dest / "g_us_virgin_predictions.csv", "w", newline="") as f: w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(out)
     (OUT / "fitted_params_virgin.json").write_text(json.dumps({"a": {str(k):v for k,v in model.a.items()}, "d": {str(k):v for k,v in model.d.items()}, "h": model.h, "rho": model.rho, "mu": model.mu, "arm": arm, "team_counts": {str(k):v for k,v in counts.items()}}, indent=2) + "\n")

@@ -113,7 +113,7 @@ def _write_predictions(rows, preds, arm, model, movers, mult):
     fields = ["match_id", "date", "home_team", "away_team", "home_goals", "away_goals", "lam_h", "lam_a", "rho", "ph", "pd", "pa", "p_over_1_5", "p_over_2_5", "p_over_3_5", "p_btts", "lam_h_1h", "lam_a_1h", "p_over_1h_0_5", "p_over_1h_1_5", "p_over_1h_2_5", "lam_h_2h", "lam_a_2h", "p_over_2h_1_5", "p_over_2h_2_5", "p_over_2h_3_5", "arm"]
     out = []
     for r, p in zip(rows, preds):
-        q1 = model.probs(p["lh"] * .437, p["la"] * .437); q2 = model.probs(p["lh"] * .563, p["la"] * .563)
+        q1 = model.probs(p["lh"] * .453, p["la"] * .453); q2 = model.probs(p["lh"] * .547, p["la"] * .547)
         out.append({"match_id": r["match_id"], "date": r["date"].isoformat(), "home_team": r["home"], "away_team": r["away"], "home_goals": r["yh"], "away_goals": r["ya"], "lam_h": p["lh"], "lam_a": p["la"], "rho": model.rho, "ph": p["ph"], "pd": p["pd"], "pa": p["pa"], "p_over_1_5": p["over15"], "p_over_2_5": p["over25"], "p_over_3_5": p["over35"], "p_btts": p["btts"], "lam_h_1h": p["lh"]*.453, "lam_a_1h": p["la"]*.453, "p_over_1h_0_5": model.over(p["lh"]*.453, p["la"]*.453, .5), "p_over_1h_1_5": q1["over15"], "p_over_1h_2_5": q1["over25"], "lam_h_2h": p["lh"]*.547, "lam_a_2h": p["la"]*.547, "p_over_2h_1_5": q2["over15"], "p_over_2h_2_5": q2["over25"], "p_over_2h_3_5": q2["over35"], "arm": arm})
     with open(dest / "g_ro_virgin_predictions.csv", "w", newline="") as f: w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(out)
 
