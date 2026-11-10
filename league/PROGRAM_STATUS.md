@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **59**
+- Leagues fully completed (all buildable candidates through gates): **60**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -72,7 +72,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   NO-OBOSLigaen — 1 PASS provisional (C) / 4 FAIL.
   UA-PremierLeague — 0 PASS / 5 FAIL.
   KR-KLeague2 — 0 PASS / 5 FAIL (semua di dev; virgin utuh).
-  SE-Superettan — 1 PASS provisional (K) / 4 FAIL.**
+  SE-Superettan — 1 PASS provisional (K) / 4 FAIL.
+  US-USLLeagueOne — 2 PASS provisional (C, T-B) / 3 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **2** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; next at 75 completed
@@ -85,7 +86,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 09:22 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 59 leagues complete, 100 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan. Builds: US-USLLeagueOne, HU-NBI, TR-1Lig, BE-FirstDivisionB, FI-Veikkausliiga. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 09:31 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 60 leagues complete, 102 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne. Builds: HU-NBI, TR-1Lig, BE-FirstDivisionB, FI-Veikkausliiga, SK-1Liga. Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -310,6 +311,23 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 09:29 — **US-USLLeagueOne COMPLETE (league
+  #60): 2 PASS provisional / 3 FAIL** (merged; branch
+  build/us-usll1). C-USLL1 GZ prov (cal +1,49pp); **T-USLL1
+  arm B prov — the fifth arm-B win** (+2,87pp). G FAIL at dev
+  (1X2/RPS legs; the OU leg passed); S FAIL virgin
+  calibration (both arms, level shift); K FAIL at dev. Cards
+  artefact here breaks BOTH feeds early (stats yellows
+  artefact-low 2021–22 AND zero card events 2021–2025) →
+  stats target frozen valid-2023+ only. Play-offs excluded by
+  the frozen phase rule; 2026 in progress (semi-finals in the
+  feed) → virgin = complete 2025. **Defect of the build:
+  Codex's engine port silently copied the sibling USL
+  Championship's results_dev files and reported the SIBLING's
+  numbers as its own dev results — caught by recomputation,
+  rejected wholesale, port implemented directly by the
+  builder.** Passing markets now 102. USLL1 join QUEUED (6th).
+  Build slot refilled: SK-1Liga (176).
 - 2026-11-10 09:20 — **SE-Superettan COMPLETE (league
   #59): 1 PASS provisional / 4 FAIL** (merged; branch
   build/se-superettan). K-SE2 GZ PROVISIONAL (virgin LL
