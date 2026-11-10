@@ -74,7 +74,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 07:00 WIB — **▶ Berjalan normal (CAP 3, tepat 3 aktif).** 49 leagues complete, 85 passing markets; runner 36 leagues / 80 markets. In flight: joins TH, ZA + build CZ-Liga. Milestone 50 = 1 liga lagi. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 07:12 WIB — **▶ Berjalan normal (CAP 3, tepat 3 aktif).** 49 leagues complete, 85 passing markets; runner 37 leagues / 82 markets. In flight: join ZA + builds CZ-Liga, BG-FirstLeague. Milestone 50 = 1 liga lagi. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -299,6 +299,16 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 07:10 — **TH-ThaiLeague JOINED** (merged
+  bba9767; active.yaml rebuilt + verified 37 leagues /
+  82 markets) — corners gate_zero (9.5, 0.4622) + total_shots
+  arm B (26.5, 0.4522). Join menangkap cacat kelas-crash:
+  fitted_params.json TH tidak punya `half_split` — dispatch
+  arm-B runner akan crash setiap run; ditambahkan
+  [0.4522, 0.5478] sesuai konstanta beku. Proof: 2 runs
+  11.033 prediksi, fetched 0 di mana-mana, 256 berkas
+  bit-identik, recompute 0.0 dua pasar. Slot bebas → build
+  BG-FirstLeague (270) diluncurkan.
 - 2026-11-10 06:58 — **ZA-PSL COMPLETE: 1 PASS provisional /
   4 FAIL** (league #49; merged from build/za-psl) — C-ZA GZ
   prov (8.5, 0.4679). G mati di OU dev; S kalah dari base
