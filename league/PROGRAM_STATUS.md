@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **77**
+- Leagues fully completed (all buildable candidates through gates): **81**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -95,7 +95,16 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   2 FAIL.
   IS-BestaDeildin — 3 PASS provisional (S-GZ, C-X7, T-B) /
   2 FAIL.
-  MA-BotolaPro — 0 PASS / 5 FAIL.**
+  MA-BotolaPro — 0 PASS / 5 FAIL.
+  EC-SerieA (EXTERNAL — built by [Muse-2], verified + merged
+  locally by Jarvis, commit bc6d400) — 0 PASS / 5 FAIL (G-EC
+  FAIL at dev, OU leg; S/C/K/T NOT BUILDABLE).
+  RS-SuperLiga (EXTERNAL — built by [Muse-2], verified +
+  merged locally by Jarvis, commit bc6d400) — 0 PASS / 5 FAIL
+  (G-RS FAIL at dev, OU leg; S/C/K/T NOT BUILT, feasibility).
+  MX-ExpansionMX — 0 PASS / 2 FAIL (G/K virgin) /
+  3 NOT BUILDABLE.
+  BR-SerieC — 0 PASS / 1 FAIL (G-BRC dev) / 4 NOT BUILDABLE.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **3** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; next at 100 completed
@@ -108,7 +117,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 10:57 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 77 leagues complete, 117 passing markets. Runner **38 leagues / 83 markets**. Joins in flight: CZ, BG (at cap 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th). Builds in flight: Bolivia Primera Division (144), Brazil Série C (8971), Saudi First Division (10721), Mexico Liga de Expansión MX (8976); launching: Latvia Virsliga (226). EXTERNAL: CH-163 folded (#73); EC-SerieA (246) + RS-SuperLiga (182) with Muse-2. Milestone berikutnya 100. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 11:50 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2). EPERM episode CLEARED ~11:32 — all merges below landed after recovery.** 81 leagues complete, 117 passing markets. Runner **39 leagues / 84 markets** (CZ corners-only joined). Joins in flight: BG-FirstLeague + CZ SOT fix (at cap 2; CZ fix takes the next slot ahead of CL); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th). Builds in flight (at cap 5): Bolivia Primera Division (144), Saudi First Division (10721), Latvia Virsliga (226, relaunched), Estonia (248), Czechia FNL (253). EXTERNAL: CH-163 folded (#73); EC-SerieA (246) + RS-SuperLiga (182) folded (#78/#79); IL-LigatHaAl (127) + QA-QatarStars (535) now assigned EXTERNALLY to Muse-2 — never assign locally. Milestone berikutnya 100. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -333,6 +342,217 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 11:50 — **EPERM RECOVERY + POISONED-COMMIT
+  INCIDENT (final-audit item).** Writes recovered ~11:32
+  (verified: file write + git log/status clean); the resume
+  queue from the 11:14 blocker entry executed in full — CZ
+  corners-only merged, MX + BRC staged commits executed and
+  merged, CZ SOT fix launched, Latvia relaunched. During the
+  MX staged-commit execution the coordinator caught a
+  POISONED commit: the MX worktree had been manually
+  reconstructed during EPERM, its index recorded the whole
+  repo as deleted, and the first staged commit (59323e9)
+  deleted 4,452 files (962,670 deletions) — caught by the
+  coordinator's `git show --stat` check BEFORE any merge;
+  the branch was reset to its base (df69830), a fresh
+  worktree built, and the 4 commits redone cleanly
+  (5b9c382/d1e58e2/18b2d8b/f2f56a8; 34 files, all under
+  league/MX-ExpansionMX/; prereg G hash re-verified
+  d2c4ad55… in the merged tree). The dangling poisoned
+  commits stay unreferenced in the object store. PROCESS
+  RULE from this: a coordinator (or builder) must check
+  `git show --stat` on EVERY commit from a reconstructed
+  worktree and confirm `git status` shows only that
+  league's files before proceeding; builders were told the
+  same in all four launches below. Repo rule confirmed in
+  the same pass: root .gitignore `*.csv` — league data CSVs
+  are NEVER committed (regenerable via build_data.py);
+  results/prediction CSVs ARE tracked (239 files) and are
+  force-added (`git add -f`). **FINAL-AUDIT ITEM:** the
+  BRC builder reports the BR-SerieB engine carries a
+  halves inconsistency (`.412` vs `.455`) that BRC did NOT
+  copy (BRC uses 0,443 consistently) — the auditor should
+  check BRB's shipped halves constants.
+- 2026-11-10 11:50 — **EXTERNAL FOLD + NEW ASSIGNMENTS.**
+  EC-SerieA (FotMob 246) folded as league **#78 (0/5, 0
+  passing markets)** and RS-SuperLiga (FotMob 182) as
+  league **#79 (0/5)** — both merged locally by Jarvis
+  (commit bc6d400), rows in league/EXTERNAL_MERGES.md now
+  marked folded. G-EC/G-RS both FAIL at dev (OU leg);
+  S/C/K/T not buildable / not built (feasibility). Two more
+  leagues assigned EXTERNALLY to Muse-2 via the exchange
+  board — **never assign locally: IL-LigatHaAl (Israel
+  Ligat ha'Al, FotMob 127) and QA-QatarStars (Qatar Stars
+  League, FotMob 535)**; they will arrive the same way
+  (verified merge + EXTERNAL_MERGES.md row). Note: IL-127
+  was next in the frozen queue after Venezuela 339 — it is
+  now skipped locally; the queue resumes at Estonia 248
+  (launched below).
+- 2026-11-10 11:50 — **MX-ExpansionMX MERGED (league
+  #80): 0 PASS / 2 FAIL / 3 NOT BUILDABLE** (merge
+  3531e0f; branch build/mx-expansion, commits
+  5b9c382/d1e58e2/18b2d8b/f2f56a8). CORRECTION to the 11:15
+  entry above: the counter did NOT move to 78 at this
+  merge — Jarvis merged EC/RS first, so MX is #80. The
+  staged tree's data CSVs + charts were regenerated by the
+  coordinator before committing (build_data.py: 3,016 team
+  rows; make_charts.py: 3 PNGs) because the builder's
+  session could write neither; prereg hashes verified
+  against STAGING_MANIFEST.md (G d2c4ad55…, K 14b71f1d…).
+  Nothing ships.
+- 2026-11-10 11:50 — **BR-SerieC COMPLETE (league #81):
+  0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merge 91c8288b;
+  branch build/br-seriec, commits
+  eafb31f/8ae76d5/be82b62/9a3f8ce — steps, prereg, engine+dev,
+  verdict, in the builder's specified order). G-BRC FAIL at
+  dev: Gate Zero loses all 3 pooled legs to climatology
+  (1,061084/0,214934/0,689712 vs 1,050133/0,211964/0,677470,
+  n=856; coordinator recomputed pooled 1X2 LL 1,061084
+  exactly from results_dev.json; predictions 2,568 rows =
+  642/season 2022–2025). SHRINK ≡ Gate Zero exactly (0 of
+  2,568 differ — no team ever in the 1–5 prior-match
+  window); X2 live (554/856) but still fails. Virgin 2026
+  (n=214) deliberately NOT read. S/C/K/T NOT BUILDABLE:
+  zero real stat values in all 1,286 payloads (index
+  has_stats flag lies again — 429 false positives;
+  content.stats is {"Periods": {"All": null}}); cards have
+  no valid dev window (reds-only events 2022–2024).
+  Halves frozen: goals 0,443. Builder could not commit
+  (EPERM + Codex CLI unusable: bubblewrap mount failure,
+  twice) — coordinator made the 4 commits from the
+  verified tree (31 files, no 0-byte files; prereg 04:06
+  < engine 04:13–04:17 < verdict 04:27). Nothing ships.
+- 2026-11-10 11:50 — **CZ-Liga JOINED the daily runner
+  (corners ONLY) — merged 420a8a5a; runner now 39 leagues /
+  84 markets.** Branch build/runner-cz (ee4d533) merged
+  with the safe method: active.yaml = HEAD version + CZ
+  corners block verbatim (corners gate_zero 10.5, ladder
+  9.5/10.5/11.5, halves null); README conflicts
+  concatenated per region, then corrected to corners-only
+  truth. **SOT (GZ 8.5, PROVISIONAL PASS) HELD at the
+  operational gate** — diacritic name split (6 clubs,
+  9–11 history rows under diacritic spellings vs 138–180
+  ASCII; sampled P(over 8.5) 0,5437 vs 0,4519); the FT-only
+  predict_sot amendment lands inert with this merge (no
+  active FT-only SOT market yet). Merged-state
+  verification by the coordinator: one-league run from the
+  main checkout reproduces the branch proof's CZ corners
+  daily file BIT-IDENTICAL (md5
+  11704bec79d6c3c100e8312953a4dbc3), 129 fixtures,
+  fetched_new 0, 0 settled; rebuilt CSVs md5-identical to
+  the proof (1,492 matches / 1,461 included); ledger now
+  129 corners entries. The CZ SOT fix (canonical-name
+  opt-in, brief
+  ~/workspace/agent-briefs/runner-cz-sot-fix-brief.md)
+  takes the next join slot, ahead of CL.
+- 2026-11-10 11:50 — **LAUNCHES (recovery wave).**
+  BUILD lane back to cap 5/5: Latvia Virsliga (226)
+  RELAUNCHED on build/lv-virsliga @ wt-lv-virsliga (dead
+  builder's scouting attached + virgin-hygiene disclosure
+  recorded for the prereg); Estonia (FotMob 248) launched
+  on build/ee-248 @ wt-ee-248 (FORMAT WARNING attached:
+  id 248 looks like a phase instance — verify before
+  freezing); Czechia FNL (253) launched on build/cz-fnl @
+  wt-cz-fnl (X2 parent = CZ-Liga 122; check the RO/CZ/FI
+  total-shots counting break at the virgin boundary +
+  diacritic name split). JOIN lane 2/2: BG-FirstLeague
+  (still running its proof pair in wt-runner40) + CZ SOT
+  fix on build/runner-cz-sotfix @ wt-runner41. In flight
+  also: Bolivia Primera Division (144), Saudi First
+  Division (10721). Next in the frozen queue after these
+  five: Venezuela Primera Division (339), then the
+  remaining ~90 warehouse leagues (recompute at need;
+  IL-127 + QA-535 now external — skip).
+- 2026-11-10 11:15 — **MX-ExpansionMX COMPLETE in
+  substance: 0 PASS / 2 FAIL / 3 NOT BUILDABLE — commits
+  STAGED, merge pending write recovery** (counter moves to
+  78 at merge). The builder ran every gate despite the
+  EPERM block but could not commit; the full 31-file tree
+  sits in ~/workspace/wt-mx-expansion/league/MX-ExpansionMX/
+  with STAGING_MANIFEST.md whose sha256 hashes prove the
+  prereg preceded all fitting (hashed 04:09 UTC, before any
+  engine existed; coordinator spot-verified the G prereg
+  hash + zero 0-byte files). On recovery the coordinator
+  executes its staged commits in the manifest's order, then
+  merges. Verdicts: G-MXE dev PASS (GZ 1,0420 / RPS 0,2145 /
+  OU 0,6930 vs climatology 1,0631 / 0,2218 / 0,6958), virgin
+  **FAIL** (LL 1,0719 vs climatology 1,0131; home-win
+  calibration +7,85pp vs boundary 6,00; OU leg provisional);
+  K-MXE dev PASS (0,6784 vs base 0,6803 / naive 0,6877 @5,5),
+  virgin **FAIL** (LL leg vs base 0,6823; calibration alone
+  provisional). S/C/T NOT BUILDABLE: stats/shotmap exist
+  only in the in-progress 2026/2027 (128 payloads) — no dev
+  or virgin window. Cards era defect: 2022/2023 Clausura
+  yellow capture is partial (45/153 zero-yellow matches) →
+  block excluded entirely; clean era 2023/2024+. **Altitude
+  measured and REJECTED here: ≥2.000 m home edge +0,207
+  (n=150) vs +0,513 for the rest — no effect; the Liga MX
+  descriptive finding does not transfer.** X2 dropped (no
+  pro/rel with Liga MX; entrants are franchise entries).
+  Halves frozen: goals 0,448, yellows 0,402 (true variance
+  0). Charts PNGs and data CSVs could not be written by any
+  exec process — builders committed + verified to run to
+  their write step; regeneration is a coordinator step at
+  merge time.
+- 2026-11-10 11:05 — **Latvia Virsliga builder DEAD
+  (environment, recorded per the continuity rule).** It hit
+  the same EPERM wall: no worktree, no branch, no commits,
+  no fitting — stopped honestly rather than faking commit
+  order. Worse symptom in its session: exec writes degraded
+  to SILENT 0-byte truncations (a write reported success,
+  file size 0) — any builder output written via exec during
+  this episode must be size-checked before it is trusted.
+  Its verified scouting (all 1,017 payloads opened) shortens
+  the relaunch: stats era = **2025+2026 only (359 matches,
+  full period splits)**; shotmap empty everywhere (no xG);
+  NO split phase in the feed (straight quadruple round-robin
+  in 2025/2026, contra the brief's expectation); 2021 is a
+  truncated 8-team season; name drift with diacritics starts
+  2025 → key on team id. Design consequence: G buildable
+  (dev 2022–2025, virgin 2026); S/C/K/T follow the
+  MA-BotolaPro pattern (dev inside 2025, virgin 2026); X7
+  dropped (no touches_opp_box key). Virgin-hygiene
+  disclosure (theirs, recorded): step-1 inventory computed
+  league-total aggregates including 2026 — coordinator
+  judgement: step-1 inventory aggregates are era facts, as
+  in every prior league's DATA_UNDERSTANDING; no per-match
+  output, no gate quantity → the virgin is NOT burned; the
+  replacement builder records the disclosure in its prereg.
+  RELAUNCH queued behind write recovery, same brief +
+  this scouting attached.
+- 2026-11-10 11:03 — **⛔ BLOCKER (environment): VM
+  filesystem EPERM episode.** Since ~10:59 WIB, write() to
+  any NEW file returns EPERM for shell processes
+  (git/python/bash) across the whole VM filesystem view
+  (verified by strace: open() succeeds, mode 0660 correct,
+  write() = EPERM; the LD_PRELOAD modeshim does NOT fix this
+  variant). The file-service tools still write, so this
+  entry exists on disk but is **UNCOMMITTED** — the next
+  successful coordinator commit sweeps it in. State is safe:
+  HEAD = b13641b, no MERGE_HEAD, nothing half-merged.
+  Blocked work, in order: (1) the CZ-Liga join merge —
+  builder DONE (branch build/runner-cz, commit ee4d533,
+  proof pair complete) — merge queued behind this blocker;
+  **coordinator decision for that merge: CZ joins with
+  corners ONLY; SOT is HELD at the operational gate** — the
+  shipped SOT engine keys state on team name and FotMob's
+  2026/2027 feed writes 6 clubs under diacritic spellings
+  (Baník Ostrava, Hradec Králové, Viktoria Plzeň, Mladá
+  Boleslav, Slovácko, FC Zlín) carrying 9–11 history rows vs
+  138–180 under the gated eras' ASCII spellings (sampled:
+  P(over 8.5) 0,5437 thin-keyed vs 0,4519 full-history).
+  Corners is id-keyed, exact, and joins. Fix brief ready:
+  ~/workspace/agent-briefs/runner-cz-sot-fix-brief.md
+  (canonical-name opt-in in predict_sot; must prove
+  gated-product invariance — virgin replay exact 0.0 — plus
+  live effect, two full runs, inertness). The same join also
+  lands the FT-only predict_sot amendment (mirrors corners;
+  inertness proven by the builder). (2) All in-flight
+  builders stall at write/commit steps; on recovery they
+  retry from their last commit — if any reports dead,
+  relaunch on the same branch/worktree. Earlier EPERM
+  episodes (FI build; CZ join proofs, ±2 min) cleared on
+  their own; a background probe checks git write recovery.
 - 2026-11-10 10:57 — **MA-BotolaPro COMPLETE (league
   #77): 0 PASS / 5 FAIL** (merged 21a1424; branch
   build/ma-botola). G FAIL at dev (OU leg 0,6894 vs
