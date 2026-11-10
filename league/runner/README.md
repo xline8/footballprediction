@@ -1995,3 +1995,86 @@ replaying cleanly with no conflicts. All runs were made with
 output.
 
 NO-OBOSLigaen has joined with corners only (arm `gate_zero`, PROVISIONAL PASS in `reports/C_NO_OBOS_VERDICT.md`: virgin LL 0.6898 at the primary 10.5 line, calibration +1.14pp with the 0.14pp excess over the 1.0pp boundary within one standard error of 3.24pp; dev LL 0.6969 beat both baselines, league base rate 0.7257 and naive trailing-10 0.7205; Gate Zero and PLAIN tied exactly on the virgin window — the virgin fit chose beta [0.0], so the possession multiplier is inactive and the two arms are identical — and the frozen tie rule ships the simpler arm, Gate Zero). Goals, SOT, cards, and total shots failed their gates or were not buildable and are excluded. Corners configuration is primary 10.5, ladder 9.5/10.5/11.5, and `halves_share_1h: null` — this league's feed has no period splits at all (its frozen config has `corners_1h_share: null` and the shipped virgin predictions are FT-only), so it uses the FT-only corners opt-in documented above (RU-1Division precedent): the runner writes the halves columns empty and predicts the FT ladder only. The data builder needed no change: its only count assert is `len(rows) == len(idx)`, a self-consistent check that grows with the index rather than a frozen build-time count, so there is no AU/MLS trap to floor. NO-OBOSLigaen is a world league (Norway, `OBOS-ligaen`, FotMob id 203) over calendar-year seasons 2021–2026 (1,440 matches and 2,880 team rows at the join: six complete 240-match seasons; the virgin is the complete 2026 season, 237 matches with a corners target); at the 2026-11-10 join FotMob listed no upcoming fixtures (the 2026 season ended 2026-11-08 and 2027 is not requested), so nothing was predicted and nothing settled — the daily corners CSV is header-only and the ledger holds no entries. An independent recompute through the real runner adapter reproduced the shipped virgin predictions exactly: the fit on the pre-virgin window (2021–2025) reproduces `fitted_params_virgin.json` bit-for-bit (gamma 0.15, r 1.165312214160854, beta [0.0], fit_n 1,080), and the apply replay over all 237 fixtures on 66 dates matched mu and all three ladder lines with max difference 0.0 and confirmed all halves fields empty. The production live refit on full history (2021–2026) keeps gamma 0.15 and beta [0.0] with r 1.1671928089114483 (fit_n 1,317); its predictions on the virgin fixtures differ by at most 0.0002 in p_over, which is the runner's by-design daily refit, not a defect — no adapter change to `run_daily.py` was needed. A synthetic settlement on match 5105318 (Sandnes Ulf–Åsane, 2026-11-08) graded corners actual 15.0 correctly on the FT line (live prediction exp_total 11.0629, P(over 10.5) 0.5379, chosen over, hit, log loss 0.62), settled exactly once (a second pass settled nothing), and left the artifacts md5-clean. Two end-to-end proof runs on 2026-11-10 (43 leagues; 92 markets in run 1, 95 in run 2) each produced 11,957 predictions; run 1 fetched 74,852 matches (a fresh worktree with an empty warehouse) with exactly one error row — CO-PrimeraA's league step, see below — and run 2 fetched nothing new in any league with zero errors. Of 366 compared files, 363 were bit-identical between the runs, including every NO-OBOSLigaen output; the exceptions are BR-SerieB's corners and SOT daily CSVs and ZA-PSL's corners daily CSV. ZA-PSL's FT values are bit-equal to run 1's ledger on all 160 fixtures (max difference 0.0), so its delta is confined to non-ledger fields, as documented for that league. BR-SerieB differs on a single fixture, 5190810 (São Bernardo–Athletic Club MG): FotMob rescheduled it from 2026-11-14 in run 1's pull to 2026-11-12 in run 2's pull — the ledger records the run-1 date — and the fixture date anchors both models' decay/refit computation, so SOT exp_total moved 8.48895 to 8.48875 (p_over shifts at most 0.000013, no side flip) and corners mu moved 1.4e-14; the other 13 fixtures in each market are bit-identical. CO-PrimeraA's six files appear only in run 2: it failed in run 1 because its builder also reads Primera B warehouse JSONs, which no runner league pulls and a fresh worktree lacks — a pre-existing cross-league warehouse dependency, not caused by this join; the Primera B files were populated from the main checkout's warehouse (no code change) and CO then rebuilt and predicted cleanly in run 2 (0 upcoming, 0 predicted). The proof pair took four launches: run 1 completed at the first attempt, and run 2's first attempt was cut short by a service restart two leagues in, its second was OOM-killed (exit 137) at the AR-LigaProfesional stage under heavy parallel load on this box, and its third completed. All completed runs were made with `MALLOC_ARENA_MAX=2`, which changes no output.
+
+SE-Superettan has joined with cards only (arm `gate_zero`,
+PROVISIONAL PASS: virgin LL 0.667511 at the primary 3.5 line,
+calibration +3.77pp, breach within 1 SE of 3.14pp; the prereg
+dev gate passed at LL 0.672526 vs base 0.690891). Goals, SOT,
+corners, and total shots failed their gates and are absent
+(corners passed dev and virgin leg (i) but died on virgin leg
+(ii) calibration −6.63pp). It is a calendar-year world league
+(FotMob 168, SWE, Sweden Superettan; seasons 2021–2026, 1,440
+matches and 2,880 team rows). Cards is primary 3.5, ladder
+2.5/3.5/4.5, halves yellows share 0.3344 — the frozen
+league constant from event times on the dev era; the 1H/2H
+p_over ladders use the runner defaults (0.5/1.5/2.5 and
+1.5/2.5/3.5), the same values NO-Eliteserien and KR-KLeague1
+configure explicitly. The gate target is event-derived unified
+yellows (Yellow + YellowRed card events), which the builder
+writes to `yellow_home`/`yellow_away`; X8 is impossible
+(referee names empty in 1,440/1,440 payloads), so Gate Zero is
+the only arm and there is no operational-gate question. No
+adapter amendment was needed: `run_daily.py` is untouched by
+this join. Settlement does need the per-market override
+`cards_actual: [yellow_home, yellow_away]`, exactly as
+NO-Eliteserien and KR-KLeague1: the runner's default cards
+actuals are the stats-feed columns
+`yellow_cards_home`/`yellow_cards_away`, which are empty on all
+1,440 SE2 rows (the stats feed carries no card keys), so the
+default path would settle nothing — a synthetic settlement on
+match 5125446 (Helsingborg–Östers IF, 2026-04-03; unified 1+0=1)
+settled 0 under the default and 1 under the opt-in (actual 1.0,
+p3.5 0.5684, miss, LL 0.8401), a second pass settled 0, and the
+artifacts were restored afterwards. The independent recompute
+of the shipped virgin predictions reproduces all 240 rows at
+exactly 0.0 on every field (expected home/away/total, p_over
+2.5/3.5/4.5, mean 1H/2H) with r_model recomputed as
+152.08755422697251, identical to the frozen
+`fitted_params_virgin.json`; LL@3.5 and calibration recompute
+from the shipped CSV as 0.667511 and +3.77pp / SE 3.14pp,
+exact to all printed digits. Replaying those predictions
+through the runner's existing `predict_cards` adapter (DEV-only
+history, 2026 fixtures as upcoming) differs by up to 1.3875 on
+exp_total (worst match 5125655, 2026-10-18) and 0.2999 on
+p_over 3.5, mean |dmu| 0.2813 — decomposed, not hand-waved:
+the first virgin fixture (2026-04-03) replays at exactly 0.0,
+and the gap grows monotonically with the season (mean |dmu|
+0.105 in April to 0.504 in October), because the harness
+interleaves each 2026 result into the state before predicting
+the next fixture while the runner predicts all upcoming
+fixtures from the final DEV state. That is a harness artefact
+of the replay construction, not a runner error: in production
+the runner's state at prediction time already includes every
+played match, so live predictions carry no such staleness.
+The pre-ship defect the verdict already documents is recorded
+here too: the harness first split expected totals with
+SE-Allsvenskan's yellows constant 0.370, corrected to this
+league's frozen 0.3344 before shipping (the shipped CSV's 1H
+share is exactly 0.3344 on all 240 rows; FT probabilities and
+the gate outcome were never affected). The builder's count
+assert compares the built rows to the world index itself
+(`len(out) == len(rows)` for league_id 168, 1,440 == 1,440),
+so daily rebuilds needed no floor change — the same dynamic
+form NO-Eliteserien, DE-2Bundesliga, and KR-KLeague1 carry
+unfloored. Two full end-to-end proof runs on 2026-11-10 (44
+leagues, 97 markets) each completed with zero errors, fetched
+nothing new in any league, and produced 12,195 predictions;
+all 229 snapshotted output files (97 daily CSVs, ledgers,
+settled-keys sidecars, grading ledgers) are bit-identical
+between the runs — no ZA-PSL-style exception this time.
+SE-Superettan predicted nothing in either run: the 2026 season
+is complete (last round 2026-11-07, 240/240) and the 2027
+season is not yet listed, so its daily CSV is header-only, its
+ledger and grading ledger empty, and its cards market will
+first predict when 2027 fixtures appear. The proof pair took
+four attempts for run 1: the first attempt died in a VM reboot
+after 18 leagues, the next two were OOM-killed at about 7
+leagues in while three Codex builder processes and a sibling
+proof run shared the VM, and the fourth completed once that
+load eased (run 2 then completed first try). All completed
+runs were made with `MALLOC_ARENA_MAX=2`. One environment item:
+this worktree arrived without the `data_enrichment/fotmob_world`
+symlink the other runner worktrees carry, so the runner's
+rebuild could not resolve the warehouse; the symlink to the
+main checkout's warehouse was restored (git-ignored, no commit
+impact) before the proof runs.
