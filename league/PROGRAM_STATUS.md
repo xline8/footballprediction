@@ -231,7 +231,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 19:35 WIB — **▶ Berjalan normal.** 141 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. SCO-LeagueOne merged #141 (5213a6ce) — 0/5, nothing ships (G FAIL dev OU; K PASSED dev, FAILED virgin legs i+ii). Builds in flight (5/5): Azerbaijan Premier League (262), Iceland 1. Deild (216), Panama LPF (9039), Malaysia Liga Super (8985), Iceland 2. Deild (10226, launched 19:35 as the SCO refill). Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue: 6 remain — head Bangladesh Football League (10443, 394). Next milestone 150 (9 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 19:37 WIB — **▶ Berjalan normal.** 142 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. AZ-PremierLeague merged #142 (4474cf59) — 0/5, nothing ships (G-AZ PASSED dev, FAILED virgin calibration OU −6.29pp). Builds in flight (5/5): Iceland 1. Deild (216), Panama LPF (9039), Malaysia Liga Super (8985), Iceland 2. Deild (10226), Bangladesh Football League (10443, launched 19:37 as the AZ refill). Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue: 5 remain — head Hungary NB II (9117, 344). Next milestone 150 (8 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -338,7 +338,9 @@ League (250, 810). MY-LigaSuper (8985, 793) launched as the SLO
 refill 2026-11-10 19:34; queue head now Iceland 2. Deild (10226,
 792). IS-2Deild (10226, 792) launched as the SCO refill
 2026-11-10 19:35; queue head now Bangladesh Football League
-(10443, 394). Queue RECOMPUTED 2026-11-10
+(10443, 394). BD-FootballLeague (10443, 394) launched as the AZ
+refill 2026-11-10 19:37; queue head now Hungary NB II (9117, 344).
+Queue RECOMPUTED 2026-11-10
 18:42 (plain-n order, 127 consumed config ids + external/in-flight
 excluded): 21 leagues remain — head Kazakhstan Premier League (225,
 1,124) → Bosnia Premier League (267, 1,036) → Ireland First Division
@@ -1459,6 +1461,68 @@ parallelised):
   stay 122. Build lane 5/5 running (AZ, IS-1Deild, PA-LPF,
   MY-LigaSuper, IS-2Deild launched 19:35 as the SCO refill);
   queue head now Bangladesh Football League (10443).
+- 2026-11-10 19:37 — **AZ-PremierLeague COMPLETE + MERGED
+  (league #142, 4474cf59).** G-AZ **PASSED dev, FAILED virgin
+  calibration leg (ii)** — the third dev-pass → virgin-fail
+  of the day (after TN #130, ME #138, K-SCO-L1 #141 — fourth
+  overall). Dev pooled n=540 (2022/23–2024/25): Gate Zero
+  1.011061/0.206623/0.664750 vs climatology 1.081018/0.232482/
+  0.693318 — dev gate PASSES all 3 legs; per-row LL columns
+  in results_dev.csv agree exactly. SHRINK ≡ Gate Zero (0
+  differing predictions; 0 thin-history teams). Virgin
+  2025/26 (n=198, read ONCE via `virgin-metrics` only, because
+  both arms passed dev; `virgin-predict` was never run — no
+  predictions file, no fitted params): 1X2 LL 1.018524 vs
+  climatology 1.084067 — leg (i) PASS; calibration HW
+  +4.23pp (SE 3.28pp — 0.98 SE beyond the boundary, PROVISIONAL)
+  and OU2.5 **−6.29pp (SE 3.68pp — 1.44 SE beyond, FAIL)** —
+  leg (ii) FAIL. Nothing ships. Diagnosis: virgin totals miss
+  is a level miss in established-team matches (predicted over
+  0.432 vs actual 0.519, 2.70 g/m), not an entrant effect
+  (entrant-involved matches well calibrated, 0.400 vs 0.413).
+  2026/27 (64 matches, in progress) reserved for season-end
+  confirmatory read only. S/C/K/T NOT BUILDABLE (preregistered
+  Phase A: stats None 914/914, shotmap empty 914/914,
+  plain-Yellow events 0 in every season, referee 0/914).
+  Corpus: scores-only, but richer than the flags suggested —
+  goal events + HT Half markers in 844/914 matches (agree
+  844/844 with goal times ≤45) → frozen goals 1H share
+  0.4344. One score/event mismatch flagged (match 4946647,
+  official 0–3 kept). Format: 2021/22 full 8-team season (112,
+  not truncated); 2022/23–2024/25 10 teams × 36 rounds (180
+  ea.); **2025/26 expansion to 12 teams × 33 rounds (198)**;
+  2026/27 round 2 has only 4/6 matches (2 fixtures absent from
+  index). No split group/playoff. Team identity keyed on
+  FotMob id: Keshla→Shamakhi FK rename (id 2103), diacritic
+  variants from 2026-08-31. EDA: goals/match 2.40–2.64,
+  stable; trait reliability unusually strong for a thin league
+  (split-half r_GF 0.74–0.89, r_GA 0.66–0.70); all 5 real
+  entrants systematically weak (mean GF −0.45, GA +0.25) but no
+  entrant arm registered (no sibling league, no independent
+  prior). **Defects found and corrected:** (1) **Codex misread
+  the virgin LL leg** in its report: it compared virgin LL
+  (1.0185) against Gate Zero's *dev* LL (1.0111) and called the
+  leg a fail. The prereg compares virgin-window vs
+  virgin-window numbers, so the LL leg actually PASSES.
+  Corrected in `reports/G_AZ_VERDICT.md` with the reasoning
+  documented — outcome unchanged (calibration leg still fails).
+  (2) Codex chat claimed team 1H-share split-half n=38; the
+  file (`eda_summary.json`) says n=11, r=−0.38 (interleaved
+  odd/even split). Verified n=11 independently; also computed
+  the chronological-halves variant (r=0.04, n=35); both
+  support "no team halves trait". Fixed the EDA.md wording
+  before the Phase A commit. Coordinator recomputed dev pooled
+  + per-season LL/RPS/OU from per-match results_dev.csv exactly
+  (also via the per-row LL columns — identical); prereg
+  efe4a2c2 (Phase A) precedes fitting e89c941f;
+  results_dev.csv committed by the builder. Virgin metrics
+  rest on results_virgin.json + the builder's from-scratch DC
+  re-implementation (reproduces the virgin run to 4dp) — no
+  virgin predictions CSV exists to recompute from, by design
+  (virgin-predict never ran). Counter 142; passing markets
+  stay 122. Build lane 5/5 running (IS-1Deild, PA-LPF,
+  MY-LigaSuper, IS-2Deild, BD-FootballLeague launched 19:37
+  as the AZ refill); queue head now Hungary NB II (9117).
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
