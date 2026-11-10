@@ -32,8 +32,24 @@ leagues fail the gates or are not buildable at all. Required method:
      lambdas at season openers, promotion/relegation churn, frozen
      constants transferred from big leagues, era drift).
 4. Rank the causes by how many markets each one killed, with counts.
-5. End with concrete, costed proposals (data pulls, gate design for
-   small-n leagues, shrinkage/prior changes) for a FUTURE program.
+5. AUDIT THE EDA STAGE ITSELF (user hypothesis, 2026-11-11 01:21):
+   for every candidate that PASSED the dev gate but FAILED the sealed
+   window, reopen that league's EDA artefacts (analysis/, charts/,
+   the design doc) and judge, with evidence, whether the failure
+   mechanism was already visible at EDA time — borderline split-half
+   reliability waved through, correlations that flip sign or collapse
+   between seasons, thin slices treated as solid, era drift visible
+   in the charts — or whether it was genuinely not visible then.
+   Report the split: "EDA missed it" vs "EDA could not have seen it",
+   per market, with named examples both ways. Where the EDA method
+   itself is at fault (how the data was viewed, which correlations
+   were trusted), say so plainly and name the methodological fix.
+   Scope limit: this test only applies to dev-pass/sealed-fail cases;
+   not-buildable markets had no data to analyse and dev failures were
+   caught before the sealed window — neither counts as EDA evidence.
+6. End with concrete, costed proposals (data pulls, gate design for
+   small-n leagues, shrinkage/prior changes, EDA method changes) for
+   a FUTURE program.
 
 ## Hard limits
 
