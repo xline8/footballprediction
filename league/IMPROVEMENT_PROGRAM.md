@@ -100,3 +100,10 @@ route to new verdicts. Two governed fast lanes are adopted:
 3. Only after that codebase audit: merge decisions on the three
    parked local fix branches (`fix/ev-shrunk-2026-11`,
    `fix/api-consistency-2026-11`, `fix/readme-steps-2026-11`).
+4. Audit fixes (extension, user 2026-11-11 04:25 WIB): whatever the
+   codebase audit finds fixable gets fixed; every fix is re-verified
+   against the real data path before it counts (the user's standing
+   rule), and anything verified ready is integrated into the
+   production pipeline, including the refit system.
+5. Worktree cleanup is the LAST step of all of it (same user
+   decision): each worktree is verified merged before removal.
