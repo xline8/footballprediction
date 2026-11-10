@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **150**
+- Leagues fully completed (all buildable candidates through gates): **151**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -243,7 +243,9 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   MY-LigaSuper — 0 PASS / 1 FAIL (G-MY dev, OU + RPS legs) / 4 NOT
   BUILDABLE.
   IS-2Deild — 0 PASS / 1 FAIL (G-IS2 dev, all 3 legs) / 4 NOT
-  BUILDABLE.**
+  BUILDABLE.
+  FO-Logmanssteypid — 0 PASS / 0 FAIL / 5 NOT BUILDABLE (cup final,
+  1 match/season — no dev/virgin window).**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **6** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; **125-league milestone recorded 2026-11-10**; **150-league milestone recorded 2026-11-10** — see MILESTONE #6 line in the event log; next at 175 completed
@@ -256,7 +258,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 20:01 WIB — **▶ Berjalan normal. 🎉 MILESTONE #6 — 150 leagues complete.** 150 leagues, 122 passing markets. Runner **43 leagues / 96 markets**. IS-2Deild merged #150 (0cbdad69) — 0/5, nothing ships (G-IS2 FAIL dev, all 3 legs; virgin not read). Builds in flight (4/5): Panama LPF (9039), Hungary NB II (9117), New Zealand Championship (8870), Uzbekistan Superliga (540) — Faroe Islands Løgmanssteypið (9523, 6 — cup, assess buildability) launching as the IS-2Deild refill, the LAST league in the local queue. Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). Queue local: 0 remain after Faroe. Next milestone 175 (25 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 20:08 WIB — **▶ Berjalan normal.** 151 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. FO-Logmanssteypid merged #151 (96db67e0) — 0/0/5, cup final, no window, nothing ships. **⚠️ CORRECTION — local queue NOT exhausted:** Faroe Islands Premier League (FotMob 250, 810) was found unbuilt — it was queue head at 19:32 but the 19:34 refill launched MY-LigaSuper instead, with no reason recorded; every later refill followed the recompute order past it. It is a full league (6 complete seasons × 135) and is launching NOW as the true last local league. Builds in flight (5/5): Panama LPF (9039), Hungary NB II (9117), New Zealand Championship (8870), Uzbekistan Superliga (540), Faroe Islands Premier League (250, launching). Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). Queue local: 0 remain after Faroe Premier. Next work after it: external tail batch (if Jarvis announces one) + the final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (24 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -384,6 +386,11 @@ Løgmanssteypið (9523, 6) launching as the IS-2Deild refill
 2026-11-10 20:01 — the LAST league in the local queue (0 remain
 after Faroe); next work after Faroe is the external tail batch
 (if Jarvis announces one) and the final Codex-sol audit pass.
+**CORRECTION 2026-11-10 20:08: Faroe Islands Premier League (250,
+810) was found UNBUILT — queue head at 19:32, skipped at the
+19:34 refill with no reason recorded. Launching NOW as the true
+last local league (branch build/fo-premier-league); the local
+queue is exhausted only after it.**
 Queue RECOMPUTED 2026-11-10
 18:42 (plain-n order, 127 consumed config ids + external/in-flight
 excluded): 21 leagues remain — head Kazakhstan Premier League (225,
@@ -1847,6 +1854,63 @@ parallelised):
   (FotMob 9523, 6) launching as the IS-2Deild refill — the LAST
   league in the local queue.** Next milestone 175 — 25 leagues
   to go.
+- 2026-11-10 20:08 — **FO-Logmanssteypid COMPLETE + MERGED (league
+  #151, 96db67e0; branch build/fo-logmanssteypid, commits 50fe17d6
+  feasibility prereg / 46cee3ff verdict — prereg before any fitting,
+  and NO fitting was done at all; 17 files).** **0 PASS / 0 FAIL /
+  5 NOT BUILDABLE — the third 0/0/5 league in the program** (after
+  CO-Superliga and AU-Championship). **No gate could be run:** the
+  warehouse holds exactly one match per year, and every payload's
+  `general` confirms `matchRound`/`leagueRoundName: "final"`,
+  `leagueName: "Cup"` — the Løgmanssteypið is a single-match cup
+  final, not a league. Scores 6/6 (11 goals, mean 1.83; H2 D3 A1;
+  Over 2.5 1/6; BTTS 2/6); `content.stats` 0/6, shotmap shots 0/6,
+  events feed empty in 6/6 (0 events of any type — not even goal
+  minutes), referee 0/6, lineup 0/6. Three of six finals went
+  straight to penalties (2021, 2023, 2024); no extra time anywhere.
+  Virgin 2026 is n=1: calibration SE ≈37pp at OU 2.5 (50pp at
+  p=0.5) vs the 1pp clean-PASS threshold; pooled n=6 still ≈15.2pp.
+  **Virgin deliberately NOT read** — no arm passes (or can pass) a
+  dev gate; the not-read state is recorded in
+  `reports/results_virgin.json` (`{"virgin_read": false, "reason":
+  "not_buildable_no_window", ...}` — note: the marker lives in
+  `reports/`, not `engine/goals/`, because no engine exists).
+  No `results_dev.csv` exists because no dev was scored (none could
+  be). No engine, no fitted params, no predictions, no halves
+  constants (no 1H splits exist anywhere). X1–X9 all DROPPED.
+  **Scope check done as briefed:** the warehouse holds exactly two
+  Faroese competitions — Løgmanssteypið (9523, 6 rows) and Premier
+  League (250, 810 rows); no cup rounds hide under another id;
+  scope was not widened. Borrowing Premier League ratings was
+  considered and rejected (same grounds as CO-Superliga's Primera A
+  transfer: unvalidatable in-competition, would be a Premier League
+  model wearing a cup label). Revisit condition: none scheduled — at
+  1 match/year it will not reach a gateable sample; any pooled
+  cross-cup design would need a fresh prereg outside the per-league
+  gates. **Defects / corrections found:** (1) Brief scouting error
+  (minor): the brief said index team names were NULL — they are
+  populated on all 6 index rows and agree with the payloads.
+  Recorded in DATA_UNDERSTANDING and LEAGUE_VERDICT. (2) Team-name
+  spelling inconsistency in the warehouse: "B36 Torshavn" vs "B36
+  Tórshavn", "Vikingur" vs "Víkingur" — distinct clubs are 6 after
+  accent normalisation, 8 raw. Recorded; CSV keeps per-row spelling.
+  (3) Index flags agree with payloads here (unlike CO-Superliga):
+  `has_stats`/`has_shotmap` False on 6/6 is genuine — the
+  competition really is scores-only. **Process note:** the builder
+  did not route this through Codex — no code-heavy work; the
+  deliverable is 12 short docs plus a 70-line builder adapted from
+  the CO-Superliga precedent, written directly and verified by
+  recomputing every headline number from the payloads through two
+  independent paths (payload inspection + generated CSV).
+  Coordinator verified the branch (prereg 50fe17d6 precedes verdict
+  46cee3ff; no fitting anywhere; marker present; no dev/virgin
+  artifacts) and confirmed from the warehouse index that exactly
+  two Faroese competitions exist (250: 810 rows; 9523: 6 rows).
+  Counter 151; passing markets stay 122. **⚠️ QUEUE CORRECTION
+  (same heartbeat): Faroe Islands Premier League (FotMob 250, 810)
+  was found UNBUILT — queue head at 19:32, skipped at the 19:34
+  refill with no reason recorded. It launches NOW as the true last
+  local league; the local queue is exhausted only after it.**
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
