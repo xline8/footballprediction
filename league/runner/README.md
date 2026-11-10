@@ -167,12 +167,17 @@ already reads `yellow_home`/`yellow_away` in both leagues; only settlement
 needed the per-league columns. With `cards_actual` absent, settlement
 resolves to exactly the old column pair, so existing leagues are unchanged.
 
-A corners market may set `halves_share_1h: null` (key present, value null) to
-declare FT-only presentation for a league whose feed has no period splits. The
-adapter writes `exp_1h`/`exp_2h` and all `p_1h`/`p_2h` fields empty and leaves
-the FT fields unchanged; settlement reads only the FT fields, so it is
-unaffected. An absent or numeric value keeps the existing behavior.
-RU-1Division is the first user.
+A corners, SOT, or total-shots market may set `halves_share_1h: null` (key
+present, value null) to declare FT-only presentation for a league whose feed
+has no period splits. The adapter writes `exp_1h`/`exp_2h` and all `p_1h`/`p_2h`
+fields empty and leaves the FT fields unchanged; settlement reads only the FT
+fields, so it is unaffected. For total shots, the opt-in also removes the
+`fitted_params.json` `half_split` requirement. An absent or numeric value keeps
+the existing behavior. RU-1Division is the first corners user; BG-FirstLeague
+is the first SOT and total-shots user (its join generalised the opt-in to
+total shots; the SOT opt-in itself is the identical code that landed with
+the CZ-Liga join, whose own SOT market is held at the operational gate —
+diacritic name split; see the CZ-Liga join record below).
 
 NO-Eliteserien has joined with corners (gate_zero, primary 10.5, halves
 share 0.473), cards (gate_zero, primary 2.5, halves share 0.317,
@@ -1304,3 +1309,337 @@ seven leagues with zero errors; its full rerun completed in
 about 36 minutes and run 2 in about 26 minutes. All completed
 runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
 which changes no output.
+ZA-PSL has joined with corners only (arm `gate_zero`, PROVISIONAL
+PASS in `reports/C_ZA_VERDICT.md`: virgin LL 0.6977 at the primary
+8.5 line, calibration −3.35pp with the excess over the 1.0pp
+boundary within 1 SE of 3.24pp; goals, SOT, cards, and total shots
+all failed their gates and are excluded). Configuration is primary
+8.5, ladder 7.5/8.5/9.5, halves share 0.4679, 1H ladder 3.5/4.5/5.5,
+and 2H ladder 4.5/5.5/6.5, read from the frozen prereg and
+cross-checked against the shipped virgin predictions (240 rows).
+The data builder needed two changes. Its three hard-equality
+assertions (1,255 index rows, 12 excluded, 1,243 built) are now
+floors on those frozen counts: ZA season sizes vary — 240 matches
+in a normal season, 210 in 2024/2025 (15 teams after Royal AM's
+expulsion), and 2026/2027 is in progress (73 played at the join) —
+so an exact count would become a bug. And the builder now follows
+the RU-1Division contract (`MAIN_REPO`/`INDEX` module globals,
+with the `--warehouse-root` CLI override kept): before, `main()`
+read only its argparse default pointing at the main checkout and
+ignored the globals the runner sets, so a worktree rebuild would
+silently have read the main checkout's index. The runner has no
+phase filter (the FR/RO precedent) and none was added: the 12
+Qualification Group play-off rows in the world index (six in
+2021/2022, six in 2022/2023) are excluded by the builder itself,
+which drops any payload whose `leagueName` contains
+"Qualification" and stamps every kept row `regular`. Those 12
+match files already sit in the warehouse store, so the world pull
+fetched none of them in either proof run, and the rebuilt CSV
+(1,243 matches, 2,486 team rows) contains none of their ids. No
+season exclusion is needed: 2021/2022 carries no statistics at all
+(corners present on 0 of its 240 rows), so the corners adapter's
+own filter drops the whole season, exactly matching the frozen
+harness's 2022/2023-onward load. Missing values are empty fields
+throughout — there are no `nan` strings in any cell of the built
+CSVs — and the possession columns keep FotMob's `BallPossesion`
+spelling, which the adapter reads first. Team identity is the
+join's sharpest check, and it passes: the corners core and the
+runner adapter key every piece of state (shot history, territorial
+windows, trailing-10) on the FotMob team id, never on names, and
+ZA names are not self-consistent enough to key on — three ids
+carry two names inside the live fit window itself (102099 appears
+as both SuperSport United and Siwelele in each of 2022/2023,
+2023/2024, and 2024/2025; 149599 as both Maritzburg United and
+Durban City within 2022/2023; 102100 as AmaZulu FC on 155 rows and
+AmaZulu on 2). Id-keying reproduces the gated product exactly: an
+engine-only recompute of the virgin returned the frozen fit
+(gamma 0.15, r 1.1077477721640459, beta [0.0, 0.0], fit_n 676) and
+matched all 240 shipped virgin predictions at 0.0, and a replay of
+the first virgin fixture (4909914, AmaZulu FC–Orbit College,
+2025-08-09) through `predict_corners` on the pre-virgin history
+matched all twelve shipped fields at 0.0. On the full current
+history at the join the live fit is gamma 0.15, r 1.1493355197088353,
+beta [0.0, 0.0], fit_n 989, and an independent engine-only recompute
+of the first live fixture (5955125, Durban City–Polokwane City,
+2026-11-24 — Durban City is itself renamed id 149599) matched all
+twelve daily-CSV fields at 0.0. A synthetic settlement on match
+4909914 graded corners actual 8.0 (7 + 1) at the 8.5 line, settled
+exactly once, and left the artifacts clean. ZA-PSL is a split-year
+world league (South Africa, `Premier Soccer League`, FotMob id
+537, ccode RSA) over seasons 2021/2022–2026/2027; its 2026/2027
+season is in progress, and both proof runs predicted all 160
+upcoming fixtures (2026-11-24 to 2027-05-22) with no errors. Two
+full end-to-end proof runs (37 leagues, 81 markets) produced
+11,016 and 11,013 predictions with zero errors anywhere; the
+second run fetched nothing new in any league (`fetched_new` 0 in
+all 37, as did the first), and ZA's own outputs (daily CSV,
+ledger, both data CSVs) are bit-identical between the runs. The
+3-prediction difference is CO-PrimeraA's single upcoming fixture
+vanishing from FotMob's listing between the runs (one fixture in
+each of its three markets; its data CSV is unchanged and nothing
+was fetched). Of the 266 snapshot files compared, 261 are
+bit-identical; the exceptions are CO's three header-only daily
+CSVs and BR-SerieB's corners and SOT daily CSVs, whose numbers
+differ from the first run's ledger by at most 1.6e-14 (corners)
+and 3.0e-4 in exp_total (SOT) on identical inputs — pre-existing
+BR run-to-run variation, untouched by this join. The proof pair
+took several attempts to land: earlier launches of the second run
+were killed by two VM reboots and by memory pressure while other
+joins ran concurrently, and one was aborted during a brief
+filesystem-wide `EPERM` window that also broke git index writes;
+the completed pair and all checks above ran with
+`MALLOC_ARENA_MAX=2`, which changes no output.
+CZ-Liga has joined with corners only (arm `gate_zero`, PROVISIONAL PASS in
+`reports/C_CZ_VERDICT.md`: virgin LL 0.675211 at the primary
+10.5 line, calibration +3.06pp within 1 SE of 2.99pp). SOT
+(arm `GZ`, PROVISIONAL PASS in `reports/S_CZ_VERDICT.md`:
+virgin LL 0.666555 at the primary 8.5 line, calibration
+−1.09pp within 1 SE of 2.97pp) is HELD at the operational
+gate — see the diacritic name-split defect below — and joins
+only after the canonical-name fix proves gated-product
+invariance. Goals and cards failed their gates and total
+shots was not buildable, so all three are absent. Corners is
+FT-only: period splits exist in this feed only from 2025/2026,
+inside the virgin season itself, so the league's frozen config
+sets `halves_share_1h: null` and the shipped virgin
+predictions carry the FT ladder only (corners 9.5/10.5/11.5;
+the SOT config likewise freezes halves null). Corners already
+had the runner's FT-only opt-in (RU-1Division); SOT did not —
+`predict_sot` read the share unconditionally and the null
+crashed it (TypeError) — so this join extends the identical
+opt-in to `predict_sot`, documented above with the other
+opt-ins; the code lands now, inert, with no active FT-only
+SOT market yet — the CZ SOT fix join will be its first user.
+The amendment is inert for existing leagues: an old-versus-new
+probe of `predict_sot` on CZ history with a numeric share
+returned bit-identical rows, an absent key raises the same
+`KeyError` in both versions, and every pre-existing league's
+outputs were unchanged across the proof runs below. Neither CZ
+engine needed a change: the SOT engine already accepts the
+runner's `ratio_prior` keyword (200 for GZ, the AU pattern)
+and its own `load_matches` is the history filter the harness
+uses; the corners core's signatures match the adapter exactly
+(`FeatureBuilder` / `fit_params` / `model_prediction` /
+`over_prob`, and its fit grid hard-codes the registered 10.5
+primary). `div: CZ-Liga` is set because the engine keys its
+regression store on the CSV's `league` value. The data builder
+needed no change either: its only assertion is match-id
+uniqueness, not a frozen count, and it already honours the
+runner's `INDEX`/`MAIN_REPO` globals, so the growing
+2026/2027 season cannot trip it. No `exclude_seasons` is set for corners: the gated harness loads the full
+2021/2022-onward history (2021/2022 is the corners seed), and the stats-missing rows are dropped by the
+engine's own completeness rules, exactly as in the harness.
+Missing values are empty fields throughout — there are no
+`nan` strings in either CSV; exactly 12 rows (4 in 2021/2022,
+7 in 2023/2024, 1 in 2024/2025) lack the whole stats feed, so
+corners, total shots, and SOT are missing together and no row
+has corners without total shots; `big_chance_*` and
+`touches_opp_box_*` exist only from 2025/2026 (empty on 1,104
+rows) and the shipped Gate Zero corners arm does not read
+them. The modelled corpus is 270 matches per complete season
+(240 regular + 15 championship + 15 relegation, placement
+excluded by the league); at the join the builder wrote 1,492
+matches and 2,984 team rows (1,461 included). The runner has
+no phase filter (the FR/RO precedent): the 30 stats-complete
+placement rows enter the corners history and fit like any other
+fixture (live fit gamma 0.0,
+r 1.1541233943815075, beta [0.0], fit_n 1,467, versus
+r 1.1611131287071759 and fit_n 1,437 through the engine's own
+placement-free load — gamma and beta coincide; only the
+dispersion moves), and a future placement fixture in the
+FotMob payload would be predicted in corners like any other
+fixture. No filter was added. One defect is recorded
+plainly: FotMob writes six CZ clubs under two name spellings —
+ASCII in the dev/virgin era (`Banik Ostrava`) and diacritic
+forms in 2026/2027 (`Baník Ostrava`; likewise Hradec Králové,
+Viktoria Plzeň, Mladá Boleslav, Slovácko, and FC Zlín, which
+also carries the historical `FC Fastav Zlin` / `FC Zlin`
+spellings) — and the payloads mix both spellings even within
+2026/2027 (50 of the 111 played rows carry a diacritic name).
+The CSVs round-trip both spellings exactly (UTF-8 throughout),
+and the corners adapter keys on team_id, so corners is
+unaffected; but the SOT engine keys team state on the name
+exactly as shipped and gated, the upcoming-fixture payload
+uses the diacritic spellings, and each diacritic spelling
+carries only 9–11 appearances of history against 138–180 for
+the ASCII spelling, so SOT predictions for those six clubs
+rest on their short diacritic-keyed history plus league means.
+The effect is material on the sampled fixture: Baník
+Ostrava–Teplice (2026-11-21) predicts exp_total 8.6235 and
+P(over 8.5) 0.5437 under the diacritic key, against 8.4732 /
+0.4519 under the ASCII key. No keying change was made in this
+join — id-keying would be a different product from the one
+that passed the gate (the ES engine was id-keyed by design;
+CZ's is name-keyed by design), and the virgin window predates
+the diacritic spellings, so the gate never measured this.
+The SOT market therefore stays out of `active.yaml` until the
+canonical-name fix lands; this join ships corners only.
+CZ-Liga is a world league (Czechia, `1. Liga`, FotMob id 122,
+ccode CZE) over seasons 2021/2022–2026/2027; the 2026/2027
+season is in progress (111 played at the join), and at the
+join FotMob listed its remaining 129 regular-phase fixtures
+(from 2026-11-21), all predicted in corners with zero
+errors, and nothing settled (every ledger entry is a future
+fixture; the CZ ledger holds 129 entries with no duplicate
+(market, match_id, run_date) key). In the branch proof, an
+independent recompute of the first joined fixture (5943699,
+Artis Brno–Jablonec, 2026-11-21) through CZ's own engines in
+a separate process matched all four FT fields with max
+difference 0.0 in each market and confirmed all halves fields
+empty (with the live corners fit above at gamma 0.0 and beta
+[0.0], the corners expectation is the league base total for
+every fixture at this fit, 10.0845 to four decimals, varying
+only at the 1e-14 level across fixture dates), and a synthetic
+settlement on match 5943698 (Slavia Prague–Artis Brno,
+2026-11-08) graded SOT actual 12.0 and corners actual 11.0
+correctly on the FT lines, settled each market exactly once
+(a second pass settled nothing), and left the artifacts
+md5-clean. Two end-to-end
+proof runs on 2026-11-10 (38 leagues, 84 markets) completed
+with zero errors anywhere; run 1 produced 11,470 predictions
+and run 2 produced 11,467, fetched nothing new in any league
+in either run (every played CZ match was already in the shared
+warehouse), and settled nothing. Of 277 compared files, 271
+were bit-identical between the runs, including every CZ-Liga
+output; the six exceptions are the append-only run log and two
+pre-existing leagues whose FotMob payloads moved between the
+runs — CO-PrimeraA's only upcoming fixture (1000014224, Junior
+FC–Cúcuta, dated 2026-11-10) left the upcoming list between
+the runs, so its three daily CSVs are header-only in run 2
+(its details file is in no store, so it never entered the
+rebuilt CSV and nothing settled), and BR-SerieB's Ponte
+Preta–Operário-PR fixture (5190809) was re-listed from
+2026-11-14 to 2026-11-12, moving its own SOT expectation by
+0.0003 and five other fixtures in its date group by at most
+2e-15. Four further attempts were lost to infrastructure and
+are recorded plainly: the first attempt at run 1 was killed by
+a VM reboot after four leagues with zero errors and was rerun
+in full (48 minutes; run 2 took 58 minutes); the first run-2
+attempt hit a transient `PermissionError` episode
+(02:07:55–02:09:41 UTC) that failed MX-LigaMX's corners settle
+step and the IN-ISL through EG-PremierLeague league steps —
+an isolated re-test of the failed settle passed minutes later
+and the episode did not recur — and was stopped and rerun; its
+replacement was killed by a VM reboot at MX-LigaMX, and the
+next attempt was OOM-killed (exit 137) at NL-Eredivisie under
+concurrent proof load from sibling worktrees. All completed
+runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
+which changes no output. Merge note (coordinator, 2026-11-10):
+that proof pair ran the branch's both-markets configuration;
+the merge ships corners only — the SOT market was removed
+from `active.yaml` at merge (operational gate, diacritic
+defect above) — so the live runner is 39 leagues / 84
+markets. The merged state was re-verified with a one-league
+run from the main checkout (`run_one_league_cz.py`): CZ
+corners reproduces the branch proof's daily file bit-identical
+(md5 11704bec79d6c3c100e8312953a4dbc3), 129 fixtures,
+fetched_new 0, 0 settled, rebuilt CSVs md5-identical to the
+proof (1,492 matches / 1,461 included). The CZ SOT fix takes
+the next join slot.
+
+BG-FirstLeague has joined with SOT (arm GZ, PROVISIONAL PASS in
+`reports/S_BG_VERDICT.md`: virgin LL 0.6487 at the primary 8.5
+line, calibration −2.74pp within 1 SE of 2.79pp of the 1.0pp
+boundary), corners (arm gate_zero, CLEAN PASS in
+`reports/C_BG_VERDICT.md`: virgin LL 0.6838 at the primary 9.5
+line, calibration +0.38pp), and total shots (arm A, CLEAN PASS
+in `reports/T_BG_VERDICT.md`: virgin LL 0.6611 at the primary
+17.5 line, calibration +0.77pp). Goals and cards failed their
+gates and are excluded. All three markets are FT-only: this
+league's feed has no period splits in any season
+(`has_period_splits_content` is 0 on all 1,471 built rows, the
+halves constants for these markets are null in its frozen
+config, and the shipped virgin predictions carry FT ladders
+only), so all three market blocks set `halves_share_1h: null`.
+Corners already had that opt-in (RU-1Division); the SOT
+opt-in is the identical code that landed with the CZ-Liga
+join, and this join extends the same opt-in to all three
+total-shots arms, and for total shots it also removes the
+`fitted_params.json` `half_split` requirement (BG's file
+carries none). SOT configuration is primary 8.5, ladder
+7.5/8.5/9.5, div BG-FirstLeague, ratio prior 200 — the engine
+accepts the runner's `ratio_prior` keyword exactly as the AU
+engines do; corners is primary 9.5, ladder 8.5/9.5/10.5, and
+its engine's `fit_params` grid scores at the registered 9.5
+line; total shots is primary 17.5, ladder 16.5/17.5/18.5,
+lambda 100.0, r_A 8186.5. Keying follows each engine: corners
+and total shots key team state on the FotMob team id, while
+the SOT engine keys on the team name — and BG has two ids with
+unstable names (10144 appears as CSKA Sofia, CSKA-Sofia, and
+PFC CSKA-Sofia; 10135 as Etar and Etar Veliko Tarnovo) — so
+the SOT adapter passes names exactly as the engine's
+`load_matches` does, with no `team_key` opt-in; the name
+variants sit in the fitted regression's team list as separate
+entries, as they did for the virgin predictions. The data
+builder needed the usual two fixes: its frozen phase-count
+table and 1,471-match count were hard equalities — now floors,
+because season sizes vary (182 regular-phase matches in
+2021/2022, 240 in each later complete season, split phases on
+top, and 2026/2027 is back to 14 teams and still running) —
+and it ignored the runner's INDEX/MAIN_REPO globals; it now
+follows the runner contract, with the explicit CLI override
+preserved. The builder encodes missing values as empty fields:
+there are no `nan` strings in either CSV, the `BallPossesion`
+casing is the standard one, `big_chance` and
+`touches_opp_box` are empty on every row (absent from the feed,
+as the corners prereg recorded in advance), and the stats
+columns are empty on exactly the 24 score-only rows, which the
+adapters drop. BG-FirstLeague is a world league (Bulgaria,
+`First Professional League`, FotMob id 270) over seasons
+2021/2022–2026/2027 (1,471 matches and 2,942 team rows at the
+join: five complete seasons plus 97 played in 2026/2027); at
+the 2026-11-10 join, FotMob listed the remaining 85 fixtures
+of 2026/2027 (2026-11-20 to 2027-04-17, split phases included
+as listed), all predicted in all three markets with zero
+errors, and nothing settled (the ledger holds 255 entries, 85
+per market, no duplicate keys). An independent recompute of
+the first fixture (5760536, Septemvri Sofia–Lokomotiv
+Plovdiv, 2026-11-20) from the engine code alone matched every
+FT field with max difference 0.0 in each market and confirmed
+all halves fields empty (corners live fit gamma 0.15,
+r 1.2495, beta [0.0, 0.0], fit_n 1,437), and a synthetic
+settlement on match 5760520 (Levski Sofia–CSKA Sofia,
+2026-11-08) graded SOT actual 11.0, corners actual 6.0, and
+total-shots actual 15.0 correctly on the FT lines, settled
+each market exactly once (a second pass settled nothing), and
+left the artifacts md5-clean. Two end-to-end proof runs on
+2026-11-10 (38 leagues, 85 markets) each completed with zero
+errors and 11,464 predictions; the second fetched nothing new
+in any league, and every output was bit-identical between the
+two (389 compared files, including both FotMob indexes), so
+the FT-only amendments changed no pre-existing league's
+numbers. The first completed run before them fetched nothing
+new anywhere either (11,467 predictions) and differs from the
+proof pair only in CO-PrimeraA (one match, 1000014224, Junior
+FC–Cúcuta, finished during the proof window and settled in
+CO's three markets; its single added world-index line is
+committed with this join, following the RO-LigaI precedent)
+and in BR-SerieB's two daily CSVs, whose values moved only at
+floating-point level (at most 3.0e-4 on one SOT expectation,
+the rest at 1e-13 or below — the SOT regression's iterative
+fit under that hour's load; a later direct recompute of
+BR-SerieB SOT reproduced the proof pair's values exactly).
+The road to the completed pair was rough and is recorded
+plainly: the first attempt at the second run was killed by a
+VM reboot after six leagues, its rerun died silently at the
+AR-LigaProfesional rebuild (no traceback; the box was under
+load average ~29 from parallel programme work), and two
+further attempts collapsed under a system-wide intermittent
+write block (`PermissionError: Operation not permitted` on
+ordinary file writes, observed independently of the runner);
+both collapsed attempts left every output file byte-identical
+to before, verified by md5. All completed runs were made with
+`MALLOC_ARENA_MAX=2` on the runner process, which changes no
+output. Merge note (coordinator, 2026-11-10): the branch was
+based on an older runner (37 leagues / 82 markets); the merge
+lands after the CZ-Liga join, so the live runner is 40
+leagues / 87 markets. The only code overlap was the SOT
+FT-only opt-in, which both joins implemented identically —
+the merged file keeps one copy. The merged state was
+re-verified with a one-league run from the main checkout
+(`run_one_league_bg.py`): all three BG daily files and both
+rebuilt data CSVs are bit-identical to the branch proof
+(corners md5 73e9616cf9c66db551dce36f111c3d54, SOT
+a06d42bb8d3ca881c83a4e0b3246d6dc, total shots
+5c509bc04d247ea6c349ad574d890a8d), 85 fixtures in each
+market, fetched_new 0, 0 settled, ledger 255 entries.

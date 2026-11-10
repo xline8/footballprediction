@@ -1138,3 +1138,73 @@ leagues:
         halves_share_1h: 0.4522
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [13.5, 14.5, 15.5]
+  ZA-PSL:
+    source: world
+    fotmob_id: 537
+    ccode: RSA
+    country: South Africa
+    world_league: Premier Soccer League
+    warehouse: data_enrichment/fotmob_world/South Africa/Premier Soccer League
+    data:
+      matches: league/ZA-PSL/data/za_matches.csv
+      team_matches: league/ZA-PSL/data/za_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/ZA-PSL/engine/corners
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4679
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+  CZ-Liga:
+    source: world
+    fotmob_id: 122
+    ccode: CZE
+    country: Czechia
+    world_league: 1. Liga
+    warehouse: data_enrichment/fotmob_world/Czechia/1. Liga
+    data:
+      matches: league/CZ-Liga/data/cz_matches.csv
+      team_matches: league/CZ-Liga/data/cz_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/CZ-Liga/engine/corners
+        primary_line: 10.5
+        ladder: [9.5, 10.5, 11.5]
+        halves_share_1h: null
+  BG-FirstLeague:
+    source: world
+    fotmob_id: 270
+    ccode: BUL
+    country: Bulgaria
+    world_league: First Professional League
+    warehouse: data_enrichment/fotmob_world/Bulgaria/First Professional League
+    data:
+      matches: league/BG-FirstLeague/data/bg_matches.csv
+      team_matches: league/BG-FirstLeague/data/bg_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/BG-FirstLeague/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: null
+        div: BG-FirstLeague
+        ratio_prior: 200
+      corners:
+        arm: gate_zero
+        engine_dir: league/BG-FirstLeague/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: null
+      total_shots:
+        arm: A
+        engine_dir: league/BG-FirstLeague/engine/total_shots
+        primary_line: 17.5
+        ladder: [16.5, 17.5, 18.5]
+        halves_share_1h: null
