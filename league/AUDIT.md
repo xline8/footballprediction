@@ -244,6 +244,51 @@ opposite conventions (each internally consistent, each stated in
 its verdict). No fix: the conventions are per-engine historical
 facts; §6 proposes one frozen convention for any future program.
 
+### 5.12 Further adjudicated items, batches 04–06
+
+- **FI-Veikkausliiga SOT sealed baselines scored on the wrong window
+  (FIXED, commit 2768ed6d).** The harness scored both baselines on
+  2025 rows while the arms were scored on the 2026 sealed window.
+  The S-FI verdict used the correct-window naive (0.691100) and both
+  arms lost to it — FAIL unaffected.
+- **GR-SuperLeague total-shots calibration sign (FIXED, 2768ed6d).**
+  The accumulator returned predicted − actual against PREREG_T_GR's
+  actual − predicted, which also mis-centred its SE. T-GR is a clean
+  pass on |diff| (0.638pp), which neither the sign nor the SE can
+  change.
+- **HU-NBI total-shots "naive" baseline is arm B (recorded).**
+  `run_t_hu.py` scores the naive-trailing-10 baseline from arm B's
+  blended probabilities, so B's self-comparison is vacuous and A/C
+  faced a stronger-than-frozen comparator. Verified non-decisive:
+  all three arms also lose to the true base rate (0.6956 vs A 0.7067,
+  B 0.7058, C 0.7035 in `results_dev.json`), so the dev FAIL stands
+  on the uncorrupted leg. The T-HU verdict itself had flagged the
+  full-precision B ≡ naive equality without identifying the cause.
+- **HU-NBI dev_pass flags omit the per-season leg (recorded).** All
+  five HU harnesses flag dev pass on the pooled comparison only;
+  the verdicts applied the frozen per-season improvement leg
+  manually (e.g. S-HU declared FAIL on the 2024/25 sign leg against
+  its own flags). The persisted `results_dev.json` flags for HU are
+  therefore not safe to consume mechanically — every HU verdict
+  states the full legs in text. Same family: HU cards harness still
+  iterates the unregistered X8 arm the verdict says was removed
+  before gating.
+- **CO-PrimeraA SOT dev baseline definition (recorded).** The league
+  base-rate baseline is an expanding within-dev window starting
+  empty, where PREREG_S_COA freezes a pooled rate seeded by the 2021
+  season. Non-binding: the gate's binding baseline is the unaffected
+  naive (0.6962) and the affected baseline (0.7194) would need an
+  implausible 0.034 LL improvement to bind against arms at
+  0.6851/0.6855.
+- **HR-HNL goals writer halves literals (FIXED, commit b1942096):**
+  FI's 0.4295/0.5705 in the exported 1H lambdas vs HR's frozen
+  0.4320/0.5680 used elsewhere in the same row; dormant (dev FAIL).
+- Batch 04's remaining items are instances of §5.7's latent class
+  (unguarded virgin-predict CLIs across DE/DK/EG/ENG/ES goals
+  engines; variants-moot bypasses in corners virgin(); loader-level
+  sealed-row materialisation in EC/IL goals `dc.py`, fits unaffected)
+  and §5.11's sign-convention class (DE-3Liga ×3).
+
 _(further batch findings appended as the classification proceeds)_
 
 ## 6. Proposals for a future program

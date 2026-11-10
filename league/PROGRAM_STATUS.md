@@ -5950,7 +5950,7 @@ parallelised):
   0.4405/0.4403), b7881d90 (gate-arithmetic tokens vs prereg, all
   verified outcome-neutral). Systemic latent class recorded in
   AUDIT.md §5.7 (unguarded sealed-read CLI paths; procedural guard
-  held in every verdict). AUDIT HEARTBEAT: 2026-11-11 02:25 WIB.
+  held in every verdict). AUDIT HEARTBEAT: 2026-11-11 02:45 WIB.
 - AUDIT PROGRESS 2026-11-11 ~02:25 WIB: batches 01–04 classified
   (260/785). Fix batch 4 committed (62800ae2): T-family level prior
   M_BAR = J1's 24.9 found in ~45 engines; fixed where the league's
@@ -5960,3 +5960,10 @@ parallelised):
   engine live, so CN daily T used the wrong prior until the fix;
   pass itself unaffected (both arms eligible). CY T eligibility
   helper at wrong line 17.5 verified outcome-neutral, fixed.
+- AUDIT PROGRESS 2026-11-11 ~02:45 WIB: batches 01–06 classified
+  (390/785). More fixes: FI SOT sealed baselines were scored on the
+  wrong window (fixed 2768ed6d, verdict FAIL unaffected), GR T
+  calibration sign (fixed), HR goals FI halves literals (fixed
+  b1942096). HU-NBI T "naive" baseline is arm B in code — verified
+  non-decisive (all arms lose to the true base rate too). AUDIT.md
+  §5.12 records batches 04–06 adjudications.
