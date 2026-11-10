@@ -264,7 +264,7 @@ def virgin(export_arm=None, requested_arms=None):
 def write_predictions(predictions, arm, r_a):
     PRED.parent.mkdir(parents=True, exist_ok=True)
     fields = ["match_id", "date", "home_team", "away_team", "arm", "pred_total_ft",
-              "p_over_25_5", "p_over_26_5", "p_over_27_5", "pred_total_1h",
+              "p_over_24_5", "p_over_25_5", "p_over_26_5", "pred_total_1h",
               "p_over_1h_11_5", "p_over_1h_12_5", "p_over_1h_13_5", "pred_total_2h",
               "p_over_2h_13_5", "p_over_2h_14_5", "p_over_2h_15_5", "actual_total"]
     p = json.loads((HERE / "fitted_params.json").read_text()); cell = tuple(p["level_cell"])
