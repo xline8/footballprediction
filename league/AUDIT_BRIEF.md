@@ -51,6 +51,41 @@ leagues fail the gates or are not buildable at all. Required method:
    small-n leagues, shrinkage/prior changes, EDA method changes) for
    a FUTURE program.
 
+## Reference benchmark — how professional football analytics works
+
+(User request, 2026-11-11 01:23: compare our EDA/data method against
+expert practice; data-rich leagues also lost many markets at the
+sealed window, so method — not just data volume — is in question.)
+The EDA self-audit (Scope 2, item 5) must benchmark our method
+against the practices taught in:
+
+- Soccermatics / Mathematical Modelling of Football (Uppsala,
+  David Sumpter; materials free at soccermatics.readthedocs.io) —
+  event-level data handling, xG fitting, distributions, ML; taught
+  with club practitioners (Liverpool, Man City, Barcelona alumni).
+- Friends of Tracking (YouTube/GitHub) — event + tracking data
+  processing pipelines from club data scientists.
+- StatsBomb Academy + StatsBomb open data — provider-side xG/data
+  methodology.
+- Dato Fútbol advanced track — production ML pipelines, custom
+  xG/xT/VAEP models on StatsBomb/Wyscout data.
+- Validation literature: time-series cross-validation for football
+  models; time-aware validation / anti-overfitting practice
+  (preprocessing fitted INSIDE folds only, calibration fitted on
+  inner slices, never on the test fold).
+
+Differences the audit must specifically check in our method:
+(a) our EDA works on match-level aggregates; expert practice builds
+    features at event level with context (game state, pressure,
+    positions) — which correlations exist at one level and vanish
+    at the other?
+(b) whether our per-league EDA/reliability checks ever touched the
+    sealed seasons (feature selection on full-sample correlations
+    would contaminate the sealed test itself);
+(c) hierarchical / partial-pooling estimation (mixed effects,
+    shrinkage across teams and leagues) — the standard expert tool
+    for thin data — vs our mostly independent per-league fits.
+
 ## Hard limits
 
 - Diagnosis only. Gates are pre-registered and are NOT moved by this
