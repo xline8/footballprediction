@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **86**
+- Leagues fully completed (all buildable candidates through gates): **87**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -116,9 +116,9 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   EE-Meistriliiga — 0 PASS / 1 FAIL (G-EE dev) / 4 NOT
   BUILDABLE.
   SA-FirstDivision — 1 PASS CLEAN (S-SAFD Gate Zero) /
-  4 FAIL.**
-  A FAIL verdict still completes a league: the process ran honestly
-  to its end.)
+  4 FAIL.
+  CZ-FNL — 0 PASS / 1 FAIL (G-CZ-FNL dev) / 4 NOT
+  BUILDABLE.
 - Milestones reported to user: **3** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; next at 100 completed
   leagues — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
@@ -129,7 +129,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 12:26 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 86 leagues complete, 118 passing markets. Runner **40 leagues / 87 markets**. Joins in flight: CZ SOT fix + CL-LigaDePrimera (at cap 2); join queue: CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th), SA-FirstDivision SOT (15th). Builds in flight (at cap 5): Latvia Virsliga (226), Czechia FNL (253), Venezuela Primera Division (339), Finland Ykkösliiga (251), Qatar Second Division (11030). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); EE-248 external assignment VOID (local #85 won the race); BR-SerieC (8971) external assignment VOID (local #81) — any Muse-2 copies arriving for either must be rejected as duplicates. Milestone berikutnya 100 (14 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 12:27 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 87 leagues complete, 118 passing markets. Runner **40 leagues / 87 markets**. Joins in flight: CZ SOT fix + CL-LigaDePrimera (at cap 2); join queue: CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th), SA-FirstDivision SOT (15th). Builds in flight (at cap 5): Latvia Virsliga (226), Venezuela Primera Division (339), Finland Ykkösliiga (251), Qatar Second Division (11030), Argentina Primera B Nacional (8965). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); EE-248 external assignment VOID (local #85 won the race); BR-SerieC (8971) external assignment VOID (local #81) — any Muse-2 copies arriving for either must be rejected as duplicates. Milestone berikutnya 100 (13 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -354,6 +354,48 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 12:27 — **CZ-FNL COMPLETE (league #87):
+  0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged 37215639;
+  branch build/cz-fnl, commits 66e69eaf/cd7cfaac/
+  57fe60cc — steps, prereg, engine+dev; prereg 05:07 UTC
+  precedes all fitting; diff 27 files, all under
+  league/CZ-FNL/). **G-CZ-FNL FAIL at dev gate**: Gate
+  Zero loses ALL THREE pooled legs to climatology
+  (LL 1,098532 vs 1,073111; RPS 0,231372 vs 0,223606;
+  OU 0,706552 vs 0,693599, n=720; coordinator recomputed
+  per-season + pooled from results_dev.json exactly —
+  GZ loses every leg in every season, only leg won
+  anywhere is OU 2024/25). X2 pooled worse (1,105400 /
+  0,232192 / 0,711411); SHRINK ≡ Gate Zero. Virgin
+  2025/26 NOT read. S/C/T/K NOT BUILDABLE: stats
+  literally absent — `content.stats = {"Periods": {"All":
+  null}}` in all 1,311 payloads; no SOT/corners/shots/
+  possession/xG strings anywhere; shotmap empty; index
+  has_stats=True for 2025/26+ is a block-level artefact.
+  Total shots has NO series at all (stronger than the
+  CZ-Liga/RO counting break — nothing to break across the
+  boundary). Cards: plain Yellows 0 in all 960 dev
+  matches; target exists only from 2025/26. Goals traits
+  weakest in the programme (split-half r 0,327 for /
+  0,295 against vs CZ-Liga 0,648/0,366). Goals halves
+  constant 0,449598, true variance ≈ 0. X2 reverse
+  direction confirmed thin (Budějovice −0,306/+0,094);
+  movers keyed by team id. Corrections recorded:
+  diacritics appear from **2025/2026**, not 2026/2027
+  (12 ids carry >1 name string; canonical = most recent);
+  referees 0 in dev and 2025/26, 49/111 only in 2026/27.
+  **Coordinator check — FNL builder's claimed CZ-Liga
+  ".453/.547 halves inconsistency" does NOT check out:**
+  no 0,453/0,547 constant exists anywhere in the
+  CZ-Liga tree (config goals_1h_share = 0,450903; SOT
+  FT-only); the .453/.547 values occur only as per-match
+  probabilities inside s_cz_virgin_predictions.csv — a
+  misreading, not a defect; NOT carried to the final
+  audit. Nothing ships; no join. **Build slot refilled:
+  Argentina Primera B Nacional (FotMob 8965) launched**
+  (next by queue key 121; parent AR-LigaProfesional 112
+  in-warehouse for X2 mover priors; thin stats era —
+  verify from payloads).
 - 2026-11-10 12:26 — **EE-Meistriliiga COMPLETE (league
   #85): 0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged
   61e28193; branch build/ee-248, commits
