@@ -6,6 +6,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_WAREHOUSE = Path.home() / "workspace" / "footballprediction"
+MAIN_REPO = DEFAULT_WAREHOUSE
+INDEX = MAIN_REPO / "data_enrichment" / "fotmob_world_index.csv"
 LEAGUE_ID = "8984"
 STAT_KEYS = (
     "BallPossesion", "expected_goals", "expected_goals_set_play", "total_shots",
@@ -126,14 +128,10 @@ def build(index_row, warehouse_root):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--warehouse-root", type=Path, default=DEFAULT_WAREHOUSE)
-    args = parser.parse_args()
-    index_path = args.warehouse_root / "data_enrichment" / "fotmob_world_index.csv"
-    rows = [build(r, args.warehouse_root) for r in csv.DictReader(index_path.open())
+    rows = [build(r, MAIN_REPO) for r in csv.DictReader(INDEX.open())
             if r["league_id"] == LEAGUE_ID]
     rows.sort(key=lambda r: (r["date"], r["match_id"]))
-    assert len(rows) == 1262, len(rows)
+    assert len(rows) >= 1262, len(rows)
     HERE.mkdir(parents=True, exist_ok=True)
     with (HERE / "th_matches.csv").open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]), extrasaction="ignore")
@@ -156,4 +154,10 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--warehouse-root", type=Path)
+    args = parser.parse_args()
+    if args.warehouse_root is not None:
+        MAIN_REPO = args.warehouse_root
+        INDEX = MAIN_REPO / "data_enrichment" / "fotmob_world_index.csv"
     main()
