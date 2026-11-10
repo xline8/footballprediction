@@ -268,7 +268,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 20:54 WIB — **▶ Berjalan normal.** 155 leagues complete, 122 passing markets. Runner **44 leagues / 97 markets**. NO-OBOSLigaen corners JOINED the runner (6d0d3c51) — gate_zero 10.5 FT-only, provisional PASS; merged-state one-league run from main reproduces branch proof (0 upcoming, 0 predicted, 0 settled, header-only daily CSV). **Local queue EXHAUSTED.** Builds in flight (1/5): Panama LPF (9039) only. Joins in flight (2/2): SE-Superettan cards (launched 19:30) + US-USLLeagueOne corners + total-shots B (launching now). Remaining work: PA build, joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (20 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 21:16 WIB — **▶ Berjalan normal.** 155 leagues complete, 122 passing markets. Runner **45 leagues / 98 markets**. SE-Superettan cards JOINED the runner (68cbdcf4) — gate_zero 3.5, halves 0.3344, provisional PASS; merged-state one-league run from main reproduces branch proof (0 upcoming, 0 predicted, 0 settled, header-only daily CSV). **Local queue EXHAUSTED.** Builds in flight (1/5): Panama LPF (9039) only. Joins in flight (2/2): US-USLLeagueOne (corners + total-shots B) + FI-Veikkausliiga cards (launching now). Remaining work: PA build, joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (20 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -346,8 +346,9 @@ CY-1Division join (branch build/runner-cy @ wt-runner44) MERGED
 2026-11-10 19:30 (3a1eb828; runner 43/96). SE-Superettan cards join
 (branch build/runner-se-superettan @ wt-runner46) launched 19:30.
 Join queue (PASS order, 16): NO-OBOS JOINED 2026-11-10 20:50 (6d0d3c51;
-runner 44/97) → SE-Superettan (in flight) → US-USLLeagueOne
-(launching 20:54) → FI-Veikkausliiga → HU-NBI → SK-1Liga → AE-ProLeague
+runner 44/97) → SE-Superettan JOINED 2026-11-10 21:13 (68cbdcf4;
+runner 45/98) → US-USLLeagueOne (in flight) → FI-Veikkausliiga
+(launching 21:16) → HU-NBI → SK-1Liga → AE-ProLeague
 → HR-HNL → DK-1Division → AU-ALeagueWomen → IS-BestaDeildin →
 SA-FirstDivision SOT → LV-Virsliga SOT → AR-PrimeraBNacional cards X8
 (operational gate first) → KZ-PremierLeague goals GZ (queued 2026-11-10
@@ -2217,6 +2218,76 @@ parallelised):
   caught and moved to the end immediately; final diff verified as
   a pure append. Join lane now 2/2 (SE-Superettan cards in flight
   + US-USLLeagueOne launching); next in queue FI-Veikkausliiga.
+- 2026-11-10 21:16 — **SE-Superettan cards JOINED the daily runner
+  (runner 45/98)** (merged 68cbdcf4; branch build/runner-se-superettan,
+  tip 412cf1ae — single commit, ONLY league/runner/{README.md,
+  active.yaml}, +101 lines; no run_daily.py change, no build_data.py
+  change). Market: cards gate_zero 3.5 PROVISIONAL PASS (virgin
+  LL@3.5 0.667511 vs league base 0.682322; calibration +3.77pp,
+  breach within 1 SE of 3.14pp; dev gate LL 0.672526 vs base
+  0.690891). Goals/SOT/corners/total shots FAILed — excluded
+  (corners C-SE2 passed dev and virgin leg (i) but died on virgin
+  leg (ii) calibration −6.63pp). Config: primary 3.5, ladder
+  2.5/3.5/4.5, halves yellows share 0.3344, plus the `cards_actual:
+  [yellow_home, yellow_away]` opt-in (NO/KR pattern) — REQUIRED,
+  not optional: the default settle actuals (`yellow_cards_home` /
+  `yellow_cards_away`) are empty on all 1,440 rows (stats feed has
+  no card keys), so the default path would settle nothing; the
+  league CSV's `yellow_home`/`yellow_away` already carry the
+  event-derived unified yellows. 1H/2H p_over ladders use the runner
+  defaults (0.5/1.5/2.5 and 1.5/2.5/3.5), same values NO/KR
+  configure explicitly. **Merge note:** the branch base (3a1eb828,
+  CY merge, runner 43/96) predated the NO-OBOS join, so both runner
+  files conflicted; resolved per practice — HEAD's files + the SE2
+  additions appended verbatim; merged counts verified by YAML
+  parse: 45 leagues / 98 markets, NO-OBOS intact. **Merged-state
+  verification (coordinator, from the main checkout):** one-league
+  SE2 run (`~/workspace/runner-checks/run_one_league_se2.py`, venv,
+  MALLOC_ARENA_MAX=2) — rebuild 1,440 matches / 2,880 team rows,
+  upcoming 0, pull_errors [], cards predicted 0, settled 0 —
+  reproduces the branch proof's SE2 outputs (header-only daily CSV,
+  empty ledger). The 2026 season is complete (last round 2026-11-07)
+  and 2027 is not yet listed. Branch proofs: two full runs (44
+  leagues, 97 markets on the pre-NO-OBOS base), each 12,195
+  predictions, zero errors, fetched_new=0 everywhere; 229/229
+  snapshotted output files bit-identical — no ZA-PSL-style exception
+  this time. Replay: independent recompute of the shipped virgin
+  CSV exactly 0.0 on every field, all 240 rows; r_model recomputed
+  152.08755422697251, identical to frozen fitted_params_virgin.json;
+  virgin LL@3.5 0.667511 and calibration +3.77pp / SE 3.14pp exact.
+  Runner replay differs (max |Δexp_total| 1.3875, max |Δp_over 3.5|
+  0.2999) — **decomposed, same class as CY total-shots 0.0802:** the
+  first virgin fixture (2026-04-03) replays at exactly 0.0 and the
+  gap grows monotonically with the season (mean |Δmu| 0.105 in April
+  → 0.504 in October), because the harness interleaves each 2026
+  result into the state before predicting the next fixture while the
+  runner predicts all upcoming fixtures from the final DEV state;
+  in production the runner's state already includes every played
+  match (daily refit cadence), so this is a replay-construction
+  artefact, not a runner error. Synthetic settlement on match
+  5125446 (Helsingborg–Östers IF, 2026-04-03; unified 1+0=1):
+  default settled 0, opt-in settled 1 (actual 1.0, p3.5 0.5684,
+  miss, LL 0.8401 — matches independent computation), second pass
+  settled 0 (exactly once). **Defects / findings:** (1) Pre-ship
+  defect, corrected before shipping: the harness first split
+  expected totals with SE-Allsvenskan's yellows constant 0.370;
+  corrected to this league's frozen 0.3344 (shipped CSV's 1H share
+  is exactly 0.3344 on all 240 rows; FT probabilities and gate
+  outcome never affected). (2) Builder assert deliberately NOT
+  floored: `assert len(out)==len(rows)` is the dynamic form
+  (verified 1,440 == 1,440) — same form NO-Eliteserien,
+  DE-2Bundesliga, KR-KLeague1 carry unfloored; the AU/MLS floor
+  applies to frozen-count asserts only. (3) This worktree arrived
+  without the `data_enrichment/fotmob_world` symlink the other
+  runner worktrees carry — restored as a symlink to the main
+  checkout's warehouse (git-ignored, no commit impact) before the
+  proof runs. (4) Proof took extra attempts: run 1 needed 4
+  launches — attempt 1 died in a VM reboot after 18 leagues (12:55
+  UTC, /tmp wiped), attempts 2–3 OOM-killed at ~7 leagues while
+  three Codex builder processes and a sibling proof run shared the
+  VM; attempt 4 completed once that load eased. Run 2 completed
+  first try. Join lane now 2/2 (US-USLLeagueOne in flight +
+  FI-Veikkausliiga launching); next in queue HU-NBI.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
