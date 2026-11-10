@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **76**
+- Leagues fully completed (all buildable candidates through gates): **77**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -94,7 +94,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   AU-ALeagueWomen — 3 PASS provisional (S-RS, C-X7, K-X8) /
   2 FAIL.
   IS-BestaDeildin — 3 PASS provisional (S-GZ, C-X7, T-B) /
-  2 FAIL.**
+  2 FAIL.
+  MA-BotolaPro — 0 PASS / 5 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **3** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; next at 100 completed
@@ -107,7 +108,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 10:56 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 76 leagues complete, 117 passing markets. Runner **38 leagues / 83 markets** (ZA-PSL joined). Joins in flight: CZ, BG (at cap 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th). Builds in flight: MA-BotolaPro, Bolivia Primera Division (144), Brazil Série C (8971), Saudi First Division (10721); launching: Mexico Liga de Expansión MX (8976). EXTERNAL: CH-163 folded (#73); EC-SerieA (246) + RS-SuperLiga (182) with Muse-2. Milestone berikutnya 100. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 10:57 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 77 leagues complete, 117 passing markets. Runner **38 leagues / 83 markets**. Joins in flight: CZ, BG (at cap 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th). Builds in flight: Bolivia Primera Division (144), Brazil Série C (8971), Saudi First Division (10721), Mexico Liga de Expansión MX (8976); launching: Latvia Virsliga (226). EXTERNAL: CH-163 folded (#73); EC-SerieA (246) + RS-SuperLiga (182) with Muse-2. Milestone berikutnya 100. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -332,6 +333,36 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 10:57 — **MA-BotolaPro COMPLETE (league
+  #77): 0 PASS / 5 FAIL** (merged 21a1424; branch
+  build/ma-botola). G FAIL at dev (OU leg 0,6894 vs
+  climatology 0,6768; virgin unread). S FAIL at dev by
+  **0,0004** (GZ 0,6939 vs league base 0,6935; virgin
+  unread). C passed dev, FAIL virgin leg (i) (GZ 0,6792 vs
+  naive 0,6615; calibration −3,83pp would have been
+  provisional alone). K FAIL at dev (naive). T arm A passed
+  dev, FAIL virgin legs (i)+(ii) (LL 0,7147 vs league
+  0,6931; calibration +9,37pp). Era fact: **hard feed break
+  at 2024-11-01** — no stats block at all before it; the
+  rich era covers only the last dev season (scored dev
+  n=109–112, thin by construction) + the virgin. Stats feed
+  carries exactly 4 keys, no period splits, no xG/shotmap,
+  referee empty in 1,255/1,255. Cards target = event-unified
+  (no stats cards key exists; plain yellows exist only in
+  the rich era). Lowest-scoring league in the program
+  (goals 2,13–2,31). Defects recorded: Codex's first
+  implementation was invalid (toy engines — predicted totals
+  ~2× actual, arms A/B/C literally identical code paths) and
+  was REJECTED wholesale; the shipped engines are seed-literal
+  RU-1Division/SCO-Championship copies verified by diff.
+  Disclosed virgin-harness deviation: the pre-virgin fit used
+  8 sporadic rich payloads dated before the frozen
+  2024-11-01 boundary — it advantaged the models, both
+  affected markets (C, T) failed by wide margins anyway, no
+  re-run; FAILs stand. Nothing ships, no join. Build slot
+  refilled: Latvia Virsliga (226). (Estonia "Regular Season"
+  248 ties Latvia on richness key 359 but its id looks like
+  a phase instance — format check owed when its turn comes.)
 - 2026-11-10 10:57 — **ZA join — formal builder report
   received; matches the merged state above.** Proof pair:
   11,016 / 11,013 predictions, fetched_new 0 in all 37
