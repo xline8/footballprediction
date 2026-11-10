@@ -1857,3 +1857,74 @@ fetched); its partial outputs were already bit-identical to
 run 1's, and the completed second run followed. All runs were
 made with `MALLOC_ARENA_MAX=2` on the runner process, which
 changes no output.
+CY-1Division has joined with corners (arm `gate_zero`, CLEAN PASS:
+virgin LL 0.688133 at the primary 9.5 line, calibration −0.26pp) and
+total shots (arm A, PROVISIONAL PASS: virgin LL 0.688140 at the
+primary 18.5 line, calibration +1.468pp within 1 SE of 3.217pp; the
+prereg dev over-rates are 0.452 for corners and 0.465 for total
+shots, n=765 each). Goals, SOT, and cards failed their gates and
+are absent. CY is a Cyprus 1. Division world league (FotMob 136,
+CYP; the world index spells it country `Cyprus`, league
+`1. Division`, which are also the warehouse path) over seasons
+2021/2022–2026/2027, 1,271 matches and 2,542 team rows, of which
+1,248 rows carry corners/shots stats. Both markets are FT-only
+(`halves_share_1h: null`): corners is primary 9.5, ladder
+8.5/9.5/10.5; total shots arm A is primary 18.5, ladder
+17.5/18.5/19.5 (read from the engine's `fitted_params.json`:
+lambda 300.0, r_A 39.77268245663654, level cell [120.0, 0.5, 50.0],
+M_bar 24.9, trailing-r window 200). The virgin arbiters pin every
+value: replaying the shipped virgin predictions through CY's own
+engines in harness order reproduces all 239 corners rows at
+exactly 0.0 on mu and p_over 8.5/9.5/10.5 (the fit check
+reproduces the frozen params exactly: gamma 0.0, r
+1.241313582648889, beta [0.005, 0.0], fit_n 935), while all 239
+total-shots rows differ by at most 0.0802 on exp_total (worst
+match 4878008) and 0.0064/0.0061/0.0060 on p_over 17.5/18.5/19.5.
+The gap is decomposed, not hand-waved: an exact-harness walk
+reproduces the shipped values to 7.1e-15, a walk refitting the
+regression store at every match day reproduces the runner replay
+to 1.47e-08, and the shipped values sit exactly on the harness's
+7-day refit cadence — the harness refits the store every 7 days
+(theta up to 7 days stale) while the replay fits fresh at each
+fixture day, and the production runner uses the same 7-day
+cadence as the harness (anchored at the run's first fixture
+date), so the gap is a harness artefact, not a runner error. One
+score-only virgin fixture is skipped by both arbiters (match
+4877904, Pafos FC–APOEL Nicosia, 2026-02-04, no corners/shots
+stats); the runner still predicts it from history. No adapter
+amendment was needed: `run_daily.py` is untouched by this join.
+Two builder items are recorded: the builder's hard-equality count
+assert was floored to `>=` (1,271 matches, per-season/per-phase
+floors; the AU/MLS pattern) in the join commit, and the builder
+does not honour the runner's `INDEX`/`MAIN_REPO` globals — its
+`main()` reads the index and payloads from the hard-coded
+main-checkout root, which is inert in production (the runner runs
+from the main checkout) and agreed with the worktree index at
+proof time (1,271 CY rows, max date 2026-11-08).
+`fitted_params_virgin.json` for total shots carries a stale
+`primary_line: 17.5`, a defect in the shipped file that the runner
+never reads (the runner reads `fitted_params.json`, primary 18.5).
+A synthetic settlement on match 5975448 (Pafos FC vs Omonia 29
+Maiou, 2026-11-08) graded corners actual 11.0 (pred exp 9.776,
+p9.5 0.5043, hit, LL 0.6846) and total-shots actual 26.0 (pred exp
+20.725, p18.5 0.6328, hit, LL 0.4576), settled each market exactly
+once (a second pass settled nothing), and left the artifacts
+md5-clean. Two full end-to-end proof runs on 2026-11-10 on the
+rebased base (43 leagues, 95 markets) each completed with zero
+errors, fetched nothing new in any league, and produced 12,066
+predictions; CY predicts 119 upcoming fixtures in both markets,
+spanning 2026-11-21 to 2027-03-06, the first 5975455 Omonia
+Aradippou–Pafos FC 2026-11-21 (corners exp 9.069, p9.5 0.4204;
+shots exp 20.748, p18.5 0.6336). Of 181 snapshotted output files,
+180 were bit-identical between the runs; the exception is ZA-PSL's
+corners daily CSV, the pre-existing case already recorded at the
+CL join — its run-B FT values are bit-equal to the ledger on all
+160 fixtures (0 mismatches on exp_total and p_over 7.5/8.5/9.5),
+the graded ledger itself is bit-identical, and the difference is
+confined to the non-ledger half-split columns. The CY files are
+also bit-identical to a pre-rebase run on the old base (all four
+md5s match), and the join commit was rebased onto cdb5a09b (the
+DZ-Ligue1 merge, league #119) after the git-freeze lift,
+replaying cleanly with no conflicts. All runs were made with
+`MALLOC_ARENA_MAX=2` on the runner process, which changes no
+output.

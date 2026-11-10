@@ -96,7 +96,13 @@ def main():
         "2026/2027":{"regular":63}}
     actual = {}
     for r in rows: actual.setdefault(r["season"], {})[r["phase"]] = actual.setdefault(r["season"], {}).get(r["phase"], 0) + 1
-    assert actual == expected, actual; assert len(rows) == 1271, len(rows)
+    # Daily rebuilds: the world index grows as new 2026/2027 matches are
+    # played, so the frozen build-time counts break on a live rebuild
+    # (the AU/MLS trap). 1271 and the per-phase counts are floors now.
+    assert len(rows) >= 1271, len(rows)
+    for _season, _phases in expected.items():
+        for _phase, _n in _phases.items():
+            assert actual.get(_season, {}).get(_phase, 0) >= _n, (_season, _phase, actual)
     HERE.mkdir(parents=True, exist_ok=True)
     for name, output_rows in (("cy_matches.csv", rows), ("cy_team_matches.csv", [])):
         if name == "cy_team_matches.csv":
