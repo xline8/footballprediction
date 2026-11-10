@@ -383,6 +383,24 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 14:17 — **HANDOFF TERTUNDA DITERIMA (AR-PBM +
+  ES-PF):** laporan resume kedua builder tiba belakangan,
+  setelah kedua liga sudah diverifikasi + merge (#100/#101)
+  — tidak ada perubahan verdict. Resume-builder AR
+  memverifikasi independen penuh (re-run harness
+  byte-identik, klimatologi dihitung ulang s.d. 1e-9);
+  resume-builder ES memverifikasi ulang semua klaim
+  (replay production DC 0,000000). **Dua item audit kecil
+  baru:** (1) harness PBM melipat leg (iii) ke dalam flag
+  `dev_gate_pass` X2, padahal prereg menyimpannya sebagai
+  kondisi tahap virgin; (2) trailing-10 PBM mewarisi rho DC
+  hasil fit, sedangkan FEDA memakai rho=0 — baseline saja,
+  gerbang membandingkan ke klimatologi. **Catatan proses:**
+  sesi builder ES lama ternyata masih hidup di worktree
+  yang sama saat resume berjalan — dua sesi menyentuh
+  worktree bersamaan, tanpa konflik/duplikat commit, tapi
+  pola ini harus dihindari (resume hanya setelah sesi lama
+  dipastikan mati).
 - 2026-11-10 14:16 — **NG-ProfessionalLeague COMPLETE
   (league #102): 0 PASS / 1 FAIL / 4 NOT BUILDABLE**
   (merged fba7093c; branch build/ng-professional-league,
