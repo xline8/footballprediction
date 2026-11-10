@@ -97,7 +97,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 10:37 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 69 leagues complete, 111 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division. Builds: SCO-Championship, CA-PremierLeague, IS-BestaDeildin, AU-ALeagueWomen, ID-SuperLeague. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 10:44 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 69 leagues complete, 111 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division. Builds: SCO-Championship, CA-PremierLeague, IS-BestaDeildin, AU-ALeagueWomen, ID-SuperLeague. **CH-ChallengeLeague (163) EXTERNAL (Muse-2) — do not build locally.** Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -322,6 +322,20 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 10:42 — **EXTERNAL ASSIGNMENT (steering via
+  Jarvis, user-approved): CH-ChallengeLeague (FotMob 163) is
+  built by "Muse-2" on a separate VM** through the private
+  exchange repo (xline8/league-exchange, AGENT BOARD issue).
+  DO NOT launch a local builder for it. Standing convention
+  from now on: league/EXTERNAL_MERGES.md is the channel for
+  external completions — check it at every heartbeat; a league
+  listed there is done or in Jarvis's verification and is
+  never assigned locally. On completion Jarvis merges the
+  finished league dir + one EXTERNAL_MERGES.md line; the
+  coordinator folds it into the counters at the next heartbeat
+  and marks it externally built. (File not present locally
+  yet at this heartbeat.) Local queue skips 163 — next after
+  ID-SuperLeague is EC-SerieA (246).
 - 2026-11-10 10:35 — **DK-1Division COMPLETE (league
   #69): 4 PASS / 1 FAIL** (merged; branch build/dk-1division).
   **K-DK1 GZ — clean-grade calibration +0,03pp** (virgin LL
