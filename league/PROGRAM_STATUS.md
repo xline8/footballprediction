@@ -76,7 +76,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 07:42 WIB — **▶ Berjalan normal (CAP 3, tepat 3 aktif).** 51 leagues complete, 90 passing markets; runner 37 leagues / 82 markets. In flight: joins ZA, CZ, BG. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 08:07 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 51 leagues complete, 90 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (3 — draining to 2, nothing killed). Builds launched: CL, CN, NO-OBOS, AT-2, CY. Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -301,6 +301,19 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 08:05 — **SPLIT LANES (user-approved, replaces
+  the combined CAP-3).** (1) BUILD lane: back to wide — up to
+  5 concurrent league builds (Codex-bound, light local CPU).
+  (2) JOIN lane: at most 2 concurrent runner joins — the
+  per-fixture proof recompute is the CPU hog; joins run in
+  PASS order and never wait behind a build. (3) Combined cap
+  abolished; if total VM load sustains above ~4,5 for over an
+  hour, trim the JOIN lane to 1 rather than touching builds,
+  and note it here. (4) Heartbeat at every merge or verdict,
+  whichever lane. In-flight joins ZA/CZ/BG (3) drain to 2 —
+  nothing killed. Five builds launched immediately under the
+  new lane: CL-LigaDePrimera (273), CN-SuperLeague (120),
+  NO-OBOSLigaen (203), AT-2Liga (119), CY-1Division (136).
 - 2026-11-10 07:40 — **BG-FirstLeague COMPLETE: 3 PASS
   (2 BERSIH) / 2 FAIL** (league #51; merged from
   build/bg-first) — C-BG GZ BERSIH (9.5, +0,38pp), T-BG
