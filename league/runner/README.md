@@ -2289,3 +2289,92 @@ impact) before the proof runs. The CO-PrimeraA fresh-worktree trap did
 not trigger: its builder also reads Primera B warehouse JSONs, which are
 present via the symlinked main-checkout warehouse, so CO rebuilt and
 predicted cleanly in both runs with no copy and no code change.
+SK-1Liga has joined with SOT only (arm `GZ`, CLEAN PASS in
+`reports/S_SK_VERDICT.md`: dev pooled LL@8.5 0.683432 vs league base
+0.702388 and naive trailing-10 0.695303; sealed window 2025/2026,
+n=192, Gate Zero LL@8.5 0.687872 vs base 0.696309 and naive 0.693703,
+calibration −0.88pp inside the 1.0pp clean band — no SE rescue needed.
+Leg (i) and leg (ii) both PASS. RS also passes dev but fails its sign
+check 1/3 and was NOT read on the sealed window). SOT configuration is
+primary 8.5, ladder 7.5/8.5/9.5, and `halves_share_1h: null` — this
+league's frozen config has `sot_1h_share: null`, so it uses the FT-only
+SOT opt-in (CZ-Liga precedent): the runner writes the halves columns
+empty and predicts the FT ladder only. Goals, corners, and cards failed
+their gates and are excluded; total shots was NOT BUILDABLE
+(definition break at 2025/2026: dev ~19.3 → sealed window 27.1). The
+declared total-shots level-break risk (prereg) did NOT bite: the
+walk-forward's in-season state updates adapted to the rich-era shot
+counting, and calibration landed inside the clean band despite the
+break sitting exactly at the sealed-window boundary. SK-1Liga is a
+world league (Slovakia, `1. liga`, FotMob id 176) over split-year
+seasons 2021/2022–2026/2027 (1,053 matches at the join: five complete
+seasons of 195/195/192/195/192 plus 84 played in the in-progress
+2026/2027; 9 ECL play-off ties excluded via the `included` flag; 69
+rows lack stats and the engine's `load_matches` drops them, so the
+adapter fits on 975). The `div: SK-1Liga` block value matches the
+rebuilt CSV's `league` column on all 1,053 rows, so fixture and
+history resolve to the same division the frozen
+`fitted_params_virgin.json` keys `league_means` by (home 4.796608 /
+away 3.890263). `ratio_prior: 200` is stated explicitly — the v5
+default, never tuned. This join sets `team_key: canonical_name`, and
+it is load-bearing, not cosmetic: FotMob's 2026/2027 feed spells 8 of
+the 12 clubs with diacritics (Žilina, Trenčín, Ružomberok, Komárno,
+FC Košice, Dukla Banská Bystrica, Zemplín Michalovce, Zeleziarne
+Podbrezová) alongside their ASCII spellings — in the live fixtures
+and in the 2026/2027 history rows themselves (20 spellings for 12
+teams) — while every gated era is ASCII, so without the opt-in those
+clubs would key to split histories and diacritic fixtures would miss
+the fitted regression entirely. A probe proves it: a Žilina–Trenčín
+live fixture scores mu 9.670 with the key vs 10.157 without
+(Δ −0.488), and even an ASCII-spelled Zilina–Trencin fixture differs
+(9.670 vs 9.287) because canonicalisation also merges the split
+2026/2027 history. No `run_daily.py` change was needed: the opt-in
+already existed (CZ-Liga precedent) and `build_data.py` is untouched
+(its only assert is the duplicate-match_id check; the rebuild produces
+exactly 1,053 rows, the world-index count). The independent recompute
+of the shipped sealed-window predictions reproduces all 192 rows at
+exactly 0.0 on mu and every ladder probability (LL@8.5 0.687872,
+calibration −0.88pp, SE 3.60pp, actual-over rate 0.53125, mean
+predicted 0.52245 — exact to all printed digits), and the fitted
+regression theta and league means reproduce exactly too; a
+canonicalised causal replay agrees with the raw replay at 0.0 on every
+field, proving the opt-in is gated-product invariant for SK.
+Replaying the live predictions through the runner adapter
+(full-history production refit on all 975 loadable rows) differs from
+the shipped sealed-window predictions by max |dmu| 0.965, mean |dmu|
+0.238, max |dp| 0.258, LL@8.5 0.677159 vs shipped 0.687872 — decomposed
+with numbers: update order (predict-before-update vs the adapter's
+update-all-first) mean |dmu| 0.169, max 0.655; the extra 2026/2027
+history mean |dmu| 0.170, max 0.544; the two halves contribute about
+equally, and the adapter's LL on sealed-window actuals is better
+(0.677 vs 0.688) because its ratings see later matches — the expected
+live-refit leakage, same pattern as the NO-OBOS corners diagnostic,
+not a defect. Two full end-to-end proof runs on 2026-11-10 (48 leagues,
+101 markets) each completed with zero errors and produced 12,394
+predictions; run 2 fetched nothing new in any league. Run 2 needed a
+relaunch: its first attempt was killed at 23 of 48 leagues by a
+runtime restart (which also wiped the /tmp md5 snapshot of run 1's
+outputs), and the full relaunch completed first try. The lost snapshot
+means the run-1-vs-run-2 file comparison rests on substitute evidence
+instead of md5s: all 101 (league, market) prediction counts are
+identical between the runs, the SK daily CSV's values match the
+recorded run-1 values to full printed precision (first mu
+8.431483393887682, last mu 9.594356676591348, mu range and mean
+identical), the SK ledger still holds exactly 48 entries with its
+mtime untouched by run 2 (deduplication appended nothing), and the
+ZA-PSL corners daily CSV — the known pre-existing case — is bit-equal
+to run 1's ledger on FT values on all 160 rows (max difference 0.0).
+Unlike the last three joins, SK-1Liga predicted real fixtures on day
+one: 48 remaining regular-phase fixtures (132 − 84 played),
+2026-11-21 to 2027-02-27, first 2026-11-21 Ružomberok–Slovan
+Bratislava (mu 8.4315, P(over 8.5) 0.4978); the ledger holds 48
+entries and nothing has settled yet. A live recompute of all 48
+through `predict_sot` reproduces the daily CSV at exactly 0.0 on mu
+and every ladder probability. Two environment items: this worktree
+arrived without the `data_enrichment/fotmob_world` symlink the other
+runner worktrees carry, so the symlink to the main checkout's
+warehouse was restored (git-ignored, no commit impact) before the
+proof runs. The CO-PrimeraA fresh-worktree trap did not trigger in
+either run: its builder also reads Primera B warehouse JSONs, which
+are present via the symlinked main-checkout warehouse, so CO rebuilt
+and predicted cleanly in both runs with no copy and no code change.

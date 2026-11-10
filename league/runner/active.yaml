@@ -1407,3 +1407,24 @@ leagues:
           big_chance_away: big_chances_a
           touches_opp_box_home: box_touches_h
           touches_opp_box_away: box_touches_a
+  SK-1Liga:
+    source: world
+    fotmob_id: 176
+    ccode: SVK
+    country: Slovakia
+    world_league: 1. liga
+    warehouse: data_enrichment/fotmob_world/Slovakia/1. liga
+    data:
+      matches: league/SK-1Liga/data/sk_matches.csv
+      team_matches: league/SK-1Liga/data/sk_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/SK-1Liga/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: null
+        div: SK-1Liga
+        ratio_prior: 200
+        team_key: canonical_name
