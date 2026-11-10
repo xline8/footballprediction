@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **114**
+- Leagues fully completed (all buildable candidates through gates): **119**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -171,7 +171,18 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   FR-Ligue3 — 0 PASS / 1 FAIL (G-FR dev) / 4 NOT
   BUILDABLE (external, Muse-2).
   BY-PremierLeague — 0 PASS / 1 FAIL (G-BY dev) / 4 NOT
-  BUILDABLE (external, Muse-2).**
+  BUILDABLE (external, Muse-2).
+  GT-LigaNacional — 0 PASS / 1 FAIL (G-GT dev) / 4 NOT
+  BUILDABLE.
+  RO-LigaII — 0 PASS / 1 FAIL (G-RL2 dev) / 4 NOT
+  BUILDABLE.
+  CR-PrimeraDivision — 0 PASS / 2 FAIL (G-CR dev, K-CR virgin
+  calibration) / 3 NOT BUILDABLE.
+  AU-Championship — 0 PASS / 0 FAIL / 5 NOT BUILDABLE
+  (FotMob 8938 is a parent container of 10 competitions; only
+  87 rows are the true Championship, one complete season only).
+  DZ-Ligue1 — 0 PASS / 1 FAIL (G-DZ dev) / 4 NOT
+  BUILDABLE.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **4** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; next at 125 completed
@@ -184,7 +195,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 15:45 WIB — **⛔ GIT FREEZE — history rebuild RUNNING (recovery agent launched 15:45; brief ~/workspace/agent-briefs/RECOVERY-OBJECT-STORE-2026-11-10.md).** 114 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets**. FR #111 + BY #112 folded (external); IR #113 + SV #114 merged; GT verified complete, merge as #115 ONLY after the rebuild. Ledger file FROZEN from here until the rebuild completes (this heartbeat is the last edit; the recovery agent's final replayed ledger commit must reproduce this file byte-for-byte). Joins/builds: all 6 in-flight items on files-only freeze (no git). EXTERNAL: Muse-2 idle, no new assignments until rebuild completes. Milestone berikutnya 125 (11 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 17:51 WIB — **▶ Berjalan normal — GIT FREEZE LIFTED, history rebuild VERIFIED + 5 leagues merged.** 119 leagues complete, 120 passing markets. Runner **42 leagues / 94 markets** (CZ-Liga SOT joined via canonical-name fix, merged f53001c8). Merges post-rebuild: GT #115 (2c79ca87), RO #116 (7ec4ae3b), CR #117 (ba3c3da0), AU #118 (09043b8b), DZ #119 (cdb5a09b). CY-1Division join in flight (rebasing onto new HEAD after unfreeze). Build lane EMPTY (5/5 slots free — refills queued: KR K League 3 9537 → Luxembourg 229 → Tanzania 9066 → Slovakia 2. Liga 8973 → Iran Persian Gulf 523). EXTERNAL SKIP-LOCAL: SG-PremierLeague (461), MD-NationalDivision (231), IN-IndianFootballLeague (8982), KW-PremierLeague (529) — Muse-2, tail assignments 16–19. Milestone berikutnya 125 (6 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -245,6 +256,24 @@ league's grading ledger; per-league failure isolation + a run log.
 
 State as of the heartbeat above. Repo: ~/workspace/footballprediction,
 coordinator branch: local/fotmob-source (ledger commits land here).
+
+**POST-REBUILD STATE (2026-11-10 17:51 WIB — read this first, the
+per-league notes below are stale Wave-2-era text):** history rebuilt
+(HEAD c375260a; SHAs diverge from originals, content verified; map in
+~/workspace/recovery-backup-2026-11-10/ref_updates.json). 119 leagues
+complete, 120 passing markets, runner 42/94. Merges done post-rebuild:
+GT #115, RO #116, CR #117, AU #118, DZ #119, CZ SOT fix. In flight:
+CY-1Division join (branch build/runner-cy @ wt-runner44 — rebasing
+after unfreeze). Join queue (PASS order, 15): NO-OBOS → SE-Superettan
+→ US-USLLeagueOne → FI-Veikkausliiga → HU-NBI → SK-1Liga → AE-ProLeague
+→ HR-HNL → DK-1Division → AU-ALeagueWomen → IS-BestaDeildin →
+SA-FirstDivision SOT → LV-Virsliga SOT → AR-PrimeraBNacional cards X8
+(operational gate first). Build queue head (frozen queue): KR K League 3
+(9537) → Luxembourg National Division (229) → Tanzania Premier League
+(9066) → Slovakia 2. Liga (8973) → Iran Persian Gulf (523). EXTERNAL
+SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail
+assignments 16–19. Next actions: launch NO-OBOS join + refill 5 build
+slots from the queue head; milestone 125 is 6 leagues away.
 Builders work in their own worktrees/branches and NEVER edit this file;
 the coordinator merges their branches locally (no push, ever) and
 records verdicts here. Codex: implementation = `~/.local/bin/codex
@@ -479,6 +508,71 @@ parallelised):
   coordinator. The per-league list + counter above are
   corrected to 114. GT-LigaNacional will be #115 on merge
   (after the history rebuild).
+- 2026-11-10 17:40 — **HISTORY REBUILD COMPLETE (recovery agent
+  44fe6b48; report in ~/workspace/recovery-backup-2026-11-10/).**
+  Rebuilt HEAD c375260a (expected original f8e2228a). 69 main-chain
+  commits replayed in reflog order + 33 branch tips rebuilt from
+  worktrees/reflogs (plumbing only, no push, no working-tree
+  touches). CONTENT VERIFIED by the coordinator: git log shows the
+  69 commits in order; GT pooled recomputes exactly (1.0022/0.2001/
+  0.7098); final tree is a superset of Jarvis's staged index (+48
+  force-added result CSVs the disk re-add missed); fresh fsck shows
+  ONLY the known categories — 66,205 invalid reflog entries (the
+  reflogs still reference the original lost SHAs; kept deliberately
+  as the historical record — DO NOT rewrite them), 3 missing blobs
+  (unreachable, same 3 as reported), 15,087 dangling objects
+  (recovery experiments + one abandoned DZ commit), 23 stale
+  cache-tree pointers in linked-worktree indexes (no main-index
+  error), zeroPaddedFilemode warnings. No reachable object is
+  missing or corrupt. **SHAs DIVERGE from the originals:** only
+  step 1 (BR-SerieC 91c8288b) reproduces exactly; step 2 (CZ join
+  420a8a5a → 3a881705) diverges because its merge-message body is
+  unrecoverable, and the divergence cascades to all 68 descendants
+  (parent SHAs differ) + all branch tips (message bodies
+  unrecoverable). The rebuilt history is faithful in content;
+  original SHAs quoted in old records now resolve to their rebuilt
+  counterparts (map: ~/workspace/recovery-backup-2026-11-10/
+  ref_updates.json). Rebuilt IR/SV merge subjects retain their
+  original #111/#112 numbering; the ledger's corrected numbering
+  (FR #111, BY #112, IR #113, SV #114) is authoritative. Auto-gc
+  disabled for this repo during recovery (gc.auto 0) after a
+  background gc pruned the recovery agent's dangling experiment
+  objects; the reflog warnings it printed are the known
+  lost-SHA references, not new damage.
+- 2026-11-10 17:51 — **UNFREEZE + 5 MERGES + CZ SOT FIX (counter
+  114 → 119; runner 42/93 → 42/94).** Frozen ledger state committed
+  as 399006f5 (FR #111 + BY #112 folds + incident record). GT
+  merged #115 (2c79ca87, 28 files; pooled verified 1.0022/0.2001/
+  0.7098). RO merged #116 (7ec4ae3b; engine+verdicts committed on
+  the branch as 68899917; pooled 1.059351/0.221992/0.708297). CR
+  merged #117 (ba3c3da0; Phase B 02f77ad8; G 0.9678/0.1965/0.7167,
+  K virgin 0.6871/cal −5.64pp). AU merged #118 (09043b8b; 0/0/5,
+  parent-container finding confirmed by an independent payload
+  census). DZ merged #119 (cdb5a09b; branch commit 0f7422db after
+  a contaminated first attempt 85ae677e — pre-staged worktree dirt
+  slipped in and was reset out before recommit; lesson: check
+  `git status` staged column in EVERY worktree before committing,
+  the EPERM-era indexes carry pre-staged dirt). CZ-Liga SOT fix
+  merged (f53001c8): canonical-name opt-in cherry-picked from the
+  rebuilt branch (b2ce0e35 → f770c8e9) with CN amendments preserved
+  (a wholesale merge would have regressed the CN join); merged-state
+  verification from the main checkout reproduces the branch proof's
+  CZ daily files bit-identical (corners 11704bec…, SOT 0076e492…,
+  129 fixtures each); coordinator confirmed the id-1860 premise
+  reading (Fastav/Zlin stay split, replay 0.0). CY-1Division join
+  agent notified of the unfreeze (rebase onto new HEAD). Build lane
+  empty; refills queued from the frozen queue head.
+- 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
+  Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
+  from the TAIL of the pool — SG-PremierLeague (461),
+  MD-NationalDivision (231), IN-IndianFootballLeague (8982),
+  KW-PremierLeague (529), all scores-only/goals-only.** Local lane
+  works from the HEAD, external from the TAIL. Checked against the
+  live ledger + in-flight list: no collision with the local queue
+  head (KR-3 9537 → LU 229 → TZ 9066 → SK-2 8973 → PGPL 523) or
+  the 114 completed. They arrive the same way (verified merge +
+  EXTERNAL_MERGES.md row); merges may land in batches once the
+  rebuild completes.
 - 2026-11-10 15:28 — **FR-Ligue3 FOLDED (league #111):
   0 PASS / 1 FAIL / 4 NOT BUILDABLE** (EXTERNAL — Muse-2;
   merged by Jarvis 111c63dd; row in league/
