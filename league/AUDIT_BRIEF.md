@@ -19,13 +19,13 @@ leagues fail the gates or are not buildable at all. Required method:
    - not buildable (which input is missing: stats feed, xG, referee,
      fixtures) and since which season the input exists at FotMob;
    - dev-gate failure (which leg: LL/RPS vs baseline, OU leg);
-   - virgin-window failure (LL leg vs calibration leg), with the
+   - sealed-window failure (LL leg vs calibration leg), with the
      breach size vs the 1 SE band.
 2. Cross-tabulate by market (G/S/C/K/T) and by league size (matches
    available for fitting, seasons of stats coverage).
 3. Separate the mechanisms — do not lump them into "model bad":
    - data absence (feed coverage) vs data thinness (few matches);
-   - small-sample calibration noise: how many virgin calibration
+   - small-sample calibration noise: how many sealed calibration
      failures fall within 1–2 SE of passing, i.e. would flip on a
      handful of matches;
    - genuine misspecification: recurring patterns (thin-team extreme
