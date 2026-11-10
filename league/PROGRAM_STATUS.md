@@ -5979,3 +5979,30 @@ parallelised):
   585/785 (batches 01–09, all schema-valid). Batches 10–12 queued
   to auto-run sequentially after 04:08 WIB; synthesis follows.
   AUDIT HEARTBEAT: 2026-11-11 02:47 WIB (QUOTA-WAIT until 04:06 WIB).
+- FINAL AUDIT COMPLETE 2026-11-11 ~05:20 WIB — league/AUDIT.md.
+  785 candidates classified (12 Codex-sol batches, schema-validated;
+  rows in league/audit_scratch/class_batch*.jsonl): PASS 122
+  (94 provisional / 28 clean — reconciles with the ledger), FAIL 309
+  (dev 210, sealed 99), NOT_BUILDABLE 353, NOT_BUILT 1.
+  Root causes ranked: (1) data absence 353 (stats feed absent/null
+  248, window 63, scores-only 38; all NB verdicts verified to rest
+  on payload counts, not the defective has_stats flag); (2) no edge
+  over baselines at dev 210 (goals 135 of them — goals pass rate
+  3% vs corners 58% of built); (3) era drift at the sealed window
+  99 (46% of dev-passers; calibration legs 70; median breach
+  1.57 SE); (4) variants-moot architecture 10 (8 cards/referee-arm);
+  (5) data-depth gradient: stats seasons >=4 -> 35% pass, <=3 -> 1%.
+  EDA self-audit (99 sealed fails): missed 53, mixed 37,
+  could-not-see 9 — the user's hypothesis confirmed; EDA inspected
+  all seasons, so sealed levels were visible in design workbooks
+  (not design-sealed). Bugs: 12 fix commits, 59 engine files —
+  halves-split constants (2 shipped goals markets' CSVs carried
+  J1's 0.412), T-family M_BAR=24.9 template prior (CN ships arm B;
+  runner imports engine live, fixed), CY/KR wrong-line gate
+  helpers (verified outcome-neutral), FI/SE-Superettan cross-window
+  baselines, gate-arithmetic tokens (AR/AT/J1/MX/NL/NO). One
+  realised isolation breach found: K-TR erroneous sealed read,
+  caught by the program itself, artefacts removed, candidate
+  spoiled. No gate moved, no verdict changed, nothing re-passed.
+  Proposals P1–P6 in AUDIT.md §6 (inputs, not decisions).
+  AUDIT HEARTBEAT: 2026-11-11 05:20 WIB — AUDIT DONE.

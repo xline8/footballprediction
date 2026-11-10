@@ -1,7 +1,14 @@
 # Final Audit — World-League Program
 
-**Status: IN PROGRESS** (started 2026-11-11 01:35 WIB on the user's
-direct order, ahead of the last two runner joins).
+**Status: AUDIT COMPLETE** (started 2026-11-11 01:35 WIB on the
+user's direct order, ahead of the last two runner joins; completed
+2026-11-11 ~05:20 WIB after a Codex quota wait, reset 04:06 WIB).
+Headline: 785 candidates classified — 122 PASS (94 provisional,
+28 clean), 309 FAIL (210 dev, 99 sealed), 353 NOT_BUILDABLE,
+1 NOT_BUILT. Top causes: data absence (353), no edge over baselines
+at dev (210), era drift at the sealed window (99; EDA had the
+signals in 90 of 99 cases). 12 bug-fix commits, 59 engine files;
+no verdict changed, no gate moved.
 Charter: `league/AUDIT_BRIEF.md`. Benchmark study:
 `league/EXPERT_METHOD_STUDY.md`.
 
@@ -24,15 +31,160 @@ verdict, prereg or design file.
 
 ## 1. Failure classification — every candidate accounted for
 
-_(filled from the classification batches)_
+All 785 candidates (157 league directories × 5 markets; the programme's
+156 leagues — AR-PrimeraBMetropolitana and AR-TorneoFederalA share one
+FotMob id) classified from their own documents. Machine-readable rows:
+`league/audit_scratch/class_batch*.jsonl` (schema-validated, 12 batches).
+
+| Outcome | Count | Share |
+|---|---|---|
+| NOT_BUILDABLE | 353 | 45.0% |
+| FAIL | 309 | 39.4% |
+| PASS (provisional) | 94 | 12.0% |
+| PASS (clean) | 28 | 3.6% |
+| NOT_BUILT (deliberate hold) | 1 | 0.1% |
+
+The 122 passes reconcile exactly with the programme ledger's 122
+passing markets. Failing point of the 309 FAILs + 353 not-buildables:
+dev gate 210, sealed window 99, not-buildable 353, held 1 (T-FI,
+feasibility).
+
+**By market** (fail points dev/sealed/not-buildable; pass rate of
+built candidates):
+
+| Market | dev | sealed | NB | passes | pass rate of built |
+|---|---|---|---|---|---|
+| Goals | 135 | 13 | 5 | 4 | 4/152 = 3% |
+| SOT | 13 | 23 | 88 | 33 | 33/69 = 48% |
+| Corners | 7 | 22 | 88 | 40 | 40/69 = 58% |
+| Cards | 49 | 15 | 81 | 12 | 12/76 = 16% |
+| Total shots | 6 | 26 | 91 | 33 | 33/65 = 51% |
+
+Goals is buildable almost everywhere (scores always exist) and fails
+almost everywhere — 148 of 157 goals candidates failed, 135 of them at
+the dev gate. The counting-stat markets invert: they die on data
+absence (81–91 not-buildable each) but pass at 48–58% when built.
+
+**By data depth** — the master gradient of the whole programme:
+
+| Stats seasons | candidates | passes | pass rate |
+|---|---|---|---|
+| 0 | 375 | 3 | 0.8% |
+| 1–3 | 75 | 2 | 2.7% |
+| 4+ | 330 | 116 | 35% |
+| unstated | 5 | 1 | — |
+
+**Not-buildable causes** (nb_missing): stats feed absent/null in the
+payloads 248; no gateable dev/sealed window 63; scores-only source 38;
+other 4. Every one of the 353 rows carries payload-level numeric
+evidence (e.g. "Periods.All null in all 1,311 payloads") — the audit
+specifically re-checked the known warehouse defect (the index
+`has_stats` flag tests key presence, not non-null stats; TH-ThaiLeague2
+payloads are null in 681/681 files while flagged present) and found
+**no** not-buildable verdict resting on the flag alone.
 
 ## 2. Ranked root causes
 
-_(filled from the classification batches)_
+Two layers. First, where candidates died is §1. Second, *why* — the
+mechanisms recorded on the 309 FAIL rows (multi-tag; a dev-gate fail
+is near-definitionally "lost to a baseline", so the proximate leg and
+the underlying mechanism are reported separately):
+
+Proximate legs: OU/LL dev legs 199; sealed LL 68; sealed calibration
+59 (+9 OU, +2 1X2); dev 1X2 LL 49 and RPS 47 (the goals model's
+1X2/RPS legs); sign check 24.
+
+Underlying mechanisms (tags on FAIL rows): era drift 121;
+feature failure 106; level misspecification 69; thin data 63;
+small-sample noise 62; mover churn 16; gate architecture 10.
+
+**Ranked causes, with the brief's three families separated:**
+
+1. **Data absence — 353 candidates (45%).** Not a modelling failure
+   at all: the FotMob stats feed is absent or null for most of the
+   world's smaller leagues (248), or only scores exist (38), or the
+   stats era leaves no gateable window (63). Nothing in model design
+   reaches these; only a scores-only model family (P3) or a richer
+   feed does.
+2. **No edge over simple baselines on dev data — 210 candidates.**
+   The dominant *modelling* cause, and it is market-shaped: goals
+   (135 dev fails — the Dixon-Coles programme, even market-blended,
+   adds nothing over climatology in most leagues) and cards (49 —
+   the referee-less Gate Zero is weak, see cause 4). For SOT/corners/
+   total-shots the same gate killed only 26 candidates combined.
+3. **Era drift at the sealed window — 99 candidates.** Of the 217
+   candidates that passed dev, 99 (46%) died in the sealed window;
+   for goals the conversion was 13 of 17 (76%). Calibration legs
+   account for 70 of the 99. The level a model learned in the dev era
+   simply was not the level of the sealed season — the mechanism the
+   expert study predicted from the admission test's blindness (§4d).
+4. **Gate architecture (variants-moot) — 10 documented candidates.**
+   A variant beat both baselines on dev but was never read because
+   Gate Zero failed: CO-PrimeraA K, FO-PremierLeague K, ID-SuperLeague
+   K, NO-OBOSLigaen K, PE-Liga1 K, SE-Allsvenskan K, TR-SuperLig K,
+   US-MLS K, PY-DivisionProfesional C, TZ-PremierLeague G. Eight of
+   ten are cards, where the blocked variant is the referee arm — the
+   one variant carrying genuinely new information. Small in count,
+   systematic in kind; the rule was frozen and applied as written
+   everywhere, so this is a design cost, not an execution error.
+5. **The coin-flip zone — small-sample noise.** Sealed calibration
+   breaches: median 1.57 SE; 52 of 70 within 2 SE; only 6 beyond
+   3 SE. Symmetrically, 94 of the 122 passes are provisional. A large
+   share of the programme's marginal verdicts — in both directions —
+   are within noise of the line the gates draw; the gates knew this
+   (hence the provisional category) and the audit confirms the
+   category is doing heavy work.
+6. **Thin samples within built candidates** (thin data 63 tags):
+   one-stats-season leagues whose dev windows are a few hundred
+   matches; their trait estimates are noise-dominated (the §1 data-
+   depth gradient is the same fact seen from the other side).
+7. **Transferred constants** (audit-found; verdicts rarely name it):
+   the M_BAR class (§5.9) and the halves-split class (§5.1/§5.5) —
+   template constants from J1 or a sibling league silently standing
+   in for the league's own. Counted separately because classification
+   tags understate it: it distorted arm B/C gate numbers in dozens of
+   total-shots engines and shipped halves splits in two passing
+   goals markets' artefacts, without deciding any verdict.
 
 ## 3. EDA self-audit — dev-pass / sealed-fail cases
 
-_(filled from the classification batches)_
+For all 99 candidates that passed dev and failed in the sealed
+window, the audit reopened the league's EDA and design documents and
+judged whether the failure mechanism was visible at design time
+(spot-verified against source documents by the auditor; citations in
+the classification rows):
+
+| Judgement | Count | Share |
+|---|---|---|
+| EDA missed it (signals were in the EDA) | 53 | 54% |
+| Mixed | 37 | 37% |
+| Could not have seen it | 9 | 9% |
+
+**The user's hypothesis is largely confirmed.** In 90 of 99 cases the
+mechanism was at least partly visible at EDA time. The recurring
+pattern is not misread correlations — the trait reliabilities were
+mostly honest — it is **level drift printed in the EDA's own tables
+and designed around**: AE-ProLeague S/C (EDA F1: SOT 9.61 → 9.06,
+corners 10.60 → 9.54 across dev, sealed row 8.18/9.15 in the same
+table; the design kept a decayed-level architecture with no
+level-break treatment); AR-LigaProfesional S/K/T (EDA identifies the
+2025 format break and the hot sealed context explicitly; HL270
+frozen anyway); CH-ChallengeLeague C (EDA F1 "explicitly flags
+corners 9.99 → 8.49 as calibration problem"; trait-rating design
+retained); BR-SerieA C (corners easing 11.01 → 10.57 → 10.16 in F1);
+AT-2Liga C/T, AT-Bundesliga S/C/T, BE-FirstDivisionA G — the same
+shape. Because the EDA stage inspected all seasons (§4b), several of
+these workbooks literally contain the sealed season's level; the
+designs saw the drift and the architecture had no sanctioned way to
+respond to it.
+
+The genuine could-not-see cases (9) are level breaks with no dev-era
+precursor: BR-SerieB T (dev shots stable 25.8–26.5 across four
+seasons; the sealed rise is absent from dev), CH-ChallengeLeague T
+(stats-era shots consistent at 25.61/25.30; sealed 27.01), and seven
+more of the same kind. No EDA reading, however careful, catches a
+break that has not happened yet — the defence against those is
+architectural (P1/P4), not analytical.
 
 ## 4. Benchmark vs expert practice
 
@@ -89,6 +241,17 @@ results were seen; §5's divergences are code-vs-prereg mismatches,
 each adjudicated, none applied retroactively.
 
 ## 5. Bugs found and fixed
+
+**Tally: 12 fix commits, 59 engine files corrected** (plus
+documentation-only corrections in AUDIT.md itself and the CL engine
+READMEs). Every fix was adjudicated against its candidate's verdict
+before being applied: each is either in a path the verdict did not
+use, or verified outcome-neutral from persisted artefacts (the
+arithmetic is shown in the relevant subsection). No fix changes any
+recorded verdict, and no gate was re-run. Two deviations could not
+be certified outcome-neutral from documents alone (AR cards baseline
+definition, §5.8; MX cards fixed-r, §5.13) — both are recorded, not
+repaired into a different history.
 
 ### 5.1 Halves-split constants diverging from the frozen prereg (FIXED, commit ca1da555)
 
@@ -209,20 +372,32 @@ against its verdict before fixing:
 
 ### 5.7 Systemic latent class — unguarded sealed-read paths (RECORDED, not fixed)
 
-Across batches 01–02 alone, ~15 callable paths in league engines
-would read the sealed season without the prereg's dev-pass guard
-(unguarded `virgin-predict` CLI branches, `passing or [gate_zero]`
-fallbacks, `virgin()` variants that load sealed rows before checking
-dev results: AR ×several, AR-PrimeraBNacional, AT-2Liga, AT-Bundesliga,
-AU-ALeague, AU-ALeagueWomen, BD, BE, BR, BRB…). In **every** case the
-verdict and the coordinator's verification record that the guarded
-path was the one executed and the sealed window was read exactly
-once or not at all — no verdict is affected. The class is recorded
-here rather than patched file-by-file: the engines are frozen
-build artefacts, the procedural guard held everywhere it mattered,
-and a blanket patch would churn ~150 files to protect paths nobody
-will invoke again. It becomes a build-checklist proposal in §6
-(the guard must live in code, not in procedure).
+Across the twelve batches, dozens of callable paths in league
+engines would read the sealed season without the prereg's dev-pass
+guard (unguarded `virgin-predict` CLI branches, `passing or
+[gate_zero]` fallbacks, `virgin()` variants that load sealed rows
+before checking dev results, cards virgin paths in the TR/US family
+that never require Gate Zero to pass, loader-level materialisation
+of sealed rows in goals `dc.py` files where fits are unaffected).
+In all but one case the verdict and the coordinator's verification
+record that the guarded path was the one executed and the sealed
+window was read exactly once or not at all — no verdict is affected.
+
+**The one realised breach: K-TR (TR-SuperLig cards).** The unguarded
+path was actually invoked: X8 (dev-passing but moot, Gate Zero having
+failed dev) was read on the sealed window against the frozen rule.
+The programme caught it, removed the artefacts, and recorded the
+candidate as spoiled — FAIL at dev, with the disclosed sealed numbers
+explicitly "not gate results". The procedural immune response
+worked; the episode is nonetheless the strongest evidence for §6-P5:
+a guard that lives only in procedure eventually fails once in 785
+candidates.
+
+The class is otherwise recorded here rather than patched
+file-by-file: the engines are frozen build artefacts, and a blanket
+patch would churn ~150 files to protect paths nobody will invoke
+again. It becomes a build-checklist proposal in §6 (the guard must
+live in code, not in procedure).
 
 ### 5.8 Recorded deviations inside verdicts (not code bugs)
 
@@ -339,7 +514,46 @@ facts; §6 proposes one frozen convention for any future program.
   sealed-row materialisation in EC/IL goals `dc.py`, fits unaffected)
   and §5.11's sign-convention class (DE-3Liga ×3).
 
-_(further batch findings appended as the classification proceeds)_
+### 5.13 Further adjudicated items, batches 10–12
+
+- **PY-DivisionProfesional SOT virgin naive = Gate Zero (recorded).**
+  The harness's virgin naive baseline reads model probs, making leg
+  (i)'s naive comparison vacuous; the S-PY verdict confirms the leg
+  against the true naive and ships RS on that basis. Same family as
+  S-COA (§5.12), there disclosed by its own verdict. PY's dev
+  baseline also excludes the seed (expanding window from empty).
+- **RU cards virgin paths ship unconditionally (latent).** Both RU
+  engines' cards virgin path sets `shipped_arm` and writes params
+  without testing any sealed leg; unreachable in the recorded runs
+  (dev failure) and both verdicts FAIL their candidates explicitly.
+  RU-1Division's copies also carry RU-PremierLeague protocol identity.
+- **TH-ThaiLeague copied identities (dormant).** Sealed functions in
+  three TH engines name RU-1Division/RU-PremierLeague and RU output
+  filenames; all sit behind dev-fail guards that held. TH's
+  not-buildable verdicts rested on payload counts (§1), not on the
+  defective index flag.
+- **SE-Superettan goals X2 membership defect (verdict-confirmed).**
+  The X2 arm tests parent-league membership in the same season, so
+  completed transitions are empty by construction and the arm was
+  inert; the verdict confirms the defect and the candidate fails on
+  Gate Zero's own legs.
+- **MA-BotolaPro pre-era state leakage (partly disclosed).** Eight
+  pre-era rows the prereg excludes update model state in the corners
+  and total-shots engines; the T-MA verdict discloses its instance.
+  Both candidates fail on their own legs regardless.
+- **NL-EersteDivisie cards + NL-Eredivisie corners baseline
+  definitions** deviate from their preregs (estimated NB sizes /
+  NB-mean baselines instead of the frozen constants); both verdicts
+  verify the FAIL survives the frozen definitions. §5.8 family.
+- **MX-LigaMX cards fixed r (recorded, not certified).** PREREG_K_MX
+  freezes r=112.39 for scoring; the harness estimates r from warm-up
+  (recorded model r 14.31). K-MX fails at dev under the as-run
+  numbers; unlike NL-EersteDivisie, the verdict does not verify the
+  outcome under the frozen r, so the audit records this as one of
+  the two deviations where a corrected re-run cannot be certified
+  from documents alone. No re-run was performed; the verdict stands.
+  (The other is the AR cards baseline deviation, §5.8, where the
+  virgin calibration leg independently decides the candidate.)
 
 ## 6. Proposals for a future program
 
