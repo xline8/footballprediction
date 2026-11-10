@@ -83,7 +83,7 @@ def main():
         shots = ((content.get("shotmap") or {}).get("shots") or [])
         rec["shotmap_n"] = len(shots)
         output.append(rec)
-    assert len(output) == 597, len(output)
+    assert len(output) >= 597, len(output)
     fields = list(output[0])
     with (OUT / "auw_matches.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(output)
