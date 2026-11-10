@@ -1458,3 +1458,23 @@ leagues:
         div: SK-1Liga
         ratio_prior: 200
         team_key: canonical_name
+  AE-ProLeague:
+    source: world
+    fotmob_id: 538
+    ccode: ARE
+    country: United Arab Emirates
+    world_league: Pro League
+    warehouse: data_enrichment/fotmob_world/United Arab Emirates/Pro League
+    data:
+      matches: league/AE-ProLeague/data/ae_matches.csv
+      team_matches: league/AE-ProLeague/data/ae_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      total_shots:
+        arm: C
+        engine_dir: league/AE-ProLeague/engine/total_shots
+        primary_line: 25.5
+        ladder: [24.5, 25.5, 26.5]
+        halves_share_1h: 0.4608
+        ladder_1h: [10.5, 11.5, 12.5]
+        ladder_2h: [12.5, 13.5, 14.5]

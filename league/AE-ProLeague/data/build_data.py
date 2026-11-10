@@ -114,9 +114,14 @@ def main():
     for r in rows:
         counts[r["season"]] = counts.get(r["season"], 0) + 1
     expected = {"2021/2022": 182, "2022/2023": 182, "2023/2024": 182,
-                "2024/2025": 182, "2025/2026": 182, "2026/2027": 49}
-    assert counts == expected, counts
-    assert len(rows) == 959, len(rows)
+                "2024/2025": 182, "2025/2026": 182}
+    # Completed seasons stay exact; the in-progress 2026/2027 season
+    # (49 rows at build time, growing) and the total are floors so a
+    # daily rebuild survives new played matches (AU/MLS/USLL1 trap
+    # precedent).
+    assert all(counts.get(s) == n for s, n in expected.items()), counts
+    assert counts.get("2026/2027", 0) >= 49, counts
+    assert len(rows) >= 959, len(rows)
     HERE.mkdir(parents=True, exist_ok=True)
     with (HERE / "ae_matches.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
