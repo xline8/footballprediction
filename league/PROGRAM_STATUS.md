@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **53**
+- Leagues fully completed (all buildable candidates through gates): **54**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -65,7 +65,9 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   CZ-Liga — 2 PASS provisional / 2 FAIL / 1 not-buildable.
   BG-FirstLeague — 3 PASS (2 clean) / 2 FAIL.
   CL-LigaDePrimera — 3 PASS (1 clean) / 2 FAIL.
-  AT-2Liga — 0 PASS / 5 FAIL.**
+  AT-2Liga — 0 PASS / 5 FAIL.
+  CN-SuperLeague — 3 PASS provisional (S, K — Gate Zero; T arm B)
+  / 2 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **2** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; next at 75 completed
@@ -78,7 +80,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 08:47 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 53 leagues complete, 93 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); CL join QUEUED next (PASS order). Builds: CN, NO-OBOS, CY, SE-Superettan, KR-KLeague2. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 08:52 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 54 leagues complete, 96 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN. Builds: NO-OBOS, CY, SE-Superettan, KR-KLeague2, UA-PremierLeague. Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -303,6 +305,29 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 08:50 — **CN-SuperLeague COMPLETE (league
+  #54): 3 PASS provisional / 2 FAIL** (merged; branch
+  build/cn-superleague). S-CN GZ prov (cal +1,16pp; RS lower
+  virgin LL but failed dev sign leg 0/2 — ineligible as
+  written); K-CN GZ prov (+1,98pp); **T-CN arm B prov**
+  (+3,20pp within 1 SE 3,11 of boundary; fourth arm-B win).
+  G-CN FAIL at dev (OU leg); C-CN FAIL virgin calibration
+  −6,47pp (2026 corner level fell while fits trained on the
+  hot 2024–25). Regime break frozen pre-fitting (level step
+  2024, cards step 2023 → all fits 2023+; 2021 COVID format
+  flagged as ordinary rows). Virgin = complete 2026 (n=240).
+  Passing markets now 96. CN join QUEUED behind CL.
+  **FINAL-AUDIT ITEMS from this build: (a) the corners core
+  copied into TH carries a leakage defect — z_bc used the
+  target match's OWN big_chance split instead of the trailing
+  territorial differential (J1 original); CN restored the J1
+  form pre-fitting, but TH's shipped corners engine (CLEAN
+  PASS, already runner-joined) contains the defect as copied —
+  the auditor must re-examine C-TH's provenance; (b) TH's
+  shipped total-shots virgin predictions file contains dev
+  rows (720 vs 240) — provenance/presentation defect, CN
+  trimmed its own export.** Build slot refilled:
+  UA-PremierLeague (441).
 - 2026-11-10 08:45 — **AT-2Liga COMPLETE (league #53):
   0 PASS / 5 FAIL** (merged; branch build/at-2liga). Mirrors
   the parent AT-Bundesliga's 0/5. G/S/K FAIL at dev; C failed
