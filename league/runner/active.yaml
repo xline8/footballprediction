@@ -1321,3 +1321,22 @@ leagues:
         primary_line: 18.5
         ladder: [17.5, 18.5, 19.5]
         halves_share_1h: null
+  SE-Superettan:
+    source: world
+    fotmob_id: 168
+    ccode: SWE
+    country: Sweden
+    world_league: Superettan
+    warehouse: data_enrichment/fotmob_world/Sweden/Superettan
+    data:
+      matches: league/SE-Superettan/data/se2_matches.csv
+      team_matches: league/SE-Superettan/data/se2_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      cards:
+        arm: gate_zero
+        engine_dir: league/SE-Superettan/engine/cards
+        primary_line: 3.5
+        ladder: [2.5, 3.5, 4.5]
+        halves_share_1h: 0.3344
+        cards_actual: [yellow_home, yellow_away]

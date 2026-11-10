@@ -1994,3 +1994,85 @@ replaying cleanly with no conflicts. All runs were made with
 `MALLOC_ARENA_MAX=2` on the runner process, which changes no
 output.
 
+SE-Superettan has joined with cards only (arm `gate_zero`,
+PROVISIONAL PASS: virgin LL 0.667511 at the primary 3.5 line,
+calibration +3.77pp, breach within 1 SE of 3.14pp; the prereg
+dev gate passed at LL 0.672526 vs base 0.690891). Goals, SOT,
+corners, and total shots failed their gates and are absent
+(corners passed dev and virgin leg (i) but died on virgin leg
+(ii) calibration −6.63pp). It is a calendar-year world league
+(FotMob 168, SWE, Sweden Superettan; seasons 2021–2026, 1,440
+matches and 2,880 team rows). Cards is primary 3.5, ladder
+2.5/3.5/4.5, halves yellows share 0.3344 — the frozen
+league constant from event times on the dev era; the 1H/2H
+p_over ladders use the runner defaults (0.5/1.5/2.5 and
+1.5/2.5/3.5), the same values NO-Eliteserien and KR-KLeague1
+configure explicitly. The gate target is event-derived unified
+yellows (Yellow + YellowRed card events), which the builder
+writes to `yellow_home`/`yellow_away`; X8 is impossible
+(referee names empty in 1,440/1,440 payloads), so Gate Zero is
+the only arm and there is no operational-gate question. No
+adapter amendment was needed: `run_daily.py` is untouched by
+this join. Settlement does need the per-market override
+`cards_actual: [yellow_home, yellow_away]`, exactly as
+NO-Eliteserien and KR-KLeague1: the runner's default cards
+actuals are the stats-feed columns
+`yellow_cards_home`/`yellow_cards_away`, which are empty on all
+1,440 SE2 rows (the stats feed carries no card keys), so the
+default path would settle nothing — a synthetic settlement on
+match 5125446 (Helsingborg–Östers IF, 2026-04-03; unified 1+0=1)
+settled 0 under the default and 1 under the opt-in (actual 1.0,
+p3.5 0.5684, miss, LL 0.8401), a second pass settled 0, and the
+artifacts were restored afterwards. The independent recompute
+of the shipped virgin predictions reproduces all 240 rows at
+exactly 0.0 on every field (expected home/away/total, p_over
+2.5/3.5/4.5, mean 1H/2H) with r_model recomputed as
+152.08755422697251, identical to the frozen
+`fitted_params_virgin.json`; LL@3.5 and calibration recompute
+from the shipped CSV as 0.667511 and +3.77pp / SE 3.14pp,
+exact to all printed digits. Replaying those predictions
+through the runner's existing `predict_cards` adapter (DEV-only
+history, 2026 fixtures as upcoming) differs by up to 1.3875 on
+exp_total (worst match 5125655, 2026-10-18) and 0.2999 on
+p_over 3.5, mean |dmu| 0.2813 — decomposed, not hand-waved:
+the first virgin fixture (2026-04-03) replays at exactly 0.0,
+and the gap grows monotonically with the season (mean |dmu|
+0.105 in April to 0.504 in October), because the harness
+interleaves each 2026 result into the state before predicting
+the next fixture while the runner predicts all upcoming
+fixtures from the final DEV state. That is a harness artefact
+of the replay construction, not a runner error: in production
+the runner's state at prediction time already includes every
+played match, so live predictions carry no such staleness.
+The pre-ship defect the verdict already documents is recorded
+here too: the harness first split expected totals with
+SE-Allsvenskan's yellows constant 0.370, corrected to this
+league's frozen 0.3344 before shipping (the shipped CSV's 1H
+share is exactly 0.3344 on all 240 rows; FT probabilities and
+the gate outcome were never affected). The builder's count
+assert compares the built rows to the world index itself
+(`len(out) == len(rows)` for league_id 168, 1,440 == 1,440),
+so daily rebuilds needed no floor change — the same dynamic
+form NO-Eliteserien, DE-2Bundesliga, and KR-KLeague1 carry
+unfloored. Two full end-to-end proof runs on 2026-11-10 (44
+leagues, 97 markets) each completed with zero errors, fetched
+nothing new in any league, and produced 12,195 predictions;
+all 229 snapshotted output files (97 daily CSVs, ledgers,
+settled-keys sidecars, grading ledgers) are bit-identical
+between the runs — no ZA-PSL-style exception this time.
+SE-Superettan predicted nothing in either run: the 2026 season
+is complete (last round 2026-11-07, 240/240) and the 2027
+season is not yet listed, so its daily CSV is header-only, its
+ledger and grading ledger empty, and its cards market will
+first predict when 2027 fixtures appear. The proof pair took
+four attempts for run 1: the first attempt died in a VM reboot
+after 18 leagues, the next two were OOM-killed at about 7
+leagues in while three Codex builder processes and a sibling
+proof run shared the VM, and the fourth completed once that
+load eased (run 2 then completed first try). All completed
+runs were made with `MALLOC_ARENA_MAX=2`. One environment item:
+this worktree arrived without the `data_enrichment/fotmob_world`
+symlink the other runner worktrees carry, so the runner's
+rebuild could not resolve the warehouse; the symlink to the
+main checkout's warehouse was restored (git-ignored, no commit
+impact) before the proof runs.
