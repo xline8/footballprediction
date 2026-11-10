@@ -1,15 +1,11 @@
-# USL goals engine
+# G-USLL1 goals engine
 
-Port of the US-MLS Dixon–Coles engine for `data/usl_matches.csv`. It reads
-goals and uses the documented goals-only fallback because USL xG fields are
-all `None`; the x3 arm is therefore not run. Dev arms are `gate_zero` and
-`shr`, with warm-up 2021 and scored seasons 2022–2024. Outputs are
-`results_dev.json` and `results_dev.csv`.
+Dixon-Coles port (via US-USLChampionship/US-MLS) for
+`data/usll1_matches.csv`, goals-only (no xG exists in this league).
+Only `phase == "regular"` rows are fitted or scored (frozen phase rule).
+Arms: `gate_zero`, `shr` (thin-team lambda shrinkage). Warm-up 2021,
+scored dev 2022-2024 (n=489), virgin 2025 (n=210, coordinator-gated).
 
-Run only the coordinator-approved dev command:
-
-```sh
-python3 run_g_usl.py dev
-```
-
-Virgin is not run in Stage 2; any virgin command is coordinator-gated.
+Run: `python3 run_g_usl.py dev` / `virgin-metrics` / `virgin-predict --arm X`
+(virgin commands only for dev-passing arms, per prereg).
+Predictions use the frozen 1H share 0.468.

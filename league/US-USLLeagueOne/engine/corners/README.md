@@ -1,9 +1,9 @@
-# USL corners engine
+# C-USLL1 corners engine
 
-Port of the US-MLS corners engine against `data/usl_matches.csv`. Arms are
-Gate Zero and X7; X7 uses the minimum-8 box-touch history rule and falls back
-to Gate Zero when unavailable. Primary line is 9.5, ladder 8.5/9.5/10.5;
-warm-up is 2021 and scoring is 2022–2024.
+Production `model_corners_v3` port. Only `phase == "regular"` rows with
+the stats feed are used. Arms: `gate_zero` (X9 possession + big-chance
+covariates), `x7` (opp-box-touch multiplier, min-8 trailing rule, Gate
+Zero fallback). Scored dev 2022-2024 (n=486), virgin 2025 (n=210,
+coordinator-gated). Primary line 9.5; halves via the frozen 0.469 share.
 
-Run dev with `python3 run_c_usl.py dev`. Virgin is not run in Stage 2 and is
-coordinator-gated.
+Run: `python3 run_c_usl.py dev` / `virgin --arms gate_zero`.
