@@ -136,7 +136,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 13:02 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 90 leagues complete, 119 passing markets. Runner **40 leagues / 87 markets**. Joins in flight: CZ SOT fix + CL-LigaDePrimera (at cap 2); join queue: CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th), IS-BestaDeildin (14th), SA-FirstDivision SOT (15th), LV-Virsliga SOT (16th). Builds in flight (at cap 5): Venezuela Primera Division (339), Qatar Second Division (11030), Argentina Primera B Nacional (8965), Denmark 2. Division (239), Russia Second League (9123). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); **NEW external assignments: SE-Ettan (FotMob 169) + NO-2Divisjon (FotMob 204) — SKIP locally.** Milestone berikutnya 100 (10 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 13:04 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 90 leagues complete, 119 passing markets. Runner **41 leagues / 90 markets**. Joins in flight: CZ SOT fix + CN-SuperLeague (at cap 2); join queue: CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (12th), IS-BestaDeildin (13th), SA-FirstDivision SOT (14th), LV-Virsliga SOT (15th). Builds in flight (at cap 5): Venezuela Primera Division (339), Qatar Second Division (11030), Argentina Primera B Nacional (8965), Denmark 2. Division (239), Russia Second League (9123). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); **NEW external assignments: SE-Ettan (FotMob 169) + NO-2Divisjon (FotMob 204) — SKIP locally.** Milestone berikutnya 100 (10 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -361,6 +361,65 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 13:04 — **CL-LigaDePrimera JOINED the
+  daily runner (runner now 41 leagues / 90 markets)**
+  (merged f7bbbc7a; branch build/runner-cl, single
+  commit 1b3106c7 touching only league/runner/
+  {run_daily.py, active.yaml, README.md}; NO
+  runner changes on main since the branch base, so the
+  branch's own two-run proof stands for the merged
+  state; coordinator YAML-verified after merge: 41
+  leagues / 90 markets, CL block exact). Markets:
+  sot RS 8.5 prov (halves 0,4456, **ratio_prior 20000**
+  carried explicitly — virgin arbiter: 20000 reproduces
+  all 240 shipped virgin rows to 5,8e-15, the runner
+  default 200 differs by up to 0,416), corners
+  gate_zero 9.5 prov (halves 0,4644; GZ ≡ BOXT on the
+  virgin, both reproduce at exactly 0,0), total_shots
+  arm A 25.5 CLEAN (halves 0,4535; virgin replay to
+  3,4e-8 on the point estimate — solver level, recorded
+  as not bit-exact). One adapter amendment, genuinely
+  needed: CL's frozen fitted_params.json is the only
+  non-FT-only total-shots file with no `half_split` —
+  predict_total_shots arm A now falls back to the
+  market's halves_share_1h config when half_split is
+  absent (arms B/C untouched); default-inert proven
+  bit-identical on NL-EersteDivisie, BG-FirstLeague,
+  PE-Liga1, J1. Proof: two full sequential runs, 11,825
+  predictions each, 0 errors, fetched_new=0 everywhere
+  in both runs, 0 settled; 442 snapshot files, 440
+  bit-identical (exceptions: the append-only run log,
+  and ZA-PSL's corners daily CSV — pre-existing league,
+  untouched by this join; its run-2 FT values are
+  bit-equal to run 1's ledger on all 160 fixtures and a
+  fresh process reproduces the run-2 file exactly; the
+  delta is confined to non-ledger fields — derived
+  halves and/or ZA's documented unstable payload
+  names). CL: 24 upcoming fixtures × 3 markets, ledger
+  72 entries, no duplicate keys; recompute of fixture
+  1000013269 exact 0,0 on all 12 fields × 3 markets;
+  synthetic settlement (match 1000013267) SOT 11,0 /
+  corners 7,0 / total shots 32,0, each settled exactly
+  once, artifacts restored md5-clean. Keying verified:
+  all 24 upcoming payload names match the canonical CSV
+  names exactly — CL has no CZ-type SOT name split.
+  **Defects recorded for the final audit:** (1) CL's
+  league-build engine READMEs carry wrong primary lines
+  (SOT 7.5, corners 8.5, total shots 15.5 — stale
+  template copies); preregs, verdicts, virgin CSVs and
+  the engines' fit grids all agree on 8.5 / 9.5 / 25.5
+  and governed. (2) The T-CL prereg's Outputs
+  parenthetical ("FT only — no halves constant exists")
+  contradicts its own Halves bullet, the league config,
+  the verdict, and the feed itself (period splits on
+  873 of 1,448 rows, from 2023); halves presentation
+  follows the frozen constants. (3) First Codex pass
+  silently edited nothing (it resolved to the main
+  checkout's git root); second pass with the worktree
+  pinned completed all edits, reviewed line-by-line.
+  **Join slot refilled: CN-SuperLeague join launched**
+  (build/runner-cn @ wt-runner43; sot GZ + cards GZ +
+  total_shots arm B, all provisional).
 - 2026-11-10 13:02 — **CO-Superliga COMPLETE (league
   #90): 0 PASS / 0 FAIL / 5 NOT BUILDABLE** (merged
   f996cacb; branch build/co-superliga, commits e6a11ecc/
