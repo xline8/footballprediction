@@ -270,7 +270,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 23:48 WIB — **▶ Berjalan normal.** 156 leagues complete, 122 passing markets. Runner **46 leagues / 99 markets**. Joins in flight (2/2) in proof runs, both CPU-active at watchdog sweep 23:48: US-USLLeagueOne run 2 (PID 12789, wt-runner47) + HU-NBI run 1 (PID 13227, wt-runner49); coordinator agent still running. **Local queue EXHAUSTED.** Builds in flight (0/5): none. Remaining work: joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (19 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-11 00:51 WIB — **▶ Berjalan normal.** 156 leagues complete, 122 passing markets. Runner **47 leagues / 100 markets**. HU-NBI corners JOINED the runner (2879ae4f) — gate_zero 9.5 FT-only, provisional PASS, β_poss = 0.005 genuinely active; merged-state one-league run from main reproduces branch proof (121 upcoming fixtures predicted, first 2026-11-21 Puskás–MTK mu 9.2243 / P(over 9.5) 0.4399, exact). **Local queue EXHAUSTED.** Builds in flight (0/5): none. Joins in flight (2/2): US-USLLeagueOne (corners + total-shots B) + SK-1Liga SOT (launching now). Remaining work: joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (19 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -350,8 +350,9 @@ CY-1Division join (branch build/runner-cy @ wt-runner44) MERGED
 Join queue (PASS order, 16): NO-OBOS JOINED 2026-11-10 20:50 (6d0d3c51;
 runner 44/97) → SE-Superettan JOINED 2026-11-10 21:13 (68cbdcf4;
 runner 45/98) → US-USLLeagueOne (in flight) → FI-Veikkausliiga
-JOINED 2026-11-10 22:55 (61c606de; runner 46/99) → HU-NBI
-(launching 22:56) → SK-1Liga → AE-ProLeague
+JOINED 2026-11-10 22:55 (61c606de; runner 46/99) → HU-NBI JOINED
+2026-11-11 00:50 (2879ae4f; runner 47/100) → SK-1Liga (launching
+00:51) → AE-ProLeague
 → HR-HNL → DK-1Division → AU-ALeagueWomen → IS-BestaDeildin →
 SA-FirstDivision SOT → LV-Virsliga SOT → AR-PrimeraBNacional cards X8
 (operational gate first) → KZ-PremierLeague goals GZ (queued 2026-11-10
@@ -2381,6 +2382,80 @@ parallelised):
   (c1950d0e) is accepted and correct; no coordinator action was
   duplicated. Join lane now 2/2 (US-USLLeagueOne in flight +
   HU-NBI launching); next in queue SK-1Liga.
+- 2026-11-11 00:51 — **HU-NBI corners JOINED the daily runner
+  (runner 47/100 — the 100th market)** (merged 2879ae4f; branch
+  build/runner-hu-nbi, tip 15918bfd — single commit, ONLY
+  league/runner/{README.md, active.yaml, run_daily.py}, +166/−12;
+  no build_data.py change). Market: corners gate_zero 9.5
+  PROVISIONAL PASS (dev n=588: LL@9.5 0.6931 vs base 0.7417 and
+  naive 0.7384, beats both in all 3 seasons; virgin 2025/2026,
+  n=198: LL@9.5 0.6755 vs best baseline 0.7121; calibration
+  −1.56pp, breach within 1 SE of 3.55pp). Goals/SOT/cards/total
+  shots FAILed — excluded. Config: primary 9.5, ladder 8.5/9.5/10.5,
+  `halves_share_1h: null` — FT-only (no period splits). **First
+  join where the territorial multiplier is genuinely active:**
+  β_poss = 0.005, γ = 0.0, NB r = 1.086, fit_n 775, active on
+  190/198 virgin rows. **Adapter amendment (the column-name
+  mismatch, flagged by the coordinator before launch):** HU's CSV
+  uses `_h`/`_a` names (`corners_h`, `possession_h`, `home_id`…)
+  while the runner's `predict_corners` and corners settle path read
+  the standard names (`corners_home`, `BallPossesion_home`,
+  `home_team_id`) — without a fix the adapter's `good` filter would
+  have dropped every HU row. Fixed with ONE minimal default-inert
+  mechanism: a per-market `columns` map in `active.yaml` (12 entries,
+  standard → `_h`/`_a`), consulted by both `predict_corners` and
+  the corners branch of `settle()`; leagues without the key resolve
+  every name to itself. Inertness probe: NO-OBOSLigaen —
+  `predict_corners` with HEAD vs amended `run_daily.py` identical on
+  every field of every row; `settle()` old-vs-new identical grading
+  (match 5105318, actual 15.0, hit, LL 0.6201). HU settle mapping
+  proven synthetically on virgin match 4813070 (settled 1 with
+  actual 6.0 from `corners_h`/`corners_a`, second pass 0). HU also
+  has NO team_matches file — matches only in the `data:` block (the
+  world rebuild path reads only `matches`; verified in the proof
+  runs). **Merge note:** branch base (f97a0f18) predated only a
+  watchdog ledger commit (2d15d5cb), so the merge was clean; merged
+  counts verified by YAML parse: 47 leagues / 100 markets.
+  **Merged-state verification (coordinator, from the main
+  checkout):** one-league HU run
+  (`~/workspace/runner-checks/run_one_league_hu.py`, venv,
+  MALLOC_ARENA_MAX=2) — upcoming 121, pull_errors [], corners
+  predicted 121, settled 0 — reproduces the branch proof's HU
+  outputs; first fixture 2026-11-21 Puskás FC Academy–MTK Budapest
+  mu 9.22428 / P(over 9.5) 0.43992, exact to the builder's reported
+  values; FT-only confirmed (all 1H/2H columns empty). Branch
+  proofs: two full runs (47 leagues, 100 markets), each 12,316
+  predictions, 0 errors; run 2 fetched_new=0 everywhere; 240/241
+  files bit-identical (sole exception: the known pre-existing ZA-PSL
+  corners daily — FT values bit-equal to run 1's ledger on all 160
+  fixtures). Replay: refit on the pre-virgin window reproduces
+  fitted_params_virgin.json bit-for-bit; max |dmu| = 0.0 and max
+  |dp_over 9.5| = 0.0 across all 198 virgin rows; LL@9.5 0.6755 and
+  calibration −1.56pp exact. β explicitly confirmed applied: active
+  on 190/198 virgin rows, moves mu on all 190, largest +2.21 (match
+  4813172, z_poss 41.4, mu 9.607 → 11.816); live replay (production
+  refit on full history: gamma 0.15, r 1.14946, beta [0.005], fit_n
+  1,050) reproduces all 121 live fixtures at max |dmu| = 0.0, and
+  the multiplier moves mu on 121/121, largest +1.47 (match 5865544,
+  Ferencváros–Kisvárda). **Real HU-NBI fixtures predicted on day
+  one: 121** (198 − 77 played in 2026/2027), 2026-11-21 to
+  2027-05-22; ledger holds 121 entries; settled 0 (nothing played
+  yet). **Defects / findings:** (1) Expected finding, as briefed:
+  the replay would have failed on first contact without the mapping
+  — fixed by the `columns` map, not by renaming (frozen schema
+  preserved). (2) The builder's own first live-replay script had a
+  bug, caught before reporting: one FeatureBuilder over history +
+  all fixtures let fixture rows (ch=0) contaminate later dates'
+  state (max |dmu| 4.314); rebuilding per date group exactly as the
+  adapter does gives 0.0 — documented in the README so future joins
+  don't repeat it. (3) Codex left one factually backwards comment
+  (claimed `core.load` reads standard names; it reads the `_h`/`_a`
+  names) — builder fixed it. (4) Environment: worktree arrived
+  without the fotmob_world symlink (restored, git-ignored); the
+  CO-PrimeraA trap did NOT trigger; a VM reboot wiped /tmp mid-proof
+  (scratch scripts + first run's log lost; all numbers re-derived
+  from the persistent run log). Join lane now 2/2 (US-USLLeagueOne
+  in flight + SK-1Liga launching); next in queue AE-ProLeague.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
