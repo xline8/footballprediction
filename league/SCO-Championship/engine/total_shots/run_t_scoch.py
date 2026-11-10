@@ -134,7 +134,9 @@ def choose_cell(rows, lam, r_a):
         {"cell": list(c), "ll_15_5": scores[i]} for i, c in enumerate(CELLS)]}
 
 
-def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False):
+def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False, prediction_seasons=None):
+    if prediction_seasons is None:
+        prediction_seasons = ("2022/2023", "2023/2024", "2024/2025")
     reg = ShotsRegressionStore(rows, [lam]); naive = NaiveTracker(); base = BaseRateTracker()
     layer = LevelLayer([cell]); trailing = TrailingR(r_a)
     methods = list(arms) + ["baseline_league", "baseline_naive"]
@@ -164,7 +166,7 @@ def score_pass(rows, lam, r_a, cell, arms, collect_predictions=False):
                 pp = arm_probs[arm] if arm in arm_probs else probs(point, rr, nb=rr is not None)
                 by[arm][m["season"]].add(pp, point, total)
                 by[arm]["pooled"].add(pp, point, total) if m["season"] in ("2022/2023", "2023/2024", "2024/2025") else None
-            if collect_predictions and m["season"] in ("2022/2023", "2023/2024", "2024/2025"):
+            if collect_predictions and m["season"] in prediction_seasons:
                 predictions.append((m, values, f, r_c, arm_probs))
         naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
         base.update(m["day"], m["shots_h"], m["shots_a"])
@@ -234,11 +236,12 @@ def virgin(export_arm=None, requested_arms=None):
     if export_arm is not None and export_arm not in passing:
         raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
     rows = load(SEASONS + (VIRGIN,))
-    assert sum(m["season"] == VIRGIN for m in rows) == 287
+    assert sum(m["season"] == VIRGIN for m in rows) == 177
     p = dev_result["fitted_params"]; cell = tuple(p["level_cell"])
-    metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True)
+    metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True, (VIRGIN,))
     out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN,
-                         "n": 287, "scored_arms": passing, "runtime_seconds": time.time() - start},
+                         "n": 177, "scored_arms": passing, "primary_line": 15.5,
+                         "sign_convention": "predicted_minus_actual", "runtime_seconds": time.time() - start},
            "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]},
            "export_arm": export_arm}
     # Accumulators above only expose named seasons, so virgin is present even though
@@ -253,8 +256,15 @@ def virgin(export_arm=None, requested_arms=None):
     chosen=min(eligible,key=lambda a:(out["metrics"][a]["logloss"]["15.5"],("A","B","C").index(a))) if eligible else None
     if chosen: out["shipped_arm"]=chosen
     else: out["shipped_arm"]=None
+    for a in passing:
+        out["metrics"][a]["calibration_pp"] *= -1
+        ref = "A" if "A" in passing else reference
+        wins = sum(dev_result["metrics"][a][s]["logloss"]["15.5"] <= dev_result["metrics"][ref][s]["logloss"]["15.5"] for s in ("2022/2023", "2023/2024", "2024/2025"))
+        sign = a == ref or wins >= 2
+        breach = abs(out["metrics"][a]["calibration_pp"])
+        out["metrics"][a]["legs"] = {"ll_le_reference": out["metrics"][a]["logloss"]["15.5"] <= out["metrics"][ref]["logloss"]["15.5"], "ll_le_best_baseline": out["metrics"][a]["logloss"]["15.5"] <= best_base, "dev_sign_wins": wins, "dev_sign_check": sign, "calibration": "PASS" if breach <= 1.0 else ("PROVISIONAL PASS" if breach <= 1.0 + out["metrics"][a]["calibration_se_pp"] else "FAIL")}
     write_predictions_all(preds, passing)
-    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arms":passing,"shipped_arm":chosen,"lambda":p["lambda"],"r_A":p["r_A"],"level_cell":list(cell),"trailing_r_window":200,"primary_line":15.5}, indent=2) + "\n")
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arms":passing,"shipped_arm":chosen,"lambda":p["lambda"],"r_A":p["r_A"],"level_cell":list(cell),"trailing_r_window":200,"primary_line":15.5} if chosen else {}, indent=2) + "\n")
     if chosen:
         write_predictions(preds, chosen, p["r_A"])
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
@@ -280,12 +290,12 @@ def write_predictions(predictions, arm, r_a):
 
 def write_predictions_all(predictions, arms):
     with (HERE / "predictions_virgin.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_14_5","p_over_15_5","p_over_16_5"]
+        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_14_5","p_over_15_5","p_over_16_5","baseline_league_p_over_15_5","baseline_naive_p_over_15_5"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for m,values,factor,r_c,arm_probs in predictions:
             for arm in arms:
                 mu,rr=values[arm]; q={"match_id":m["match_id"],"season":m["season"],"date":m["date"],"home":m["home"],"away":m["away"],"actual_target":m["shots_h"]+m["shots_a"],"arm":arm,"predicted_mean":mu,"r":rr}
-                q.update({"p_over_"+str(x).replace(".","_"):arm_probs[arm][x] for x in LINES}); w.writerow(q)
+                q.update({"p_over_"+str(x).replace(".","_"):arm_probs[arm][x] for x in LINES}); q["baseline_league_p_over_15_5"] = poisson_over(values["baseline_league"][0], 15.5); q["baseline_naive_p_over_15_5"] = poisson_over(values["baseline_naive"][0], 15.5); w.writerow(q)
 
 
 def main():

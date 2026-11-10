@@ -81,16 +81,21 @@ def virgin():
     metrics=scored([{k:x[k] for k in ("y","model","base","naive")} for x in target],rm)
     cal=[]
     for x in target:
-        cal.append(int(x["y"]>4.5)-nb_over(x["model"],rm["model"],4.5))
+        cal.append(nb_over(x["model"],rm["model"],3.5)-int(x["y"]>3.5))
     se=(sum((x-sum(cal)/len(cal))**2 for x in cal)/(len(cal)-1))**.5/len(cal)**.5
-    out={"protocol":{"league":"RU-PremierLeague","virgin_season":"2025/2026","n":len(target),"scored_arms":[ARM],"primary_line":4.5,"sign_convention":"actual_minus_predicted","r_handling":"fixed estimate_r from warm-up predictions; Online state continues through virgin"},"arms":{ARM:{"r":rm,"metrics":metrics,"calibration":{"diff_4.5":sum(cal)/len(cal),"se_4.5":se}}},"baselines":{"base":metrics["base"],"naive":metrics["naive"]},"shipped_arm":ARM}
-    fields=["match_id","date","home_team","away_team","actual_target","arm","predicted_mean","r","p_over_3_5","p_over_4_5","p_over_5_5"]
-    with (HERE/"predictions_virgin_all.csv").open("w",newline="",encoding="utf-8") as f:
+    breach=sum(cal)/len(cal)
+    pass_cal=abs(breach)<=.01
+    best_base=min(metrics["base"]["3.5"]["ll"],metrics["naive"]["3.5"]["ll"])
+    pass_ll=metrics["model"]["3.5"]["ll"]<=best_base
+    shipped=ARM if pass_cal and pass_ll else None
+    out={"protocol":{"league":"SCO-Championship","virgin_season":"2025/2026","n":len(target),"scored_arms":[ARM],"primary_line":3.5,"sign_convention":"predicted_minus_actual","r_handling":"fixed estimate_r from warm-up predictions; Online state continues through virgin"},"arms":{ARM:{"r":rm,"metrics":metrics,"calibration":{"breach_pp":100*breach,"se_pp":100*se,"status":"PASS" if pass_cal else ("PROVISIONAL PASS" if abs(breach)<=.01+se else "FAIL")},"legs":{"ll_le_best_baseline":pass_ll,"calibration":pass_cal}}},"baselines":{"base":metrics["base"],"naive":metrics["naive"]},"shipped_arm":shipped}
+    fields=["match_id","date","home_team","away_team","actual_target","arm","predicted_mean","r","p_over_2_5","p_over_3_5","p_over_4_5"]
+    with (HERE/"predictions_virgin.csv").open("w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for x in target:
             p=x["p"]; q={"match_id":x["row"]["match_id"],"date":x["row"]["date"],"home_team":x["row"]["home"],"away_team":x["row"]["away"],"actual_target":x["y"],"arm":ARM,"predicted_mean":x["model"],"r":rm["model"]}
             q.update({"p_over_"+str(l).replace(".","_"):nb_over(x["model"],rm["model"],l) for l in LINES}); w.writerow(q)
     (HERE/"results_virgin.json").write_text(json.dumps(out,indent=2)+"\n")
-    (HERE/"fitted_params_virgin.json").write_text(json.dumps({"arm":ARM,"r":rm},indent=2)+"\n")
+    (HERE/"fitted_params_virgin.json").write_text(json.dumps({"arm":ARM,"r":rm,"shipped_arm":shipped} if shipped else {},indent=2)+"\n")
     return out
             # Frozen RU half split is presentation-only; dev scoring is full time.
