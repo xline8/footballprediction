@@ -8,7 +8,7 @@ from core import FeatureBuilder, attach_naive, baseline_prediction, load, model_
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 DATA = ROOT / "league" / "AU-ALeagueWomen" / "data" / "auw_matches.csv"
-PRED = ROOT / "league" / "AU-ALeague" / "predictions" / "c_au_virgin_predictions.csv"
+PRED = ROOT / "league" / "AU-ALeagueWomen" / "predictions" / "c_auw_virgin_predictions.csv"
 DEV_SEASONS = ("2021/2022", "2022/2023", "2023/2024", "2024/2025")
 TARGET_SEASONS = ("2022/2023", "2023/2024", "2024/2025")
 
@@ -159,3 +159,30 @@ def write_predictions(arm, target, params):
             out["mu_2h"] = m2
             out.update({"p_2h_over_" + str(line): over_prob(m2, r, line) for line in (4.5, 5.5, 6.5)})
             w.writerow(out)
+
+def virgin_read():
+    rows = feature_rows(DEV_SEASONS + ("2025/2026",))
+    target = [r for r in rows if r["season"] == "2025/2026"]
+    train = [r for r in rows if r["date"] < min(x["date"] for x in target)]
+    assert len(target) == 110 and len(train) == 439
+    dev = json.loads((HERE / "results_dev.json").read_text())
+    arms = ("gate_zero", "x7")
+    detail=[]; results={}; params={}
+    for arm in arms:
+        pp=fit_params(train, arm); params[arm]=pp; ps=[make_prediction(r,"model",pp,arm) for r in target]
+        for r,p in zip(target,ps): detail.append({"match_id":r["match_id"],"season":r["season"],"date":r["date"].isoformat(),"home":r["home"],"away":r["away"],"arm":arm,"p_over_primary":p[9.5],"actual_total":r["y"],"actual_over_primary":int(r["y"]>9.5)})
+        m=metrics(target,ps,"2025/2026"); e=[p[9.5]-int(r["y"]>9.5) for r,p in zip(target,ps)]; mean=sum(e)/len(e); se=(sum((z-mean)**2 for z in e)/(len(e)-1))**.5/(len(e)**.5); m.update({"arm":arm,"calibration_diff":mean,"calibration_se":se}); results[arm]=m
+    for kind in ("league_base_rate","naive_trailing_10"):
+        ps=[make_prediction(r,kind) for r in target];
+        for r,p in zip(target,ps): detail.append({"match_id":r["match_id"],"season":r["season"],"date":r["date"].isoformat(),"home":r["home"],"away":r["away"],"arm":"baseline_"+kind.replace("league_base_rate","league").replace("naive_trailing_10","naive"),"p_over_primary":p[9.5],"actual_total":r["y"],"actual_over_primary":int(r["y"]>9.5)})
+        results[kind]=metrics(target,ps,"2025/2026")
+    gzdev={s:next(x for x in dev["metrics"] if x["arm"]=="gate_zero" and x["season"]==s)["ll_9.5"] for s in TARGET_SEASONS}; var={s:next(x for x in dev["metrics"] if x["arm"]=="x7" and x["season"]==s)["ll_9.5"]<=gzdev[s] for s in TARGET_SEASONS}; results["x7"]["sign_check"]=sum(var.values())>=2; results["gate_zero"]["sign_check"]=True
+    best=min(results[x]["ll_9.5"] for x in ("league_base_rate","naive_trailing_10")); gz=results["gate_zero"]["ll_9.5"]
+    for a in arms:
+        results[a]["leg_i"]=results[a]["ll_9.5"]<=gz and results[a]["ll_9.5"]<=best; results[a]["leg_ii"]=abs(results[a]["calibration_diff"])<=.01+results[a]["calibration_se"]; results[a]["eligible"]=results[a]["leg_i"] and results[a]["leg_ii"] and results[a]["sign_check"]
+    eligible=[a for a in arms if results[a]["eligible"]]; ship=min(eligible,key=lambda a:(results[a]["ll_9.5"],0 if a=="gate_zero" else 1)) if eligible else None
+    payload={"protocol":{"regular_only":True,"train_n":len(train),"virgin_n":len(target),"primary_line":9.5,"ladder":[8.5,9.5,10.5],"halves":[.480,.520]},"metrics":[{"arm":a,**results[a]} for a in arms]+[{"arm":"baseline_league",**results["league_base_rate"]},{"arm":"baseline_naive",**results["naive_trailing_10"]}],"dev_sign_check":var,"ship_arm":ship,"calibration_inputs":detail}
+    (HERE/"results_virgin.json").write_text(json.dumps(payload,indent=2)+"\n")
+    with (HERE/"results_virgin.csv").open("w",newline="",encoding="utf-8") as fh: w=csv.DictWriter(fh,fieldnames=list(detail[0])); w.writeheader(); w.writerows(detail)
+    if ship:
+        (HERE/"fitted_params_virgin.json").write_text(json.dumps({ship:params[ship]},indent=2)+"\n"); write_predictions(ship,target,params[ship])
