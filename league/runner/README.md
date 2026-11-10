@@ -1749,3 +1749,111 @@ confined to the non-ledger fields (derived halves values and/or
 the payload name spellings ZA is documented to be unstable for).
 All runs were made with `MALLOC_ARENA_MAX=2` on the runner
 process, which changes no output.
+CN-SuperLeague has joined with SOT (arm `GZ` — the arm the S-CN
+verdict, virgin predictions, and `fitted_params_virgin.json` label
+`GZ`, i.e. Gate Zero; PROVISIONAL PASS: virgin LL 0.6667 at the
+primary 9.5 line, calibration +1.16pp within 1 SE of 3.15pp; the RS
+arm failed the prereg's dev sign leg and is ineligible), cards
+(gate_zero, PROVISIONAL PASS: virgin LL 0.6752 at the primary 3.5
+line, calibration +1.98pp within 1 SE of 3.18pp), and total shots
+(arm B, PROVISIONAL PASS: virgin LL 0.6556 at the primary 26.5
+line, calibration +3.20pp within 1 SE of 3.11pp; arm C failed
+virgin leg (i)). Goals and corners failed their gates and are
+absent. CN is a calendar-year world league (FotMob 120, CHN; the
+world index spells it country `China`, league `Super League`,
+which are also the warehouse path) over seasons 2021–2026. All
+three markets fit on the frozen era 2023+ only (2021/2022 are
+excluded eras), so each market block carries
+`exclude_seasons: ["2021", "2022"]`. SOT configuration is primary
+9.5, ladder 8.5/9.5/10.5, halves share 0.4580, 1H ladder
+3.5/4.5/5.5, 2H ladder 4.5/5.5/6.5, `div: Super League` (the
+matches CSV's `league` value), ratio prior 200, and
+`team_key: id`; cards is primary 3.5, ladder 3.5/4.5 (the frozen
+shipped ladder), halves share 0.3328, 1H ladder 0.5/1.5/2.5, 2H
+ladder 1.5/2.5/3.5; total shots arm B is primary 26.5, ladder
+25.5/26.5/27.5 (read from the engine's `fitted_params.json`),
+halves share 0.4594, 1H ladder 11.5/12.5/13.5, 2H ladder
+13.5/14.5/15.5. The virgin arbiters pin every value: replaying
+the shipped virgin predictions through CN's own engines in
+harness order reproduces all 240 SOT rows at max difference
+7.4e-15 with the era filter and prior 200 (prior 20000 differs
+by up to 0.409, and loading all seasons differs by up to
+0.260, so both the explicit prior and the era exclusion are
+load-bearing even though 200 is also the runner default), all
+240 cards rows at exactly 0.0 with the era filter and the
+stats-feed target (the fitted r 38.879133 is reproduced
+exactly; all-seasons loading differs by up to 0.110 and the
+event-feed target by up to 0.378), and all 240 total-shots
+arm-B rows at 3.3e-9 with the era filter (all-seasons loading
+differs by up to 0.552). Three adapter amendments were needed,
+all opt-in or fallback-only. First, `predict_sot` now honours a
+market `exclude_seasons` key (the corners/arm-C precedent) and,
+under `team_key: id`, casts fixture ids to int when the loaded
+history's keys are ints: CN's SOT engine keys team state on the
+FotMob team_id as an int (CSL clubs rename across seasons, so
+name keying would split histories), while ES-LaLiga2's keys are
+strings and stay strings. Second, `predict_cards` resolves its
+history columns to `yellow_cards_home`/`yellow_cards_away` when
+the `yellow_home`/`yellow_away` alias is absent from the CSV
+header, and honours `exclude_seasons`: CN's builder writes no
+alias — its frozen stats-feed target lives directly under the
+`yellow_cards_*` columns, which are also the runner's
+settlement default, so CN cards needs no `cards_actual`
+override (the gate graded the stats feed, not an event-unified
+target; the prereg's event-target sensitivity is not the graded
+product). Third, `predict_total_shots` arm B falls back to the
+market's `halves_share_1h` when `fitted_params.json` carries no
+`half_split` (the arm-A CL fallback, extended to arm B; CN is
+the only arm-B league without one) and honours
+`exclude_seasons`. Inertness was proven before the full runs:
+an old-versus-new probe of the four touched adapter paths
+returned bit-identical rows on ES-LaLiga2 SOT (string-id path),
+NL-Eredivisie SOT (name path, no exclusion key), AU-ALeague
+cards (alias present), and SCO-Premiership total shots arm B
+(`half_split` present). Two builder defects are recorded, not
+fixed here (the join commit touches runner files only): the CN
+builder asserts its frozen count as a hard equality
+(`len(rows) == len(index_rows) == 1442`), and it does not
+honour the runner's `INDEX`/`MAIN_REPO` globals — its `main()`
+reads its own argparse `--warehouse-root` default, which
+coincides with the worktree root, so a runner rebuild resolves
+the warehouse through the worktree's symlink and works. The
+equality cannot trip under the configured seasons — every
+season 2021–2026 is complete in the index (176 + 306 + 240 x 4
+= 1,442) — but the assert must become a floor before a 2027
+season is added to the configuration, or the first daily
+rebuild of that season will fail. Missing values are empty
+fields throughout (no `nan` strings in either CSV), and no
+joining market keys on team names, so there is no
+canonicalisation question. At the 2026-11-10 join the 2026
+season is complete (240 of 240 played, last matchday
+2026-11-08), so FotMob lists no unplayed CN fixtures: both
+proof runs predict zero CN fixtures and settle nothing, and a
+run will keep predicting zero until the 2027 season is listed
+and configured. The adapters were exercised on a synthetic
+2027-01-15 fixture (Zhejiang Professional–Henan FC): an
+engine-only recompute in a separate process matched the
+runner's output on every field at 0.0 difference in all three
+markets (live cards r 52.8269 over the 960 era matches; the
+arm-B level factor is active at 1.0126, not inert). A
+synthetic settlement on match 5186644 (Zhejiang
+Professional–Henan FC, 2026-11-08) graded SOT actual 12.0,
+cards actual 2.0 (stats feed, 0+2), and total-shots actual
+37.0 correctly, settled each market exactly once (a second
+pass settled nothing), and left the artifacts md5-clean. Two
+full end-to-end proof runs on 2026-11-10 (42 leagues, 93
+markets) each completed with zero errors and 11,825
+predictions; the second run fetched nothing new in any league
+(the first run fetched nothing either — the shared warehouse
+was already current) and every per-market prediction count
+was identical between the runs. Of 449 snapshotted output
+files, 448 were bit-identical between the runs; the exception
+is ZA-PSL's corners daily CSV, the pre-existing case already
+recorded at the CL join — its run-2 FT values are bit-equal
+to run 1's ledger values on all 160 fixtures, and the graded
+ledger itself is bit-identical. The first second-run attempt
+was cut by a SIGTERM after 24 leagues (no errors, nothing
+fetched); its partial outputs were already bit-identical to
+run 1's, and the completed second run followed. All runs were
+made with `MALLOC_ARENA_MAX=2` on the runner process, which
+changes no output.
