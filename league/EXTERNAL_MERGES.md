@@ -7,4 +7,4 @@ never assigned to a local builder.
 
 | Date (WIB) | League | Verdicts per candidate | Status |
 |---|---|---|---|
-| 2026-11-10 10:15 | CH-ChallengeLeague (FotMob 163) | G-CH FAIL (dev gate); S-CH FAIL (dev gate); C-CH FAIL (virgin legs i+ii); K-CH FAIL (dev gate); T-CH FAIL (virgin leg ii) — 0/5 pass, nothing ships | menunggu dilipat koordinator ke ledger |
+| 2026-11-10 10:15 | CH-ChallengeLeague (FotMob 163) | G-CH FAIL (dev gate); S-CH FAIL (dev gate); C-CH FAIL (virgin legs i+ii); K-CH FAIL (dev gate); T-CH FAIL (virgin leg ii) — 0/5 pass, nothing ships | dilipat ke ledger 2026-11-10 10:36 WIB — liga ke-73, 0/5, 0 passing markets |

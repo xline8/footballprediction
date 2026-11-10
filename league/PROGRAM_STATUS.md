@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **72**
+- Leagues fully completed (all buildable candidates through gates): **75**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -87,10 +87,15 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   / 1 FAIL.
   CA-PremierLeague — 0 PASS / 5 FAIL.
   ID-SuperLeague — 0 PASS / 2 FAIL / 3 not buildable.
-  SCO-Championship — 0 PASS / 5 FAIL.**
+  SCO-Championship — 0 PASS / 5 FAIL.
+  CH-ChallengeLeague (EXTERNAL — built by [Muse-2], verified +
+  merged locally by Jarvis, commit 60c17b0) — 0 PASS / 5 FAIL.
+  CL-LigaDeAscenso — 0 PASS / 1 FAIL (G dev) / 4 not buildable.
+  AU-ALeagueWomen — 3 PASS provisional (S-RS, C-X7, K-X8) /
+  2 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
-- Milestones reported to user: **2** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; next at 75 completed
+- Milestones reported to user: **3** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; next at 100 completed
   leagues — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
   tallies, and increment this marker; never report the same multiple
@@ -100,7 +105,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 11:07 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 72 leagues complete, 111 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division. Builds: IS-BestaDeildin, AU-ALeagueWomen, EC-SerieA, CL-LigaDeAscenso, MA-BotolaPro. EXTERNAL_MERGES.md checked — not present yet; CH-163 stays external. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 10:36 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** **75 leagues complete, 114 passing markets — MILESTONE #3 (75) recorded below.** Runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (13th). Builds in flight: IS-BestaDeildin, MA-BotolaPro; launching: Bolivia Primera Division (144), Brazil Série C (8971), Saudi First Division (10721). EXTERNAL: CH-163 folded into counters (#73); EC-SerieA (246) + RS-SuperLiga (182) now assigned to Muse-2 — local EC build halted mid-flight (branch build/ec-seriea, 2 commits, unmerged, no virgin read). CLOCK NOTE: prior heartbeat stamped 11:07 ran ~35 min ahead of the TZ-verified clock (10:32 at this write); timestamps from here use TZ=Asia/Jakarta. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -325,6 +330,80 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 10:36 — **🏁 MILESTONE #3 — 75 LEAGUES
+  COMPLETE** (milestones reported = 3; next at 100). Liga
+  #51–75: BG-FirstLeague 3 PASS (2 clean) / 2 FAIL ·
+  CL-LigaDePrimera 3 (1 clean) / 2 · AT-2Liga 0/5 ·
+  CN-SuperLeague 3 prov / 2 · CY-1Division 2 (1 clean) / 3 ·
+  NO-OBOSLigaen 1 prov / 4 · UA-PremierLeague 0/5 ·
+  KR-KLeague2 0/5 (semua di dev) · SE-Superettan 1 prov / 4 ·
+  US-USLLeagueOne 2 prov / 3 · FI-Veikkausliiga 1 prov / 3 /
+  1 not built · TR-1Lig 0 / 4 not buildable · HU-NBI 1 prov / 4 ·
+  BE-FirstDivisionB 0 / 4 not buildable · SK-1Liga 1 clean / 3 /
+  1 not buildable · AE-ProLeague 1 prov (T-C) / 4 · HR-HNL
+  1 prov (C-X7) / 3 / 1 not built · TH-ThaiLeague2 0 / 2 / 3
+  not buildable · DK-1Division 4 (K clean) / 1 ·
+  CA-PremierLeague 0/5 · ID-SuperLeague 0 / 2 / 3 not buildable ·
+  SCO-Championship 0/5 · CH-ChallengeLeague (EXTERNAL) 0/5 ·
+  CL-LigaDeAscenso 0 / 1 / 4 not buildable ·
+  AU-ALeagueWomen 3 prov / 2. Block tally: 27 passing markets
+  (program total 87 → 114). Goals passes in block: 0 — the
+  OU-2.5 calibration leg still kills every goals candidate.
+- 2026-11-10 10:36 — **AU-ALeagueWomen COMPLETE (league
+  #75): 3 PASS provisional / 2 FAIL** (merged 9cc12c2; branch
+  build/au-aleaguewomen). S-AUW **RS ships** (virgin LL@10.5
+  0,6430, cal +1,47pp within 1 SE 4,55; n=110 — thin virgin;
+  coordinator recomputed LL/mean-P/actual from the CSV exactly).
+  C-AUW **X7 ships** (GZ FAILS virgin leg (i) vs naive 0,6882;
+  X7 0,6849, cal −3,21pp). K-AUW **X8 ships — third shipped
+  referee arm** (X8 0,5971 vs GZ 0,6047, cal +1,62pp; cards
+  target = stats feed, events era-flipped). G FAIL at dev (GZ
+  OU 0,7298 vs climatology 0,6966; virgin unread); T FAIL at
+  dev (arm A 0,6982 vs naive 0,6969; virgin unread). Finals
+  excluded; virgin = complete 2025/2026 (n=110). Audit note:
+  Codex's stage-2 summary mislabelled corners dev FAIL — the
+  builder's recompute corrected it (GZ pooled 0,7002 beats
+  both baselines). Join QUEUED (13th): S RS 10.5 / 0,469 +
+  C X7 9.5 / 0,480 + K X8 2.5 / 0,314 — **the join MUST run
+  the X8 operational gate first (referee appointments
+  pre-match; DE-2/PL precedent: X8 stopped, S/C join alone
+  if it fails).** Build slot refilled: Brazil Série C (8971).
+- 2026-11-10 10:36 — **CL-LigaDeAscenso COMPLETE (league
+  #74): 0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged 4dd2cdc;
+  branch build/cl-ascenso). G-CLA FAIL at dev (GZ LL 1,1007 /
+  RPS 0,2351 / OU 0,7249 vs climatology 1,0853 / 0,2293 /
+  0,6939 — loses every leg in every dev season; virgin 2025
+  deliberately unread). SHRINK never bites (0/2.256 dev
+  predictions differ — structural, same as parent Primera);
+  X2 genuinely bites (150/752) but is worse on all metrics.
+  S/C/T/K NOT BUILDABLE: **the index's has_stats flag lies
+  again (483 false positives, TH2-type) — content.stats is
+  null in all 1,515 payloads, zero stats values anywhere**;
+  cards have no dev window (event feed omits plain yellows
+  2021–2024, full only 2025+). 62 fake 0-0 placeholders in
+  2021 excluded by the frozen finished=1 rule. Promotion
+  play-offs (liguilla) exist every season and were excluded
+  by the frozen phase rule — unlike the parent Primera feed,
+  which has none. Nothing ships, no join. Build slot
+  refilled: Bolivia Primera Division (144).
+- 2026-11-10 10:36 — **EXTERNAL FOLD + NEW ASSIGNMENTS.**
+  CH-ChallengeLeague (FotMob 163) folded into the counters
+  as league **#73 (0/5, 0 passing markets)** — merged locally
+  by Jarvis (commit 60c17b0), row in
+  league/EXTERNAL_MERGES.md now marked folded. Two more
+  leagues assigned EXTERNALLY to Muse-2 via the exchange
+  board — **never assign locally: EC-SerieA (FotMob 246)
+  and RS-SuperLiga (Serbia, FotMob 182)**; they will arrive
+  the same way (verified merge + EXTERNAL_MERGES.md row).
+  The local EC-SerieA build already in flight was HALTED on
+  this notice (builder closed; branch build/ec-seriea left
+  unmerged at 2 commits — steps + prereg only, no fitting,
+  no virgin read, nothing burned). MA-BotolaPro is local,
+  no conflict. CLOCK NOTE: the prior heartbeat stamp 11:07
+  ran ~35 min ahead of the TZ-verified clock (10:32 at this
+  write); timestamps from here on use TZ=Asia/Jakarta —
+  the count/milestone facts are unaffected. Build slot
+  refilled: Saudi First Division (10721).
 - 2026-11-10 11:05 — **SCO-Championship COMPLETE (league
   #72): 0 PASS / 5 FAIL** (merged; branch
   build/sco-championship). G FAIL at dev (all legs); S FAIL
