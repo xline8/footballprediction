@@ -7,6 +7,7 @@ import importlib.util
 import json
 import math
 import sys
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -22,6 +23,11 @@ import pull_fotmob_world as world_pull
 
 RUNNER = ROOT / "league" / "runner"
 RUN_LOG = RUNNER / "run_log.jsonl"
+
+
+def _canonical_team_name(name):
+    return "".join(ch for ch in unicodedata.normalize("NFKD", name)
+                   if not unicodedata.combining(ch))
 
 
 def _scalar(value):
@@ -274,6 +280,15 @@ def predict_sot(cfg, upcoming, run_date):
     exclude_seasons = set(market.get("exclude_seasons", ()))
     if exclude_seasons:
         matches = [m for m in matches if str(m["season"]) not in exclude_seasons]
+    # Opt-in canonical team names (CZ-Liga): strip diacritics (NFKD) from
+    # history team names, so a club whose 2026/2027 spelling carries
+    # diacritics keys onto the same ASCII history as its gated eras.
+    # Leagues without team_key: canonical_name are untouched; the
+    # canonicalisation is the identity on every gated-era CZ name.
+    if market.get("team_key") == "canonical_name":
+        for match in matches:
+            match["home"] = _canonical_team_name(match["home"])
+            match["away"] = _canonical_team_name(match["away"])
     eng = model.Engine(matches, market["arm"], ratio_prior=float(market.get("ratio_prior", 200)))
     for m in matches: eng.update(m)
     # FT-only presentation for leagues whose feed has no period splits
@@ -302,6 +317,8 @@ def predict_sot(cfg, upcoming, run_date):
                 home_key, away_key = int(f["home_id"]), int(f["away_id"])
             else:
                 home_key, away_key = str(f["home_id"]), str(f["away_id"])
+        elif market.get("team_key") == "canonical_name":
+            home_key, away_key = _canonical_team_name(f["home"]), _canonical_team_name(f["away"])
         else:
             home_key, away_key = f["home"], f["away"]
         m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": market.get("div", "J1"), "home": home_key, "away": away_key}

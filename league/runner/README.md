@@ -183,6 +183,27 @@ all (and which is not FT-only) takes the split from its market's
 `halves_share_1h` config; CL-LigaDePrimera is the first user. Leagues
 carrying `half_split` are unchanged.
 
+A SOT market may also set `team_key: canonical_name` to canonicalise
+team names — NFKD diacritic-stripping to ASCII — both when the engine
+loads history and when upcoming fixtures are keyed, so one club
+accumulates one history. CZ-Liga is the first user: FotMob's 2026/2027
+feed spells six of its clubs with diacritics while every gated era is
+ASCII, so without the opt-in those clubs key to 9–11 rows of history
+instead of 138–180. The opt-in is inert for every league without the
+key (the branch is taken only when the key is set, and canonicalisation
+is the identity on ASCII names); it is not id-keying — the CZ engine
+stays name-keyed by design, as gated — and the one club id with two
+spellings inside the gated eras (1860: `FC Fastav Zlin`, seven
+2021/2022 rows, beside `FC Zlin`) stays split exactly as gated, since
+neither spelling carries a diacritic and no two gated spellings
+canonicalise to one string. Gated-product invariance was proved by
+replay: a canonicalised walk-forward replay of the shipped virgin
+predictions reproduces them at exact 0.0 on every field under the
+generation environment, and canonical-vs-raw replays agree at 0.0
+under the runner's interpreter too (which differs from the shipped
+file by at most 7.1e-15 on either replay — pre-existing
+floating-point noise, not the fix).
+
 NO-Eliteserien has joined with corners (gate_zero, primary 10.5, halves
 share 0.473), cards (gate_zero, primary 2.5, halves share 0.317,
 `cards_actual: [yellow_home, yellow_away]`), and total shots (arm A,
@@ -1541,6 +1562,7 @@ fetched_new 0, 0 settled, rebuilt CSVs md5-identical to the
 proof (1,492 matches / 1,461 included). The CZ SOT fix takes
 the next join slot.
 
+
 BG-FirstLeague has joined with SOT (arm GZ, PROVISIONAL PASS in
 `reports/S_BG_VERDICT.md`: virgin LL 0.6487 at the primary 8.5
 line, calibration −2.74pp within 1 SE of 2.79pp of the 1.0pp
@@ -1857,3 +1879,44 @@ fetched); its partial outputs were already bit-identical to
 run 1's, and the completed second run followed. All runs were
 made with `MALLOC_ARENA_MAX=2` on the runner process, which
 changes no output.
+
+The canonical-name fix has landed (see the `team_key:
+canonical_name` opt-in above): CZ-Liga SOT (GZ, primary 8.5,
+ladder 7.5/8.5/9.5, halves null, div CZ-Liga, ratio prior 200)
+is active in `active.yaml` and the runner is 42 leagues / 94
+markets. The invariance premise holds in substance:
+canonicalisation is the identity on all 19 gated-era names
+with zero canonical collisions, and a canonicalised
+walk-forward replay reproduces the shipped virgin predictions
+at exact 0.0 under the generation environment
+(canonical-vs-raw 0.0 under the runner's interpreter too). One
+literal exception is recorded plainly: club id 1860 carries two
+ASCII spellings inside the gated eras (`FC Fastav Zlin`, seven
+2021/2022 rows, beside `FC Zlin`) — neither carries a diacritic,
+so the fix preserves the split exactly as gated and the replay
+confirms it. Live effect on the sampled fixture: Baník
+Ostrava–Teplice (2026-11-21) predicts exp_total 8.5077 and
+P(over 8.5) 0.5362 with the opt-in, against 8.6235 / 0.5437
+thin-keyed without it (the fixture-only ASCII rename gives
+8.4732 / 0.4519 — the opt-in additionally merges the ten
+diacritic 2026/2027 rows into the history). Two end-to-end
+proof runs (39 leagues, 85 markets) completed with zero errors
+and fetched nothing new in any league in either run (11,627
+predictions in run 1, 11,630 in run 2); every output was
+bit-identical between the runs except ENG-LeagueOne's three
+daily CSVs and ledger, because FotMob added one fixture to its
+listing between the runs (386 upcoming in run 1, 387 in run 2).
+A synthetic settlement on match 5943698 (Slavia Prague–Artis
+Brno, 2026-11-08) graded SOT actual 12.0 correctly, settled
+exactly once, and left the artifacts md5-clean. Inertness was
+verified on NL-Eredivisie and J1 (old-vs-new `predict_sot` max
+difference 0.0). The proof pair took four attempts: the first
+run 2 was lost to a filesystem-wide EPERM window (07:57–08:02
+UTC) that failed whole league steps, and its rerun was killed
+by a VM reboot two leagues from the end; both were rerun in
+full, and a second EPERM strike during the synthetic
+settlement truncated the CZ ledger to empty — the ledger was
+rebuilt byte-identical from the daily CSVs via the runner's
+own entry construction (md5-verified) before the settlement
+was retried and passed. All completed runs were made with
+`MALLOC_ARENA_MAX=2`, which changes no output.
