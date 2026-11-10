@@ -268,7 +268,10 @@ def predict_sot(cfg, upcoming, run_date):
     matches = model.load_matches(ROOT / cfg["data"]["matches"])
     eng = model.Engine(matches, market["arm"], ratio_prior=float(market.get("ratio_prior", 200)))
     for m in matches: eng.update(m)
-    share = market["halves_share_1h"]
+    # FT-only presentation for leagues whose feed has no period splits
+    # (CZ-Liga); settlement reads only FT fields, so it is unaffected.
+    ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
+    share = None if ft_only else market["halves_share_1h"]
     rows = []
     for f in upcoming:
         # Most SOT engines key team state on the team name (their
@@ -283,10 +286,10 @@ def predict_sot(cfg, upcoming, run_date):
             home_key, away_key = f["home"], f["away"]
         m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": market.get("div", "J1"), "home": home_key, "away": away_key}
         pred = eng.predict(m); total = pred["exp_h"] + pred["exp_a"]
-        out = {"market": "sot", "arm": market["arm"], "match_id": f["match_id"], "date": f["date"], "home_team": f["home"], "away_team": f["away"], "exp_total": total, "exp_1h": share * total, "exp_2h": (1 - share) * total}
+        out = {"market": "sot", "arm": market["arm"], "match_id": f["match_id"], "date": f["date"], "home_team": f["home"], "away_team": f["away"], "exp_total": total, "exp_1h": "" if ft_only else share * total, "exp_2h": "" if ft_only else (1 - share) * total}
         out.update({f"p_over_{L}": pred["probs"][L] for L in market["ladder"]})
-        out.update({f"p_1h_over_{L}": model.nb_over(share * total, model.NB_R, L) for L in market.get("ladder_1h", (2.5, 3.5, 4.5))})
-        out.update({f"p_2h_over_{L}": model.nb_over((1 - share) * total, model.NB_R, L) for L in market.get("ladder_2h", (3.5, 4.5, 5.5))})
+        out.update({f"p_1h_over_{L}": "" if ft_only else model.nb_over(share * total, model.NB_R, L) for L in market.get("ladder_1h", (2.5, 3.5, 4.5))})
+        out.update({f"p_2h_over_{L}": "" if ft_only else model.nb_over((1 - share) * total, model.NB_R, L) for L in market.get("ladder_2h", (3.5, 4.5, 5.5))})
         rows.append(out)
     return rows
 
