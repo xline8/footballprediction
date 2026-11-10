@@ -270,7 +270,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-11 04:17 WIB — **▶ Berjalan normal.** 156 leagues complete, 122 passing markets. Runner **51 leagues / 105 markets**. HR-HNL corners X7 JOINED the runner (merge 33e43b9e) — X7 8.5 provisional, beta [0.0] (no box-touch signal ships); merged-state one-league run from main reproduces branch proof exactly (116 upcoming fixtures, first 2026-11-21 Dinamo Zagreb–Istra mu 9.7025 / P(over 8.5) 0.6122). Final audit (user order 01:34) RUNNING again after QUOTA-WAIT expired 04:06; user adopted improvement program P1–P6 (charter beff4f6c; two fast lanes 281ac326) — recorded, no join-lane change. **Local queue EXHAUSTED.** Builds in flight (0/5): none. Joins in flight (1/2): DK-1Division 4 markets incl. X5 arms (proof running). AU-ALeagueWomen join launching now. Remaining work: joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (19 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-11 05:20 WIB — **▶ Berjalan normal (verifikasi watchdog).** 156 leagues complete, 122 passing markets. Runner **51 leagues / 105 markets**. Final audit COMPLETE (league/AUDIT.md; 785 candidates classified; P1–P6 adopted, charter beff4f6c + fast lanes 281ac326; improvement program starts on Gate Zero per workstream). Joins in flight (2/2): DK-1Division proof run DONE 05:11 (4 markets × 48 fixtures, 0 errors — awaiting coordinator merge verification). AU-ALeagueWomen proof run RUNNING since 04:49 (active.yaml block added; mid-run at 05:18). **Local queue EXHAUSTED.** Remaining work: join queue (IS-BestaDeildin, SA-FirstDivision SOT, LV-Virsliga SOT, AR-PrimeraBNacional cards X8 operational gate, KZ/BA goals GZ) + improvement program Gate Zero phase. Next milestone 175 (19 liga lagi). Watchdog 05:20 verified live work (run_daily.py PID 11814 + fresh proof files) — no duplicate builders launched; the 04:17 heartbeat line was stale, not the program. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -6006,3 +6006,13 @@ parallelised):
   spoiled. No gate moved, no verdict changed, nothing re-passed.
   Proposals P1–P6 in AUDIT.md §6 (inputs, not decisions).
   AUDIT HEARTBEAT: 2026-11-11 05:20 WIB — AUDIT DONE.
+- WATCHDOG 2026-11-11 05:20 WIB — heartbeat line read 04:17 (58 min old)
+  but the program is LIVE, not stalled: DK-1Division join proof
+  completed 05:11 (4 markets × 48 fixtures, 0 errors, wt-runner53);
+  AU-ALeagueWomen join proof running since 04:49 (wt-runner54,
+  run_daily.py PID 11814, mid-run 05:18, active.yaml block added).
+  No duplicate builders launched; no resume needed. Ledger heartbeat
+  refreshed to 05:20 so the next tick does not misread staleness.
+  Next: coordinator merges DK-1Division join after verification,
+  then the join queue; improvement program Gate Zero phase starts
+  now that the audit is closed.
