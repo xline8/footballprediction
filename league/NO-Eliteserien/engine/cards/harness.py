@@ -98,7 +98,7 @@ def _print_dev(o):
 
 def _write_verdict(d,v):
     legs={}
-    best_base=min(v["arms"][a]["metrics"]["base"]["2.5"]["ll"] for a in v["arms"]) if v["arms"] else None
+    best_base=min(min(v["arms"][a]["metrics"]["base"]["2.5"]["ll"],v["arms"][a]["metrics"]["naive"]["2.5"]["ll"]) for a in v["arms"]) if v["arms"] else None
     for a,x in d["arms"].items():
         vx=v["arms"].get(a); sign=(a=="gate_zero" or sum(x["seasons"][s]["model"]["2.5"]["ll"] <= d["arms"]["gate_zero"]["seasons"][s]["model"]["2.5"]["ll"] for s in SCORED)>=2)
         if vx:
