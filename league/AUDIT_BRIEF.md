@@ -1,0 +1,42 @@
+# Final Audit Brief — league program (Codex gpt-6.1-sol pass)
+
+User directive, 2026-11-11 01:15 WIB. This brief binds the final audit
+pass that produces league/AUDIT.md after the last runner join lands.
+
+## Scope 1 — bug audit (as originally planned)
+
+- Read the verdicts + engines across the league tree; fix only clear
+  bugs, each with a re-test. Everything else becomes a proposal.
+- Sol is used ONLY for this pass; implementation stays on luna.
+
+## Scope 2 — root-cause diagnosis of small-league gate failures (NEW)
+
+The audit MUST explain, with evidence, why so many markets in small
+leagues fail the gates or are not buildable at all. Required method:
+
+1. Classify EVERY failed / not-buildable candidate in the program by
+   its failing point, from the prereg + verdict files:
+   - not buildable (which input is missing: stats feed, xG, referee,
+     fixtures) and since which season the input exists at FotMob;
+   - dev-gate failure (which leg: LL/RPS vs baseline, OU leg);
+   - virgin-window failure (LL leg vs calibration leg), with the
+     breach size vs the 1 SE band.
+2. Cross-tabulate by market (G/S/C/K/T) and by league size (matches
+   available for fitting, seasons of stats coverage).
+3. Separate the mechanisms — do not lump them into "model bad":
+   - data absence (feed coverage) vs data thinness (few matches);
+   - small-sample calibration noise: how many virgin calibration
+     failures fall within 1–2 SE of passing, i.e. would flip on a
+     handful of matches;
+   - genuine misspecification: recurring patterns (thin-team extreme
+     lambdas at season openers, promotion/relegation churn, frozen
+     constants transferred from big leagues, era drift).
+4. Rank the causes by how many markets each one killed, with counts.
+5. End with concrete, costed proposals (data pulls, gate design for
+   small-n leagues, shrinkage/prior changes) for a FUTURE program.
+
+## Hard limits
+
+- Diagnosis only. Gates are pre-registered and are NOT moved by this
+  audit; no failed market is re-passed retroactively.
+- Claims need numbers from the verdict files, not impressions.
