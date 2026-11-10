@@ -2078,3 +2078,111 @@ symlink the other runner worktrees carry, so the runner's
 rebuild could not resolve the warehouse; the symlink to the
 main checkout's warehouse was restored (git-ignored, no commit
 impact) before the proof runs.
+
+FI-Veikkausliiga has joined with cards only (arm `gate_zero`,
+PROVISIONAL PASS: virgin LL 0.679517 at the primary 3.5 line,
+calibration −2.16pp, breach within 1 SE of 3.71pp; the prereg
+dev gate passed at LL 0.673991 vs base 0.674319 and naive
+0.677092 — by 0.000328 over the base rate, the thinnest dev
+margin in this league's build, recorded as such; per season the
+model loses to the base rate in 2022 and 2023 and wins in 2024
+and 2025, but the frozen gate is on the pooled number). Goals,
+SOT, and corners failed their gates and are absent (corners
+failed on the virgin calibration leg); total shots was NOT
+BUILT (definition break between the thin era 2021–24 and the
+rich era 2025–26; only one rich-era dev season exists). It is
+a calendar-year world league (FotMob 51, FIN, Finland
+Veikkausliiga; seasons 2021–2026, 1,017 matches and 2,034 team
+rows; the virgin is the complete 2026 season, 177/177, last
+match 2026-11-08). Cards is primary 3.5, ladder 2.5/3.5/4.5,
+halves yellows share 0.3109 — the frozen league constant from
+event times on the dev era; the 1H/2H p_over ladders use the
+runner defaults (0.5/1.5/2.5 and 1.5/2.5/3.5), the same values
+NO-Eliteserien and KR-KLeague1 configure explicitly. The gate
+target is event-derived unified yellows (Yellow + YellowRed
+card events), which the builder writes to
+`yellow_home`/`yellow_away`; X8 is impossible (referee names
+empty in all of 2021–2024 and in 141/177 of 2025), so Gate Zero
+is the only arm and there is no operational-gate question. The
+fitted NB size hit the estimator cap: r = 500.0 for
+model/base/naive (`fitted_params_virgin.json`) — the
+virgin-era yellows distribution is effectively Poisson at this
+scale; recorded, not adjusted. No adapter amendment was
+needed: `run_daily.py` is untouched by this join. Settlement
+does need the per-market override `cards_actual:
+[yellow_home, yellow_away]`, exactly as NO-Eliteserien,
+KR-KLeague1, and SE-Superettan — but FI differs from SE2 in
+one respect: the stats feed DOES carry card keys in 2025–2026,
+so the runner's default cards actuals
+(`yellow_cards_home`/`yellow_cards_away`) would not settle
+nothing, they would grade the wrong target. The stats totals
+disagree with the event target on 73 of 354 matches in
+2025–2026 (41 of 177 in 2026), including 13 in 2026 that
+straddle the 3.5 line and would flip hit/miss; the default
+path also grades nothing at all on the 663 pre-2025 rows,
+where the stats keys are empty. A synthetic settlement on
+match 5147518 (FC Inter Turku–Ilves, 2026-04-11; event 4,
+stats 3) settled 1 under the default with actual 3.0 (hit, LL
+0.5976) and 1 under the opt-in with actual 4.0 (miss, LL
+0.7988), a second pass settled 0, and the artifacts were
+restored afterwards. The independent recompute of the shipped
+virgin predictions reproduces all 177 rows at exactly 0.0 on
+every field (expected home/away/total, p_over 2.5/3.5/4.5,
+mean 1H/2H) with r recomputed as 500.0 on all three arms,
+identical to the frozen `fitted_params_virgin.json`; LL@3.5
+and calibration recompute from the shipped CSV as 0.679517
+and −2.16pp / SE 3.71pp, exact to all printed digits.
+Replaying those predictions through the runner's existing
+`predict_cards` adapter (DEV-only history, 2026 fixtures as
+upcoming) differs by up to 0.9708 on exp_total (worst match
+6145898, 2026-09-08) and 0.1768 on p_over 3.5 (worst match
+5147540, 2026-05-08), mean |dmu| 0.2724 — decomposed, not
+hand-waved: the first virgin fixture (5147507, 2026-04-04)
+replays at exactly 0.0, and the gap grows over the season
+(mean |dmu| 0.1139 in April to 0.3849 in September), because
+the harness interleaves each 2026 result into the state before
+predicting the next fixture while the runner predicts all
+upcoming fixtures from the final DEV state. That is the same
+harness artefact of the replay construction SE-Superettan
+documented, not a runner error: in production the runner's
+state at prediction time already includes every played match,
+so live predictions carry no such staleness. The pre-ship
+defect the verdict already documents is recorded here too:
+the SE2 harness this engine was adapted from carried a
+foreign yellows constant 0.3344; it was corrected to this
+league's frozen 0.3109 before shipping (the shipped CSV's 1H
+share is exactly 0.3109 on all 177 rows; FT probabilities and
+the gate outcome were never affected). The builder's count
+assert compares the built rows to the world index itself
+(`len(out) == len(rows)` for league_id 51, 1,017 == 1,017),
+so daily rebuilds needed no floor change — the same dynamic
+form SE-Superettan, NO-Eliteserien, DE-2Bundesliga, and
+KR-KLeague1 carry unfloored; `build_data.py` is untouched.
+Two full end-to-end proof runs on 2026-11-10 (46 leagues, 99
+markets) each completed with zero errors, fetched nothing new
+in any league, and produced 12,195 predictions; all 237
+snapshotted output files (99 daily CSVs, ledgers,
+settled-keys sidecars, grading ledgers) are bit-identical
+between the runs — no exceptions at all, including every
+FI-Veikkausliiga output. FI-Veikkausliiga predicted nothing
+in either run: the 2026 season is complete (last match
+2026-11-08, 177/177) and the 2027 season is not yet listed,
+so its daily CSV is header-only, its ledger empty, and its
+cards market will first predict when 2027 fixtures appear.
+Run 1 took two launches: the first was cut short by a VM
+reboot at 40 of 46 leagues (the reboot also wiped /tmp,
+including the replay and settlement scripts — those runs had
+already completed and their numbers are recorded here, not
+re-derived); the relaunch completed first try, as did run 2. The first launch fetched 2,092 J1 matches into the fresh
+worktree's jleague store; the completed run 1 and run 2 each
+fetched nothing new in any league. All completed runs were
+made with `MALLOC_ARENA_MAX=2`. Two environment items: this
+worktree arrived without the `data_enrichment/fotmob_world`
+symlink the other runner worktrees carry, so the runner's
+rebuild could not resolve the warehouse; the symlink to the
+main checkout's warehouse was restored (git-ignored, no commit
+impact) before the proof runs. The CO-PrimeraA fresh-worktree
+trap did not trigger: its builder also reads Primera B
+warehouse JSONs, which are present via the symlinked
+main-checkout warehouse, so CO rebuilt and predicted cleanly
+in both runs with no copy and no code change.
