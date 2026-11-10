@@ -8,7 +8,7 @@ def main():
     p=argparse.ArgumentParser(); p.add_argument("command",choices=["dev","virgin-metrics","virgin-predict"]); p.add_argument("--arm",choices=["GZ","RS","X4"]); args=p.parse_args()
     if args.command=="dev": run_dev(); return
     dev,_rows,_ms=run_dev()
-    gz=dev["arms"]["GZ"]["pooled"]["ll_8.5"]; base=dev["baselines"]["league_base_rate"]["pooled"]["ll_8.5"]
+    gz=dev["arms"]["GZ"]["pooled"]["ll_7.5"]; base=dev["baselines"]["league_base_rate"]["pooled"]["ll_7.5"]
     if gz >= base:
         Path(__file__).resolve().parent.joinpath("results_virgin.json").write_text(json.dumps({"virgin_read":False,"reason":"gate zero failed dev gate"},indent=2)+"\n"); return
     if args.command=="virgin-metrics": virgin(dev,_rows); return

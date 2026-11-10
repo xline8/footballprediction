@@ -49,41 +49,44 @@ def metrics(rows):
 
 def baseline_metrics(rows, all_ms, season=None):
     # League base rate is strictly prior to the scored season; naive is captured from each prediction.
+    # Audit fix 2026-11-11: the base rate is per-line (prior over-L rate for each L);
+    # the original code used the prior over-8.5 rate as the constant for every line.
     by={}
     seasons=sorted({x[0]["season"] for x in rows})
     for s in seasons:
         cutoff = min(m["date"] for m in all_ms if m["season"] == s)
-        prior=[m for m in all_ms if m["date"] < cutoff]; rate=sum(actual(m,8.5) for m in prior)/len(prior)
-        rs=[x for x in rows if x[0]["season"]==s]; by.setdefault("league_base_rate",[]).extend([(m,rate,None) for m,_ in rs])
+        prior=[m for m in all_ms if m["date"] < cutoff]
+        rates={L: sum(actual(m,L) for m in prior)/len(prior) for L in LINES}
+        rs=[x for x in rows if x[0]["season"]==s]; by.setdefault("league_base_rate",[]).extend([(m,rates,None) for m,_ in rs])
+    def prob_for(which, m, p, base, L):
+        return base[L] if which=="league_base_rate" else p["naive_probs"][L]
     def block(which):
         vals=[]
         for m,p in rows:
-            prob=p["naive_probs"][8.5] if which=="naive" else next(z[1] for z in by["league_base_rate"] if z[0] is m)
-            vals.append((m,p,prob))
+            base=next(z[1] for z in by["league_base_rate"] if z[0] is m)
+            vals.append((m,p,base))
         ans={"pooled":{},"seasons":{},"n":len(vals)}
         for L in LINES:
-            vv=[]
-            for m,p,base in vals:
-                prob=base if which=="league_base_rate" else p["naive_probs"][L]; vv.append(ll(prob,actual(m,L)))
+            vv=[ll(prob_for(which,m,p,base,L),actual(m,L)) for m,p,base in vals]
             ans["pooled"][f"ll_{L}"]=sum(vv)/len(vv)
             for s in sorted({m["season"] for m,_,_ in vals}):
-                    z=[ll((base if which=="league_base_rate" else p["naive_probs"][L]),actual(m,L)) for m,p,base in vals if m["season"]==s]; ans["seasons"].setdefault(s,{})[f"ll_{L}"]=sum(z)/len(z); ans["seasons"][s]["n"]=len(z)
+                    z=[ll(prob_for(which,m,p,base,L),actual(m,L)) for m,p,base in vals if m["season"]==s]; ans["seasons"].setdefault(s,{})[f"ll_{L}"]=sum(z)/len(z); ans["seasons"][s]["n"]=len(z)
         return ans
     return {k:block(k) for k in ("league_base_rate","naive")}
 
 def virgin(dev, devrows, requested_arm=None):
     ms=load_matches(DATA, {"2021","2022","2023","2024","2025"}); virgin_ms=[m for m in ms if m["season"]=="2025"]
     passing=[]
-    gz=dev["arms"]["GZ"]["pooled"]["ll_8.5"]
-    gz_base = min(dev["baselines"]["league_base_rate"]["pooled"]["ll_8.5"], dev["baselines"]["naive"]["pooled"]["ll_8.5"])
+    gz=dev["arms"]["GZ"]["pooled"]["ll_7.5"]
+    gz_base = min(dev["baselines"]["league_base_rate"]["pooled"]["ll_7.5"], dev["baselines"]["naive"]["pooled"]["ll_7.5"])
     gz_dev_pass = gz < gz_base
     for a in ARMS:
         judged=dev["arms"][a]
         base=dev["baselines"]
-        arm_base = min(base["league_base_rate"]["pooled"]["ll_8.5"],base["naive"]["pooled"]["ll_8.5"])
+        arm_base = min(base["league_base_rate"]["pooled"]["ll_7.5"],base["naive"]["pooled"]["ll_7.5"])
         sign = True if a == "GZ" else (
-            sum(dev["arms"][a]["seasons"][s]["ll_8.5"] <= dev["arms"]["GZ"]["seasons"][s]["ll_8.5"] for s in ("2022","2023","2024")) >= 2)
-        if gz_dev_pass and judged["pooled"]["ll_8.5"] < arm_base and sign: passing.append(a)
+            sum(dev["arms"][a]["seasons"][s]["ll_7.5"] <= dev["arms"]["GZ"]["seasons"][s]["ll_7.5"] for s in ("2022","2023","2024")) >= 2)
+        if gz_dev_pass and judged["pooled"]["ll_7.5"] < arm_base and sign: passing.append(a)
     allrows={}; out={"n":len(virgin_ms),"arms":{},"read_arms":passing,"baselines":{}}
     for a in passing:
         eng=Engine(ms,a); rows=[]
@@ -97,7 +100,7 @@ def virgin(dev, devrows, requested_arm=None):
         for m in ms:
             if m["season"]=="2025": rows.append((m,eng.predict(m)))
             eng.update(m)
-        rate=sum(actual(m,8.5) for m in ms if m["season"]!="2025")/sum(m["season"]!="2025" for m in ms)
+        rate=sum(actual(m,7.5) for m in ms if m["season"]!="2025")/sum(m["season"]!="2025" for m in ms)
         out["baselines"]={"league_base_rate": metric_probs(rows,lambda p,L: rate),"naive":metric_probs(rows,lambda p,L:p["naive_probs"][L])}
     chosen=choose(out,dev)
     if requested_arm is not None and requested_arm in out["arms"]:
@@ -120,16 +123,16 @@ def virgin(dev, devrows, requested_arm=None):
     return out
 
 def virgin_metrics(rows):
-    ps=[x[1]["probs"][8.5] for x in rows]; ys=[actual(x[0],8.5) for x in rows]; dif=[p-y for p,y in zip(ps,ys)]
-    return {"ll_8.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"calibration_diff":sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
-def metric_probs(rows, fn): return {"ll_8.5":sum(ll(fn(p,8.5),actual(m,8.5)) for m,p in rows)/len(rows),"calibration_diff":sum(fn(p,8.5)-actual(m,8.5) for m,p in rows)/len(rows),"n":len(rows)}
+    ps=[x[1]["probs"][7.5] for x in rows]; ys=[actual(x[0],7.5) for x in rows]; dif=[p-y for p,y in zip(ps,ys)]
+    return {"ll_7.5":sum(ll(p,y) for p,y in zip(ps,ys))/len(ps),"calibration_diff":sum(dif)/len(dif),"calibration_se":(np.std(dif,ddof=1)/math.sqrt(len(dif))) if len(dif)>1 else 0,"n":len(rows)}
+def metric_probs(rows, fn): return {"ll_7.5":sum(ll(fn(p,7.5),actual(m,7.5)) for m,p in rows)/len(rows),"calibration_diff":sum(fn(p,7.5)-actual(m,7.5) for m,p in rows)/len(rows),"n":len(rows)}
 def choose(out,dev):
     candidates=[]
     for a,v in out["arms"].items():
-        if v["ll_8.5"] <= out["arms"].get("GZ",v)["ll_8.5"] and v["ll_8.5"] <= min(x["ll_8.5"] for x in out["baselines"].values()) and abs(v["calibration_diff"]) <= .01 + v["calibration_se"]: candidates.append(a)
-    return min(candidates,key=lambda a:(out["arms"][a]["ll_8.5"],ARMS.index(a))) if candidates else "GZ"
+        if v["ll_7.5"] <= out["arms"].get("GZ",v)["ll_7.5"] and v["ll_7.5"] <= min(x["ll_7.5"] for x in out["baselines"].values()) and abs(v["calibration_diff"]) <= .01 + v["calibration_se"]: candidates.append(a)
+    return min(candidates,key=lambda a:(out["arms"][a]["ll_7.5"],ARMS.index(a))) if candidates else "GZ"
 def write_predictions(rows,arm):
-    path=os.path.join(OUT,"..","..","predictions","s_se_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
+    path=os.path.join(OUT,"..","..","predictions","s_kr_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
     cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]+[f"1h_p_over_{L}" for L in (2.5,3.5,4.5)]+[f"2h_p_over_{L}" for L in (3.5,4.5,5.5)]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()
