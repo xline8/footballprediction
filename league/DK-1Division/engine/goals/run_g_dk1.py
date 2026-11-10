@@ -174,7 +174,7 @@ def virgin():
     write_json(HERE / "results_virgin.json", out)
     if shipped:
         rows = [r for r in pred_rows if r["arm"] == shipped]
-        pdir = HERE.parents[0] / "predictions"; pdir.mkdir(exist_ok=True)
+        pdir = HERE.parents[1] / "predictions"; pdir.mkdir(exist_ok=True)
         with (pdir / "g_dk1_virgin_predictions.csv").open("w", newline="") as f:
             w = csv.writer(f); w.writerow(["match_id", "date", "home", "away", "arm", "lambda_home", "lambda_away", "p_home", "p_draw", "p_away", "p_over25", "pred_goals_1h", "pred_goals_2h", "actual_home_goals", "actual_away_goals"])
             for r in rows:

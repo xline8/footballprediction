@@ -75,7 +75,7 @@ def main(cmd):
            "verdict": "FAIL" if not shipped else ("PASS" if legs[shipped]["calibration"] == "PASS" else "PROVISIONAL")}
     write_json(HERE / "results_virgin.json", out)
     if shipped:
-        pdir = HERE.parents[0] / "predictions"; pdir.mkdir(exist_ok=True)
+        pdir = HERE.parents[1] / "predictions"; pdir.mkdir(exist_ok=True)
         with (pdir / "s_dk1_virgin_predictions.csv").open("w", newline="") as f:
             w = csv.writer(f); w.writerow(["match_id", "date", "home_id", "away_id", "arm", "pred_total_ft", "p_over_9.5", "pred_total_1h", "pred_total_2h", "actual_total"])
             raw = {m["match_id"]: m for m in load((VIRGIN,))}

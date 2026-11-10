@@ -78,13 +78,14 @@ def count_gate(dev, virgin_res, arms, line):
         legs[a] = {"dev_pass": dev[a]["pooled"]["ll"] < base_ll and dev[a]["pooled"]["ll"] < naive_ll}
     if not gz_pass or virgin_res is None:
         return None, legs, gz_pass
-    gz_v = virgin_res["gate_zero"]; clim_v = virgin_res["__base"]
+    gz_v = virgin_res["gate_zero"].get("pooled", virgin_res["gate_zero"]); clim_v = virgin_res["__base"].get("pooled", virgin_res["__base"])
     for a in arms:
-        v = virgin_res[a]
+        v = virgin_res[a].get("pooled", virgin_res[a])
         sign = True
         if a != "gate_zero":
-            wins = sum(1 for s in dev[a] if s != "pooled" and dev[a][s]["ll"] <= dev["gate_zero"][s]["ll"])
-            nseas = sum(1 for s in dev[a] if s != "pooled")
+            seasons = [s for s in dev[a] if "/" in s]
+            wins = sum(1 for s in seasons if dev[a][s]["ll"] <= dev["gate_zero"][s]["ll"])
+            nseas = len(seasons)
             sign = wins * 2 >= nseas
         legs[a].update({
             "virgin_ll": v["ll"],
@@ -95,5 +96,5 @@ def count_gate(dev, virgin_res, arms, line):
     if not passing:
         return None, legs, gz_pass
     order = {a: i for i, a in enumerate(arms)}
-    shipped = min(passing, key=lambda a: (virgin_res[a]["ll"], order[a]))
+    shipped = min(passing, key=lambda a: (virgin_res[a].get("pooled", virgin_res[a])["ll"], order[a]))
     return shipped, legs, gz_pass
