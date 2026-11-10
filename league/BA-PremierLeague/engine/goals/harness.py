@@ -185,7 +185,7 @@ def virgin():
     if chosen not in predsets:
         model = DC().fit(train, cutoff); counts = match_counts(train); predsets[chosen] = (model, [(r, *_probs(model, r, chosen, counts)) for r in target])
     _write_virgin_predictions(predsets[chosen][0], predsets[chosen][1], chosen, shipped is None)
-    model, _ = predsets[chosen]; params = {"arm": chosen, "h": model.h, "rho": model.rho, "mu": model.mu, "cutoff_date": cutoff.isoformat(), "training_n": len(train), "teams": [{"team_id": t, "team_name": model.team_names.get(t), "a": model.a[t], "d": model.d[t], "training_n": counts.get(t, 0)} for t in sorted(model.team_names)]}
+    model, _ = predsets[chosen]; params = {"arm": chosen, "h": model.h, "rho": model.rho, "mu": model.mu, "cutoff_date": cutoff.isoformat(), "training_n": len(train), "teams": [{"team_id": t, "team_name": model.team_names.get(t) or next((r["home"] if r["hi"] == t else r["away"] for r in target if r["hi"] == t or r["ai"] == t), None), "a": model.a[t], "d": model.d[t], "training_n": counts.get(t, 0)} for t in sorted(set(model.team_names) | {r["hi"] for r in target} | {r["ai"] for r in target})]}
     (OUT / "fitted_params_virgin.json").write_text(json.dumps(params, indent=2) + "\n"); (OUT / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n"); return out
 
 
