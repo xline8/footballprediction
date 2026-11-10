@@ -6,6 +6,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_WAREHOUSE = Path.home() / "workspace" / "footballprediction"
+MAIN_REPO = DEFAULT_WAREHOUSE
+INDEX = MAIN_REPO / "data_enrichment" / "fotmob_world_index.csv"
 LEAGUE_ID = "537"
 STAT_KEYS = (
     "BallPossesion", "expected_goals", "expected_goals_set_play", "total_shots",
@@ -126,25 +128,22 @@ def build(index_row, warehouse_root):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--warehouse-root", type=Path, default=DEFAULT_WAREHOUSE)
-    args = parser.parse_args()
-    index_path = args.warehouse_root / "data_enrichment" / "fotmob_world_index.csv"
-    index_rows = [r for r in csv.DictReader(index_path.open()) if r["league_id"] == LEAGUE_ID]
+    index_rows = [r for r in csv.DictReader(INDEX.open()) if r["league_id"] == LEAGUE_ID]
     excluded = []
     rows = []
     for index_row in index_rows:
-        payload = json.loads((args.warehouse_root / index_row["path"]).read_text())
+        payload = json.loads((MAIN_REPO / index_row["path"]).read_text())
         league_name = (payload.get("general") or {}).get("leagueName") or ""
         if "Qualification" in league_name:
             excluded.append(index_row)
             continue
-        rows.append(build(index_row, args.warehouse_root))
+        rows.append(build(index_row, MAIN_REPO))
     print(f"excluded={len(excluded)}")
     rows.sort(key=lambda r: (r["date"], r["match_id"]))
-    assert len(index_rows) == 1255, len(index_rows)
-    assert len(excluded) == 12, len(excluded)
-    assert len(rows) == 1243, len(rows)
+    # Frozen corpus counts are floors because the corpus grows over time.
+    assert len(index_rows) >= 1255, len(index_rows)
+    assert len(excluded) >= 12, len(excluded)
+    assert len(rows) >= 1243, len(rows)
     HERE.mkdir(parents=True, exist_ok=True)
     with (HERE / "za_matches.csv").open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]), extrasaction="ignore")
@@ -167,4 +166,10 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--warehouse-root", type=Path)
+    args = parser.parse_args()
+    if args.warehouse_root is not None:
+        MAIN_REPO = args.warehouse_root
+        INDEX = MAIN_REPO / "data_enrichment" / "fotmob_world_index.csv"
     main()

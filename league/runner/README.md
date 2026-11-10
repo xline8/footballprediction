@@ -1304,3 +1304,83 @@ seven leagues with zero errors; its full rerun completed in
 about 36 minutes and run 2 in about 26 minutes. All completed
 runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
 which changes no output.
+ZA-PSL has joined with corners only (arm `gate_zero`, PROVISIONAL
+PASS in `reports/C_ZA_VERDICT.md`: virgin LL 0.6977 at the primary
+8.5 line, calibration −3.35pp with the excess over the 1.0pp
+boundary within 1 SE of 3.24pp; goals, SOT, cards, and total shots
+all failed their gates and are excluded). Configuration is primary
+8.5, ladder 7.5/8.5/9.5, halves share 0.4679, 1H ladder 3.5/4.5/5.5,
+and 2H ladder 4.5/5.5/6.5, read from the frozen prereg and
+cross-checked against the shipped virgin predictions (240 rows).
+The data builder needed two changes. Its three hard-equality
+assertions (1,255 index rows, 12 excluded, 1,243 built) are now
+floors on those frozen counts: ZA season sizes vary — 240 matches
+in a normal season, 210 in 2024/2025 (15 teams after Royal AM's
+expulsion), and 2026/2027 is in progress (73 played at the join) —
+so an exact count would become a bug. And the builder now follows
+the RU-1Division contract (`MAIN_REPO`/`INDEX` module globals,
+with the `--warehouse-root` CLI override kept): before, `main()`
+read only its argparse default pointing at the main checkout and
+ignored the globals the runner sets, so a worktree rebuild would
+silently have read the main checkout's index. The runner has no
+phase filter (the FR/RO precedent) and none was added: the 12
+Qualification Group play-off rows in the world index (six in
+2021/2022, six in 2022/2023) are excluded by the builder itself,
+which drops any payload whose `leagueName` contains
+"Qualification" and stamps every kept row `regular`. Those 12
+match files already sit in the warehouse store, so the world pull
+fetched none of them in either proof run, and the rebuilt CSV
+(1,243 matches, 2,486 team rows) contains none of their ids. No
+season exclusion is needed: 2021/2022 carries no statistics at all
+(corners present on 0 of its 240 rows), so the corners adapter's
+own filter drops the whole season, exactly matching the frozen
+harness's 2022/2023-onward load. Missing values are empty fields
+throughout — there are no `nan` strings in any cell of the built
+CSVs — and the possession columns keep FotMob's `BallPossesion`
+spelling, which the adapter reads first. Team identity is the
+join's sharpest check, and it passes: the corners core and the
+runner adapter key every piece of state (shot history, territorial
+windows, trailing-10) on the FotMob team id, never on names, and
+ZA names are not self-consistent enough to key on — three ids
+carry two names inside the live fit window itself (102099 appears
+as both SuperSport United and Siwelele in each of 2022/2023,
+2023/2024, and 2024/2025; 149599 as both Maritzburg United and
+Durban City within 2022/2023; 102100 as AmaZulu FC on 155 rows and
+AmaZulu on 2). Id-keying reproduces the gated product exactly: an
+engine-only recompute of the virgin returned the frozen fit
+(gamma 0.15, r 1.1077477721640459, beta [0.0, 0.0], fit_n 676) and
+matched all 240 shipped virgin predictions at 0.0, and a replay of
+the first virgin fixture (4909914, AmaZulu FC–Orbit College,
+2025-08-09) through `predict_corners` on the pre-virgin history
+matched all twelve shipped fields at 0.0. On the full current
+history at the join the live fit is gamma 0.15, r 1.1493355197088353,
+beta [0.0, 0.0], fit_n 989, and an independent engine-only recompute
+of the first live fixture (5955125, Durban City–Polokwane City,
+2026-11-24 — Durban City is itself renamed id 149599) matched all
+twelve daily-CSV fields at 0.0. A synthetic settlement on match
+4909914 graded corners actual 8.0 (7 + 1) at the 8.5 line, settled
+exactly once, and left the artifacts clean. ZA-PSL is a split-year
+world league (South Africa, `Premier Soccer League`, FotMob id
+537, ccode RSA) over seasons 2021/2022–2026/2027; its 2026/2027
+season is in progress, and both proof runs predicted all 160
+upcoming fixtures (2026-11-24 to 2027-05-22) with no errors. Two
+full end-to-end proof runs (37 leagues, 81 markets) produced
+11,016 and 11,013 predictions with zero errors anywhere; the
+second run fetched nothing new in any league (`fetched_new` 0 in
+all 37, as did the first), and ZA's own outputs (daily CSV,
+ledger, both data CSVs) are bit-identical between the runs. The
+3-prediction difference is CO-PrimeraA's single upcoming fixture
+vanishing from FotMob's listing between the runs (one fixture in
+each of its three markets; its data CSV is unchanged and nothing
+was fetched). Of the 266 snapshot files compared, 261 are
+bit-identical; the exceptions are CO's three header-only daily
+CSVs and BR-SerieB's corners and SOT daily CSVs, whose numbers
+differ from the first run's ledger by at most 1.6e-14 (corners)
+and 3.0e-4 in exp_total (SOT) on identical inputs — pre-existing
+BR run-to-run variation, untouched by this join. The proof pair
+took several attempts to land: earlier launches of the second run
+were killed by two VM reboots and by memory pressure while other
+joins ran concurrently, and one was aborted during a brief
+filesystem-wide `EPERM` window that also broke git index writes;
+the completed pair and all checks above ran with
+`MALLOC_ARENA_MAX=2`, which changes no output.

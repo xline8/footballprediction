@@ -1138,3 +1138,23 @@ leagues:
         halves_share_1h: 0.4522
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [13.5, 14.5, 15.5]
+  ZA-PSL:
+    source: world
+    fotmob_id: 537
+    ccode: RSA
+    country: South Africa
+    world_league: Premier Soccer League
+    warehouse: data_enrichment/fotmob_world/South Africa/Premier Soccer League
+    data:
+      matches: league/ZA-PSL/data/za_matches.csv
+      team_matches: league/ZA-PSL/data/za_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/ZA-PSL/engine/corners
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4679
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
