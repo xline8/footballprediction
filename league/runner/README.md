@@ -2380,3 +2380,82 @@ either run: its builder also reads Primera B warehouse JSONs, which
 are present via the symlinked main-checkout warehouse, so CO rebuilt
 and predicted cleanly in both runs with no copy and no code change.
 AE-ProLeague has joined with total shots (arm `C`, PROVISIONAL PASS in `reports/T_AE_VERDICT.md`: dev pooled n=545 LL@25.5 A 0.682015, B 0.682259, C 0.681906 vs league base 0.696534 and naive 0.695637, all three arms passing dev; virgin 2025/2026 n=182 arm C LL@25.5 0.686302 — lowest of the three arms (A 0.687007, B 0.687541) and below league base 0.691060; calibration breach +3.10pp (actual−predicted −3.10pp; the virgin season ran cold on shots, 24.48/match vs 25.67–26.87 dev, so every arm overstates the over-rate), inside 1 SE (3.67pp) of the 1.0pp boundary — legs (i) and (iii) PASS, leg (ii) PROVISIONAL. Both-pass rule: A and C pass all legs; the lower pooled virgin LL ships → arm C. Arm B is excluded (fails leg (i) vs A). Goals, SOT, corners and cards failed their gates and are excluded. Total-shots configuration is primary 25.5, ladder 24.5/25.5/26.5, halves share 0.4608, 1H ladder 10.5/11.5/12.5, 2H ladder 12.5/13.5/14.5. No `exclude_seasons`: the frozen harness fits on all seasons (2021/2022 is the tuning seed, scored from 2022/2023), and the adapter reads `trailing_r_window` 200 from `fitted_params.json` as designed — no block key was added for it. Two changes were needed. The data builder's frozen-count asserts are now floors (completed seasons stay exact at 182 each, the in-progress 2026/2027 season `>= 49`, total `>= 959`), following the AU/MLS/USLL1 trap precedent, so a daily rebuild survives new 2026/2027 results. And the runner's total-shots arm-C path now falls back to the market's frozen `halves_share_1h` when `fitted_params.json` carries no `half_split` — AE is the first arm-C league without one (all six existing arm-C leagues carry it; the unamended adapter raised `KeyError: 'half_split'` on the first replay attempt), mirroring the arm-A (CL-LigaDePrimera) and arm-B (CN-SuperLeague) fallback precedent. Inertness was proven on GR-SuperLeague, the natural probe (same arm C, `half_split` present): `predict_total_shots_arm_c` run with the HEAD version of `run_daily.py` and with the amended version on identical inputs produced byte-identical output on all 8 fixed pseudo-upcoming fixtures. The independent recompute of the shipped virgin predictions (182 rows, arm C) reproduces the verdict exactly from the CSV itself (LL@25.5 0.686302, breach +3.10pp); replaying them through the runner adapter differs by max |mu| 0.0210 (mean 0.0027) and max |p_over@25.5| 0.00148, replay LL@25.5 0.686260 — and the gap is fully decomposed, not assumed: re-running the replay with the 2 awarded matches removed from history (the frozen harness drops them; the runner adapter includes them, pre-existing uniform adapter behaviour, not changed by this join) reproduces the shipped file to max |mu| 1.8e-07, so the entire replay difference is the awarded-rows effect on the live refit. Fitted params: lambda 300.0, r_A 156.5851, level cell [120.0, 0.5, 50.0], trailing window 200. Two full end-to-end proof runs on 2026-11-10 (VM date; 2026-11-11 WIB) — 49 leagues, 12,418 predictions each, zero errors in either run; run 2 fetched nothing new in any league. Both runs completed first try with `MALLOC_ARENA_MAX=2` (run 1 ~34 min, run 2 ~32 min) despite the SK-1Liga join proof run and the final Codex-sol audit sharing the box — no kills, no restarts, no retries. Of 250 snapshotted output files (daily CSVs, ledgers, settled-keys sidecars, grading ledgers), 249 are bit-identical between the runs, including every AE-ProLeague output; the sole exception is ZA-PSL's corners daily CSV, the known pre-existing case — its FT values are bit-equal to run 1's ledger on all 160 fixtures (max difference 0.0 on exp_total and all 480 ladder p_over values), so its delta is confined to non-ledger fields. Unlike the last joins, AE-ProLeague predicted real fixtures on day one: 70 upcoming 2026/2027 fixtures in both runs (2026-11-19 to 2027-02-21), first 2026-11-19 Al-Wasl–Hatta (match 1000022240, exp_total 26.9833, P(over 25.5) 0.5816); exp_total spans 24.3319–28.5102, the 1H share is exactly 0.4608 on all 70 rows, the ledger holds 70 entries, and nothing has settled yet (all fixtures are in the future). It is a world league (United Arab Emirates, `Pro League`, FotMob id 538) over split-year seasons 2021/2022–2026/2027, 14 teams, straight double round-robin, no play-offs; at the join the rebuild held 959 matches (182 per completed season, 49 played in 2026/2027). Two environment items: this worktree arrived without the `data_enrichment/fotmob_world` symlink the other runner worktrees carry, so the symlink to the main checkout's warehouse was restored (git-ignored, no commit impact) before the proof runs; and the CO-PrimeraA fresh-worktree trap did not trigger — its builder also reads Primera B warehouse JSONs, which are present via the symlinked main-checkout warehouse, so CO rebuilt and predicted 10 fixtures per market in both runs with no copy and no code change. Run 1's only fetch was J1's 2,092 matches into the fresh worktree's J-League store; AE fetched nothing new in either run.
+
+HR-HNL has joined with corners only (arm `x7`, PROVISIONAL PASS in
+`reports/C_HR_VERDICT.md`: dev pooled LL@8.5 X7 0.693357 vs Gate Zero
+0.695758, league base 0.725167 and naive trailing-10 0.725569, n=540
+(warm-up 2021/2022, scored 2022/2023–2024/2025); X7 beats Gate Zero in
+2 of 3 dev seasons, so the sign leg passes. Sealed window 2025/2026,
+n=180: X7 LL@8.5 0.685221 (mean P(over) 0.5481, actual 0.5778,
+calibration −2.97pp, SE 3.70pp) vs Gate Zero 0.693697 (cal −3.16pp, SE
+3.73pp); leg (i) PASS for both, leg (ii) PROVISIONAL for both (breach
+within 1 SE of the 1.0pp boundary), leg (iii) X7 ✓. Both-pass rule:
+lower pooled virgin LL ships → X7; Gate Zero is excluded (higher
+virgin LL). Corners configuration is primary 8.5, ladder 7.5/8.5/9.5,
+halves share 0.4793, 1H ladder 3.5/4.5/5.5, 2H ladder 4.5/5.5/6.5. Goals
+failed dev (OU leg); SOT failed virgin legs (i) and (ii); total shots
+failed virgin leg (i); cards were NOT BUILT (stats-vs-events
+era-flipped target artefact, EDA F6) — all excluded. Stated plainly:
+the fitted touches beta is 0.0 in every dev season and in the virgin
+fit (dev active-with-nonzero-beta share 0.0 despite a 63.9%
+both-teams-active share), so the X7 arm never applies a touches
+multiplier — it is the corners_v3 core without the territorial
+multiplier, and it beat Gate Zero because the territorial multiplier
+itself was the worse component in this league. The ship is honest
+under the frozen arm definition, but no box-touch signal ships. HR-HNL
+is a world league (Croatia, `HNL`, FotMob id 252) over split-year
+seasons 2021/2022–2026/2027 (964 matches at the join: five complete
+seasons of 180 plus 64 played in the in-progress 2026/2027; 10 teams,
+straight quadruple round-robin, no split or play-off phase in the
+feed). No `run_daily.py` change was needed: the adapter passes the
+`arm: x7` string to the engine's own fit/predict path (SE-Allsvenskan /
+DE-3Liga precedent) and `build_data.py` is untouched (its only asserts
+are self-consistency; the rebuild produces exactly 964 matches and
+1,928 team rows). The independent recompute of the shipped sealed-window
+predictions reproduces all 180 rows at exactly 0.0 on mu, r and every
+ladder probability (LL@8.5 0.685221, calibration −2.97pp), and the refit
+on the pre-virgin window reproduces `fitted_params_virgin.json`
+bit-for-bit for both arms (gamma 0.15, r 1.1582846692836015, X7 beta
+[0.0], Gate Zero beta [0.0, 0.025], fit_n 710). Replaying the shipped
+predictions through the runner adapter (live refit on full history)
+differs only by named, by-design causes: the refit keeps gamma 0.15
+and beta [0.0] but moves r to 1.2280 (fit_n 954), and on the
+causal-state copy the adapter reproduces the shipped mu at exactly 0.0
+(max |dmu| 0.0) and exp_1h at exactly 0.0, with p differing only via r
+(max |dp| 0.0076 at 7.5, 0.0054 at 8.5; LL@8.5 0.685652 vs shipped
+0.685221). A naive replay shows max |dmu| 0.7629, but that is a
+replay-device artefact, not a production defect: the adapter appends
+each fixture group after the full sorted history, so a past-dated
+virgin fixture sees post-date state (its fixture copy and its own
+history-row copy differ by up to 0.7629); in production every upcoming
+fixture is dated after all history, so this cannot occur. No adapter
+change was made, so no inertness probe was required. Two full
+end-to-end proof runs on 2026-11-10 (50 leagues, 104 markets) each
+completed with zero errors and produced 12,512 predictions; run 1
+fetched 2,092 matches (all J1 — the fresh worktree carried no
+fotmob_jleague store; every world league fetched 0 via the symlinked
+warehouse). Run 2 needed a relaunch: its first attempt was killed by a
+runtime restart at 38 of 50 leagues (last summary ZA-PSL) and the
+relaunch, after a 60-second pause, completed first try with
+fetched_new=0 in every league. Of the 104 daily files, 103 are
+bit-identical between the runs; the sole differ is ZA-PSL corners, the
+known pre-existing case — its FT values are bit-equal to run 1's ledger
+on all 160 rows (max difference 0.0 on exp_total, every ladder p_over
+and date; only the halves columns move, its exp_1h sitting up to
+0.0009 off share*mu). The HR-HNL daily CSV is bit-identical between
+the runs (md5 c0a567bccdcafebd3780ba5f890daa77) and its ledger still
+holds exactly 116 entries with its mtime untouched by run 2
+(deduplication appended nothing). HR-HNL predicted real fixtures on
+day one: 116 remaining 2026/2027 fixtures (180 − 64 played),
+2026-11-21 to 2027-05-22, in both runs (first 2026-11-21 Dinamo Zagreb
+vs NK Istra 1961, mu 9.7025, P(over 8.5) 0.6122; mu range 9.111–9.702,
+P(over 8.5) 0.544–0.612); the ledger holds 116 entries and nothing has
+settled yet. Two environment items: this worktree arrived without the
+`data_enrichment/fotmob_world` symlink the other runner worktrees
+carry, so the symlink to the main checkout's warehouse was restored
+(git-ignored, no commit impact) before the proof runs. The CO-PrimeraA
+fresh-worktree trap did not trigger in either run: its builder also
+reads Primera B warehouse JSONs, which are present via the symlinked
+main-checkout warehouse, so CO rebuilt and predicted cleanly in both
+runs with no copy and no code change. All proof runs were made with
+`MALLOC_ARENA_MAX=2`.
