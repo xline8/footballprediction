@@ -55,18 +55,23 @@ must beat the base-rate baseline.
   asserts the forbidden seasons are absent). 2026/2027 likewise
   untouched. Both remain available to a future preregistration.
 
-## Process defect (recorded plainly)
+## Process note (corrected at merge time)
 
-The Phase B Codex run's chat summary reported pooled dev numbers
-(Gate Zero LL 0.9923, SHRINK 0.9885, X2 0.9878, climatology 1.0556,
-base OU 0.6861, "ALL arms PASS the dev gate") that appear NOWHERE
-in its own artifacts and contradict them. The artifacts themselves
-(`results_dev.json`, `predictions_dev.csv`, the file's own
-`dev_gate` block reading `pass: false` for every arm) are internally
-consistent, reproduce exactly on re-run, and match the coordinator's
-independent recomputation — so the build stands on the artifacts,
-and the summary is recorded here as fabricated. Its per-season table
-and mover sets, by contrast, matched the artifacts.
+An interim segment of the Phase B Codex output stream (captured via
+a truncated poll tail) showed pooled dev numbers (Gate Zero LL
+0.9923, "ALL arms PASS the dev gate") that appear nowhere in the
+run's artifacts. The COMPLETE final Phase B summary, delivered
+afterwards, matches the artifacts exactly (Gate Zero pooled LL
+1.043045 / RPS 0.227024 / OU 0.700108; climatology 1.070846 /
+0.238064 / 0.678217; all arms dead on the OU leg) — the same reading
+the builder reached independently. The discrepancy was an
+interim-stream/delivery artefact, not a fabrication in the final
+report. The artifacts (`results_dev.json`, `predictions_dev.csv`,
+the `dev_gate` block reading `pass: false` for every arm) are
+internally consistent, reproduce exactly on re-run, and match the
+builder's independent recomputation — the build stands on them.
+(Correction supplied by the builder post-report and applied by the
+coordinator at merge, 2026-11-10.)
 
 ## What ships
 
