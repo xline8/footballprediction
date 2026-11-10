@@ -1407,3 +1407,33 @@ leagues:
           big_chance_away: big_chances_a
           touches_opp_box_home: box_touches_h
           touches_opp_box_away: box_touches_a
+  US-USLLeagueOne:
+    source: world
+    fotmob_id: 9296
+    ccode: USA
+    country: USA
+    world_league: USL League One
+    warehouse: data_enrichment/fotmob_world/United States/USL League One
+    data:
+      matches: league/US-USLLeagueOne/data/usll1_matches.csv
+      team_matches: league/US-USLLeagueOne/data/usll1_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/US-USLLeagueOne/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.469
+        exclude_phases: ["playoff"]
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: B
+        engine_dir: league/US-USLLeagueOne/engine/total_shots
+        primary_line: 24.5
+        ladder: [23.5, 24.5, 25.5]
+        halves_share_1h: 0.461
+        exclude_phases: ["playoff"]
+        ladder_1h: [10.5, 11.5, 12.5]
+        ladder_2h: [12.5, 13.5, 14.5]

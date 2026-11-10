@@ -478,8 +478,16 @@ def predict_corners(cfg, upcoming):
     # matches and its core.load cannot parse the empty rows — so its
     # market config excludes "2021". Leagues without the key are unchanged.
     exclude_seasons = set(market.get("exclude_seasons", ()))
+    # Opt-in per-league phase exclusion (default inert, mirroring the
+    # exclude_seasons precedent): US-USLLeagueOne's frozen phase rule
+    # excludes playoff rows from every fitting/scoring window — its
+    # core.load drops non-regular rows — so its market config excludes
+    # "playoff". Leagues without the key are unchanged, including ones
+    # whose CSVs carry no phase column at all (r.get("phase") is None).
+    exclude_phases = set(market.get("exclude_phases", ()))
     # PE-Liga1 opts into the engine's unified shots and regular/non-awarded history.
     good = (raw if unified else [r for r in raw if r.get(corners_home, "") not in ("", None) and r.get(corners_away, "") not in ("", None)])
+    good = [r for r in good if r.get("phase") not in exclude_phases]
     seasons = {r["block"] for r in good} if unified else {r["season"] for r in good}
     # Adapt core.load's small row shape in memory so incomplete corner rows
     # are dropped before its int(float(...)) conversions. The num helper
@@ -713,10 +721,18 @@ def predict_total_shots_arm_b(cfg, upcoming):
     # Opt-in per-league season exclusion (default inert, as in arm C):
     # CN's frozen total-shots harness fits on 2023+ only.
     exclude_seasons = set(market.get("exclude_seasons", ()))
+    # Opt-in per-league phase exclusion (default inert, mirroring the
+    # exclude_seasons precedent): US-USLLeagueOne's frozen phase rule
+    # excludes playoff rows from every fitting/scoring window — its
+    # engine load drops non-regular rows — so its market config excludes
+    # "playoff". Leagues without the key are unchanged.
+    exclude_phases = set(market.get("exclude_phases", ()))
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
     for r in raw:
         if r["season"] in exclude_seasons:
+            continue
+        if r.get("phase") in exclude_phases:
             continue
         if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
             continue
