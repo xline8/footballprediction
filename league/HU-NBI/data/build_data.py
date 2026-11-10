@@ -84,7 +84,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fields = ["match_id", "season", "date", "home_id", "away_id", "home_team", "away_team",
               "home_goals", "away_goals", "sot_h", "sot_a", "corners_h", "corners_a",
-              "total_shots_h", "total_shots_a", "big_chances_h", "big_chances_a",
+              "total_shots_h", "total_shots_a", "possession_h", "possession_a", "big_chances_h", "big_chances_a",
               "box_touches_h", "box_touches_a", "fouls_h", "fouls_a", "stats_yellow_h",
               "stats_yellow_a", "stats_red_h", "stats_red_a", "event_yellow_h", "event_yellow_a",
               "event_red_h", "event_red_a", "referee", "goals_1h_h", "goals_1h_a",
@@ -111,6 +111,7 @@ def main():
                "sot_h": get("ShotsOnTarget", 0), "sot_a": get("ShotsOnTarget", 1),
                "corners_h": get("corners", 0), "corners_a": get("corners", 1),
                "total_shots_h": get("total_shots", 0), "total_shots_a": get("total_shots", 1),
+               "possession_h": get("BallPossesion", 0), "possession_a": get("BallPossesion", 1),
                "big_chances_h": get("big_chance", 0), "big_chances_a": get("big_chance", 1),
                "box_touches_h": get("touches_opp_box", 0), "box_touches_a": get("touches_opp_box", 1),
                "fouls_h": get("fouls", 0), "fouls_a": get("fouls", 1),
