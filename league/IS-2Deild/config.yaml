@@ -12,7 +12,7 @@ virgin_primary: "2026"
 halves_constants:
   goals_1h_share: 0.4418
 markets:
-  goals: G-IS2
+  goals: G-IS2  # FAIL — dev Gate Zero failed all three legs; virgin not read
 notes:
   - 2021 contains 16 never-played Data not found placeholders; the played count is 116.
   - Team identity is FotMob team id; id/name variants include IR Reykjavik/ÍR Reykjavík and Vikingur Olafsvik/Víkingur Olafsvik.
