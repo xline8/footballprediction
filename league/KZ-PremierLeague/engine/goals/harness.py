@@ -11,13 +11,14 @@ OUT = Path(__file__).resolve().parent
 SEED, DEV_SEASONS = "2021", ("2022", "2023", "2024", "2025")
 ARMS = ("gate_zero", "shrink")
 
-def load(path=DATA, allowed=None):
+def load(path=DATA, allowed=None, allow_2026=False):
     rows = []
     with path.open(newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             season = r["season"]
             if allowed is not None and season not in allowed: continue
-            assert season != "2026", "season 2026 is forbidden in dev/virgin harness"
+            if not allow_2026:
+                assert season != "2026", "season 2026 is forbidden in dev harness"
             rows.append({"match_id": r["match_id"], "season": season,
                          "date": date.fromisoformat(r["date"]), "hi": int(r["home_team_id"]),
                          "ai": int(r["away_team_id"]), "home": r["home_team"], "away": r["away_team"],
@@ -134,5 +135,67 @@ def _write(result, match_rows):
     with (OUT / "results_dev.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(clean(match_rows))
     assert all("2026" not in (OUT / name).read_text() for name in ("results_dev.json", "results_dev.csv", "results_virgin.json"))
+
+
+def virgin_metrics(arms=("gate_zero", "shrink"), write_predictions_arm=None):
+    rows = load(DATA, {"2021", "2022", "2023", "2024", "2025", "2026"}, allow_2026=True)
+    train = [r for r in rows if r["season"] in {"2021", "2022", "2023", "2024", "2025"}]
+    target = [r for r in rows if r["season"] == "2026"]
+    assert len(target) == 240, f"prereg mismatch: expected 240 target matches, got {len(target)}"
+    cutoff = min(r["date"] for r in target)
+    assert cutoff.isoformat() == "2026-03-07", f"prereg mismatch: expected cutoff 2026-03-07, got {cutoff}"
+    assert all(r["date"] < cutoff for r in train), "training rows cross the frozen 2026 cutoff"
+    cp, co = clim(train)
+    cprobs = [{"ph": cp[0], "pd": cp[1], "pa": cp[2], "over25": co} for _ in target]
+    result = {"virgin_read": True, "season": "2026", "cutoff": cutoff.isoformat(), "training_n": len(train)}
+    for arm in arms:
+        model = DC().fit(train, cutoff)
+        counts = match_counts(train)
+        preds = []
+        for r in target:
+            lh, la = adjusted_lambdas(model, r["hi"], r["ai"], arm, counts)
+            p = model.probs(lh, la); p.update({"lh": lh, "la": la}); preds.append(p)
+        met = scores(target, preds)
+        cal_hw = sum(p["ph"] for p in preds) / len(preds) - sum(r["yh"] > r["ya"] for r in target) / len(target)
+        cal_ou = sum(p["over25"] for p in preds) / len(preds) - sum(r["yh"] + r["ya"] > 2.5 for r in target) / len(target)
+        def se(vals):
+            m = sum(vals) / len(vals)
+            return (sum((x - m) ** 2 for x in vals) / (len(vals) - 1)) ** 0.5 / math.sqrt(len(vals))
+        met.update({"climatology": scores(target, cprobs),
+                    "calibration": {"home_win_diff": cal_hw, "home_win_se": se([p["ph"] - (r["yh"] > r["ya"]) for p, r in zip(preds, target)]),
+                                    "over25_diff": cal_ou, "over25_se": se([p["over25"] - (r["yh"] + r["ya"] > 2.5) for p, r in zip(preds, target)])},
+                    "params": {"a": dict(model.a), "d": dict(model.d), "h": model.h, "rho": model.rho, "mu": model.mu}})
+        result[arm] = met
+        if arm == write_predictions_arm:
+            _write_predictions(target, preds, arm, model)
+    (OUT / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n")
+    _print_table(result, "virgin")
+    return result
+
+
+def _write_predictions(rows, preds, arm, model):
+    dest = ROOT / "predictions"; dest.mkdir(exist_ok=True)
+    fields = ["match_id", "date", "home_team", "away_team", "home_goals", "away_goals", "lam_h", "lam_a", "rho", "ph", "pd", "pa", "p_over_1_5", "p_over_2_5", "p_over_3_5", "p_btts", "lam_h_1h", "lam_a_1h", "p_over_1h_0_5", "p_over_1h_1_5", "p_over_1h_2_5", "lam_h_2h", "lam_a_2h", "p_over_2h_1_5", "p_over_2h_2_5", "p_over_2h_3_5", "arm"]
+    out = []
+    for r, p in zip(rows, preds):
+        lh1, la1 = p["lh"] * 0.4539, p["la"] * 0.4539
+        lh2, la2 = p["lh"] * 0.5461, p["la"] * 0.5461
+        q1, q2 = model.probs(lh1, la1), model.probs(lh2, la2)
+        out.append({"match_id": r["match_id"], "date": r["date"].isoformat(), "home_team": r["home"], "away_team": r["away"], "home_goals": r["yh"], "away_goals": r["ya"], "lam_h": p["lh"], "lam_a": p["la"], "rho": model.rho, "ph": p["ph"], "pd": p["pd"], "pa": p["pa"], "p_over_1_5": p["over15"], "p_over_2_5": p["over25"], "p_over_3_5": p["over35"], "p_btts": p["btts"], "lam_h_1h": lh1, "lam_a_1h": la1, "p_over_1h_0_5": model.over(lh1, la1, .5), "p_over_1h_1_5": q1["over15"], "p_over_1h_2_5": q1["over25"], "lam_h_2h": lh2, "lam_a_2h": la2, "p_over_2h_1_5": q2["over15"], "p_over_2h_2_5": q2["over25"], "p_over_2h_3_5": q2["over35"], "arm": arm})
+    with (dest / "g_kz_virgin_predictions.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(out)
+    (OUT / "fitted_params_virgin.json").write_text(json.dumps({"a": dict(model.a), "d": dict(model.d), "h": model.h, "rho": model.rho, "mu": model.mu, "arm": arm}, indent=2) + "\n")
+
+
+def _print_table(data, label):
+    print(label)
+    if label == "dev":
+        print("arm season kind n ll_1x2 rps oull_2_5")
+        for r in data: print(f'{r["arm"]} {r["season"]} {r["kind"]} {r["n"]} {r["ll_1x2"]:.6f} {r["rps"]:.6f} {r["oull_2_5"]:.6f}')
+    else:
+        print("arm n ll_1x2 rps oull_2_5 clim_ll calibration_hw calibration_ou")
+        for a, r in data.items():
+            if a == "virgin_read" or not isinstance(r, dict): continue
+            print(f'{a} {r["n"]} {r["ll_1x2"]:.6f} {r["rps"]:.6f} {r["oull_2_5"]:.6f} {r["climatology"]["ll_1x2"]:.6f} {r["calibration"]["home_win_diff"]:.6f} {r["calibration"]["over25_diff"]:.6f}')
 
 if __name__ == "__main__": run_dev()
