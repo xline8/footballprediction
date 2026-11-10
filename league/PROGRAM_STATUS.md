@@ -5920,3 +5920,22 @@ parallelised):
   league/<L>/predictions/, daily settlement into per-league grading
   ledgers; activates per league on its first PASS; NOT built in this
   program; morning report untouched by it.
+
+## FINAL AUDIT — started 2026-11-11 01:35 WIB (user order 01:34)
+
+- AUDIT-START: the final Codex-sol audit pass (league/AUDIT_BRIEF.md)
+  is RUNNING, launched on the user's direct order ahead of the last
+  two joins (SK-1Liga in wt-runner50; US-USLLeagueOne wt-runner47) —
+  the audit does not touch wt-runner* worktrees or league/runner/.
+  Audited state at start: 156 leagues complete, 122 passing markets,
+  runner 47 leagues / 100 markets (per heartbeat 00:51).
+- Method: mechanical skeleton extraction of all 157 league config
+  dirs x 5 markets, then Codex gpt-6.1-sol batches (one session at a
+  time) classifying every candidate from verdict + prereg + design
+  files into a fixed schema; deterministic grep sweep for known bug
+  patterns across engines; clear-bug fixes confined to
+  league/<L>/engine/, each with a recorded re-test. Gates are NOT
+  moved; no failed market is re-passed. Deliverable: league/AUDIT.md,
+  committed in batches.
+- AUDIT HEARTBEAT: 2026-11-11 01:35 WIB — audit started; skeleton
+  extraction in progress.
