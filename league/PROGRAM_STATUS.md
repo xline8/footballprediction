@@ -61,10 +61,11 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   RU-1Division — 1 PASS provisional / 4 FAIL.
   IE-PremierDivision — 1 PASS provisional / 4 FAIL.
   TH-ThaiLeague — 2 PASS (1 clean) / 3 FAIL.
-  ZA-PSL — 1 PASS provisional / 4 FAIL.**
+  ZA-PSL — 1 PASS provisional / 4 FAIL.
+  CZ-Liga — 2 PASS provisional / 2 FAIL / 1 not-buildable.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
-- Milestones reported to user: **1** (25-league milestone recorded 2026-11-09; next at 50 completed
+- Milestones reported to user: **2** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; next at 75 completed
   leagues — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
   tallies, and increment this marker; never report the same multiple
@@ -74,7 +75,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 07:12 WIB — **▶ Berjalan normal (CAP 3, tepat 3 aktif).** 49 leagues complete, 85 passing markets; runner 37 leagues / 82 markets. In flight: join ZA + builds CZ-Liga, BG-FirstLeague. Milestone 50 = 1 liga lagi. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 07:24 WIB — **▶ Berjalan normal (CAP 3, tepat 3 aktif). 🏁 50 LIGA SELESAI.** 50 leagues complete, 87 passing markets; runner 37 leagues / 82 markets. In flight: joins ZA, CZ + build BG-FirstLeague. Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -299,6 +300,37 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 07:22 — **🏁 MILESTONE #2 — 50 LEAGUES
+  COMPLETE** (milestones reported = 2; next at 75). Liga
+  #26–50: IL-Leumit (0 PASS / 1 FAIL + 4 n/b), IT-SerieC
+  (0/1 + 4 n/b), PT-LigaPortugal2 (0/1 + 4 n/b), CO-PrimeraB
+  (0/1 + 4 n/b), PY-DivisionProfesional (0/5),
+  ES-LaLiga2 (3 prov / 2), DE-3Liga (2 prov / 3),
+  ENG-LeagueOne (3, 1 clean / 2), CO-PrimeraA (3, 2 clean /
+  2), BR-SerieB (2 prov / 3), IT-SerieB (2, 1 clean / 3),
+  FR-Ligue2 (2 prov / 3), US-USLChampionship (2, 1 clean /
+  3), PL-Ekstraklasa (2, 1 clean / 3), GR-SuperLeague
+  (2 clean / 3), EG-PremierLeague (2, 1 clean / 3),
+  NL-EersteDivisie (2 prov / 3), RO-LigaI (1 prov / 3 /
+  1 n/b), PE-Liga1 (3 prov / 2), RU-PremierLeague
+  (2 prov / 3), RU-1Division (1 prov / 4),
+  IE-PremierDivision (1 prov / 4), TH-ThaiLeague
+  (2, 1 clean / 3), ZA-PSL (1 prov / 4), CZ-Liga
+  (2 prov / 2 / 1 n/b). **Pasar lulus di blok ini: 40 —
+  total program 87** (47 + 40, cocok dengan counter).
+  **Gol: 0 lulus baru** — total program tetap 2 (SCO, TR);
+  kaki OU-2.5 tetap kendala pengikat. Runner saat
+  milestone: 37 liga / 82 pasar (join ZA + CZ menyusul).
+- 2026-11-10 07:21 — **CZ-Liga COMPLETE: 2 PASS provisional /
+  2 FAIL / 1 not-buildable** (league #50; merged from
+  build/cz-liga) — S-CZ GZ prov (8.5, FT-only — period splits
+  cuma dari 2025/2026), C-CZ GZ prov (10.5, FT-only). G mati
+  di dev (OU leg); K mati di dev (base rate); T NOT
+  BUILDABLE — penyakit RO: definisi total tembakan berubah
+  (dev ≈17,5 → virgin 25,54). X8 tidak bisa dinilai: nama
+  wasit kosong di seluruh payload era dev. Join runner
+  diluncurkan (wt-runner39) dengan mandat memperluas opt-in
+  FT-only ke predict_sot bila perlu + bukti inertness.
 - 2026-11-10 07:10 — **TH-ThaiLeague JOINED** (merged
   bba9767; active.yaml rebuilt + verified 37 leagues /
   82 markets) — corners gate_zero (9.5, 0.4622) + total_shots
