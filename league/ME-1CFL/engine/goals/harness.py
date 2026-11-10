@@ -34,6 +34,20 @@ def load(path=DATA):
     return sorted(rows, key=lambda r: (r["date"], r["match_id"]))
 
 
+def _load_seasons(seasons, path=DATA):
+    rows = []
+    with open(path, newline="", encoding="utf-8") as stream:
+        for raw in csv.DictReader(stream):
+            if raw["season"] not in seasons:
+                continue
+            rows.append({"match_id": raw["match_id"], "season": raw["season"],
+                         "date": date.fromisoformat(raw["date"]),
+                         "hi": int(raw["home_team_id"]), "ai": int(raw["away_team_id"]),
+                         "home": raw["home_team"], "away": raw["away_team"],
+                         "yh": int(raw["home_goals"]), "ya": int(raw["away_goals"])})
+    return sorted(rows, key=lambda r: (r["date"], r["match_id"]))
+
+
 def _outcome(game):
     return (1, 0, 0) if game["yh"] > game["ya"] else ((0, 1, 0) if game["yh"] == game["ya"] else (0, 0, 1))
 
@@ -162,6 +176,145 @@ def run_dev():
     _write_csv(scored_rows)
     _print(result)
     return result
+
+
+def _calibration(actual, predicted):
+    errors = [y - p for y, p in zip(actual, predicted)]
+    diff = sum(errors) / len(errors)
+    se = math.sqrt(sum((x - diff) ** 2 for x in errors) / (len(errors) - 1)) / math.sqrt(len(errors))
+    return {"diff_pp": 100.0 * diff, "se_pp": 100.0 * se}
+
+
+def _calibration_leg(cal):
+    boundary_pp = 1.0
+    excess_pp = max(0.0, abs(cal["diff_pp"]) - boundary_pp)
+    if excess_pp == 0.0:
+        status = "PASS"
+    elif excess_pp <= cal["se_pp"]:
+        status = "PROVISIONAL PASS"
+    else:
+        status = "FAIL"
+    return {"status": status, "difference_pp": cal["diff_pp"], "se_pp": cal["se_pp"],
+            "boundary_pp": boundary_pp, "breach_distance_pp": excess_pp,
+            "arithmetic": f"abs({cal['diff_pp']:.15g}) <= 1.0pp; excess={excess_pp:.15g}pp <= SE {cal['se_pp']:.15g}pp"}
+
+
+def _write_virgin_predictions(target, predictions, model, shipped_arm):
+    destination = HERE.parents[1] / "predictions" / "g_me_virgin_predictions.csv"
+    fields = ["season", "date", "match_id", "home_team_id", "home_team", "away_team_id", "away_team",
+              "home_goals", "away_goals", "lambda_home", "lambda_away", "ph", "pd", "pa",
+              "over15", "over25", "over35", "btts", "lambda_home_1h", "lambda_away_1h",
+              "ph_1h", "pd_1h", "pa_1h", "over05_1h", "over15_1h", "over25_1h",
+              "lambda_home_2h", "lambda_away_2h", "ph_2h", "pd_2h", "pa_2h",
+              "over15_2h", "over25_2h", "over35_2h", "shipped_arm"]
+    with destination.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for game, pred in zip(target, predictions):
+            lh1, la1 = pred["lh"] * 0.426643, pred["la"] * 0.426643
+            lh2, la2 = pred["lh"] * 0.573357, pred["la"] * 0.573357
+            p1 = model.probs(lh1, la1)
+            p2 = model.probs(lh2, la2)
+            writer.writerow({"season": game["season"], "date": game["date"].isoformat(), "match_id": game["match_id"],
+                             "home_team_id": game["hi"], "home_team": game["home"], "away_team_id": game["ai"],
+                             "away_team": game["away"], "home_goals": game["yh"], "away_goals": game["ya"],
+                             "lambda_home": pred["lh"], "lambda_away": pred["la"], "ph": pred["ph"],
+                             "pd": pred["pd"], "pa": pred["pa"], "over15": pred["over15"], "over25": pred["over25"],
+                             "over35": pred["over35"], "btts": pred["btts"], "lambda_home_1h": lh1,
+                             "lambda_away_1h": la1, "ph_1h": p1["ph"], "pd_1h": p1["pd"], "pa_1h": p1["pa"],
+                             "over05_1h": p1["over05"], "over15_1h": p1["over15"], "over25_1h": p1["over25"],
+                             "lambda_home_2h": lh2, "lambda_away_2h": la2, "ph_2h": p2["ph"], "pd_2h": p2["pd"],
+                             "pa_2h": p2["pa"], "over15_2h": p2["over15"], "over25_2h": p2["over25"],
+                             "over35_2h": p2["over35"], "shipped_arm": shipped_arm})
+
+
+def run_virgin():
+    seasons = {SEED, *DEV_SEASONS, "2025/2026"}
+    rows = _load_seasons(seasons)
+    assert not any(r["season"] == "2026/2027" for r in rows)
+    target = [r for r in rows if r["season"] == "2025/2026"]
+    assert len(target) == 180, len(target)
+    cutoff = min(r["date"] for r in target)
+    train = [r for r in rows if r["date"] < cutoff]
+    assert len(train) == 718, len(train)
+    assert all(r["season"] != "2025/2026" for r in train)
+    model = DC().fit(train, cutoff)
+    counts = match_counts(train)
+    dev = json.loads((HERE / "results_dev.json").read_text(encoding="utf-8"))
+    clim = climatology(train)
+    clim_preds = [{"ph": clim["outcome"][0], "pd": clim["outcome"][1], "pa": clim["outcome"][2],
+                   "over25": clim["over25"]} for _ in target]
+    metrics = {"climatology": score(target, clim_preds)}
+    metrics["climatology"]["calibration"] = {
+        "home_win": _calibration([int(r["yh"] > r["ya"]) for r in target], [p["ph"] for p in clim_preds]),
+        "over25": _calibration([int(r["yh"] + r["ya"] > 2.5) for r in target], [p["over25"] for p in clim_preds])}
+    predictions = {}
+    for arm in ARMS:
+        predictions[arm] = _predictions(model, target, arm, counts)
+        m = score(target, predictions[arm])
+        m["calibration"] = {
+            "home_win": _calibration([int(r["yh"] > r["ya"]) for r in target], [p["ph"] for p in predictions[arm]]),
+            "over25": _calibration([int(r["yh"] + r["ya"] > 2.5) for r in target], [p["over25"] for p in predictions[arm]])}
+        metrics[arm] = m
+
+    dev_tables = dev["tables"]
+    sign_checks = {}
+    for arm in ARMS:
+        checks = []
+        for season in DEV_SEASONS:
+            actual = next(r for r in dev_tables if r["arm"] == arm and r["season"] == season and r["kind"] == "model")
+            gz = next(r for r in dev_tables if r["arm"] == "gate_zero" and r["season"] == season and r["kind"] == "model")
+            checks.append({"season": season, "arm_ll": actual["ll_1x2"], "gate_zero_ll": gz["ll_1x2"],
+                           "pass": actual["ll_1x2"] <= gz["ll_1x2"]})
+        sign_checks[arm] = {"exempt": arm == "gate_zero", "seasons": checks,
+                            "passing_seasons": sum(x["pass"] for x in checks),
+                            "required_seasons": 2, "pass": arm == "gate_zero" or sum(x["pass"] for x in checks) >= 2}
+
+    gates = {}
+    for arm in ARMS:
+        ll = metrics[arm]["ll_1x2"] <= metrics["gate_zero"]["ll_1x2"] and metrics[arm]["ll_1x2"] <= metrics["climatology"]["ll_1x2"]
+        cal_home = _calibration_leg(metrics[arm]["calibration"]["home_win"])
+        cal_over = _calibration_leg(metrics[arm]["calibration"]["over25"])
+        gates[arm] = {
+            "ll_leg": {"pass": ll, "arm_ll": metrics[arm]["ll_1x2"], "gate_zero_ll": metrics["gate_zero"]["ll_1x2"],
+                       "climatology_ll": metrics["climatology"]["ll_1x2"],
+                       "arithmetic": f"{metrics[arm]['ll_1x2']:.15g} <= {metrics['gate_zero']['ll_1x2']:.15g} AND <= {metrics['climatology']['ll_1x2']:.15g}"},
+            "calibration_leg": {"home_win": cal_home, "over25": cal_over,
+                                "pass": cal_home["status"] != "FAIL" and cal_over["status"] != "FAIL"},
+            "dev_sign_check": sign_checks[arm],
+            "dev_gate": dev["dev_gate"][arm],
+        }
+        gates[arm]["pass"] = (gates[arm]["dev_gate"]["pass"] and gates[arm]["ll_leg"]["pass"] and
+                               gates[arm]["calibration_leg"]["pass"] and gates[arm]["dev_sign_check"]["pass"])
+
+    eligible = [arm for arm in ARMS if gates[arm]["pass"]]
+    shipped = min(eligible, key=lambda arm: (metrics[arm]["ll_1x2"], 0 if arm == "gate_zero" else 1)) if eligible else None
+    prediction_arm = shipped or "gate_zero"
+    params = {"h": model.h, "rho": model.rho, "mu": model.mu,
+              "a": {str(k): v for k, v in model.a.items()}, "d": {str(k): v for k, v in model.d.items()},
+              "team_names": {str(k): v for k, v in model.team_names.items()}, "cutoff": cutoff.isoformat(),
+              "training_n": len(train), "target_season": "2025/2026", "target_n": len(target)}
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps(params, indent=2) + "\n", encoding="utf-8")
+    result = {"protocol": {"league": "ME-1CFL", "virgin_season": "2025/2026", "n": len(target),
+                            "fit_cutoff": cutoff.isoformat(), "training_n": len(train),
+                            "sign_convention": "actual_minus_predicted"},
+              "metrics": metrics, "gates": gates, "shipped_arm": shipped}
+    (HERE / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    _write_virgin_predictions(target, predictions[prediction_arm], model, shipped)
+    _print_virgin(result)
+    return result
+
+
+def _print_virgin(result):
+    for arm in ("gate_zero", "shrink", "climatology"):
+        m = result["metrics"][arm]
+        print(f"{arm} LL={m['ll_1x2']:.6f} RPS={m['rps']:.6f} OU25={m['oull_2_5']:.6f}")
+        if arm != "climatology":
+            for key in ("home_win", "over25"):
+                c = m["calibration"][key]
+                print(f"{arm} calibration_{key} diff_pp={c['diff_pp']:.6f} se_pp={c['se_pp']:.6f}")
+            print("gates=" + json.dumps(result["gates"][arm], separators=(",", ":")))
+    print("shipped_arm=" + json.dumps(result["shipped_arm"]))
 
 
 def _write_csv(scored_rows):

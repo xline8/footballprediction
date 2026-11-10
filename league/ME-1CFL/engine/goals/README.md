@@ -23,5 +23,14 @@ python3 run_g_me.py dev
 The runner writes `results_dev.json` and `results_dev.csv`, and prints the
 independent 2024-equivalent climatology check, fitted home
 advantage and rho for every target season, pooled metrics, arm activity, and
-the mechanical dev-gate reading. Virgin fitting and predictions are a
-separate step and are not implemented here.
+the mechanical dev-gate reading.
+
+Virgin step (read once, 2025/2026, n=180): `python3 run_g_me.py virgin`
+fits on all matches before 2025-08-04 (n=718), evaluates both arms, applies
+the frozen gate legs mechanically, and writes `results_virgin.json`,
+`fitted_params_virgin.json`, and
+`league/ME-1CFL/predictions/g_me_virgin_predictions.csv` (shipped arm's
+rows; Gate Zero's rows with `shipped_arm` empty when nothing ships).
+`dc.py` also returns an `over05` probability (added for the 1H OU 0.5
+presentation line); it changes no other probability — the dev run
+reproduces byte-identically with it in place.

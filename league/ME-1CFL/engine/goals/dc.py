@@ -109,5 +109,5 @@ class DC:
         p0h = sum(matrix[0][y] for y in range(MAXG + 1)) / total
         p0a = sum(matrix[x][0] for x in range(MAXG + 1)) / total
         return {"ph": ph, "pd": pd, "pa": 1.0 - ph - pd,
-                "over15": over(1.5), "over25": over(2.5), "over35": over(3.5),
+                "over05": over(0.5), "over15": over(1.5), "over25": over(2.5), "over35": over(3.5),
                 "btts": 1.0 - p0h - p0a + matrix[0][0] / total}
