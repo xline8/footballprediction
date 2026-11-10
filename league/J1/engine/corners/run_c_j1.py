@@ -25,7 +25,7 @@ def main():
     eligible = []
     for arm in args.arms:
         r = result[arm]
-        leg1 = r["ll_9.5"] <= best_baseline
+        leg1 = r["ll_9.5"] <= best_baseline and r["ll_9.5"] <= result["gate_zero"]["ll_9.5"]
         leg2 = abs(r["calibration_diff"]) <= 0.01 + r["calibration_se"]
         sign = True
         if arm == "x7":
