@@ -167,19 +167,17 @@ already reads `yellow_home`/`yellow_away` in both leagues; only settlement
 needed the per-league columns. With `cards_actual` absent, settlement
 resolves to exactly the old column pair, so existing leagues are unchanged.
 
-A corners market may set `halves_share_1h: null` (key present, value null) to
-declare FT-only presentation for a league whose feed has no period splits. The
-adapter writes `exp_1h`/`exp_2h` and all `p_1h`/`p_2h` fields empty and leaves
-the FT fields unchanged; settlement reads only the FT fields, so it is
-unaffected. An absent or numeric value keeps the existing behavior.
-RU-1Division is the first user. A SOT market may set the same key the same
-way: `predict_sot` carries the identical opt-in (key present and null/`"null"`
-→ halves fields empty, FT fields unchanged; key absent → the previous
-behaviour, including the `KeyError`; numeric → identical expressions).
-The code landed with the CZ-Liga join, but no FT-only SOT market is
-active yet — CZ's SOT market is held at the operational gate
-(diacritic name split; see the CZ-Liga join record below) — so
-the CZ SOT fix join will be its first user.
+A corners, SOT, or total-shots market may set `halves_share_1h: null` (key
+present, value null) to declare FT-only presentation for a league whose feed
+has no period splits. The adapter writes `exp_1h`/`exp_2h` and all `p_1h`/`p_2h`
+fields empty and leaves the FT fields unchanged; settlement reads only the FT
+fields, so it is unaffected. For total shots, the opt-in also removes the
+`fitted_params.json` `half_split` requirement. An absent or numeric value keeps
+the existing behavior. RU-1Division is the first corners user; BG-FirstLeague
+is the first SOT and total-shots user (its join generalised the opt-in to
+total shots; the SOT opt-in itself is the identical code that landed with
+the CZ-Liga join, whose own SOT market is held at the operational gate —
+diacritic name split; see the CZ-Liga join record below).
 
 NO-Eliteserien has joined with corners (gate_zero, primary 10.5, halves
 share 0.473), cards (gate_zero, primary 2.5, halves share 0.317,
@@ -1538,3 +1536,110 @@ corners reproduces the branch proof's daily file bit-identical
 fetched_new 0, 0 settled, rebuilt CSVs md5-identical to the
 proof (1,492 matches / 1,461 included). The CZ SOT fix takes
 the next join slot.
+
+BG-FirstLeague has joined with SOT (arm GZ, PROVISIONAL PASS in
+`reports/S_BG_VERDICT.md`: virgin LL 0.6487 at the primary 8.5
+line, calibration −2.74pp within 1 SE of 2.79pp of the 1.0pp
+boundary), corners (arm gate_zero, CLEAN PASS in
+`reports/C_BG_VERDICT.md`: virgin LL 0.6838 at the primary 9.5
+line, calibration +0.38pp), and total shots (arm A, CLEAN PASS
+in `reports/T_BG_VERDICT.md`: virgin LL 0.6611 at the primary
+17.5 line, calibration +0.77pp). Goals and cards failed their
+gates and are excluded. All three markets are FT-only: this
+league's feed has no period splits in any season
+(`has_period_splits_content` is 0 on all 1,471 built rows, the
+halves constants for these markets are null in its frozen
+config, and the shipped virgin predictions carry FT ladders
+only), so all three market blocks set `halves_share_1h: null`.
+Corners already had that opt-in (RU-1Division); the SOT
+opt-in is the identical code that landed with the CZ-Liga
+join, and this join extends the same opt-in to all three
+total-shots arms, and for total shots it also removes the
+`fitted_params.json` `half_split` requirement (BG's file
+carries none). SOT configuration is primary 8.5, ladder
+7.5/8.5/9.5, div BG-FirstLeague, ratio prior 200 — the engine
+accepts the runner's `ratio_prior` keyword exactly as the AU
+engines do; corners is primary 9.5, ladder 8.5/9.5/10.5, and
+its engine's `fit_params` grid scores at the registered 9.5
+line; total shots is primary 17.5, ladder 16.5/17.5/18.5,
+lambda 100.0, r_A 8186.5. Keying follows each engine: corners
+and total shots key team state on the FotMob team id, while
+the SOT engine keys on the team name — and BG has two ids with
+unstable names (10144 appears as CSKA Sofia, CSKA-Sofia, and
+PFC CSKA-Sofia; 10135 as Etar and Etar Veliko Tarnovo) — so
+the SOT adapter passes names exactly as the engine's
+`load_matches` does, with no `team_key` opt-in; the name
+variants sit in the fitted regression's team list as separate
+entries, as they did for the virgin predictions. The data
+builder needed the usual two fixes: its frozen phase-count
+table and 1,471-match count were hard equalities — now floors,
+because season sizes vary (182 regular-phase matches in
+2021/2022, 240 in each later complete season, split phases on
+top, and 2026/2027 is back to 14 teams and still running) —
+and it ignored the runner's INDEX/MAIN_REPO globals; it now
+follows the runner contract, with the explicit CLI override
+preserved. The builder encodes missing values as empty fields:
+there are no `nan` strings in either CSV, the `BallPossesion`
+casing is the standard one, `big_chance` and
+`touches_opp_box` are empty on every row (absent from the feed,
+as the corners prereg recorded in advance), and the stats
+columns are empty on exactly the 24 score-only rows, which the
+adapters drop. BG-FirstLeague is a world league (Bulgaria,
+`First Professional League`, FotMob id 270) over seasons
+2021/2022–2026/2027 (1,471 matches and 2,942 team rows at the
+join: five complete seasons plus 97 played in 2026/2027); at
+the 2026-11-10 join, FotMob listed the remaining 85 fixtures
+of 2026/2027 (2026-11-20 to 2027-04-17, split phases included
+as listed), all predicted in all three markets with zero
+errors, and nothing settled (the ledger holds 255 entries, 85
+per market, no duplicate keys). An independent recompute of
+the first fixture (5760536, Septemvri Sofia–Lokomotiv
+Plovdiv, 2026-11-20) from the engine code alone matched every
+FT field with max difference 0.0 in each market and confirmed
+all halves fields empty (corners live fit gamma 0.15,
+r 1.2495, beta [0.0, 0.0], fit_n 1,437), and a synthetic
+settlement on match 5760520 (Levski Sofia–CSKA Sofia,
+2026-11-08) graded SOT actual 11.0, corners actual 6.0, and
+total-shots actual 15.0 correctly on the FT lines, settled
+each market exactly once (a second pass settled nothing), and
+left the artifacts md5-clean. Two end-to-end proof runs on
+2026-11-10 (38 leagues, 85 markets) each completed with zero
+errors and 11,464 predictions; the second fetched nothing new
+in any league, and every output was bit-identical between the
+two (389 compared files, including both FotMob indexes), so
+the FT-only amendments changed no pre-existing league's
+numbers. The first completed run before them fetched nothing
+new anywhere either (11,467 predictions) and differs from the
+proof pair only in CO-PrimeraA (one match, 1000014224, Junior
+FC–Cúcuta, finished during the proof window and settled in
+CO's three markets; its single added world-index line is
+committed with this join, following the RO-LigaI precedent)
+and in BR-SerieB's two daily CSVs, whose values moved only at
+floating-point level (at most 3.0e-4 on one SOT expectation,
+the rest at 1e-13 or below — the SOT regression's iterative
+fit under that hour's load; a later direct recompute of
+BR-SerieB SOT reproduced the proof pair's values exactly).
+The road to the completed pair was rough and is recorded
+plainly: the first attempt at the second run was killed by a
+VM reboot after six leagues, its rerun died silently at the
+AR-LigaProfesional rebuild (no traceback; the box was under
+load average ~29 from parallel programme work), and two
+further attempts collapsed under a system-wide intermittent
+write block (`PermissionError: Operation not permitted` on
+ordinary file writes, observed independently of the runner);
+both collapsed attempts left every output file byte-identical
+to before, verified by md5. All completed runs were made with
+`MALLOC_ARENA_MAX=2` on the runner process, which changes no
+output. Merge note (coordinator, 2026-11-10): the branch was
+based on an older runner (37 leagues / 82 markets); the merge
+lands after the CZ-Liga join, so the live runner is 40
+leagues / 87 markets. The only code overlap was the SOT
+FT-only opt-in, which both joins implemented identically —
+the merged file keeps one copy. The merged state was
+re-verified with a one-league run from the main checkout
+(`run_one_league_bg.py`): all three BG daily files and both
+rebuilt data CSVs are bit-identical to the branch proof
+(corners md5 73e9616cf9c66db551dce36f111c3d54, SOT
+a06d42bb8d3ca881c83a4e0b3246d6dc, total shots
+5c509bc04d247ea6c349ad574d890a8d), 85 fixtures in each
+market, fetched_new 0, 0 settled, ledger 255 entries.

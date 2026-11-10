@@ -269,7 +269,9 @@ def predict_sot(cfg, upcoming, run_date):
     eng = model.Engine(matches, market["arm"], ratio_prior=float(market.get("ratio_prior", 200)))
     for m in matches: eng.update(m)
     # FT-only presentation for leagues whose feed has no period splits
-    # (CZ-Liga); settlement reads only FT fields, so it is unaffected.
+    # (first SOT user: BG-FirstLeague; the identical opt-in landed with
+    # the CZ-Liga join); settlement reads only FT fields, so it is
+    # unaffected.
     ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
     share = None if ft_only else market["halves_share_1h"]
     rows = []
@@ -480,18 +482,23 @@ def predict_corners(cfg, upcoming):
 
 
 def predict_total_shots(cfg, upcoming):
-    arm = cfg["markets"]["total_shots"]["arm"]
+    market = cfg["markets"]["total_shots"]
+    # FT-only presentation is for leagues with no period splits
+    # (BG-FirstLeague is the first total-shots user); settlement remains FT-only.
+    ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
+    arm = market["arm"]
     if arm == "C":
         return predict_total_shots_arm_c(cfg, upcoming)
     if arm == "B":
         return predict_total_shots_arm_b(cfg, upcoming)
     if arm != "A":
         raise ValueError(f"unknown total_shots arm: {arm}")
-    model = import_from(cfg["markets"]["total_shots"]["engine_dir"], "model.py", "daily_ts_model")
-    engine_dir = ROOT / cfg["markets"]["total_shots"]["engine_dir"]
+    model = import_from(market["engine_dir"], "model.py", "daily_ts_model")
+    engine_dir = ROOT / market["engine_dir"]
     params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
     lam, r_a = params["lambda"], params["r_A"]
-    ladder, half_split = tuple(params["ladder"]), tuple(params["half_split"])
+    ladder = tuple(params["ladder"])
+    half_split = tuple(params["half_split"]) if not ft_only else None
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
     unified = cfg["markets"]["total_shots"].get("shots_target") == "unified"
@@ -532,20 +539,21 @@ def predict_total_shots(cfg, upcoming):
         nh, na = naive.predict(home_id, away_id, rh, ra)
         ln = nh + na
         ens = (lt + ln) / 2.0
-        exp_1h, exp_2h = half_split[0] * ens, half_split[1] * ens
+        exp_1h, exp_2h = ("", "") if ft_only else (half_split[0] * ens, half_split[1] * ens)
         out = {"market": "total_shots", "arm": "A", "match_id": f["match_id"], "date": f["date"],
                "home_team": f["home"], "away_team": f["away"], "exp_total": ens,
                "exp_1h": exp_1h, "exp_2h": exp_2h}
         out.update({f"p_over_{line}": 0.5 * model.nb_over(lt, r_a, line) + 0.5 * model.nb_over(ln, r_a, line)
                     for line in ladder})
-        out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, r_a, line) for line in cfg["markets"]["total_shots"].get("ladder_1h", (10.5, 11.5, 12.5))})
-        out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, r_a, line) for line in cfg["markets"]["total_shots"].get("ladder_2h", (12.5, 13.5, 14.5))})
+        out.update({f"p_1h_over_{line}": "" if ft_only else model.nb_over(exp_1h, r_a, line) for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
+        out.update({f"p_2h_over_{line}": "" if ft_only else model.nb_over(exp_2h, r_a, line) for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
         rows.append(out)
     return rows
 
 
 def predict_total_shots_arm_c(cfg, upcoming):
     market = cfg["markets"]["total_shots"]
+    ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
     # Opt-in per-league season exclusion (default inert): GR-SuperLeague's
     # frozen T prereg excludes its 2021/2022 seed season from every fit
     # (that season's shots feed is a different measurement), and its
@@ -556,7 +564,8 @@ def predict_total_shots_arm_c(cfg, upcoming):
     engine_dir = ROOT / market["engine_dir"]
     params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
     lam, r_a = params["lambda"], params["r_A"]
-    ladder, half_split = tuple(params["ladder"]), tuple(params["half_split"])
+    ladder = tuple(params["ladder"])
+    half_split = tuple(params["half_split"]) if not ft_only else None
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
     for r in raw:
@@ -594,24 +603,26 @@ def predict_total_shots_arm_c(cfg, upcoming):
             d = day; hid, aid = int(f["home_id"]), int(f["away_id"])
             eh, ea = reg.predict(hid, aid, d, lam); lt = eh + ea
             rh, ra = reg.league_mu(d, lam); nh, na = naive.predict(hid, aid, rh, ra); ln = nh + na
-            ens = (lt + ln) / 2.0; exp_1h, exp_2h = half_split[0] * ens, half_split[1] * ens
+            ens = (lt + ln) / 2.0; exp_1h, exp_2h = ("", "") if ft_only else (half_split[0] * ens, half_split[1] * ens)
             out = {"market": "total_shots", "arm": "C", "match_id": f["match_id"], "date": f["date"],
                 "home_team": f["home"], "away_team": f["away"], "exp_total": ens, "exp_1h": exp_1h, "exp_2h": exp_2h}
             rc = trailing.value(d)
             out.update({f"p_over_{line}": 0.5 * model.nb_over(lt, rc, line) + 0.5 * model.nb_over(ln, rc, line) for line in ladder})
-            out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, rc, line) for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
-            out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, rc, line) for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
+            out.update({f"p_1h_over_{line}": "" if ft_only else model.nb_over(exp_1h, rc, line) for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
+            out.update({f"p_2h_over_{line}": "" if ft_only else model.nb_over(exp_2h, rc, line) for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
             rows.append(out)
     return rows
 
 
 def predict_total_shots_arm_b(cfg, upcoming):
     market = cfg["markets"]["total_shots"]
+    ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
     model = import_from(market["engine_dir"], "model.py", "daily_ts_model_b")
     engine_dir = ROOT / market["engine_dir"]
     params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
     lam, r_a = params["lambda"], params["r_A"]
-    ladder, half_split = tuple(params["ladder"]), tuple(params["half_split"])
+    ladder = tuple(params["ladder"])
+    half_split = tuple(params["half_split"]) if not ft_only else None
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
     for r in raw:
@@ -649,15 +660,15 @@ def predict_total_shots_arm_b(cfg, upcoming):
             eh, ea = reg.predict(hid, aid, day, lam); lt = eh + ea
             rh, ra = reg.league_mu(day, lam); nh, na = naive.predict(hid, aid, rh, ra); ln = nh + na
             ens = (lt + ln) / 2.0; factor = layer.factor(0, day); mu = ens * factor
-            exp_1h, exp_2h = half_split[0] * mu, half_split[1] * mu
+            exp_1h, exp_2h = ("", "") if ft_only else (half_split[0] * mu, half_split[1] * mu)
             out = {"market": "total_shots", "arm": "B", "match_id": f["match_id"], "date": f["date"],
                    "home_team": f["home"], "away_team": f["away"], "exp_total": mu,
                    "exp_1h": exp_1h, "exp_2h": exp_2h}
             out.update({f"p_over_{line}": 0.5 * model.nb_over(lt * factor, r_a, line) +
                         0.5 * model.nb_over(ln * factor, r_a, line) for line in ladder})
-            out.update({f"p_1h_over_{line}": model.nb_over(exp_1h, r_a, line)
+            out.update({f"p_1h_over_{line}": "" if ft_only else model.nb_over(exp_1h, r_a, line)
                         for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
-            out.update({f"p_2h_over_{line}": model.nb_over(exp_2h, r_a, line)
+            out.update({f"p_2h_over_{line}": "" if ft_only else model.nb_over(exp_2h, r_a, line)
                         for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
             rows.append(out)
     return rows
