@@ -105,15 +105,15 @@ def virgin(arms, dev_result):
     refused = [a for a in arms if not gates.get(a, False)]
     if refused:
         raise SystemExit("virgin refused non-passing arm(s): " + ", ".join(refused))
-    rows = feature_rows(DEV_SEASONS + ("2025",))
-    target = [r for r in rows if r["season"] == "2025"]
-    train = [r for r in rows if r["season"] != "2025"]
+    rows = feature_rows(DEV_SEASONS + ("2026",))
+    target = [r for r in rows if r["season"] == "2026"]
+    train = [r for r in rows if r["season"] != "2026"]
     result = {}
     params_out = {}
     for arm in arms:
         params = fit_params(train, arm)
         preds = [make_prediction(r, "model", params, arm) for r in target]
-        m = metrics(target, preds, "2025")
+        m = metrics(target, preds, "2026")
         cal = m["mean_p_10.5"] - m["actual_over_10.5"]
         errors = [p[10.5] - int(r["y"] > 10.5) for r, p in zip(target, preds)]
         mean_e = sum(errors) / len(errors)
@@ -124,7 +124,7 @@ def virgin(arms, dev_result):
     # Baselines are evaluated on virgin for gate-leg reporting.
     for kind in ("league_base_rate", "naive_trailing_10"):
         preds = [make_prediction(r, kind) for r in target]
-        result[kind] = metrics(target, preds, "2025")
+        result[kind] = metrics(target, preds, "2026")
     (HERE / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n")
     (HERE / "fitted_params_virgin.json").write_text(json.dumps(params_out, indent=2) + "\n")
     print_table(list(result.values()), "virgin")
