@@ -266,6 +266,14 @@ def predict_sot(cfg, upcoming, run_date):
     market = cfg["markets"]["sot"]
     model = import_from(market["engine_dir"], "model.py", "daily_sot_model")
     matches = model.load_matches(ROOT / cfg["data"]["matches"])
+    # Opt-in per-league season exclusion (default inert, mirroring the
+    # corners/total-shots-C precedent): CN-SuperLeague's frozen SOT
+    # harness fits on 2023+ only (2021/2022 are excluded eras), so its
+    # market config excludes those seasons. Leagues without the key
+    # load every season exactly as before.
+    exclude_seasons = set(market.get("exclude_seasons", ()))
+    if exclude_seasons:
+        matches = [m for m in matches if str(m["season"]) not in exclude_seasons]
     eng = model.Engine(matches, market["arm"], ratio_prior=float(market.get("ratio_prior", 200)))
     for m in matches: eng.update(m)
     # FT-only presentation for leagues whose feed has no period splits
@@ -283,7 +291,17 @@ def predict_sot(cfg, upcoming, run_date):
         # with team_key: id; absent the key the name is passed, exactly
         # as before, so existing leagues are unchanged.
         if market.get("team_key") == "id":
-            home_key, away_key = str(f["home_id"]), str(f["away_id"])
+            # ES-LaLiga2's engine keys on the id as a string (its
+            # load_matches "home" is the CSV's home_team_id text);
+            # CN-SuperLeague's keys on the id as an int (its
+            # load_matches casts home_team_id to int, because CSL clubs
+            # rename across seasons). Cast the fixture ids to the type
+            # the loaded history actually uses; string-keyed leagues
+            # are unchanged.
+            if matches and isinstance(matches[0]["home"], int):
+                home_key, away_key = int(f["home_id"]), int(f["away_id"])
+            else:
+                home_key, away_key = str(f["home_id"]), str(f["away_id"])
         else:
             home_key, away_key = f["home"], f["away"]
         m = {"match_id": str(f["match_id"]), "date": date.fromisoformat(f["date"]), "day": date.fromisoformat(f["date"]).toordinal(), "div": market.get("div", "J1"), "home": home_key, "away": away_key}
@@ -366,11 +384,25 @@ def predict_cards(cfg, upcoming):
         raise ValueError(f"unknown cards arm: {market['arm']}")
     model = import_from(market["engine_dir"], "model.py", "daily_cards_model")
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    # CN-SuperLeague's builder writes no yellow_home/yellow_away alias:
+    # its frozen stats-feed target lives directly under
+    # yellow_cards_home/yellow_cards_away (also the runner's settlement
+    # default for cards). Fall back to those columns only when the
+    # alias is absent from the CSV header, so leagues whose builders
+    # write the alias are unchanged. A market may also opt into
+    # exclude_seasons (CN's frozen cards harness fits on 2023+ only);
+    # absent the key every season loads exactly as before.
+    header = raw[0] if raw else {}
+    ycol_h = "yellow_home" if "yellow_home" in header else "yellow_cards_home"
+    ycol_a = "yellow_away" if "yellow_away" in header else "yellow_cards_away"
+    exclude_seasons = set(cfg["markets"]["cards"].get("exclude_seasons", ()))
     rows_hist = []
     for r in raw:
-        if r.get("yellow_home", "") in ("", None) or r.get("yellow_away", "") in ("", None):
+        if r["season"] in exclude_seasons:
             continue
-        yh, ya = int(float(r["yellow_home"])), int(float(r["yellow_away"]))
+        if r.get(ycol_h, "") in ("", None) or r.get(ycol_a, "") in ("", None):
+            continue
+        yh, ya = int(float(r[ycol_h])), int(float(r[ycol_a]))
         d = date.fromisoformat(r["date"])
         rows_hist.append({"match_id": r["match_id"], "date": r["date"], "day": d.toordinal(),
             "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
@@ -632,10 +664,25 @@ def predict_total_shots_arm_b(cfg, upcoming):
     params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
     lam, r_a = params["lambda"], params["r_A"]
     ladder = tuple(params["ladder"])
-    half_split = tuple(params["half_split"]) if not ft_only else None
+    if ft_only:
+        half_split = None
+    elif "half_split" in params:
+        half_split = tuple(params["half_split"])
+    else:
+        # CN-SuperLeague's frozen fitted_params.json carries no
+        # half_split (the arm-A CL fallback, extended to arm B); its
+        # split is the market's frozen halves_share_1h config. Every
+        # league whose fitted_params carries half_split is unchanged.
+        share = float(market["halves_share_1h"])
+        half_split = (share, 1.0 - share)
+    # Opt-in per-league season exclusion (default inert, as in arm C):
+    # CN's frozen total-shots harness fits on 2023+ only.
+    exclude_seasons = set(market.get("exclude_seasons", ()))
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
     for r in raw:
+        if r["season"] in exclude_seasons:
+            continue
         if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
             continue
         d = date.fromisoformat(r["date"])
