@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **66**
+- Leagues fully completed (all buildable candidates through gates): **67**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -80,7 +80,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   HU-NBI — 1 PASS provisional (C) / 4 FAIL.
   BE-FirstDivisionB — 0 PASS (G dev) / 4 not buildable.
   SK-1Liga — 1 PASS clean (S) / 3 FAIL / 1 not buildable.
-  AE-ProLeague — 1 PASS provisional (T-C) / 4 FAIL.**
+  AE-ProLeague — 1 PASS provisional (T-C) / 4 FAIL.
+  HR-HNL — 1 PASS provisional (C-X7) / 3 FAIL / 1 not built.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **2** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; next at 75 completed
@@ -93,7 +94,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 10:15 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 66 leagues complete, 106 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague. Builds: HR-HNL, DK-1Division, SCO-Championship, CA-PremierLeague, TH-ThaiLeague2. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 10:22 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 67 leagues complete, 107 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL. Builds: DK-1Division, SCO-Championship, CA-PremierLeague, TH-ThaiLeague2, IS-BestaDeildin. Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -318,6 +319,23 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 10:20 — **HR-HNL COMPLETE (league #67):
+  1 PASS provisional / 3 FAIL / 1 NOT BUILT** (merged; branch
+  build/hr-hnl). C-HR X7 PROVISIONAL (virgin LL 0,6852,
+  calibration −2,97pp within 1 SE; halves 0,4793) — and the
+  X7 win is again a zero: β_touches = 0,0 in every fit, the
+  shipped product is the multiplier-free base (the GZ
+  multiplier component was the worse part). G FAIL at dev (OU
+  leg); S FAIL virgin legs (i)+(ii); T FAIL virgin leg (i)
+  all arms. **K-HR NOT BUILT: the early stats yellows series
+  is defective (37,8% zero-yellow matches 2021–2023) and the
+  event feed has no yellows before 2023/2024 — no target spans
+  warm-up + 3 dev seasons (T-FI precedent).** Audit note: FI's
+  SOT harness scored its virgin baselines on the last DEV
+  season (HR fixed its own harness pre-fitting; S-FI failed
+  regardless, so no shipped product is affected). Passing
+  markets now 107. HR join QUEUED (11th). Build slot
+  refilled: IS-BestaDeildin (215).
 - 2026-11-10 10:13 — **AE-ProLeague COMPLETE (league
   #66): 1 PASS provisional / 4 FAIL** (merged; branch
   build/ae-proleague). **T-AE arm C (E9 trailing-r)
