@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **91**
+- Leagues fully completed (all buildable candidates through gates): **92**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -125,7 +125,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   BUILDABLE.
   CO-Superliga — 0 PASS / 0 FAIL / 5 NOT BUILDABLE.
   DK-2Division — 0 PASS / 1 FAIL (G-DK2 dev) / 4 NOT
-  BUILDABLE.**
+  BUILDABLE.
+  VE-PrimeraDivision — 0 PASS / 5 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **3** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; next at 100 completed
@@ -138,7 +139,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 13:20 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 91 leagues complete, 119 passing markets. Runner **41 leagues / 90 markets**. Joins in flight: CZ SOT fix + CN-SuperLeague (at cap 2); join queue: CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (12th), IS-BestaDeildin (13th), SA-FirstDivision SOT (14th), LV-Virsliga SOT (15th). Builds in flight (at cap 5): Venezuela Primera Division (339), Qatar Second Division (11030), Argentina Primera B Nacional (8965), Russia Second League (9123), Argentina Primera B Metropolitana & Torneo Federal A (9213). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); **NEW external assignments: SE-Ettan (FotMob 169) + NO-2Divisjon (FotMob 204) — SKIP locally.** Milestone berikutnya 100 (9 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 13:23 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 92 leagues complete, 119 passing markets. Runner **41 leagues / 90 markets**. Joins in flight: CZ SOT fix + CN-SuperLeague (at cap 2); join queue: CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (12th), IS-BestaDeildin (13th), SA-FirstDivision SOT (14th), LV-Virsliga SOT (15th). Builds in flight (at cap 5): Qatar Second Division (11030), Argentina Primera B Nacional (8965), Russia Second League (9123), Argentina Primera B Metropolitana & Torneo Federal A (9213), Spain Primera Federación (8968). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); **NEW external assignments: SE-Ettan (FotMob 169) + NO-2Divisjon (FotMob 204) — SKIP locally.** Milestone berikutnya 100 (8 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -363,6 +364,68 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 13:23 — **VE-PrimeraDivision COMPLETE
+  (league #92): 0 PASS / 5 FAIL** (merged 4cafea71;
+  branch build/ve-primera, commits 1484a940/7fc6847a/
+  a9738d20/bdb34fe3/00d89ce8 — steps, prereg, engines+
+  dev, T-virgin loader fix, virgin verdicts; prereg
+  05:37 UTC precedes all fitting; diff 55 files, all
+  under league/VE-PrimeraDivision/). **G-VE FAIL virgin
+  leg (ii)**: passed dev (1X2 1,072023 / RPS 0,218352 /
+  OU 0,675617 vs clim 1,079346/0,220976/0,686472);
+  virgin 2025 regular n=182: 1X2 LL 0,987082 vs clim
+  1,059978, RPS 0,205635 — legs (i)/(iii) PASS, but
+  home-win calibration **+8,22pp (SE 3,51)** vs boundary
+  1pp+1SE = 4,51pp → FAIL; OU2.5 LL 0,693311 also loses
+  to climatology 0,685032 on the virgin; coordinator
+  recomputed the climatology from the CSV exactly
+  (actual 2025 home-win rate 49,45% vs model mean
+  ≈41,2% — the breach is real). **S-VE FAIL dev**:
+  GZ 0,659673 / RS 0,658106 vs league base 0,655479
+  (naive 0,669418) — both lose the base-rate leg;
+  virgin NOT read. **C-VE FAIL virgin leg (ii)**:
+  dev PASS; virgin 2026 Clausura scored n=90: LL
+  0,720947 vs base 0,769799, naive 0,773869 (leg i
+  PASS), calibration **+9,45pp (SE 5,35)** vs boundary
+  6,35pp → FAIL. **K-VE FAIL dev**: pooled 0,687204
+  vs base 0,686002, naive 0,684814 — loses to both;
+  virgin NOT read. **T-VE FAIL virgin legs (i)+(ii)**:
+  all arms pass dev; virgin 2026 Clausura n=90: A LL
+  0,631348 cal −19,81pp, **B 0,602212 cal −15,46pp**,
+  C 0,633549 cal −20,15pp (SEs ≈4,5pp); leg (i): B
+  only; leg (ii): none; A and C also lose leg (i) to
+  naive 0,616473. All three virgin runs replayed by
+  the builder byte-identical. Count-market virgins
+  score n=90, not 91 — awarded match 1000018666 has
+  `stats: None`, not zero-filled. Story of the league:
+  the 2026 regime drift the EDA flagged — total shots
+  24,64 → 28,40 and SOT 8,25 → 9,23 from Apertura to
+  Clausura — is exactly what killed C and T on virgin
+  calibration (actual over-rates 57,8% and 75,6% vs
+  predicted 48,3% and 55,7–60,1%), while G failed on a
+  2025 home-win surge the 2021–24-trained DC never saw.
+  All five virgins were transitional (2026 in progress);
+  the 2026/27 confirmatory read remains standard and
+  unscheduled. **Final-audit note:** C-VE's leg-(i)
+  PASS rests on the frozen NB league-base construction
+  (LL 0,7698); under a literal pooled-rate Bernoulli
+  base (LL 0,6931) the model loses leg (i) too — the
+  verdict is unchanged (leg ii FAIL decides either
+  way) and the frozen rule was applied as written, but
+  the baseline construction's LL differs materially
+  between definitions; the auditor should pin the
+  reference-harness baseline definition. Builder review
+  fixes recorded: T_VE_VERDICT leg-(iii) table corrected
+  (prereg rule "at least half of 2 blocks = ≥1" — B 2/2
+  and C 1/2 both PASS leg iii; C still fails leg ii);
+  stale "no virgin runner" lines in the goals/T
+  READMEs corrected. **Build slot refilled: Spain
+  Primera Federación (FotMob 8968) launched** (next
+  by n, 4,081 matches, scores-only). **Coordinator
+  brief error corrected:** my brief said LaLiga2 is
+  "FotMob 87" — verified from its config: ES-LaLiga2
+  is **140** (87 is a production top-5 id); correction
+  sent to the ES builder before it started.
 - 2026-11-10 13:20 — **DK-2Division COMPLETE (league
   #91): 0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged
   0c47cdbc; branch build/dk-2division, commits 95fb933b/
