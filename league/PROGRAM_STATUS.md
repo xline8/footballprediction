@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **61**
+- Leagues fully completed (all buildable candidates through gates): **62**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -75,7 +75,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   SE-Superettan — 1 PASS provisional (K) / 4 FAIL.
   US-USLLeagueOne — 2 PASS provisional (C, T-B) / 3 FAIL.
   FI-Veikkausliiga — 1 PASS provisional (K) / 3 FAIL /
-  1 not built.**
+  1 not built.
+  TR-1Lig — 0 PASS (G dev) / 4 not buildable.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **2** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; next at 75 completed
@@ -88,7 +89,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 09:38 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 61 leagues complete, 103 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga. Builds: HU-NBI, TR-1Lig, BE-FirstDivisionB, SK-1Liga, HR-HNL. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 09:44 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 62 leagues complete, 103 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga. Builds: HU-NBI, BE-FirstDivisionB, SK-1Liga, HR-HNL, AE-ProLeague. Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -313,6 +314,20 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 09:42 — **TR-1Lig COMPLETE (league #62):
+  0 PASS — G FAIL at dev, S/C/K/T NOT BUILDABLE** (merged;
+  branch build/tr-1lig). The stats era is a fragment: zero
+  stats 2021–2023, only 179 rows in 2024/2025 (feed dies Feb
+  2025), full stats only in the virgin — no season-blocked dev
+  window exists for any count market. Cards doubly impossible
+  (fragment stats + event feed carries 0,0 yellows/match in
+  EVERY season; stats−events agreement 2,3%). G-TR1 lost the
+  dev OU leg (0,7070 vs base 0,6929); **the virgin was
+  deliberately NOT read — the frozen Gate-Zero rule was
+  applied correctly here, the exact rule breached in parent
+  K-TR.** 29+1 earthquake-awarded matches excluded by flag
+  (Feb 2023 withdrawals). Nothing ships, no join. Build slot
+  refilled: AE-ProLeague (538).
 - 2026-11-10 09:36 — **FI-Veikkausliiga COMPLETE (league
   #61): 1 PASS provisional / 3 FAIL / 1 NOT BUILT** (merged;
   branch build/fi-veikkausliiga). K-FI GZ PROVISIONAL (virgin
