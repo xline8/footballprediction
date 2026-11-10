@@ -1377,3 +1377,33 @@ leagues:
         ladder: [2.5, 3.5, 4.5]
         halves_share_1h: 0.3109
         cards_actual: [yellow_home, yellow_away]
+  HU-NBI:
+    source: world
+    fotmob_id: 212
+    ccode: HUN
+    country: Hungary
+    world_league: Nemzeti Bajnokság I
+    warehouse: data_enrichment/fotmob_world/Hungary/Nemzeti Bajnokság I
+    data:
+      matches: league/HU-NBI/data/hu_nbi.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: gate_zero
+        engine_dir: league/HU-NBI/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: null
+        columns:
+          corners_home: corners_h
+          corners_away: corners_a
+          total_shots_home: total_shots_h
+          total_shots_away: total_shots_a
+          home_team_id: home_id
+          away_team_id: away_id
+          BallPossesion_home: possession_h
+          BallPossesion_away: possession_a
+          big_chance_home: big_chances_h
+          big_chance_away: big_chances_a
+          touches_opp_box_home: box_touches_h
+          touches_opp_box_away: box_touches_a

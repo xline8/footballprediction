@@ -450,17 +450,36 @@ def predict_cards(cfg, upcoming):
 
 def predict_corners(cfg, upcoming):
     core = import_from(cfg["markets"]["corners"]["engine_dir"], "core.py", "daily_corners_core")
+    market = cfg["markets"]["corners"]
+    # HU-NBI's builder writes _h/_a names, which the frozen engine's
+    # core.load reads; the runner's adapter reads the standard names,
+    # so it maps them instead of renaming the feed.
+    columns = market.get("columns", {})
+    def column(name):
+        return columns.get(name, name)
+    corners_home = column("corners_home")
+    corners_away = column("corners_away")
+    total_shots_home = column("total_shots_home")
+    total_shots_away = column("total_shots_away")
+    home_team_id = column("home_team_id")
+    away_team_id = column("away_team_id")
+    possession_home = column("BallPossesion_home")
+    possession_away = column("BallPossesion_away")
+    big_chance_home = column("big_chance_home")
+    big_chance_away = column("big_chance_away")
+    touches_opp_box_home = column("touches_opp_box_home")
+    touches_opp_box_away = column("touches_opp_box_away")
     path = ROOT / cfg["data"]["matches"]
     raw = list(csv.DictReader(path.open(encoding="utf-8")))
-    unified = cfg["markets"]["corners"].get("shots_target") == "unified"
+    unified = market.get("shots_target") == "unified"
     # Opt-in per-league season exclusion (default inert, mirroring the
     # total-shots arm-C precedent): IE-PremierDivision's frozen corners
     # harness loads only 2022+ — its 2021 corners exist in just 35 of 180
     # matches and its core.load cannot parse the empty rows — so its
     # market config excludes "2021". Leagues without the key are unchanged.
-    exclude_seasons = set(cfg["markets"]["corners"].get("exclude_seasons", ()))
+    exclude_seasons = set(market.get("exclude_seasons", ()))
     # PE-Liga1 opts into the engine's unified shots and regular/non-awarded history.
-    good = (raw if unified else [r for r in raw if r.get("corners_home", "") not in ("", None) and r.get("corners_away", "") not in ("", None)])
+    good = (raw if unified else [r for r in raw if r.get(corners_home, "") not in ("", None) and r.get(corners_away, "") not in ("", None)])
     seasons = {r["block"] for r in good} if unified else {r["season"] for r in good}
     # Adapt core.load's small row shape in memory so incomplete corner rows
     # are dropped before its int(float(...)) conversions. The num helper
@@ -485,25 +504,24 @@ def predict_corners(cfg, upcoming):
             continue
         if season not in seasons:
             continue
-        ch = None if r.get("corners_home", "") in ("", None) else int(float(r["corners_home"]))
-        ca = None if r.get("corners_away", "") in ("", None) else int(float(r["corners_away"]))
+        ch = None if r.get(corners_home, "") in ("", None) else int(float(r[corners_home]))
+        ca = None if r.get(corners_away, "") in ("", None) else int(float(r[corners_away]))
         if unified:
             sh = (num(r.get("shotsontarget_home")) + num(r.get("shotsofftarget_home"))
                   if r.get("has_rich_stats") == "1" and num(r.get("shotsofftarget_home")) is not None
-                  else num(r.get("total_shots_home")))
+                  else num(r.get(total_shots_home)))
             sa = (num(r.get("shotsontarget_away")) + num(r.get("shotsofftarget_away"))
                   if r.get("has_rich_stats") == "1" and num(r.get("shotsofftarget_away")) is not None
-                  else num(r.get("total_shots_away")))
+                  else num(r.get(total_shots_away)))
         else:
-            sh, sa = num(r.get("total_shots_home")), num(r.get("total_shots_away"))
+            sh, sa = num(r.get(total_shots_home)), num(r.get(total_shots_away))
         rows_hist.append({"match_id": r["match_id"], "season": season, "date": date.fromisoformat(r["date"]),
-            "home_id": r["home_team_id"], "away_id": r["away_team_id"], "home": r["home_team"], "away": r["away_team"],
+            "home_id": r[home_team_id], "away_id": r[away_team_id], "home": r["home_team"], "away": r["away_team"],
             "ch": ch, "ca": ca, "sh": sh, "sa": sa,
-            "poss_h": num(r.get("BallPossesion_home", r.get("ballpossesion_home"))), "poss_a": num(r.get("BallPossesion_away", r.get("ballpossesion_away"))), "bc_h": num(r.get("big_chance_home")), "bc_a": num(r.get("big_chance_away")),
-            "bt_h": num(r.get("touches_opp_box_home")), "bt_a": num(r.get("touches_opp_box_away"))})
+            "poss_h": num(r.get(possession_home, r.get("ballpossesion_home"))), "poss_a": num(r.get(possession_away, r.get("ballpossesion_away"))), "bc_h": num(r.get(big_chance_home)), "bc_a": num(r.get(big_chance_away)),
+            "bt_h": num(r.get(touches_opp_box_home)), "bt_a": num(r.get(touches_opp_box_away))})
     rows_hist.sort(key=lambda r: (r["date"], r["match_id"]))
     feat_hist = core.FeatureBuilder(rows_hist).build()
-    market = cfg["markets"]["corners"]
     arm = market["arm"]
     # FT-only presentation for leagues whose feed has no period splits
     # (RU-1Division); settlement reads only FT fields, so it is unaffected.
@@ -783,6 +801,9 @@ def settle(name, market, cfg, rows, run_date):
         override = cfg["markets"][market].get("cards_actual")
         if override:
             actual = tuple(override)
+    elif market == "corners":
+        columns = cfg["markets"][market].get("columns", {})
+        actual = tuple(columns.get(c, c) for c in actual)
     if actual is not None and rows:
         # CO-PrimeraA's builder lower-cases every stat key, so its SOT
         # actuals live under "shotsontarget_home"/"shotsontarget_away".
