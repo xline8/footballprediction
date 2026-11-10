@@ -6,7 +6,9 @@ import csv
 import importlib.util
 import json
 import math
+import os
 import sys
+import tempfile
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
@@ -271,7 +273,55 @@ def import_from(directory, filename, module):
 def predict_sot(cfg, upcoming, run_date):
     market = cfg["markets"]["sot"]
     model = import_from(market["engine_dir"], "model.py", "daily_sot_model")
-    matches = model.load_matches(ROOT / cfg["data"]["matches"])
+    # Opt-in column remap + phase exclusion (default inert, mirroring the
+    # corners `columns` / `exclude_phases` precedents): AU-ALeagueWomen's
+    # builder writes home_-prefixed stat columns (home_total_shots,
+    # home_ShotsOnTarget) and no `league` column, so the frozen engine's
+    # load_matches silently loads ZERO rows from it (every row fails its
+    # total_shots_home/ShotsOnTarget_home presence check). When `columns`
+    # is set, the CSV is rewritten through the mapping into a temp file
+    # (standard name -> the CSV's actual name, the corners direction) and
+    # the market div is injected as `league` when that column is absent,
+    # so the engine reads exactly the frozen harness's rows; with
+    # team_key: id the team-name columns are swapped for the team ids,
+    # exactly as the frozen harness keys its rows. `exclude_phases` drops
+    # non-regular rows (the frozen harness is regular-only). Leagues
+    # without either key read their CSV exactly as before.
+    columns = market.get("columns", {})
+    exclude_phases = set(market.get("exclude_phases", ()))
+    src_path = ROOT / cfg["data"]["matches"]
+    if columns or exclude_phases:
+        raw = list(csv.DictReader(src_path.open(encoding="utf-8", newline="")))
+        header = list(raw[0]) if raw else []
+        for src in columns.values():
+            if src not in header:
+                raise ValueError(f"sot columns mapping: {src!r} not in {src_path}")
+        rename = {actual: expected for expected, actual in columns.items()}
+        fields = [rename.get(c, c) for c in header]
+        if "league" not in fields:
+            fields.append("league")
+        rows_norm = []
+        for r in raw:
+            if r.get("phase") in exclude_phases:
+                continue
+            out = {rename.get(k, k): v for k, v in r.items()}
+            if "league" not in out:
+                out["league"] = market.get("div", "J1")
+            if market.get("team_key") == "id":
+                out["home_team"] = r["home_team_id"]
+                out["away_team"] = r["away_team_id"]
+            rows_norm.append(out)
+        tmp = tempfile.NamedTemporaryFile("w", newline="", encoding="utf-8",
+                                          suffix=".csv", delete=False)
+        try:
+            with tmp:
+                w = csv.DictWriter(tmp, fieldnames=fields)
+                w.writeheader(); w.writerows(rows_norm)
+            matches = model.load_matches(tmp.name)
+        finally:
+            os.unlink(tmp.name)
+    else:
+        matches = model.load_matches(src_path)
     # Opt-in per-league season exclusion (default inert, mirroring the
     # corners/total-shots-C precedent): CN-SuperLeague's frozen SOT
     # harness fits on 2023+ only (2021/2022 are excluded eras), so its
@@ -829,6 +879,14 @@ def settle(name, market, cfg, rows, run_date):
         if override:
             actual = tuple(override)
     elif market == "corners":
+        columns = cfg["markets"][market].get("columns", {})
+        actual = tuple(columns.get(c, c) for c in actual)
+    elif market == "sot":
+        # AU-ALeagueWomen's builder writes home_ShotsOnTarget, so the
+        # standard ShotsOnTarget_home actuals would resolve to the
+        # lower-case fallback and settle nothing, ever. Honour the
+        # market's `columns` mapping here exactly as the corners branch
+        # does; leagues without the key are unchanged.
         columns = cfg["markets"][market].get("columns", {})
         actual = tuple(columns.get(c, c) for c in actual)
     if actual is not None and rows:

@@ -1498,3 +1498,51 @@ leagues:
         halves_share_1h: 0.4793
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  AU-ALeagueWomen:
+    source: world
+    fotmob_id: 9495
+    ccode: AUS
+    country: Australia
+    world_league: A-League Women
+    warehouse: data_enrichment/fotmob_world/Australia/A-League Women
+    data:
+      matches: league/AU-ALeagueWomen/data/auw_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: x7
+        engine_dir: league/AU-ALeagueWomen/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.48
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+        columns:
+          corners_home: home_corners
+          corners_away: away_corners
+          total_shots_home: home_total_shots
+          total_shots_away: away_total_shots
+          BallPossesion_home: home_BallPossesion
+          BallPossesion_away: away_BallPossesion
+          big_chance_home: home_big_chance
+          big_chance_away: away_big_chance
+          touches_opp_box_home: home_touches_opp_box
+          touches_opp_box_away: away_touches_opp_box
+        exclude_phases: ["finals"]
+      sot:
+        arm: RS
+        engine_dir: league/AU-ALeagueWomen/engine/sot
+        primary_line: 10.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.469
+        div: AU-ALeagueWomen
+        ratio_prior: 20000
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+        team_key: id
+        columns:
+          total_shots_home: home_total_shots
+          total_shots_away: away_total_shots
+          ShotsOnTarget_home: home_ShotsOnTarget
+          ShotsOnTarget_away: away_ShotsOnTarget
+        exclude_phases: ["finals"]
