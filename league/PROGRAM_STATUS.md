@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **155**
+- Leagues fully completed (all buildable candidates through gates): **156**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -255,11 +255,13 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   NZ-Championship — 0 PASS / 1 FAIL (G-NZ dev, all 3 legs) / 4 NOT
   BUILDABLE.
   FO-PremierLeague — 0 PASS / 2 FAIL (G-FO dev OU leg; K-FO dev,
-  Gate Zero vs base rate) / 3 NOT BUILDABLE.**
+  Gate Zero vs base rate) / 3 NOT BUILDABLE.
+  PA-LPF — 0 PASS / 1 FAIL (G-PA dev, LL +0,0010 / RPS +0,0005 vs
+  climatology; virgin not read) / 4 NOT BUILDABLE.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **6** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; **125-league milestone recorded 2026-11-10**; **150-league milestone recorded 2026-11-10** — see MILESTONE #6 line in the event log; next at 175 completed
-  leagues (25 to go) — when the count crosses a NEW multiple of 25, add a dated
+  leagues (19 to go) — when the count crosses a NEW multiple of 25, add a dated
   MILESTONE line in the event log listing those 25 leagues + verdict
   tallies, and increment this marker; never report the same multiple
   twice. Delivery to the user happens from the main chat/watchdog
@@ -268,7 +270,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 21:16 WIB — **▶ Berjalan normal.** 155 leagues complete, 122 passing markets. Runner **45 leagues / 98 markets**. SE-Superettan cards JOINED the runner (68cbdcf4) — gate_zero 3.5, halves 0.3344, provisional PASS; merged-state one-league run from main reproduces branch proof (0 upcoming, 0 predicted, 0 settled, header-only daily CSV). **Local queue EXHAUSTED.** Builds in flight (1/5): Panama LPF (9039) only. Joins in flight (2/2): US-USLLeagueOne (corners + total-shots B) + FI-Veikkausliiga cards (launching now). Remaining work: PA build, joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (20 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 22:17 WIB — **▶ Watchdog RESUMED.** 156 leagues complete, 122 passing markets. Runner **45 leagues / 98 markets**. PA-LPF #156 MERGED by the watchdog (c1950d0e — G-PA FAIL dev, verdict committed 19:56 but unmerged for 2h18m while the coordinator went quiet; verified: prereg 19:48 precedes fitting, virgin-not-read marker present, dev numbers reproduce from results_dev.json) + PE-Liga1 C-verdict erratum merged (189e5622; gate outcomes unchanged). Both join proof runs ALIVE + CPU-active, NOT relaunched: US-USLLeagueOne run_daily.py PID 1769 (wt-runner47) + FI-Veikkausliiga PID 1789 (wt-runner48), run logs writing to 22:15 WIB. **Local queue EXHAUSTED.** Builds in flight (0/5): none. Joins in flight (2/2): US-USLLeagueOne (corners + total-shots B) + FI-Veikkausliiga cards. Remaining work: joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (19 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -2288,6 +2290,24 @@ parallelised):
   VM; attempt 4 completed once that load eased. Run 2 completed
   first try. Join lane now 2/2 (US-USLLeagueOne in flight +
   FI-Veikkausliiga launching); next in queue HU-NBI.
+- 2026-11-10 22:17 — **⚠ STALL + RECOVERY (watchdog)**: heartbeat
+  21:16 WIB (61 min stale), no ledger commit since 21:16, coordinator
+  agent quiet ~60 min. Full sweep before any relaunch: both join proof
+  runs ALIVE + CPU-active (US-USLLeagueOne run_daily.py PID 1769,
+  wt-runner47, 22:42 elapsed; FI-Veikkausliiga PID 1789, wt-runner48,
+  22:33 elapsed; run_log.jsonl entries to 22:15 WIB) — NO relaunch, NO
+  duplicate builders. Real stall found elsewhere: PA-LPF's verdict
+  (FAIL, committed 19:56 WIB) sat UNMERGED for 2h18m. Watchdog verified
+  it (prereg 19:48 precedes fitting; virgin-not-read marker present;
+  dev numbers reproduce from results_dev.json: GZ pooled LL 1.1006 vs
+  climatology 1.0996, RPS 0.2264 vs 0.2259) and MERGED it as league
+  #156 (c1950d0e; 0 PASS / 1 FAIL / 4 NOT BUILDABLE; counter 156,
+  passing markets 122, milestone 175 is 19 leagues away). Also merged
+  the PE-Liga1 C-verdict erratum (189e5622; dev table corrected to
+  committed results_dev.json, gate outcomes unchanged). Builds in
+  flight 0/5, local queue exhausted; joins 2/2 in flight; remaining:
+  joins, external tail batch (if announced), final Codex-sol audit
+  pass. Heartbeat refreshed.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
