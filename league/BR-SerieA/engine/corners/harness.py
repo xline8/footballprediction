@@ -114,8 +114,8 @@ def virgin(arms, dev_result):
         params = fit_params(train, arm)
         preds = [make_prediction(r, "model", params, arm) for r in target]
         m = metrics(target, preds, "2025")
-        cal = m["mean_p_9.5"] - m["actual_over_9.5"]
-        errors = [p[9.5] - int(r["y"] > 9.5) for r, p in zip(target, preds)]
+        cal = sum(p[10.5] for p in preds) / len(preds) - sum(int(r["y"] > 10.5) for r in target) / len(target)
+        errors = [p[10.5] - int(r["y"] > 10.5) for r, p in zip(target, preds)]
         mean_e = sum(errors) / len(errors)
         se = math.sqrt(sum((e - mean_e) ** 2 for e in errors) / (len(errors) - 1)) / math.sqrt(len(errors))
         m.update({"arm": arm, "calibration_diff": cal, "calibration_se": se, "params": params})

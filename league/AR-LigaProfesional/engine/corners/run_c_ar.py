@@ -35,7 +35,7 @@ def main():
                 a = next(x for x in dev_result if x["arm"] == "x7" and x["season"] == season and x["kind"] == "model")
                 z = next(x for x in dev_result if x["arm"] == "gate_zero" and x["season"] == season and x["kind"] == "model")
                 signs.append(a["ll_9.5"] <= z["ll_9.5"])
-            sign = sum(signs) >= 2
+            sign = sum(signs) >= 3
         if leg1 and leg2 and sign:
             eligible.append(arm)
         print("virgin gate", arm, {"leg_i": leg1, "leg_ii": leg2, "leg_iii": sign})

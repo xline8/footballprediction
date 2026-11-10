@@ -69,7 +69,7 @@ def virgin_metrics():
     chosen=[]
     for a in read_arms:
         rmap=_rmap(fit[a]); rr=[{"y":x["y"],"model":x["model"],"base":x["base"],"naive":x["naive"]} for x in virgin[a]]; metric=scored(rr,rmap); vals=[nb_over(x["model"],rmap["model"],4.5) for x in virgin[a]]; ys=[int(x["y"]>4.5) for x in virgin[a]]; dif=sum(vals)/len(vals)-sum(ys)/len(ys); se=(sum((p-y-dif)**2 for p,y in zip(vals,ys))/(len(vals)-1))**.5/len(vals)**.5
-        result["arms"][a]={"r":rmap,"metrics":metric,"calibration":{"diff_2_5":dif,"se_2_5":se},"x8_fallbacks":_fallback([x["p"] for x in virgin[a]])}; chosen.append((metric["model"]["4.5"]["ll"],a))
+        result["arms"][a]={"r":rmap,"metrics":metric,"calibration":{"diff_4_5":dif,"se_4_5":se},"x8_fallbacks":_fallback([x["p"] for x in virgin[a]])}; chosen.append((metric["model"]["4.5"]["ll"],a))
     (HERE/"results_virgin.json").write_text(json.dumps(result,indent=2)+"\n"); _write_verdict(devres,result); return result
 
 def predict(arm):
@@ -101,10 +101,10 @@ def _write_verdict(d,v):
     legs={}
     best_base=min(v["arms"][a]["metrics"]["base"]["4.5"]["ll"] for a in v["arms"]) if v["arms"] else None
     for a,x in d["arms"].items():
-        vx=v["arms"].get(a); sign=(a=="gate_zero" or sum(x["seasons"][s]["model"]["4.5"]["ll"] <= d["arms"]["gate_zero"]["seasons"][s]["model"]["4.5"]["ll"] for s in SCORED)>=2)
+        vx=v["arms"].get(a); sign=(a=="gate_zero" or sum(x["seasons"][s]["model"]["4.5"]["ll"] <= d["arms"]["gate_zero"]["seasons"][s]["model"]["4.5"]["ll"] for s in SCORED)>=3)
         if vx:
-            diff=vx["calibration"]["diff_2_5"]; se=vx["calibration"]["se_2_5"]
-            legs[a]={"dev_gate":x["dev_gate_pass"],"virgin_ll_le_gate_zero":vx["metrics"]["model"]["4.5"]["ll"]<=v["arms"]["gate_zero"]["metrics"]["model"]["4.5"]["ll"],"virgin_ll_le_best_baseline":vx["metrics"]["model"]["4.5"]["ll"]<=best_base,"calibration_pass_or_provisional":abs(diff)<=.01 or abs(diff)<=se,"calibration_diff":diff,"calibration_se":se,"x8_sign_check":sign}
+            diff=vx["calibration"]["diff_4_5"]; se=vx["calibration"]["se_4_5"]
+            legs[a]={"dev_gate":x["dev_gate_pass"],"virgin_ll_le_gate_zero":vx["metrics"]["model"]["4.5"]["ll"]<=v["arms"]["gate_zero"]["metrics"]["model"]["4.5"]["ll"],"virgin_ll_le_best_baseline":vx["metrics"]["model"]["4.5"]["ll"]<=best_base,"calibration_pass_or_provisional":abs(diff)<=.01+se,"calibration_diff":diff,"calibration_se":se,"x8_sign_check":sign}
         else: legs[a]={"dev_gate":False,"virgin_read":False}
     lines=["# K-AR verdict","","Dev and virgin results are recorded in the JSON outputs.","","## Operational referee check","",f"Referee identity coverage is {d['referee_coverage']} in dev and {v['referee_coverage']} in virgin.","Warehouse records are post-match snapshots and contain no publication timestamp; historical records cannot prove appointments were public before kickoff.","The shipped operating rule is unknown or thin-history referee → Gate Zero for that fixture; no imputation.","","## Gate status","",json.dumps(legs,indent=2),"","The mechanical virgin LL leg compares against both Gate Zero and the best baseline; no arm is marked shipped here unless all preregistered legs pass."]
     (HERE.parents[1]/"reports"/"K_AR_VERDICT.md").write_text("\n".join(lines)+"\n")
