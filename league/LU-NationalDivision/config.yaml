@@ -26,8 +26,8 @@ markets:
   cards: K-LU        # NOT-BUILDABLE — no yellows (stats absent; events Red/YellowRed only, 385); referee text "" in all 1,296
   total_shots: T-LU  # NOT-BUILDABLE — stats absent + shotmap empty in all 1,296 payloads
 shipping:
-  arm: TBD
-  no_ship: TBD
+  arm: NONE
+  no_ship: true      # no arm passed the dev gate; nothing ships from LU-NationalDivision
 notes:
   - Single competition verified in payloads: leagueName "National Division" + parentLeagueId 229 in all 1,296; 16 teams, 30 rounds x 8 matches, 240/full season; no playoffs, no split.
   - Scores-only league: content.stats null 1,296/1,296; shotmap.shots empty 1,296/1,296; lineup/playerStats absent 1,296/1,296.
@@ -36,3 +36,4 @@ notes:
   - Team traits reliable: split-half r GF 0.730 / GA 0.673 (dev era, 64 team-seasons); 0.742 / 0.627 (scored window, 48).
   - Entrants per season 2/2/3/4 (from Division of Honour, not in warehouse); SHRINK expected identical to Gate Zero (no team with 1-5 prior matches in any scored season's training data).
   - Predictions-only: no LU odds/settlement source in-system.
+  - Outcome: G-LU FAIL at the dev gate — Gate Zero 1X2 LL 0.9922 / RPS 0.2120 / OU2.5 LL 0.7063 vs climatology 1.0547 / 0.2386 / 0.6729 and naive trailing-10 0.9756 / 0.2073 / 0.7399 (passes 3/6 legs; OU2.5 loses to climatology in all three dev seasons; mean predicted OU2.5 over-rate 0.5373 vs actual 0.6028). SHRINK identical (no team with 1-5 prior in-league matches in any scored season's training data; entrants n=0 at league-mean fallback in both arms). Virgin 2025/26 was NOT read; 2026/27 untouched; nothing ships. S/C/K/T not-buildable (see reports/*_LU_VERDICT.md).
