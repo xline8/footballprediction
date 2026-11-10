@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **110**
+- Leagues fully completed (all buildable candidates through gates): **112**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -163,7 +163,11 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   PL-IILiga — 0 PASS / 1 FAIL (G-PL-II dev) / 4 NOT
   BUILDABLE.
   CN-LeagueOne — 0 PASS / 1 FAIL (G-CN dev) / 4 NOT
-  BUILDABLE (external, Muse-2).**
+  BUILDABLE (external, Muse-2).
+  IR-AzadeganLeague — 0 PASS / 1 FAIL (G-IRAZ dev) / 4 NOT
+  BUILDABLE.
+  SV-PrimeraDivision — 0 PASS / 1 FAIL (G-SV dev) / 4 NOT
+  BUILDABLE.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **4** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; **75-league milestone recorded 2026-11-10**; **100-league milestone recorded 2026-11-10**; next at 125 completed
@@ -176,7 +180,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 14:49 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 110 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets** (CN joined). Joins in flight: CZ SOT fix + CY-1Division (at cap 2); join queue: NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (11th), IS-BestaDeildin (12th), SA-FirstDivision SOT (13th), LV-Virsliga SOT (14th), AR-PrimeraBNacional cards X8 (15th — operational gate must run first). Builds in flight (5/5 at cap): Iran Azadegan League (9372), Romania Liga II (9113), El Salvador Primera Division (335), Guatemala Liga Nacional (336), Costa Rica Primera Division (121 — launched 14:49). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); NO-2Divisjon folded (#94); SE-Ettan folded (#97); UY-LigaAUF folded (#103); FI-Ykkonen folded (#105); CN-LeagueOne folded (#110); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); IQ-StarsLeague (524) external assignment VOID (local launched first, Jarvis posted STOP); **FR-Ligue3 (FotMob 8970) still external, in progress — SKIP locally; BY-PremierLeague (FotMob 263) NOW EXTERNAL — SKIP locally (was next in the local queue).** Next local after a build slot frees: recompute by n (top of the remaining list after 121). Milestone berikutnya 125 (15 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 15:30 WIB — **▶ Berjalan normal — EPERM RECOVERED ~15:21 WIB (git writes work again; see event log).** 112 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets** (CN joined). IR-AzadeganLeague merged as #111, SV-PrimeraDivision merged as #112. Joins in flight: CZ SOT fix + CY-1Division (at cap 2); join queue unchanged (15). Builds in flight (5/5 at cap): Romania Liga II (9113), Guatemala Liga Nacional (336), Costa Rica Primera Division (121), Australia Championship (8938, launched 15:30), Algeria Ligue 1 (516, launched 15:30). EXTERNAL: FR-Ligue3 (8970) still in progress; BY-PremierLeague (263) now external — SKIP locally. Next local after a build slot frees: South Korea K League 3 (9537, 1,296) → Luxembourg National Division (229, 1,296) → Tanzania Premier League (9066, 1,284) → Slovakia 2. Liga (8973, 1,269) → Iran Persian Gulf (523, 1,245 — parent tier of Azadegan; its existence corrects the IR brief's "no Iranian sibling" claim). Milestone berikutnya 125 (13 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -401,6 +405,171 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 15:30 — **EPERM RECOVERED ~15:21 WIB; IR
+  merged as #111, SV merged as #112.** The SV builder
+  reported exec writes blocked ~07:58–08:20 (UTC — i.e.
+  14:58–15:20 WIB) and recovered 08:21 UTC; the coordinator
+  confirmed a content write landing at 08:30 UTC and git
+  add/commit working again. IR's blocked commits were made
+  by the coordinator from the verified worktree (23cf1515
+  engine+verdict, dfc5fafa force-added results_dev.csv),
+  then merged 76e60493; SV merged 2b8b4859. The 15:16
+  ledger write itself is committed with this entry. Lesson
+  for the final audit: this second EPERM episode ran
+  ~07:57–08:21 UTC (~24 min of blocked writes, vs ~33 min
+  for the morning episode); the file-tool write path stayed
+  usable throughout, which is what saved both builds'
+  artifacts. **Build slots refilled:** Australia
+  Championship (FotMob 8938, 1,333 matches — id verified
+  from the warehouse index; caution briefed: recently
+  launched second tier, verify seasons/format from
+  payloads; AU-ALeague sibling exists, X2 only if the data
+  supports it) launched on branch build/au-championship +
+  Algeria Ligue 1 (FotMob 516, 1,332 matches — id verified;
+  no Algerian sibling, no X2) launched on branch
+  build/dz-ligue1; build lane back at 5/5. Next in the
+  frozen queue after these (recomputed from the index,
+  plain-n order, production top-5 + consumed + external
+  excluded): South Korea K League 3 (9537, 1,296) →
+  Luxembourg National Division (229, 1,296) → Tanzania
+  Premier League (9066, 1,284) → Slovakia 2. Liga (8973,
+  1,269) → Iran Persian Gulf (523, 1,245).
+- 2026-11-10 15:30 — **SV-PrimeraDivision COMPLETE (league
+  #112): 0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged
+  2b8b4859; branch build/sv-primera-division, commits
+  5e766d56/ff1d6b97/a4f77ec4 — prereg before fitting; diff
+  27 files, all under league/SV-PrimeraDivision/). **G-SV
+  FAIL at dev gate**: pooled dev n=815 — Gate Zero wins 1X2
+  LL (1,0565 vs clim 1,0895) and RPS (0,2172 vs 0,2286) but
+  loses OU2.5 (0,6994 vs 0,6895 — miss 0,0100); SHRINK
+  byte-identical to Gate Zero on all 815 rows (0 teams in
+  the 1–5 prior-match band in any fold). Coordinator
+  recomputed the pooled numbers from results_dev.json
+  exactly. Virgin 2025/2026 (n=264) NOT read — `virgin()`
+  refuses by design (exercised: raises RuntimeError); no
+  virgin files. The failure is a near miss on one leg
+  only: the 1X2/RPS wins are the largest of any
+  scores-only league so far (LL −0,033, RPS −0,011), but
+  the totals distribution loses on the 2.5 line, driven
+  mainly by the 2023/2024 Apertura fold (OU 0,764 vs
+  0,700). S/C/T/K NOT BUILDABLE: target in 0/1,448
+  payloads; K: 593 Card events, ALL dismissals (Red 449,
+  YellowRed 144, 0 plain Yellows); referee empty 1,448/
+  1,448. Levels (regular phase, completed n=1,211): 2,51
+  goals/match, home 1,34 vs away 1,17, H/D/A .400/.286/
+  .314, Over-2.5 46,2%, BTTS 50,5% — mid-scoring, much
+  flatter home advantage than Ghana (57% home wins).
+  Traits: attack split-half r=.37, defence r=.36 pooled
+  (season-year: .46/.41) — both moderate. Frozen goals 1H
+  share 0,4335 (1,313/3,029; excess variance −0,0042,
+  split-half r=−0,076 → presentation only). Format:
+  Apertura/Clausura split seasons (own sub-ids under parent
+  335), 12 teams (11 in 2024/2025), regular phase only
+  modelled (MX precedent; 122 playoff rows excluded);
+  2022/23 Apertura shortened (67 regular), 2022/23
+  Clausura playoffs stop after 5 QF matches, 2026/27
+  Apertura in progress (reserved confirmatory). Teams keyed
+  by FotMob id (19 ids; renames incl. Once Deportivo→
+  Hercules). X2 dropped — no Salvadoran sibling. Nothing
+  ships; no join.
+- 2026-11-10 15:29 — **IR-AzadeganLeague COMPLETE (league
+  #111): 0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged
+  76e60493; branch build/ir-azadegan-league, commits
+  29f33384/3eab6893/23cf1515/dfc5fafa — prereg before
+  fitting; diff 24 files, all under league/
+  IR-AzadeganLeague/). **G-IRAZ FAIL at dev gate**: pooled
+  dev n=884 — Gate Zero wins 1X2 LL (1,0471 vs clim
+  1,0678) and RPS (0,2031 vs 0,2099) but loses OU2.5
+  (0,6337 vs 0,6079) in ALL THREE dev seasons; SHRINK ≡
+  Gate Zero (0 of 884 lambdas changed). Coordinator
+  recomputed the pooled numbers from results_dev.json
+  exactly. Virgin 2025/26 (n=305) NOT read — sentinel
+  `{"virgin_read": false}` only. (Full substance recorded
+  in the 15:12/15:16 ledger entries; the blocked commits
+  23cf1515 + dfc5fafa were made by the coordinator from the
+  verified worktree after git writes recovered ~15:21 WIB.)
+  Nothing ships; no join.
+- 2026-11-10 15:16 — **⚠️ EPERM RECURRENCE (second episode
+  today): git loose-object writes failing, IR-AzadeganLeague
+  merge BLOCKED.** Builder session hit it ~07:57 WIB
+  (Codex `failed to register synthetic bubblewrap mount
+  target /tmp/.git`; since then every exec-path content
+  write silently persists as 0 bytes, `git add`/`git commit`
+  → `fatal: unable to write loose object file: Operation
+  not permitted`). Coordinator session confirms the same
+  fault at 15:05–15:16 WIB (`git add`, `git hash-object -w`,
+  python writes all fail/truncate; `touch` metadata ops
+  still work; `LD_PRELOAD=~/workspace/modeshim.so` does NOT
+  fix this variant). **93 garbage `tmp_obj_*` files cleaned
+  from `.git/objects/`** (failed loose-object attempts
+  accumulated today). IR build itself is DONE and VERIFIED
+  (see entry below); only its final commit + merge are
+  blocked. Counter stays 110 until the merge lands. **No
+  new build launch until git writes recover** (a new builder
+  could not checkpoint); in-flight builders/joins continue
+  their file work (muse.write path unaffected) but cannot
+  commit either — re-check their commit state at recovery.
+  Retry order at recovery: (1) commit IR engine+verdict on
+  build/ir-azadegan-league, force-add results_dev.csv,
+  merge as #111; (2) commit this ledger; (3) refill the
+  5th build slot from the frozen queue.
+- 2026-11-10 15:12 — **IR-AzadeganLeague COMPLETE in
+  substance: 0 PASS / 1 FAIL / 4 NOT BUILDABLE — commits
+  STAGED, merge pending write recovery (see EPERM entry
+  above).** Branch build/ir-azadegan-league, tip 3eab6893
+  (prereg, committed before any fitting); steps+data commit
+  29f33384. Engine + verdict verified on disk in
+  ~/workspace/wt-ir-azadegan-league (files non-zero,
+  content-checked): `league/IR-AzadeganLeague/engine/goals/`
+  (dc.py byte-identical to NLTD, arms.py, harness.py,
+  run_g_iraz.py, README.md, results_dev.json/csv,
+  results_virgin.json sentinel) + `reports/
+  G_IRAZ_VERDICT.md`. **G-IRAZ FAIL at dev gate**: pooled
+  dev n=884 (2022/23–2024/25) — Gate Zero wins 1X2 LL
+  (1,0471 vs clim 1,0678) and RPS (0,2031 vs 0,2099) but
+  loses OU2.5 (0,6337 vs 0,6079) in ALL THREE dev seasons;
+  SHRINK ≡ Gate Zero (0 of 884 lambdas changed). Coordinator
+  recomputed the pooled numbers from results_dev.json
+  exactly (1,0471/0,2031/0,6337 vs clim 1,0678/0,2099/
+  0,6079). Virgin 2025/26 (n=305) NOT read — sentinel
+  `{"virgin_read": false}` only; no predictions, no fitted
+  params; 2026/27 partial (n=68) reserved confirmatory.
+  Mirror image of NLTD: there the over-rate baseline was
+  strong; here the under-rate baseline (29,4% over in scored
+  dev) is strong and DC totals run systematically too high.
+  S/C/T/K NOT BUILDABLE: no SOT/corners/shots target in any
+  season; K: 0 Yellow events in 1,564 matches (reds
+  0,085/match, split-half r=0,07). Levels: 1,97/1,90/1,94/
+  1,77/**1,60 virgin**/1,79 partial goals/match; OU2.5
+  33,4/31,6/31,7/25,2/**22,6**/29,4% — one of the
+  lowest-scoring leagues in the program, falling steadily
+  into the virgin season. Draws 35,2% pooled dev. Traits:
+  GF split-half r=0,27 chronological / 0,38 random-60-rep
+  (WEAK); GA r=0,51/0,53 (SIGNAL). Format: double
+  round-robin, 34 rounds, 18 teams (17 in 2022/23, 16 in
+  2026/27 partial); ~6 entrants/season, 42 team ids; 3
+  renames on stable ids. Coverage verified from all 1,564
+  payloads: stats 0, shotmap 0, lineup 0, referee 0;
+  events in 1,261 (80,7%); goal events reproduce FT score
+  in 1,258, 3 mismatches flagged (3863817, 4159522,
+  4321829) with HT set to NaN. Frozen goals 1H share 0,415
+  (true variance −0,00411, split-half r=−0,083 — noise,
+  constant for reporting only). Features: X1 DROPPED (no
+  xG); X2 DROPPED (scope + evidence: pooled dev entrant
+  gaps GF +0,002 / GA −0,034, n=18 teams/600 team-matches —
+  entrants at league mean); X3/X4/X6, X5, X7/X9, X8 all
+  DROPPED (no xG/shotmap/stats/referee). **⚠️ Persian Gulf
+  flag — brief premise WRONG:** the brief stated Iran has
+  no other league in the warehouse, but **Persian Gulf Pro
+  League (FotMob 523) has 1,245 indexed rows** across the
+  same six seasons. The builder correctly used NONE of it
+  (no prior, no feature, no gate input) and the
+  within-league evidence gives no X2 magnitude anyway. An
+  X2 amendment would need a fresh prereg + coordinator
+  decision — NOT taken now. Persian Gulf itself remains in
+  the frozen queue as its own league to build; future briefs
+  must not repeat the "no Iranian sibling" claim. Nothing
+  ships; no join. (Counter moves to 111 on merge.)
 - 2026-11-10 14:50 — **PL-IILiga COMPLETE (league #109):
   0 PASS / 1 FAIL / 4 NOT BUILDABLE** (merged 5a5bee86;
   branch build/pl-ii-liga, commits 68ae692b/bc16c516/
