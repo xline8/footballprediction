@@ -1170,6 +1170,15 @@ leagues:
       team_matches: league/CZ-Liga/data/cz_team_matches.csv
     seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
     markets:
+      sot:
+        arm: GZ
+        engine_dir: league/CZ-Liga/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: null
+        div: CZ-Liga
+        ratio_prior: 200
+        team_key: canonical_name
       corners:
         arm: gate_zero
         engine_dir: league/CZ-Liga/engine/corners
