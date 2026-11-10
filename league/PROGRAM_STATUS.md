@@ -12,7 +12,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 
 ## Program counters & heartbeat
 
-- Leagues fully completed (all buildable candidates through gates): **55**
+- Leagues fully completed (all buildable candidates through gates): **56**
   (J3 — G-J3 FAIL. J2 — G-J2 FAIL + K-J2 FAIL. **J1 — 3 PASS (S-J1,
   C-J1, T-J1) + 2 FAIL (G-J1, K-J1). AT-Bundesliga — 0 PASS / 5 FAIL.
   DK-Superligaen — 2 PASS provisional (C-DK, T-DK arm C) / 3 FAIL.
@@ -68,7 +68,8 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
   AT-2Liga — 0 PASS / 5 FAIL.
   CN-SuperLeague — 3 PASS provisional (S, K — Gate Zero; T arm B)
   / 2 FAIL.
-  CY-1Division — 2 PASS (C clean; T-A provisional) / 3 FAIL.**
+  CY-1Division — 2 PASS (C clean; T-A provisional) / 3 FAIL.
+  NO-OBOSLigaen — 1 PASS provisional (C) / 4 FAIL.**
   A FAIL verdict still completes a league: the process ran honestly
   to its end.)
 - Milestones reported to user: **2** (25-league milestone recorded 2026-11-09; 50-league milestone recorded 2026-11-10; next at 75 completed
@@ -81,7 +82,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 08:57 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 55 leagues complete, 98 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY. Builds: NO-OBOS, SE-Superettan, KR-KLeague2, UA-PremierLeague, US-USLLeagueOne. Milestone berikutnya 75. (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 09:03 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 56 leagues complete, 99 passing markets; runner 37 leagues / 82 markets. Joins in flight: ZA, CZ, BG (draining to 2); join queue: CL, CN, CY, NO-OBOS. Builds: SE-Superettan, KR-KLeague2, UA-PremierLeague, US-USLLeagueOne, HU-NBI. Milestone berikutnya 75. (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -306,6 +307,23 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 09:01 — **NO-OBOSLigaen COMPLETE (league
+  #56): 1 PASS provisional / 4 FAIL** (merged; branch
+  build/no-obos). C-NO-OBOS GZ PROVISIONAL (virgin LL 0,6898,
+  calibration +1,14pp within 1 SE; β=0 in virgin → GZ ≡ PLAIN;
+  FT-only, no halves source). G FAIL at dev (climatology beat
+  every arm); S FAIL virgin calibration (both arms beyond
+  1 SE); T FAIL virgin (calibration −8,20pp — the complete
+  2026 season ran very hot: goals 3,79 vs dev 3,11). **K is
+  the frozen rule's sharpest near-miss yet: GZ lost dev to
+  the base rate by 0,0010, so X8 (dev 0,6553, referee trait
+  r=0,715 — the program's strongest) is moot and the virgin
+  stays UNBURNED; the verdict doc records the future-prereg
+  path explicitly.** Play-offs are a separate FotMob
+  competition — absent from the id-203 feed entirely. A 2024
+  counting-regime jump (SOT 7,40→11,85) recorded as a feed
+  change. Passing markets now 99. NO-OBOS join QUEUED (4th).
+  Build slot refilled: HU-NBI (212).
 - 2026-11-10 08:55 — **CY-1Division COMPLETE (league #55):
   2 PASS / 3 FAIL** (merged; branch build/cy-division).
   **C-CY GZ CLEAN PASS** (virgin LL 0,6881, calibration
