@@ -162,7 +162,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 14:18 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 103 leagues complete, 120 passing markets. Runner **41 leagues / 90 markets**. Joins in flight: CZ SOT fix + CN-SuperLeague (at cap 2; both quiet ~20 min in proof runs at last check — under the 45-min watchdog threshold, not stalled); join queue: CY, NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (12th), IS-BestaDeildin (13th), SA-FirstDivision SOT (14th), LV-Virsliga SOT (15th), AR-PrimeraBNacional cards X8 (16th — operational gate must run first). Builds in flight (5/5 at cap): Poland II Liga (8935), Poland I Liga (197), Portugal Liga 3 (9112), Netherlands Tweede Divisie (9195), Ghana Premier League (522). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); NO-2Divisjon folded (#94); SE-Ettan folded (#97); UY-LigaAUF folded (#103); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); IQ-StarsLeague (524) external assignment VOID (local launched first, Jarvis posted STOP); **FI-Ykkonen (FotMob 8969) still external, in progress — SKIP locally.** Milestone berikutnya 125 (22 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 14:23 WIB — **▶ Berjalan normal (SPLIT LANES: build ≤5, join ≤2).** 103 leagues complete, 120 passing markets. Runner **42 leagues / 93 markets** (CN joined). Joins in flight: CZ SOT fix + CY-1Division (at cap 2); join queue: NO-OBOS, SE-Superettan, US-USLLeagueOne, FI-Veikkausliiga, HU-NBI, SK-1Liga, AE-ProLeague, HR-HNL, DK-1Division, AU-ALeagueWomen (11th), IS-BestaDeildin (12th), SA-FirstDivision SOT (13th), LV-Virsliga SOT (14th), AR-PrimeraBNacional cards X8 (15th — operational gate must run first). Builds in flight (5/5 at cap): Poland II Liga (8935), Poland I Liga (197), Portugal Liga 3 (9112), Netherlands Tweede Divisie (9195), Ghana Premier League (522). EXTERNAL: CH-163 folded (#73); EC/RS folded (#78/#79); IL/QA folded (#82/#83); NO-2Divisjon folded (#94); SE-Ettan folded (#97); UY-LigaAUF folded (#103); EE-248 external copy arrived as a DUPLICATE of local #85 — REJECTED, not merged; BR-SerieC (8971) external assignment VOID (local #81); IQ-StarsLeague (524) external assignment VOID (local launched first, Jarvis posted STOP); **FI-Ykkonen (FotMob 8969) still external, in progress (split question answered option A: dev ≤ 2024 as-is; Muse-2 proceeds to prereg) — SKIP locally; CN-LeagueOne (FotMob 9137) NOW EXTERNAL — SKIP locally (removed from the local queue).** Next local after a build slot frees: France Ligue 3 (8970, 1,570) → Iran Azadegan (9372, 1,564) → Romania Liga II (9113, 1,513). Milestone berikutnya 125 (22 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -387,6 +387,73 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 14:23 — **CN-SuperLeague JOINED the daily runner
+  (runner 42/93)** (merged 8ac12649; branch build/runner-cn,
+  tip 2600056d — single commit, ONLY
+  league/runner/{run_daily.py, active.yaml, README.md}, 201
+  insertions / 4 deletions; no world-index line added). Markets:
+  SOT GZ 9.5 prov (halves 0,4580, ratio_prior 200 explicit,
+  team_key: id, exclude_seasons 2021/2022), cards gate_zero
+  3.5 prov (halves 0,3328, exclude 2021/2022, NO cards_actual
+  — gate graded the stats feed), total_shots arm B 26.5 prov
+  (halves 0,4594, exclude 2021/2022). Virgin arbiters: SOT
+  replay max diff 7.4e-15; cards 0.0; total-shots B 3.3e-9.
+  Proof: two full runs, 11,825 predictions each, zero errors,
+  fetched_new=0 everywhere; 448/449 files bit-identical (the
+  exception is the known pre-existing ZA-PSL corners daily —
+  same case as the CL join; FT values bit-equal to run 1's
+  ledger on all 160 fixtures). First run-2 attempt SIGTERM'd
+  after 24 leagues (no errors); completed rerun followed.
+  CN's 2026 season is complete (240/240), so both runs predict
+  ZERO CN fixtures — expected off-season state; adapters were
+  exercised on a synthetic 2027-01-15 fixture (recompute 0.0
+  in all three markets) + synthetic settlement (SOT 12.0,
+  cards 2.0, total shots 37.0, each settled exactly once).
+  **Three opt-in adapter amendments** (all default-inert,
+  inertness probed on ES SOT / NL SOT / AU cards / SCO
+  total-shots B): SOT exclude_seasons + int-cast of fixture
+  ids under team_key: id when history keys are ints; cards
+  yellow_cards_home/away fallback when the yellow_home alias
+  is absent + exclude_seasons; total-shots arm B half_split
+  fallback to halves_share_1h (CL arm-A pattern extended).
+  **Defects, stated plainly:** (1) CN's data builder asserts
+  hard equality len(rows)==1442 — MUST become a floor before a
+  2027 season is added to the config, or the first daily
+  rebuild fails (recorded in the runner README; not fixed
+  here — join commit is runner-files-only); (2) the CN builder
+  ignores the runner's INDEX/MAIN_REPO globals (its own
+  argparse --warehouse-root coincides with the worktree root,
+  so rebuilds work — not the established contract); (3) CN
+  cards CSV has no yellow_home alias (handled by the fallback,
+  not a builder change); (4) no nan strings, all markets
+  id-keyed — no diacritic issue. **Final-audit note:** the
+  cards fallback CHANGES behaviour for any cards league whose
+  CSV lacks the yellow_home alias (builder claims only CN
+  lacks it) — audit should re-verify the full active.yaml
+  against every league's frozen config. No runner files had
+  changed on main since the branch base, so the branch's own
+  two-run proof stands for the merged state (CL precedent).
+  **Join slot refilled:** CY-1Division join launched (brief
+  ~/workspace/agent-briefs/runner-cy-join.md; branch
+  build/runner-cy @ wt-runner44) — corners GZ 9.5 clean +
+  total_shots arm A 18.5 prov, both FT-only.
+- 2026-11-10 14:23 — **EXTERNAL UPDATES (Jarvis steering,
+  14:20):** (1) UY-LigaAUF fold CONFIRMED already done —
+  the steering arrived after the fold (ledger 01278b0b, #103);
+  no action. (2) FI-Ykkonen's split question answered on the
+  board: **option A, dev ≤ 2024 as-is**; Muse-2 proceeds to
+  prereg — still SKIP locally. (3) **CN-LeagueOne (China
+  League One, FotMob 9137) NOW ASSIGNED EXTERNALLY** — SKIP
+  locally; removed from the local frozen queue (it was next
+  after Ghana). Queue recompute: next local is France Ligue 3
+  (8970, 1,570) → Iran Azadegan (9372, 1,564) → Romania Liga
+  II (9113, 1,513); 46 local candidates remain (excludes the
+  5 production top-5 ids that also sit in the index). (4)
+  **Near-miss recorded:** Poland II Liga (8935) was nearly
+  assigned externally by mistake; the live in-flight check
+  caught it — it stays local (in flight). Lesson stands:
+  external picks must be re-checked against live ledger/git
+  log immediately before posting.
 - 2026-11-10 14:18 — **UY-LigaAUF FOLDED (league #103,
   EXTERNAL — Muse-2): 0 PASS / 1 FAIL / 4 NOT BUILDABLE**
   (merged locally by Jarvis, commit 0f0009f5; row in
