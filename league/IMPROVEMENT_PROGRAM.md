@@ -107,3 +107,17 @@ route to new verdicts. Two governed fast lanes are adopted:
    production pipeline, including the refit system.
 5. Worktree cleanup is the LAST step of all of it (same user
    decision): each worktree is verified merged before removal.
+6. Gap-closure list (user decision, 2026-11-11 04:28 WIB), executed
+   after step 4 and before step 5 — the user's stated priority is
+   PREDICTION QUALITY above all:
+   a. A uniform refit regime + staleness guards for the league
+      engines (the top-5 fail-fast pattern, standardised).
+   b. A sanctioned rolling recalibration for the top-5 markets,
+      driven by live grading on a written schedule.
+   c. One consolidated morning health line (API, runner, file
+      freshness, quota) replacing scattered restart pings.
+   d. A one-command VM recovery snapshot (units, crons, config).
+   e. A periodic storage watcher (disk + orphan worktrees).
+   DEFERRED BY THE USER: stat-market odds capture (corners/SOT/
+   cards) — "odds nanti"; not a current concern. Do not build it
+   until the user raises it again.
