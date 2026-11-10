@@ -2186,3 +2186,106 @@ trap did not trigger: its builder also reads Primera B
 warehouse JSONs, which are present via the symlinked
 main-checkout warehouse, so CO rebuilt and predicted cleanly
 in both runs with no copy and no code change.
+
+HU-NBI has joined with corners only (arm `gate_zero`, PROVISIONAL PASS in
+`reports/C_HU_VERDICT.md`: dev LL 0.6931 at the primary 9.5 line vs base
+0.7417 and naive 0.7384, beating both baselines in all 3 seasons; plain
+0.6969 also passes dev. Virgin 2025/2026, n=198, read ONCE, fit on
+2021/22–2024/25: Gate Zero LL@9.5 0.6755 vs best baseline 0.7121,
+calibration −1.56pp, breach within 1 SE of 3.55pp → PROVISIONAL PASS; Gate
+Zero has the lower virgin LL and ships per the tie rule). Goals, SOT,
+cards, and total shots failed their gates and are excluded. Corners
+configuration is primary 9.5, ladder 8.5/9.5/10.5, and
+`halves_share_1h: null` — this league's feed has no period splits at all
+(its frozen config has `corners_1h_share: null` and the shipped virgin
+predictions carry only the primary line, no ladder columns), so it uses
+the FT-only corners opt-in documented above (RU-1Division precedent):
+the runner writes the halves columns empty, computes the ladder from mu,
+and predicts the FT ladder only. Unlike most leagues in this program, the
+territorial multiplier is genuinely active here: β_poss = 0.005 fitted on
+the virgin fit window, active on 190/198 virgin rows (γ = 0.0, NB r =
+1.086, fit_n = 775) — the replay below verifies the runner actually
+applies it, rather than matching mu while dropping it. HU-NBI is a world
+league (Hungary, `Nemzeti Bajnokság I`, FotMob id 212) over split-format
+seasons 2021/2022–2026/2027 (1,067 matches at the join: five complete
+198-match seasons — 12 teams, triple round robin, no playoff phase in the
+feed — plus 77 played in the in-progress 2026/2027). HU has NO
+`team_matches` file — its builder writes a single matches CSV — so the
+`data:` block carries `matches` only; the world rebuild path
+`rebuild_csv_world` reads only `cfg["data"]["matches"]` and `team_matches`
+is referenced only by the top-5 `rebuild_csv` path, so this is safe, and
+the proof runs rebuild it that way. The builder's count asserts are
+`len(out) == len(rows)` (dynamic) and `len(out) >= 1067` (floor) — the
+rebuild produces exactly 1,067 rows at the join, so the floor is met
+exactly and no change was needed; `build_data.py` is untouched. This join
+needed an adapter amendment, the first of its kind in the program:
+HU's CSV uses non-standard column names (`corners_h`/`corners_a`,
+`total_shots_h`/`total_shots_a`, `possession_h`/`possession_a`,
+`big_chances_h`/`big_chances_a`, `box_touches_h`/`box_touches_a`,
+`home_id`/`away_id`) while the runner's corners adapter reads the
+standard ones (`corners_home`, `total_shots_home`, `BallPossesion_home`,
+`big_chance_home`, `touches_opp_box_home`, `home_team_id`, ...), so the
+unmapped `good` filter would have dropped every HU row. Renaming columns
+in `build_data.py` was not an option: the CSV schema is the league's
+frozen build output and the frozen engine's `core.load` reads the `_h` /
+`_a` names. Instead `run_daily.py` gained one minimal, default-inert
+mechanism — a per-market `columns` map in `active.yaml`, consulted by
+both `predict_corners` and the corners branch of `settle()` only when
+present (all existing leagues, which carry no such key, resolve every
+name to itself). It mirrors the `cards_actual` precedent for settle-side
+column selection, extended to one mechanism for both paths rather than
+two. Inertness was proven on NO-OBOSLigaen, the natural probe (same
+FT-only corners shape, no `columns` key): `predict_corners` run with the
+HEAD version of `run_daily.py` and with the amended version on identical
+inputs produced identical output on every field of every row (8
+pseudo-upcoming fixtures from the last 2026 round; 13 rows each, the
+extra 5 being the same played matches matching by match_id in both
+versions alike), and `settle()` run with both versions against scratch
+roots graded match 5105318 identically (actual 15.0, chosen over, hit,
+log loss 0.6201), a second pass settling nothing in both. The settle
+mapping itself was proven on HU with a synthetic settlement on virgin
+match 4813070: settled 1 with actual 6.0 read from `corners_h` /
+`corners_a` (p_over 9.5 0.5577, chosen over, miss, LL 0.8159), a second
+pass settling 0. The independent recompute of the shipped virgin
+predictions reproduces all 198 rows at exactly 0.0 on mu and p_over at
+9.5: the refit on the pre-virgin window reproduces
+`fitted_params_virgin.json` bit-for-bit (gamma 0.0, r 1.0861219180167718,
+beta [0.005], fit_n 775), beta-active rows 190/198, LL@9.5 0.6755 and
+calibration −1.56pp recomputed exact to all printed digits. The
+multiplier is not decorative: it moves mu on all 190 active rows, most
+on match 4813172 (z_poss 41.4, mu 9.607 → 11.816, +2.21). Replaying the
+live predictions through the runner adapter (full-history production
+refit: gamma 0.15, r 1.1494594183097007, beta [0.005], fit_n 1050 — beta
+unchanged from the virgin fit) reproduces all 121 live fixtures at
+exactly 0.0 on mu and p_over 9.5, and the multiplier moves mu on 121/121
+fixtures, most on match 5865544 (Ferencváros–Kisvárda, 2027-02-13, z_poss
+28.6, mu 9.555 → 11.024, +1.47). One verification trap is recorded for
+future joins: the first live-replay construction built a single
+FeatureBuilder over history plus ALL fixtures, which lets fixture rows
+(ch=0) contaminate later dates' state and showed max |dmu| 4.314; the
+adapter builds per date group precisely so fixtures never enter another
+date's state, and rebuilding per date group reproduces 0.0. Two full
+end-to-end proof runs on 2026-11-10 (47 leagues, 100 markets) each
+completed with zero errors and produced 12,316 predictions; run 2
+fetched nothing new in any league. Run 1 took three launches: the first
+died in a VM reboot at 28 of 47 leagues (it had fetched 2,092 J1 matches
+into the fresh worktree's jleague store; HU was never reached), and the
+relaunch completed first try, as did run 2. All completed runs were made
+with `MALLOC_ARENA_MAX=2`. Of 241 snapshotted output files (100 daily
+CSVs, ledgers, settled-keys sidecars, grading ledgers), 240 are
+bit-identical between the runs, including every HU-NBI output; the sole
+exception is ZA-PSL's corners daily CSV, the known pre-existing case —
+its FT values are bit-equal to run 1's ledger on all 160 fixtures (max
+difference 0.0), so its delta is confined to non-ledger fields. Unlike
+the last three joins, HU-NBI predicted real fixtures on day one: 121
+upcoming 2026/2027 fixtures (198 − 77 played), 2026-11-21 to 2027-05-22,
+first 2026-11-21 Puskás FC Academy–MTK Budapest (mu 9.2243, P(over 9.5)
+0.4399); the ledger holds 121 entries and nothing has settled yet. Two
+environment items: this worktree arrived without the
+`data_enrichment/fotmob_world` symlink the other runner worktrees carry,
+so the runner's rebuild could not resolve the warehouse; the symlink to
+the main checkout's warehouse was restored (git-ignored, no commit
+impact) before the proof runs. The CO-PrimeraA fresh-worktree trap did
+not trigger: its builder also reads Primera B warehouse JSONs, which are
+present via the symlinked main-checkout warehouse, so CO rebuilt and
+predicted cleanly in both runs with no copy and no code change.
