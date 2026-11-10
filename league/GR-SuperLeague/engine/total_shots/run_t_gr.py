@@ -89,7 +89,7 @@ class Acc:
 
     def out(self):
         n = self.n
-        mean_d = (self.sp - self.sy) / n
+        mean_d = (self.sy - self.sp) / n  # audit fix 2026-11-11: PREREG_T_GR freezes actual - predicted
         se_pp = (sum((d - mean_d) ** 2 for d in self.d) / n) ** 0.5 / (n ** 0.5) * 100.0
         return {"n": n, "logloss": {k: v / n for k, v in self.ll.items()},
                 "calibration_pp": mean_d * 100.0, "calibration_se_pp": se_pp,

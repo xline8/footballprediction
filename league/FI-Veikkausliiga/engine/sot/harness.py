@@ -95,7 +95,7 @@ def virgin(dev, devrows, requested_arm=None):
         # Baselines on virgin window, from GZ run's naive values and pre-2026 league rate.
         eng=Engine(ms,"GZ"); rows=[]
         for m in ms:
-            if m["season"]=="2025": rows.append((m,eng.predict(m)))
+            if m["season"]=="2026": rows.append((m,eng.predict(m)))
             eng.update(m)
         rate=sum(actual(m,8.5) for m in ms if m["season"]!="2026")/sum(m["season"]!="2026" for m in ms)
         out["baselines"]={"league_base_rate": metric_probs(rows,lambda p,L: rate),"naive":metric_probs(rows,lambda p,L:p["naive_probs"][L])}
