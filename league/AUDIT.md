@@ -112,8 +112,8 @@ small-sample noise 62; mover churn 16; gate architecture 10.
    adds nothing over climatology in most leagues) and cards (49 —
    the referee-less Gate Zero is weak, see cause 4). For SOT/corners/
    total-shots the same gate killed only 26 candidates combined.
-3. **Era drift at the sealed window — 99 candidates.** Of the 217
-   candidates that passed dev, 99 (46%) died in the sealed window;
+3. **Era drift at the sealed window — 99 candidates.** Of the 221
+   candidates that passed dev, 99 (45%) died in the sealed window;
    for goals the conversion was 13 of 17 (76%). Calibration legs
    account for 70 of the 99. The level a model learned in the dev era
    simply was not the level of the sealed season — the mechanism the
