@@ -498,7 +498,17 @@ def predict_total_shots(cfg, upcoming):
     params = json.loads((engine_dir / "fitted_params.json").read_text(encoding="utf-8"))
     lam, r_a = params["lambda"], params["r_A"]
     ladder = tuple(params["ladder"])
-    half_split = tuple(params["half_split"]) if not ft_only else None
+    if ft_only:
+        half_split = None
+    elif "half_split" in params:
+        half_split = tuple(params["half_split"])
+    else:
+        # CL-LigaDePrimera's frozen fitted_params.json carries no
+        # half_split; its split is the market's frozen halves_share_1h
+        # config. Every league whose fitted_params carries half_split,
+        # and every FT-only league, is unchanged.
+        share = float(market["halves_share_1h"])
+        half_split = (share, 1.0 - share)
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     matches = []
     unified = cfg["markets"]["total_shots"].get("shots_target") == "unified"
