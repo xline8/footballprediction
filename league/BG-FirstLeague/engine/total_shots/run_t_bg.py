@@ -236,11 +236,11 @@ def virgin(export_arm=None, requested_arms=None):
     if export_arm is not None and export_arm not in passing:
         raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
     rows = load(SEASONS + (VIRGIN,))
-    assert sum(m["season"] == VIRGIN for m in rows) == 240
+    assert sum(m["season"] == VIRGIN for m in rows) == 293
     p = dev_result["fitted_params"]; cell = tuple(p["level_cell"])
     metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True)
     out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN,
-                         "n": 240, "scored_arms": passing, "runtime_seconds": time.time() - start},
+                         "n": 293, "scored_arms": passing, "runtime_seconds": time.time() - start},
            "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]},
            "export_arm": export_arm}
     # Accumulators above only expose named seasons, so virgin is present even though
@@ -267,11 +267,12 @@ def virgin(export_arm=None, requested_arms=None):
 def write_predictions(predictions, arm, r_a):
     PRED.parent.mkdir(parents=True, exist_ok=True)
     fields = ["match_id", "date", "home_team", "away_team", "arm", "pred_total_ft",
-              "p_over_20_5", "p_over_21_5", "p_over_22_5", "actual_total"]
+              "p_over_16_5", "p_over_17_5", "p_over_18_5", "actual_total"]
     p = json.loads((HERE / "fitted_params.json").read_text()); cell = tuple(p["level_cell"])
     with PRED.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
         for m, values, factor, r_c, arm_probs in predictions:
+            if m["season"] != VIRGIN: continue
             mu, rr = values[arm]; r = r_c if arm == "C" else r_a
             ft = arm_probs[arm]
             q = {"match_id": m["match_id"], "date": m["date"], "home_team": m["home"],
@@ -282,9 +283,10 @@ def write_predictions(predictions, arm, r_a):
 
 def write_predictions_all(predictions, arms):
     with (HERE / "predictions_virgin.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_20_5","p_over_21_5","p_over_22_5"]
+        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_16_5","p_over_17_5","p_over_18_5"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for m,values,factor,r_c,arm_probs in predictions:
+            if m["season"] != VIRGIN: continue
             for arm in arms:
                 mu,rr=values[arm]; q={"match_id":m["match_id"],"season":m["season"],"date":m["date"],"home":m["home"],"away":m["away"],"actual_target":m["shots_h"]+m["shots_a"],"arm":arm,"predicted_mean":mu,"r":rr}
                 q.update({"p_over_"+str(x).replace(".","_"):arm_probs[arm][x] for x in LINES}); w.writerow(q)
