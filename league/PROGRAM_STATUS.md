@@ -5989,7 +5989,7 @@ parallelised):
   on payload counts, not the defective has_stats flag); (2) no edge
   over baselines at dev 210 (goals 135 of them — goals pass rate
   3% vs corners 58% of built); (3) era drift at the sealed window
-  99 (46% of dev-passers; calibration legs 70; median breach
+  99 (45% of dev-passers; calibration legs 70; median breach
   1.57 SE); (4) variants-moot architecture 10 (8 cards/referee-arm);
   (5) data-depth gradient: stats seasons >=4 -> 35% pass, <=3 -> 1%.
   EDA self-audit (99 sealed fails): missed 53, mixed 37,
