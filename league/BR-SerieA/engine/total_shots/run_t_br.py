@@ -204,7 +204,7 @@ def dev():
         dev_pass[arm] = pool < metrics["baseline_league"]["pooled"]["logloss"]["26.5"] and pool < metrics["baseline_naive"]["pooled"]["logloss"]["26.5"]
     params = {"lambda": lam, "r_A": r_a, "level_cell": list(cell), "M_bar": M_BAR,
               "trailing_r_window": 200, "primary_line": 26.5,
-              "ladder": list(LINES), "half_split": [0.463, 0.530],
+              "ladder": list(LINES), "half_split": [0.463, 0.537],
               "base_half_life": BASE_HL, "refit_days": 7,
               "eta_clip": [-6.0, 4.0]}
     (HERE / "fitted_params.json").write_text(json.dumps(params, indent=2) + "\n")
@@ -261,7 +261,7 @@ def write_predictions(predictions, arm, r_a):
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
         for m, values, factor, r_c, arm_probs in predictions:
             mu, rr = values[arm]; r = r_c if arm == "C" else r_a
-            ft = arm_probs[arm]; mu1, mu2 = mu * 0.463, mu * 0.530
+            ft = arm_probs[arm]; mu1, mu2 = mu * 0.463, mu * 0.537
             q = {"match_id": m["match_id"], "date": m["date"], "home_team": m["home"],
                  "away_team": m["away"], "arm": arm, "pred_total_ft": mu,
                  "actual_total": m["shots_h"] + m["shots_a"], "pred_total_1h": mu1,
@@ -270,7 +270,7 @@ def write_predictions(predictions, arm, r_a):
             for line in (11.5, 12.5, 13.5): q["p_over_1h_" + str(line).replace(".", "_")] = nb_over(mu1, r, line)
             for line in (12.5, 13.5, 14.5): q["p_over_2h_" + str(line).replace(".", "_")] = nb_over(mu2, r, line)
             w.writerow(q)
-    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell), "half_split": [0.463, 0.530]}, indent=2) + "\n")
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell), "half_split": [0.463, 0.537]}, indent=2) + "\n")
 
 
 def main():

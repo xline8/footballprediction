@@ -114,4 +114,4 @@ def virgin():
             w=csv.writer(f); w.writerow(["arm","match_id","date","home_team","away_team","actual_total_cards","pred_total_ft","ft_p_over_3.5","ft_p_over_4.5","ft_p_over_5.5"])
             for r,p in virgin_rows: w.writerow(["gate_zero",r["match_id"],r["date"],r["home"],r["away"],r["y"],p["model"],*[nb_over(p["model"],rm["model"],x) for x in LINES]])
     return out
-            # Frozen BG half split (0.3183) is presentation-only; dev scoring is full time.
+            # Frozen CY half split (0.3693) is presentation-only; dev scoring is full time.

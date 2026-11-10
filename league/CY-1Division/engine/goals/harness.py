@@ -1,4 +1,4 @@
-HALF_SPLIT = 0.4542
+HALF_SPLIT = 0.4563
 """G-TH development-only walk-forward evaluation."""
 import csv, json, math
 from collections import Counter

@@ -271,7 +271,7 @@ def write_predictions(predictions, arm, r_a):
             for line in (11.5, 12.5, 13.5): q["p_over_1h_" + str(line).replace(".", "_")] = nb_over(mu1, r, line)
             for line in (13.5, 14.5, 15.5): q["p_over_2h_" + str(line).replace(".", "_")] = nb_over(mu2, r, line)
             w.writerow(q)
-    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell), "half_split": [0.456, 0.544]}, indent=2) + "\n")
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arm": arm, "r_A": r_a, "level_cell": list(cell), "half_split": [0.4592, 0.5408]}, indent=2) + "\n")
 
 
 def main():
