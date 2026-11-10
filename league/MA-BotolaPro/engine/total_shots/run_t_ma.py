@@ -43,4 +43,55 @@ def run_dev():
             for a in ("A","B","C"):
                 mu,rr=v[a]; w.writerow({"match_id":m["match_id"],"date":m["date"],"season":m["season"],"arm":a,"actual_target":m["shots_h"]+m["shots_a"],"predicted_mean":mu,**{"p_over_"+str(L).replace(".","_"):nb_over(mu,rr,L) for L in LINES}})
     print(json.dumps(out,indent=2)); return out
-if __name__=="__main__": run_dev()
+def load_virgin_rows():
+    out=[]
+    with DATA.open(newline="",encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["season"] not in ("2024/2025","2025/2026") or r.get("has_stats_all")!="1" or r["total_shots_home"]=="" or r["total_shots_away"]=="": continue
+            d=date.fromisoformat(r["date"])
+            out.append({"match_id":r["match_id"],"season":r["season"],"date":r["date"],"day":d.toordinal(),"home_id":int(r["home_team_id"]),"away_id":int(r["away_team_id"]),"home":r["home_team"],"away":r["away_team"],"shots_h":float(r["total_shots_home"]),"shots_a":float(r["total_shots_away"])})
+    return sorted(out,key=lambda x:(x["day"],int(x["match_id"])))
+
+def fit_virgin_params(pre):
+    best=None
+    for lam in LAM_GRID:
+        reg=ShotsRegressionStore(pre,[lam]); vals=[]
+        for m in pre:
+            h,a=reg.predict(m["home_id"],m["away_id"],m["day"],lam); vals.append(logloss(poisson_over(h+a,16.5),h+a>16.5))
+        cand=(sum(vals)/len(vals),-lam,lam); best=cand if best is None or cand<best else best
+    lam=best[2]; reg=ShotsRegressionStore(pre,[lam]); res=[]
+    for m in pre:
+        h,a=reg.predict(m["home_id"],m["away_id"],m["day"],lam); res.append((h+a,m["shots_h"]+m["shots_a"]))
+    den=sum((y-mu)**2-mu for mu,y in res); r=max(1.,min(1e6,sum(mu*mu for mu,y in res)/den)) if den>0 else 1e6
+    return lam,r
+
+def virgin_metric(records, distribution):
+    n=len(records); out={"n":n}
+    for line in LINES:
+        out[f"ll_{line}"]=sum(logloss((nb_over(mu,r,line) if distribution=="nb" else poisson_over(mu,line)),y>line) for y,mu,r in records)/n
+    ps=[nb_over(mu,r,16.5) if distribution=="nb" else poisson_over(mu,16.5) for y,mu,r in records]; ys=[int(y>16.5) for y,mu,r in records]; ds=[y-p for y,p in zip(ys,ps)]; d=sum(ds)/n
+    out.update({"mean_mu":sum(mu for y,mu,r in records)/n,"actual_mean_total":sum(y for y,mu,r in records)/n,"mean_p_over_16.5":sum(ps)/n,"actual_over_rate_16.5":sum(ys)/n,"calibration":d,"calibration_se":(sum((x-d)**2 for x in ds)/n)**0.5/(n**0.5)})
+    return out
+
+def run_virgin():
+    rows=load_virgin_rows(); pre=[m for m in rows if m["season"]=="2024/2025"]; target=[m for m in rows if m["season"]=="2025/2026"]
+    assert len(pre)==172 and len(target)==226
+    assert all(m["season"]=="2025/2026" for m in target) and not any(m["season"]=="2026/2027" for m in rows)
+    lam,r_a=fit_virgin_params(pre); reg=ShotsRegressionStore(rows,[lam]); naive=NaiveTracker(); base_mu=sum(m["shots_h"]+m["shots_a"] for m in pre)/len(pre); rec=[]
+    for m in rows:
+        h,a=reg.predict(m["home_id"],m["away_id"],m["day"],lam); rh,ra=reg.league_mu(m["day"],lam); nh,na=naive.predict(m["home_id"],m["away_id"],rh,ra)
+        if m["season"]=="2025/2026": rec.append((m,(h+a+nh+na)/2,nh+na,m["shots_h"]+m["shots_a"]))
+        naive.update(m["home_id"],m["away_id"],m["shots_h"],m["shots_a"])
+    arm=[(y,mu,r_a) for m,mu,nmu,y in rec]; base=[(y,base_mu,None) for m,mu,nmu,y in rec]; nrec=[(y,nmu,None) for m,mu,nmu,y in rec]
+    out={"protocol":{"league":"MA-BotolaPro","virgin_season":"2025/2026","pre_virgin_rows":len(pre),"scored_n":len(target),"primary_line":16.5,"sign_convention":"actual_minus_predicted"},"arms":{"A":virgin_metric(arm,"nb")},"baselines":{"league_base_rate":virgin_metric(base,"poisson"),"naive":virgin_metric(nrec,"poisson")},"fitted_params":{"lambda":lam,"r_A":r_a}}
+    fields=["match_id","date","season","arm","actual_target","predicted_mean"]+["p_over_"+str(x).replace(".","_") for x in LINES]
+    with (HERE/"predictions_virgin.csv").open("w",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
+        for m,mu,nmu,y in rec: w.writerow({"match_id":m["match_id"],"date":m["date"],"season":m["season"],"arm":"A","actual_target":y,"predicted_mean":mu,**{"p_over_"+str(x).replace(".","_"):nb_over(mu,r_a,x) for x in LINES}})
+    shipped=HERE.parents[1]/"predictions"/"t_ma_virgin_predictions.csv"; shipped.parent.mkdir(exist_ok=True); shipped.write_text((HERE/"predictions_virgin.csv").read_text())
+    (HERE/"fitted_params_virgin.json").write_text(json.dumps({"market":"total_shots","arm":"A","lambda":lam,"r_A":r_a,"pre_virgin_fit_rows":len(pre),"league_base_mu":base_mu,"primary_line":16.5,"ladder":list(LINES)},indent=2)+"\n")
+    (HERE/"results_virgin.json").write_text(json.dumps(out,indent=2)+"\n"); print(json.dumps(out,indent=2)); return out
+
+if __name__=="__main__":
+    import sys
+    (run_virgin if len(sys.argv)>1 and sys.argv[1]=="virgin" else run_dev)()
