@@ -231,7 +231,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 19:23 WIB — **▶ Berjalan normal.** 138 leagues complete, 122 passing markets. Runner **42 leagues / 94 markets**. ME-1CFL merged #138 (b62804d7) — 0/5, nothing ships (G-ME PASSED dev, FAILED virgin LL leg 1.1004 vs climatology 1.0719 — first dev-pass → virgin-fail since TN #130). Builds in flight (5/5): Scotland League One (124), Slovenia Prva Liga (173), Azerbaijan Premier League (262), Armenia Premier League (118), Iceland 1. Deild (216, launched 19:23 as the ME refill). Joins in flight (2/2): CY-1Division (rebasing) + NO-OBOSLigaen corners (launched). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue RECOMPUTED 19:24: 9 remain — head Panama LPF (9039, 811) → Faroe Islands Premier League (250, 810) → Malaysia Liga Super (8985, 793) → Iceland 2. Deild (10226, 792). Next milestone 150 (12 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 19:30 WIB — **▶ Berjalan normal.** 138 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. CY-1Division JOINED (3a1eb828) — corners GZ 9.5 CLEAN + total shots A 18.5 PROV, FT-only; merged-state verification: one-league CY run from main reproduces branch proof files bit-identical (corners md5 39c94abf…, shots 46b8c95d…, ledger 6c1b9c90…). Builds in flight (5/5): Scotland League One (124), Slovenia Prva Liga (173), Azerbaijan Premier League (262), Armenia Premier League (118), Iceland 1. Deild (216). Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30, branch build/runner-se-superettan @ wt-runner46). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue: 9 remain — head Panama LPF (9039, 811). Next milestone 150 (12 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -305,9 +305,11 @@ SK-2Liga #121, IR-PersianGulf #122, KR-KLeague3 #123, TZ-PremierLeague
 #124, NI-Premiership #125, CY-2Division #126, UY-SegundaDivision #127,
 WAL-CymruPremier #128, HN-LigaNacional #129, TN-LigueI #130.
 In flight:
-CY-1Division join (branch build/runner-cy @ wt-runner44 — rebasing
-after unfreeze). Join queue (PASS order, 17): NO-OBOS → SE-Superettan
-→ US-USLLeagueOne → FI-Veikkausliiga → HU-NBI → SK-1Liga → AE-ProLeague
+CY-1Division join (branch build/runner-cy @ wt-runner44) MERGED
+2026-11-10 19:30 (3a1eb828; runner 43/96). SE-Superettan cards join
+(branch build/runner-se-superettan @ wt-runner46) launched 19:30.
+Join queue (PASS order, 16): NO-OBOS → SE-Superettan (in flight) →
+US-USLLeagueOne → FI-Veikkausliiga → HU-NBI → SK-1Liga → AE-ProLeague
 → HR-HNL → DK-1Division → AU-ALeagueWomen → IS-BestaDeildin →
 SA-FirstDivision SOT → LV-Virsliga SOT → AR-PrimeraBNacional cards X8
 (operational gate first) → KZ-PremierLeague goals GZ (queued 2026-11-10
@@ -1240,6 +1242,55 @@ parallelised):
   rows) committed by the builder. Counter 138; passing markets
   stay 122. Build lane 5/5 running (SCO, SLO, AZ, AM, IS-1Deild
   launched 19:23 as the ME refill); queue tail RECOMPUTE now.
+- 2026-11-10 19:30 — **CY-1Division JOINED the daily runner
+  (runner 43/96)** (merged 3a1eb828; branch build/runner-cy,
+  tip 6b581bc6 — single commit, ONLY league/runner/{README.md,
+  active.yaml} + league/CY-1Division/data/build_data.py, 102
+  insertions / 1 deletion; no run_daily.py change). Markets:
+  corners gate_zero 9.5 CLEAN PASS (virgin LL 0.688133,
+  calibration −0.26pp) + total_shots arm A 18.5 PROVISIONAL
+  PASS (virgin LL 0.688140, calibration +1.468pp within 1 SE
+  3.217pp), both FT-only (`halves_share_1h: null`). Goals/SOT/
+  cards FAILed — excluded. Merge: active.yaml auto-merged
+  (CZ SOT fix had added +1 market after the branch base, so
+  the merged count is 43/96, not the branch's 43/95 — the
+  README proof paragraph was corrected to say so); README
+  conflict resolved by concatenation (CZ paragraph kept, CY
+  paragraph appended). **Merged-state verification
+  (coordinator, from the main checkout):** one-league CY run
+  (`~/workspace/runner-checks/run_one_league_cy.py`, venv,
+  MALLOC_ARENA_MAX=2) reproduces the branch proof's CY files
+  bit-identical — corners daily md5 39c94abfe694fae4b16294a0fc6cc4d3,
+  total-shots daily 46b8c95d1b224753be1ff229fd18ce34, ledger
+  6c1b9c90b561d1b05ea59f204d8b399f; 119 fixtures in both markets,
+  fetched_new 0, settled 0. Branch proofs: two full runs on the
+  rebased base (43 leagues, 95 markets on that base), each
+  12,066 predictions, 0 errors, fetched 0 everywhere; 180/181
+  files bit-identical (sole exception: the known pre-existing
+  ZA-PSL corners daily — FT values bit-equal to ledger on all
+  160 rows). Replay diffs: corners EXACT 0.0 (239 fixtures);
+  total shots max diff exp 0.0802 — **decomposed, not
+  hand-waved:** exact-harness walk vs shipped = 7.1e-15,
+  refit-every-day walk vs shipped = 0.0802, refit-every-day vs
+  runner replay = 1.47e-08 — the harness refits the regression
+  store on a 7-day cadence (theta up to 7 days stale) while the
+  replay fits fresh per fixture day; the production runner uses
+  the same 7-day cadence as the harness, so the gap is a harness
+  artefact, not a runner error. Synthetic settlement (match
+  5975448): corners actual 11.0 (hit, LL 0.6846), shots actual
+  26.0 (hit, LL 0.4576), each settled exactly once. **No
+  adapter amendments** (run_daily.py untouched). **Defects,
+  stated plainly:** (1) CY builder ignores the runner's
+  INDEX/MAIN_REPO globals (hard-coded main-checkout root —
+  inert in production); (2) total-shots
+  `fitted_params_virgin.json` carries stale `primary_line:
+  17.5` (runner reads `fitted_params.json`, 18.5 — never
+  touches it). Builder hard-equality count assert floored to
+  `>=` in the join commit (AU/MLS pattern). **Join slot
+  refilled:** SE-Superettan cards join launched (brief
+  ~/workspace/agent-briefs/runner-se-superettan-join.md;
+  branch build/runner-se-superettan @ wt-runner46) — cards
+  GZ 3.5 prov, halves 0.3344, event-unified yellows target.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
