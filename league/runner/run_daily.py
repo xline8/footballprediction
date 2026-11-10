@@ -4,6 +4,7 @@ from __future__ import annotations
 import ast
 import csv
 import importlib.util
+import inspect
 import json
 import math
 import sys
@@ -259,6 +260,25 @@ def rebuild_csv_world(name, cfg):
     mod.MAIN_REPO = ROOT
     mod.main()
     out = ROOT / cfg["data"]["matches"]
+    # SOT engines read the match's league column as their division key
+    # (every SOT loader does div = r["league"]); DK-1Division's builder
+    # omits the column, so its SOT adapter would raise KeyError. Append
+    # it (the league name) when absent, only for leagues that run SOT;
+    # builders that already write the column are untouched, and the file
+    # is not rewritten at all when the column is present.
+    if "sot" in cfg.get("markets", {}):
+        with out.open(encoding="utf-8", newline="") as fh:
+            reader = csv.DictReader(fh)
+            fieldnames = reader.fieldnames or []
+            rows = list(reader)
+        if "league" not in fieldnames:
+            fieldnames = fieldnames + ["league"]
+            for r in rows:
+                r["league"] = name
+            with out.open("w", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, fieldnames=fieldnames)
+                w.writeheader()
+                w.writerows(rows)
     with out.open(encoding="utf-8", newline="") as fh:
         return out, list(csv.DictReader(fh))
 
@@ -289,7 +309,44 @@ def predict_sot(cfg, upcoming, run_date):
         for match in matches:
             match["home"] = _canonical_team_name(match["home"])
             match["away"] = _canonical_team_name(match["away"])
-    eng = model.Engine(matches, market["arm"], ratio_prior=float(market.get("ratio_prior", 200)))
+    # Opt-in id-keyed history (DK-1Division): its SOT loader keys history
+    # on team names, but three FotMob ids carry two spellings inside the
+    # fit window (9814 Horsens/AC Horsens, 8487 Sønderjyske/SønderjyskE,
+    # 8470 Aalborg BK/AaB), so name-keyed history splits those teams and
+    # does not reproduce the frozen id-keyed harness. When a market opts
+    # into team_key: id and its loader keyed history on names, remap the
+    # names to ids from the match CSV (a name that maps to more than one
+    # id is left alone); loaders that already key on ids are untouched,
+    # and the existing fixture-key cast below then keys fixtures on ints.
+    if market.get("team_key") == "id" and matches and isinstance(matches[0]["home"], str):
+        name_to_id, ambiguous = {}, set()
+        for r in csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")):
+            for id_col, name_col in (("home_team_id", "home_team"), ("away_team_id", "away_team")):
+                if not r.get(name_col) or not r.get(id_col):
+                    continue
+                prev = name_to_id.get(r[name_col])
+                if prev is None:
+                    name_to_id[r[name_col]] = int(r[id_col])
+                elif prev != int(r[id_col]):
+                    ambiguous.add(r[name_col])
+        for n in ambiguous:
+            name_to_id.pop(n, None)
+        for m in matches:
+            if m["home"] in name_to_id:
+                m["home"] = name_to_id[m["home"]]
+            if m["away"] in name_to_id:
+                m["away"] = name_to_id[m["away"]]
+    # Some SOT engines take the runner's ratio_prior argument (the
+    # keyword-only form), others fix the prior inside the engine
+    # (DK-1Division's Engine takes only matches and arm, defaulting to
+    # the frozen 200.0 for non-RS arms); pass the argument only when the
+    # engine accepts it, mirroring the goals adapter's call-each-engine-
+    # as-it-is-written rule. Leagues whose engines accept the argument
+    # are unchanged.
+    if "ratio_prior" in inspect.signature(model.Engine).parameters:
+        eng = model.Engine(matches, market["arm"], ratio_prior=float(market.get("ratio_prior", 200)))
+    else:
+        eng = model.Engine(matches, market["arm"])
     for m in matches: eng.update(m)
     # FT-only presentation for leagues whose feed has no period splits
     # (first SOT user: BG-FirstLeague; the identical opt-in landed with
@@ -412,14 +469,28 @@ def predict_cards(cfg, upcoming):
     header = raw[0] if raw else {}
     ycol_h = "yellow_home" if "yellow_home" in header else "yellow_cards_home"
     ycol_a = "yellow_away" if "yellow_away" in header else "yellow_cards_away"
+    # Opt-in frozen target (DK-1Division): its frozen cards target is the
+    # stats feed's yellow+red, but its builder's yellow_home alias is
+    # yellow only, so the default path would fit and grade the wrong
+    # target. When a market opts into cards_target: yellow_plus_red,
+    # read yellow_cards+red_cards on both sides instead; leagues without
+    # the key are unchanged.
+    ypr = market.get("cards_target") == "yellow_plus_red"
+    ypr_cols = ("yellow_cards_home", "red_cards_home", "yellow_cards_away", "red_cards_away")
     exclude_seasons = set(cfg["markets"]["cards"].get("exclude_seasons", ()))
     rows_hist = []
     for r in raw:
         if r["season"] in exclude_seasons:
             continue
-        if r.get(ycol_h, "") in ("", None) or r.get(ycol_a, "") in ("", None):
-            continue
-        yh, ya = int(float(r[ycol_h])), int(float(r[ycol_a]))
+        if ypr:
+            if any(r.get(c, "") in ("", None) for c in ypr_cols):
+                continue
+            yh = int(float(r["yellow_cards_home"])) + int(float(r["red_cards_home"]))
+            ya = int(float(r["yellow_cards_away"])) + int(float(r["red_cards_away"]))
+        else:
+            if r.get(ycol_h, "") in ("", None) or r.get(ycol_a, "") in ("", None):
+                continue
+            yh, ya = int(float(r[ycol_h])), int(float(r[ycol_a]))
         d = date.fromisoformat(r["date"])
         rows_hist.append({"match_id": r["match_id"], "date": r["date"], "day": d.toordinal(),
             "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
@@ -531,22 +602,35 @@ def predict_corners(cfg, upcoming):
     rows_hist.sort(key=lambda r: (r["date"], r["match_id"]))
     feat_hist = core.FeatureBuilder(rows_hist).build()
     arm = market["arm"]
+    # X5 is the trailing-rate blend defined in the league's own harness
+    # (DK-1Division run_c_dk1.py): mu = 0.5*mu_GZ + 0.5*naive trailing-10
+    # total, with Gate Zero's r. The engine core does not implement x5,
+    # so the adapter fits Gate Zero's params and blends here; every other
+    # arm takes the core's own fit/predict path exactly as before.
+    params = core.fit_params([r for r in feat_hist if r["prior_n"] >= 10], "gate_zero" if arm == "x5" else arm)
     # FT-only presentation for leagues whose feed has no period splits
     # (RU-1Division); settlement reads only FT fields, so it is unaffected.
     ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
     share = None if ft_only else market["halves_share_1h"]
     ladder = market["ladder"]
-    params = core.fit_params([r for r in feat_hist if r["prior_n"] >= 10], arm)
     fixture_rows = [{"match_id": str(f["match_id"]), "season": "current", "date": date.fromisoformat(f["date"]), "home_id": str(f.get("home_id") or ""), "away_id": str(f.get("away_id") or ""), "home": f["home"], "away": f["away"], "ch": 0, "ca": 0, "sh": None, "sa": None, "poss_h": None, "poss_a": None, "bc_h": None, "bc_a": None, "bt_h": None, "bt_a": None} for f in upcoming]
     rows = []
     by_date = {}
     for frow in fixture_rows: by_date.setdefault(frow["date"], []).append(frow)
     for d, group in sorted(by_date.items()):
         feats = core.FeatureBuilder(rows_hist + group).build()
+        if arm == "x5":
+            # attach_naive is date-grouped like every other state in
+            # this engine, so same-date fixtures never see each other.
+            feats = core.attach_naive(feats)
         wanted = {x["match_id"] for x in group}
         for row in feats:
             if row["match_id"] not in wanted: continue
-            mu, r = core.model_prediction(row, params, arm)
+            if arm == "x5":
+                mu_gz, r = core.model_prediction(row, params, "gate_zero")
+                mu = 0.5 * mu_gz + 0.5 * (row["naive_home"] + row["naive_away"]) / 2.0
+            else:
+                mu, r = core.model_prediction(row, params, arm)
             f = next(x for x in group if x["match_id"] == row["match_id"])
             out = {"market": "corners", "arm": arm, "match_id": int(f["match_id"]), "date": f["date"].isoformat(), "home_team": f["home"], "away_team": f["away"], "exp_total": mu, "exp_1h": "" if ft_only else share * mu, "exp_2h": "" if ft_only else (1 - share) * mu}
             out.update({f"p_over_{L}": core.over_prob(mu, r, L) for L in ladder})
@@ -566,6 +650,8 @@ def predict_total_shots(cfg, upcoming):
         return predict_total_shots_arm_c(cfg, upcoming)
     if arm == "B":
         return predict_total_shots_arm_b(cfg, upcoming)
+    if arm == "x5":
+        return predict_total_shots_arm_x5(cfg, upcoming)
     if arm != "A":
         raise ValueError(f"unknown total_shots arm: {arm}")
     model = import_from(market["engine_dir"], "model.py", "daily_ts_model")
@@ -633,6 +719,71 @@ def predict_total_shots(cfg, upcoming):
         out.update({f"p_1h_over_{line}": "" if ft_only else model.nb_over(exp_1h, r_a, line) for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
         out.update({f"p_2h_over_{line}": "" if ft_only else model.nb_over(exp_2h, r_a, line) for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
         rows.append(out)
+    return rows
+
+
+def predict_total_shots_arm_x5(cfg, upcoming):
+    # X5 is the trailing-rate blend defined in the league's own harness
+    # (DK-1Division run_t_dk1.py): mu = 0.5*GZ total + 0.5*NaiveTracker
+    # total, with the frozen NB r — a single NB on the blended mu, not
+    # the arm-A 0.5/0.5 mixture of two NB probabilities. lambda and r come
+    # from the league's fitted_params_virgin.json (there is no
+    # fitted_params.json for this arm; the ladder lives in active.yaml).
+    # The pointer walk mirrors arm C (strictly prior days only), minus
+    # the base-rate/level/trailing-r layers X5 does not use.
+    market = cfg["markets"]["total_shots"]
+    ft_only = "halves_share_1h" in market and market["halves_share_1h"] in (None, "null")
+    model = import_from(market["engine_dir"], "model.py", "daily_ts_model_x5")
+    engine_dir = ROOT / market["engine_dir"]
+    params = json.loads((engine_dir / "fitted_params_virgin.json").read_text(encoding="utf-8"))
+    lam, r_a = params["lambda"], params["r"]
+    ladder = tuple(market["ladder"])
+    if ft_only:
+        half_split = None
+    elif "half_split" in params:
+        half_split = tuple(params["half_split"])
+    else:
+        share = float(market["halves_share_1h"])
+        half_split = (share, 1.0 - share)
+    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    matches = []
+    for r in raw:
+        if r.get("total_shots_home", "") in ("", None) or r.get("total_shots_away", "") in ("", None):
+            continue
+        d = date.fromisoformat(r["date"])
+        matches.append({"match_id": str(r["match_id"]), "season": r["season"], "date": r["date"],
+            "day": d.toordinal(), "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
+            "home": r["home_team"], "away": r["away_team"], "shots_h": float(r["total_shots_home"]),
+            "shots_a": float(r["total_shots_away"])})
+    matches.sort(key=lambda x: (x["day"], int(x["match_id"])))
+    reg = model.ShotsRegressionStore(matches, [lam])
+    naive = model.NaiveTracker()
+    fixture_dates = sorted({date.fromisoformat(f["date"]).toordinal() for f in upcoming})
+    groups = {d: [] for d in fixture_dates}
+    for f in upcoming:
+        groups[date.fromisoformat(f["date"]).toordinal()].append(f)
+    pointer = 0
+    rows = []
+    for day in fixture_dates:
+        while pointer < len(matches) and matches[pointer]["day"] < day:
+            m = matches[pointer]
+            reg.predict(m["home_id"], m["away_id"], m["day"], lam)
+            naive.update(m["home_id"], m["away_id"], m["shots_h"], m["shots_a"])
+            pointer += 1
+        for f in groups[day]:
+            hid, aid = int(f["home_id"]), int(f["away_id"])
+            eh, ea = reg.predict(hid, aid, day, lam)
+            lt = eh + ea
+            rh, ra = reg.league_mu(day, lam)
+            nh, na = naive.predict(hid, aid, rh, ra)
+            mu = 0.5 * lt + 0.5 * (nh + na)
+            exp_1h, exp_2h = ("", "") if ft_only else (half_split[0] * mu, half_split[1] * mu)
+            out = {"market": "total_shots", "arm": "x5", "match_id": f["match_id"], "date": f["date"],
+                   "home_team": f["home"], "away_team": f["away"], "exp_total": mu, "exp_1h": exp_1h, "exp_2h": exp_2h}
+            out.update({f"p_over_{line}": model.nb_over(mu, r_a, line) for line in ladder})
+            out.update({f"p_1h_over_{line}": "" if ft_only else model.nb_over(exp_1h, r_a, line) for line in market.get("ladder_1h", (10.5, 11.5, 12.5))})
+            out.update({f"p_2h_over_{line}": "" if ft_only else model.nb_over(exp_2h, r_a, line) for line in market.get("ladder_2h", (12.5, 13.5, 14.5))})
+            rows.append(out)
     return rows
 
 
@@ -864,7 +1015,11 @@ def settle(name, market, cfg, rows, run_date):
                 x = json.loads(line); key = f"{market}:{x['match_id']}:{x['run_date']}"
                 r = csv_rows.get(str(x["match_id"]))
                 if x["market"] != market or key in settled or not r: continue
-                if unified:
+                if market == "cards" and cfg["markets"][market].get("cards_target") == "yellow_plus_red":
+                    ypr_cols = ("yellow_cards_home", "red_cards_home", "yellow_cards_away", "red_cards_away")
+                    if any(r.get(c, "") in ("", None) for c in ypr_cols): continue
+                    total = sum(float(r[c]) for c in ypr_cols)
+                elif unified:
                     total = unified_total(r)
                     if total is None: continue
                 else:

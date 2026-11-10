@@ -1478,3 +1478,51 @@ leagues:
         halves_share_1h: 0.4608
         ladder_1h: [10.5, 11.5, 12.5]
         ladder_2h: [12.5, 13.5, 14.5]
+  DK-1Division:
+    source: world
+    fotmob_id: 85
+    ccode: DEN
+    country: Denmark
+    world_league: 1. Division
+    warehouse: data_enrichment/fotmob_world/Denmark/1. Division
+    data:
+      matches: league/DK-1Division/data/dk1_matches.csv
+      team_matches: league/DK-1Division/data/dk1_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      corners:
+        arm: x5
+        engine_dir: league/DK-1Division/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.469
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      cards:
+        arm: gate_zero
+        engine_dir: league/DK-1Division/engine/cards
+        primary_line: 3.5
+        ladder: [2.5, 3.5, 4.5]
+        halves_share_1h: 0.314
+        cards_target: yellow_plus_red
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+      sot:
+        arm: GZ
+        engine_dir: league/DK-1Division/engine/sot
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.455
+        div: DK-1Division
+        ratio_prior: 200
+        team_key: id
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: x5
+        engine_dir: league/DK-1Division/engine/total_shots
+        primary_line: 26.5
+        ladder: [25.5, 26.5, 27.5]
+        halves_share_1h: 0.461
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
