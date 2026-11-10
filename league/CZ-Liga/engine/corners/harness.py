@@ -148,12 +148,7 @@ def write_predictions(arm, target, params):
         w = csv.DictWriter(fh, fieldnames=fields); w.writeheader()
         for row in target:
             mu, r = model_prediction(row, params, arm)
-            m1, m2 = 0.477 * mu, 0.523 * mu
             out = {"match_id": row["match_id"], "date": row["date"].isoformat(), "home_team": row["home"], "away_team": row["away"], "actual_corners_home": row["ch"], "actual_corners_away": row["ca"], "actual_corners_total": row["y"], "arm": arm, "mu": mu, "r": r, "gamma": params["gamma"], "beta": json.dumps(params["beta"], separators=(",", ":"))}
             out.update({"p_over_" + str(line): over_prob(mu, r, line) for line in (9.5, 10.5, 11.5)})
             out["halves_share_1h"] = None
-            out["mu_1h"] = m1
-            out.update({"p_1h_over_" + str(line): over_prob(m1, r, line) for line in (3.5, 4.5, 5.5)})
-            out["mu_2h"] = m2
-            out.update({"p_2h_over_" + str(line): over_prob(m2, r, line) for line in (4.5, 5.5, 6.5)})
             w.writerow(out)

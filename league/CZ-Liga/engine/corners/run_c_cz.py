@@ -33,7 +33,7 @@ def main():
             eligible.append(arm)
         print("virgin gate", arm, {"leg_i": leg1, "leg_ii": leg2, "leg_iii": sign})
     if eligible:
-        shipped = min(eligible, key=lambda a: (result[a]["ll_8.5"], 0 if a == "gate_zero" else 1))
+        shipped = min(eligible, key=lambda a: (result[a]["ll_10.5"], 0 if a == "gate_zero" else 1))
         write_predictions(shipped, target, result[shipped]["params"])
         print("shipped", shipped)
     else:
