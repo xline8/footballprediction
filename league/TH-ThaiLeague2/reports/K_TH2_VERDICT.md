@@ -16,9 +16,9 @@ against the league CSV (0 target mismatches).
 | League base rate | 0.6910 |
 | Naive trailing-10 | 0.6701 |
 
-Dev calibration (actual − predicted over-4.5 rate): −1.15 pp
-(actual 0.434, mean predicted 0.446) — reported for the record; the dev
-gate has no calibration leg.
+Dev calibration (actual − predicted over-4.5 rate): −4.29 pp
+(actual 0.4396, mean predicted 0.4824) — reported for the record; the
+dev gate has no calibration leg.
 
 ## Gate arithmetic
 
