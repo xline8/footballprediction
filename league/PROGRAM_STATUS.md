@@ -268,7 +268,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 20:36 WIB — **▶ Berjalan normal.** 155 leagues complete, 122 passing markets. Runner **43 leagues / 96 markets**. FO-PremierLeague merged #155 (d0a30bc6) — 0/2/3, G-FO FAIL dev OU leg, K-FO FAIL (SHRINK dev-pass moot per frozen rule), virgin unread; coordinator recomputed both engines' pooled legs from results_dev.csv (exact). **Local queue EXHAUSTED — FO-Premier was the last local league.** Builds in flight (1/5): Panama LPF (9039) only. Joins in flight (2/2): NO-OBOSLigaen corners + SE-Superettan cards (launched 19:30). Remaining work: PA build, 2 joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (20 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 20:54 WIB — **▶ Berjalan normal.** 155 leagues complete, 122 passing markets. Runner **44 leagues / 97 markets**. NO-OBOSLigaen corners JOINED the runner (6d0d3c51) — gate_zero 10.5 FT-only, provisional PASS; merged-state one-league run from main reproduces branch proof (0 upcoming, 0 predicted, 0 settled, header-only daily CSV). **Local queue EXHAUSTED.** Builds in flight (1/5): Panama LPF (9039) only. Joins in flight (2/2): SE-Superettan cards (launched 19:30) + US-USLLeagueOne corners + total-shots B (launching now). Remaining work: PA build, joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (20 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -345,8 +345,9 @@ In flight:
 CY-1Division join (branch build/runner-cy @ wt-runner44) MERGED
 2026-11-10 19:30 (3a1eb828; runner 43/96). SE-Superettan cards join
 (branch build/runner-se-superettan @ wt-runner46) launched 19:30.
-Join queue (PASS order, 16): NO-OBOS → SE-Superettan (in flight) →
-US-USLLeagueOne → FI-Veikkausliiga → HU-NBI → SK-1Liga → AE-ProLeague
+Join queue (PASS order, 16): NO-OBOS JOINED 2026-11-10 20:50 (6d0d3c51;
+runner 44/97) → SE-Superettan (in flight) → US-USLLeagueOne
+(launching 20:54) → FI-Veikkausliiga → HU-NBI → SK-1Liga → AE-ProLeague
 → HR-HNL → DK-1Division → AU-ALeagueWomen → IS-BestaDeildin →
 SA-FirstDivision SOT → LV-Virsliga SOT → AR-PrimeraBNacional cards X8
 (operational gate first) → KZ-PremierLeague goals GZ (queued 2026-11-10
@@ -2148,6 +2149,74 @@ parallelised):
   in flight (Panama LPF 9039) + 2 joins (NO-OBOS corners,
   SE-Superettan cards); no local leagues remain to launch.** Next
   milestone 175 (20 to go).
+- 2026-11-10 20:54 — **NO-OBOSLigaen corners JOINED the daily runner
+  (runner 44/97)** (merged 6d0d3c51; branch build/runner-no-obos,
+  tip 71943d74 — single commit, ONLY league/runner/{README.md,
+  active.yaml}, +19 lines; no run_daily.py change, no build_data.py
+  change). Market: corners gate_zero 10.5 PROVISIONAL PASS (virgin
+  LL 0.6898 at primary 10.5, calibration +1.14pp with the 0.14pp
+  excess over the 1.0pp boundary within 1 SE of 3.24pp; dev LL
+  0.6969 beat both baselines, league base rate 0.7257 and naive
+  trailing-10 0.7205; Gate Zero and PLAIN tied exactly on virgin —
+  the virgin fit chose beta [0.0], so the possession multiplier is
+  inactive and the frozen tie rule ships the simpler arm, Gate
+  Zero). Goals/SOT/cards/total shots FAILed or not buildable —
+  excluded. Corners config: primary 10.5, ladder 9.5/10.5/11.5,
+  `halves_share_1h: null` — FT-only (no period splits in the feed;
+  RU-1Division precedent). **Merge note:** the branch base
+  (e892d0d6, runner 42/94 era) predated the CY join, so both
+  runner files conflicted; resolved per practice — HEAD's
+  active.yaml + the NO-OBOS block appended verbatim, README
+  concatenated (CY paragraph kept, NO-OBOS paragraph appended);
+  merged counts verified by YAML parse: 44 leagues / 97 markets,
+  CY intact (corners + total_shots). **Merged-state verification
+  (coordinator, from the main checkout):** one-league NO-OBOS run
+  (`~/workspace/runner-checks/run_one_league_noobos.py`, venv,
+  MALLOC_ARENA_MAX=2) — rebuild 1,440 matches / 2,880 team rows
+  (byte-identical to the build worktree's CSVs per the builder),
+  upcoming 0, pull_errors [], corners predicted 0, settled 0 —
+  reproduces the branch proof's NO-OBOS outputs (header-only daily
+  CSV, empty ledger). The 2026 season ended 2026-11-08 and 2027 is
+  not requested, so nothing was predicted. Branch proofs: two full
+  runs (43 leagues; 92 markets run 1, 95 run 2 — on the pre-CY
+  base), each 11,957 predictions; run 2 fetched_new=0 everywhere,
+  0 errors; 363/366 files bit-identical. Exceptions, all explained:
+  ZA-PSL corners daily (FT values bit-equal to run 1's ledger on
+  all 160 fixtures — delta confined to non-ledger fields, as
+  documented for that league); BR-SerieB corners + SOT daily on
+  ONE fixture, 5190810 — FotMob rescheduled it 2026-11-14 →
+  2026-11-12 between the pulls (SOT exp_total 8.48895 → 8.48875,
+  p_over shifts ≤0.000013, no side flip; corners mu 1.4e-14);
+  CO-PrimeraA's 6 files exist only in run 2 (first-ever outputs).
+  Replay diffs: FIT exact (core.fit_params on 2021–2025 reproduces
+  fitted_params_virgin.json bit-for-bit — gamma 0.15, r
+  1.165312214160854, beta [0.0], fit_n 1,080); APPLY exact (real
+  run_daily.predict_corners over 237 fixtures / 66 dates, max diff
+  0.0 on mu and all ladder lines; halves empty — FT-only
+  confirmed). Live-refit diagnostic: production refit on full
+  history keeps gamma 0.15 / beta [0.0], r 1.16719 (fit_n 1,317);
+  predictions on virgin fixtures differ ≤0.0002 in p_over —
+  by-design daily refit, not a defect. Synthetic settlement on
+  match 5105318 (Sandnes Ulf–Åsane, 2026-11-08), corners actual 15:
+  live prediction exp 11.0629, P(over 10.5) 0.5379, chosen over,
+  hit, log loss 0.62; settled exactly once. **Defects / findings:**
+  (1) **CO-PrimeraA fails in a fresh worktree (pre-existing, not
+  caused by this join):** its builder also reads Primera B
+  warehouse JSONs, which no runner league pulls — run 1 died with
+  FileNotFoundError (Colombia/Primera B/2021/3511732.json); fixed
+  environmentally by copying Primera B (49 MB, 1,773 files) from
+  the main checkout's warehouse, no code change; CO then rebuilt
+  (2,583 rows) and predicted cleanly in run 2. Recorded as a
+  final-audit item: runner fragility — a league builder depending
+  on a sibling league's warehouse files that the runner never
+  pulls. (2) Proof took 4 launches: run 2 attempt 1 cut by a
+  service restart after J1+DK, attempt 2 OOM-killed (exit 137) at
+  the AR stage under heavy parallel load, attempt 3 completed.
+  (3) Builder's first active.yaml edit matched the first
+  occurrence of a repeated ladder block and inserted mid-file —
+  caught and moved to the end immediately; final diff verified as
+  a pure append. Join lane now 2/2 (SE-Superettan cards in flight
+  + US-USLLeagueOne launching); next in queue FI-Veikkausliiga.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
