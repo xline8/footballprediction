@@ -270,7 +270,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 22:17 WIB — **▶ Watchdog RESUMED.** 156 leagues complete, 122 passing markets. Runner **45 leagues / 98 markets**. PA-LPF #156 MERGED by the watchdog (c1950d0e — G-PA FAIL dev, verdict committed 19:56 but unmerged for 2h18m while the coordinator went quiet; verified: prereg 19:48 precedes fitting, virgin-not-read marker present, dev numbers reproduce from results_dev.json) + PE-Liga1 C-verdict erratum merged (189e5622; gate outcomes unchanged). Both join proof runs ALIVE + CPU-active, NOT relaunched: US-USLLeagueOne run_daily.py PID 1769 (wt-runner47) + FI-Veikkausliiga PID 1789 (wt-runner48), run logs writing to 22:15 WIB. **Local queue EXHAUSTED.** Builds in flight (0/5): none. Joins in flight (2/2): US-USLLeagueOne (corners + total-shots B) + FI-Veikkausliiga cards. Remaining work: joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (19 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 22:56 WIB — **▶ Berjalan normal.** 156 leagues complete, 122 passing markets. Runner **46 leagues / 99 markets**. FI-Veikkausliiga cards JOINED the runner (61c606de) — gate_zero 3.5, halves 0.3109, provisional PASS; merged-state one-league run from main reproduces branch proof (0 upcoming, 0 predicted, 0 settled, header-only daily CSV). **Local queue EXHAUSTED.** Builds in flight (0/5): none. Joins in flight (2/2): US-USLLeagueOne (corners + total-shots B) + HU-NBI (launching now). Remaining work: joins, external tail batch (if Jarvis announces one), final Codex-sol audit pass (league/AUDIT.md). Next milestone 175 (19 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -350,7 +350,8 @@ CY-1Division join (branch build/runner-cy @ wt-runner44) MERGED
 Join queue (PASS order, 16): NO-OBOS JOINED 2026-11-10 20:50 (6d0d3c51;
 runner 44/97) → SE-Superettan JOINED 2026-11-10 21:13 (68cbdcf4;
 runner 45/98) → US-USLLeagueOne (in flight) → FI-Veikkausliiga
-(launching 21:16) → HU-NBI → SK-1Liga → AE-ProLeague
+JOINED 2026-11-10 22:55 (61c606de; runner 46/99) → HU-NBI
+(launching 22:56) → SK-1Liga → AE-ProLeague
 → HR-HNL → DK-1Division → AU-ALeagueWomen → IS-BestaDeildin →
 SA-FirstDivision SOT → LV-Virsliga SOT → AR-PrimeraBNacional cards X8
 (operational gate first) → KZ-PremierLeague goals GZ (queued 2026-11-10
@@ -2308,6 +2309,78 @@ parallelised):
   flight 0/5, local queue exhausted; joins 2/2 in flight; remaining:
   joins, external tail batch (if announced), final Codex-sol audit
   pass. Heartbeat refreshed.
+- 2026-11-10 22:56 — **FI-Veikkausliiga cards JOINED the daily runner
+  (runner 46/99)** (merged 61c606de; branch build/runner-fi-veikkausliiga,
+  tip f282d09c — single commit, ONLY league/runner/{README.md,
+  active.yaml}, +127 lines; no run_daily.py change, no build_data.py
+  change). Market: cards gate_zero 3.5 PROVISIONAL PASS (dev scored
+  2022–2025, n=678: LL@3.5 0.673991 vs league base 0.674319 and naive
+  0.677092 — dev gate PASS by 0.000328, the thinnest dev margin in
+  this league's build; virgin 2026, n=177, read ONCE: LL@3.5
+  0.679517 vs base 0.694058 and naive 0.692489; calibration −2.16pp,
+  breach within 1 SE of 3.71pp). Goals/SOT/corners FAILed — excluded
+  (corners C-FI failed on the virgin calibration leg); total shots
+  was never built. Config: primary 3.5, ladder 2.5/3.5/4.5, halves
+  yellows share 0.3109, plus the `cards_actual: [yellow_home,
+  yellow_away]` opt-in (NO/KR/SE2 pattern). **FI differs from SE2
+  on the settle path, and the difference matters:** the stats feed
+  DOES carry card keys in 2025–2026, so the default path would not
+  settle nothing — it would grade the WRONG target. Stats totals
+  disagree with the event-derived gate target on 73/354 matches in
+  2025–2026 (41/177 in 2026), including 13 in 2026 that straddle
+  the 3.5 line and flip hit/miss; the default also grades nothing
+  on the 663 pre-2025 rows. The opt-in is therefore load-bearing
+  for correctness, not just coverage. Fitted NB r = 500.0 for
+  model/base/naive (estimator cap — effectively Poisson).
+  **Merge note:** the branch base (09d62715) was the current HEAD,
+  so the merge was clean (no conflicts); merged counts verified by
+  YAML parse: 46 leagues / 99 markets. **Merged-state verification
+  (coordinator, from the main checkout):** one-league FI run
+  (`~/workspace/runner-checks/run_one_league_fi.py`, venv,
+  MALLOC_ARENA_MAX=2) — rebuild 1,017 matches / 2,034 team rows,
+  upcoming 0, pull_errors [], cards predicted 0, settled 0 —
+  reproduces the branch proof's FI outputs (header-only daily CSV,
+  empty ledger). The 2026 season is complete (177/177, last match
+  2026-11-08) and 2027 is not yet listed. Branch proofs: two full
+  runs (46 leagues, 99 markets), each 12,195 predictions, zero
+  errors, fetched_new=0 everywhere; **237/237 snapshotted output
+  files bit-identical — zero exceptions.** Replay: independent
+  recompute of the shipped virgin CSV exact 0.0 on all 177 rows,
+  every field; r recomputed 500.0 on all three arms; LL@3.5
+  0.679517 / calibration −2.16pp / SE 3.71pp exact; shipped 1H
+  share exactly 0.3109 on all 177 rows. Runner replay differs (mean
+  |Δmu| 0.2724, max 0.9708; max |Δp_over 3.5| 0.1768) — **same
+  decomposed harness artefact as SE-Superettan:** first virgin
+  fixture (5147507, 2026-04-04) replays at exactly 0.0, gap grows
+  over the season (April 0.1139 → September 0.3849); the harness
+  interleaves each 2026 result before predicting the next fixture
+  while the runner predicts all upcoming from the frozen DEV state.
+  Synthetic settlement on match 5147518 (FC Inter Turku–Ilves,
+  2026-04-11): default settled 1 with actual 3.0 (hit, LL 0.5976)
+  vs opt-in actual 4.0 (miss, LL 0.7988) — the two paths grade
+  DIFFERENT outcomes on the same match, which is exactly why the
+  opt-in is required; second pass settled 0. **Defects / findings:**
+  (1) The runner's default cards settle path grades the wrong
+  target for FI (stats yellows instead of event-derived unified
+  yellows) — addressed with the existing opt-in, no new mechanism
+  invented. (2) Pre-ship 0.3344 → 0.3109 yellows-constant
+  correction (SE2 harness carried a foreign constant), recorded in
+  the README; FT probabilities and the gate were never affected.
+  (3) Proof incidents: run 1's first launch cut by a VM reboot at
+  40/46 leagues (SIGTERM, uptime reset; /tmp wiped, replay/
+  settlement scripts lost after their numbers were recorded in the
+  README); relaunch + run 2 completed first try. The CO-PrimeraA
+  trap did NOT trigger — Primera B files are present via the
+  restored fotmob_world symlink; CO rebuilt and predicted cleanly
+  in both runs with no copy and no code change. **Coordinator note
+  on the 22:17 watchdog stall entry:** the 61-minute heartbeat gap
+  was the two long full proof runs (SE2 + FI) running back-to-back
+  on the shared VM, with the SE and FI merges landing at their
+  completions (21:13 and 22:55); the PA-LPF verdict sat unmerged
+  2h18m in the same window — the watchdog's merge of it as #156
+  (c1950d0e) is accepted and correct; no coordinator action was
+  duplicated. Join lane now 2/2 (US-USLLeagueOne in flight +
+  HU-NBI launching); next in queue SK-1Liga.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
