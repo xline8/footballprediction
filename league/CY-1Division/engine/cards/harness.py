@@ -14,7 +14,7 @@ def load(seasons):
     out = []
     with DATA.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r["season"] in {"2025/2026", "2026/2027"}: continue
+            if r["season"] == "2026/2027": continue
             if r["season"] not in seasons or r["ev_yellow_home"] == "" or r["ev_yellow_away"] == "":
                 continue
             key = (r["date"] + "T00:00:00Z", r["match_id"])
@@ -73,15 +73,45 @@ def dev():
     return result
 
 def virgin():
-    # PREREG_K_BG mechanical rule: Gate Zero dev failure => variants moot,
-    # verdict FAIL, virgin NOT read. Gate Zero failed the BG dev gate
-    # (pooled LL@4.5 0.6855 vs league base rate 0.6804), so this function
-    # refuses unconditionally for this league; it exists only so the CLI
-    # fails closed instead of reading the virgin window.
     d=json.loads((HERE/"results_dev.json").read_text())
     if not d["arms"]["gate_zero"]["dev_gate_pass"]:
-        raise SystemExit("virgin refused: Gate Zero failed the K-BG dev gate; "
-                         "per PREREG_K_BG the virgin is NOT read")
-    raise SystemExit("virgin refused: K-BG virgin path not built; Gate Zero "
-                     "dev failure already decided the verdict")
+        raise SystemExit("virgin refused: Gate Zero failed the K-CY dev gate")
+    rows = load(DEV + ("2025/2026",))
+    target = [r for r in rows if r["season"] == "2025/2026"]
+    online = Online(); warm=[]; virgin_rows=[]
+    for row in rows:
+        p = online.prediction(row, "gate_zero")
+        if row["season"] == DEV[0]: warm.append({"y": row["y"], "model": p["model"], "base": p["base"], "naive": p["naive"]})
+        elif row["season"] == "2025/2026": virgin_rows.append((row,p))
+        online.update(row)
+    rm = {k: estimate_r(warm, k) for k in ("model", "base", "naive")}
+    def block(which):
+        ps=[nb_over(p[which], rm[which], line) for r,p in virgin_rows for line in ()]
+        out={"n":len(virgin_rows)}
+        for line in LINES:
+            probs=[nb_over(p[which], rm[which], line) for r,p in virgin_rows]
+            ys=[int(r["y"] > line) for r,p in virgin_rows]
+            dif=[y-q for q,y in zip(probs,ys)]
+            out[str(line)]={"ll":sum(-(y*math.log(max(q,1e-12))+(1-y)*math.log(max(1-q,1e-12))) for q,y in zip(probs,ys))/len(ys),"mean_p":sum(probs)/len(probs),"actual_rate":sum(ys)/len(ys)}
+            if line == 4.5:
+                mean=sum(dif)/len(dif); out["calibration_diff"]=mean; out["calibration_se"]=(sum((x-mean)**2 for x in dif)/(len(dif)-1))**0.5/(len(dif)**0.5)
+        return out
+    metrics={"gate_zero":block("model"),"base":block("base"),"naive":block("naive")}
+    metrics["gate_zero"]["params"]={"r":rm["model"]}
+    out={"protocol":{"league":"CY-1Division","virgin_season":"2025/2026","n":len(target),"scored_arms":["gate_zero"],"primary_line":4.5,"sign_convention":"actual_minus_predicted"},"arms":{"gate_zero":metrics["gate_zero"]},"baselines":{"base":metrics["base"],"naive":metrics["naive"]}}
+    v=metrics["gate_zero"]
+    best=min(metrics["base"]["4.5"]["ll"],metrics["naive"]["4.5"]["ll"])
+    out["shipped_arm"]="gate_zero" if v["4.5"]["ll"] <= best and abs(v["calibration_diff"]) <= .01 + v["calibration_se"] else None
+    (HERE/"results_virgin.json").write_text(json.dumps(out,indent=2)+"\n")
+    (HERE/"fitted_params_virgin.json").write_text(json.dumps({"arms":["gate_zero"],"shipped_arm":out["shipped_arm"],"r":rm},indent=2)+"\n")
+    fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","p_over_3_5","p_over_4_5","p_over_5_5","baseline_base_p_over_4_5","baseline_naive_p_over_4_5"]
+    with (HERE/"predictions_virgin.csv").open("w",newline="",encoding="utf-8") as f:
+        w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
+        for r,p in virgin_rows:
+            w.writerow({"match_id":r["match_id"],"season":r["season"],"date":r["date"],"home":r["home"],"away":r["away"],"actual_target":r["y"],"arm":"gate_zero","predicted_mean":p["model"],**{"p_over_"+str(line).replace('.','_'):nb_over(p["model"],rm["model"],line) for line in LINES},"baseline_base_p_over_4_5":nb_over(p["base"],rm["base"],4.5),"baseline_naive_p_over_4_5":nb_over(p["naive"],rm["naive"],4.5)})
+    if out["shipped_arm"]:
+        with (HERE.parents[1]/"predictions"/"k_cy_virgin_predictions.csv").open("w",newline="",encoding="utf-8") as f:
+            w=csv.writer(f); w.writerow(["arm","match_id","date","home_team","away_team","actual_total_cards","pred_total_ft","ft_p_over_3.5","ft_p_over_4.5","ft_p_over_5.5"])
+            for r,p in virgin_rows: w.writerow(["gate_zero",r["match_id"],r["date"],r["home"],r["away"],r["y"],p["model"],*[nb_over(p["model"],rm["model"],x) for x in LINES]])
+    return out
             # Frozen BG half split (0.3183) is presentation-only; dev scoring is full time.

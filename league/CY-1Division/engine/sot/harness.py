@@ -95,7 +95,7 @@ def virgin(dev, devrows, requested_arm=None):
     passing=[a for a in ARMS if devres["arms"][a]["pooled"]["ll_8.5"] < best_dev_base]
     if "GZ" not in passing:
         raise SystemExit("virgin refused: Gate Zero failed the S-BG dev gate")
-    allrows={}; out={"protocol":{"league":"BG-FirstLeague","virgin_season":"2025/2026","n":len(virgin_ms),"scored_arms":passing,"sign_convention":"actual_minus_predicted"},"n":len(virgin_ms),"arms":{},"read_arms":passing,"baselines":{}}
+    allrows={}; out={"protocol":{"league":"CY-1Division","virgin_season":"2025/2026","n":len(virgin_ms),"scored_arms":passing,"sign_convention":"actual_minus_predicted"},"n":len(virgin_ms),"arms":{},"read_arms":passing,"baselines":{}}
     for a in passing:
         eng=Engine(ms,a); rows=[]
         for m in ms:
@@ -162,7 +162,7 @@ def choose(out,dev):
         if v["ll_8.5"] <= out["arms"].get("GZ",v)["ll_8.5"] and v["ll_8.5"] <= min(x["ll_8.5"] for x in out["baselines"].values()) and abs(v["calibration_diff_8.5"]) <= .01 + v["calibration_se_8.5"] and sign_ok(a): candidates.append(a)
     return min(candidates,key=lambda a:(out["arms"][a]["ll_8.5"],ARMS.index(a))) if candidates else None
 def write_predictions(rows,arm):
-    path=os.path.join(OUT,"..","..","predictions","s_bg_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
+    path=os.path.join(OUT,"..","..","predictions","s_cy_virgin_predictions.csv"); os.makedirs(os.path.dirname(path),exist_ok=True)
     cols=["arm","match_id","date","home_team","away_team","actual_total_sot","exp_sot_home","exp_sot_away","exp_sot_total"]+[f"ft_p_over_{L}" for L in LINES]
     with open(path,"w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader()

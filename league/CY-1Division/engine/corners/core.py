@@ -22,7 +22,7 @@ def load(path, seasons):
     out = []
     with open(path, newline="", encoding="utf-8") as fh:
         for raw in csv.DictReader(fh):
-            if raw["season"] in {"2025/2026", "2026/2027"}: continue
+            if raw["season"] == "2026/2027": continue
             if raw["season"] not in seasons:
                 continue
             if raw["corners_home"] == "" or raw["corners_away"] == "":

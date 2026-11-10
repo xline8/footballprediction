@@ -244,7 +244,7 @@ def load_matches(path, allowed_seasons=None, include_era_xgot=True):
     with open(path, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             season = str(r["season"])
-            if season in {"2025/2026", "2026/2027"}: continue
+            if season == "2026/2027": continue
             if allowed_seasons is not None and season not in allowed_seasons: continue
             def num(k):
                 v = r.get(k, ""); return None if v in (None, "") else float(v)

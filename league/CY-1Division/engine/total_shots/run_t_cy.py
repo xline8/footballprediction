@@ -15,7 +15,7 @@ from model import (BASE_HL, M_BAR, LevelLayer, NaiveTracker, BaseRateTracker,
 
 HERE = Path(__file__).resolve().parent
 J1 = HERE.parents[1] / "data" / "cy_matches.csv"
-PRED = HERE.parents[1] / "predictions" / "t_bg_virgin_predictions.csv"
+PRED = HERE.parents[1] / "predictions" / "t_cy_virgin_predictions.csv"
 LAM_GRID = [3.0, 10.0, 30.0, 100.0, 300.0]
 CELLS = [(hl, s, k) for hl in (30.0, 60.0, 120.0)
          for s in (0.5, 1.0) for k in (20.0, 50.0)]
@@ -29,7 +29,7 @@ def load(seasons):
     rows = []
     with J1.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r["season"] in {"2025/2026", "2026/2027"}: continue
+            if r["season"] == "2026/2027": continue
             if r["season"] not in wanted:
                 continue
             if r["total_shots_home"] == "" or r["total_shots_away"] == "":
@@ -237,11 +237,11 @@ def virgin(export_arm=None, requested_arms=None):
     if export_arm is not None and export_arm not in passing:
         raise SystemExit("refusing virgin export: arm %s did not pass the recorded dev gate" % export_arm)
     rows = load(SEASONS + (VIRGIN,))
-    assert sum(m["season"] == VIRGIN for m in rows) == 293
+    assert sum(m["season"] == VIRGIN for m in rows) == 239
     p = dev_result["fitted_params"]; cell = tuple(p["level_cell"])
     metrics, preds = score_pass(rows, p["lambda"], p["r_A"], cell, tuple(passing), True)
     out = {"protocol": {"state_pass": list(SEASONS) + [VIRGIN], "virgin_season": VIRGIN,
-                         "n": 293, "scored_arms": passing, "runtime_seconds": time.time() - start},
+           "n": 239, "scored_arms": passing, "runtime_seconds": time.time() - start},
            "metrics": {a: metrics[a][VIRGIN] for a in passing + ["baseline_league", "baseline_naive"]},
            "export_arm": export_arm}
     # Accumulators above only expose named seasons, so virgin is present even though
@@ -268,7 +268,7 @@ def virgin(export_arm=None, requested_arms=None):
 def write_predictions(predictions, arm, r_a):
     PRED.parent.mkdir(parents=True, exist_ok=True)
     fields = ["match_id", "date", "home_team", "away_team", "arm", "pred_total_ft",
-              "p_over_16_5", "p_over_17_5", "p_over_18_5", "actual_total"]
+              "p_over_17_5", "p_over_18_5", "p_over_19_5", "actual_total"]
     p = json.loads((HERE / "fitted_params.json").read_text()); cell = tuple(p["level_cell"])
     with PRED.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader()
@@ -284,21 +284,21 @@ def write_predictions(predictions, arm, r_a):
 
 def write_predictions_all(predictions, arms):
     with (HERE / "predictions_virgin.csv").open("w",newline="",encoding="utf-8") as f:
-        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_16_5","p_over_17_5","p_over_18_5"]
+        fields=["match_id","season","date","home","away","actual_target","arm","predicted_mean","r","p_over_17_5","p_over_18_5","p_over_19_5","baseline_league_p_over_18_5","baseline_naive_p_over_18_5"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for m,values,factor,r_c,arm_probs in predictions:
             if m["season"] != VIRGIN: continue
             for arm in arms:
-                mu,rr=values[arm]; q={"match_id":m["match_id"],"season":m["season"],"date":m["date"],"home":m["home"],"away":m["away"],"actual_target":m["shots_h"]+m["shots_a"],"arm":arm,"predicted_mean":mu,"r":rr}
+                mu,rr=values[arm]; q={"match_id":m["match_id"],"season":m["season"],"date":m["date"],"home":m["home"],"away":m["away"],"actual_target":m["shots_h"]+m["shots_a"],"arm":arm,"predicted_mean":mu,"r":rr,"baseline_league_p_over_18_5":poisson_over(values["baseline_league"][0],18.5),"baseline_naive_p_over_18_5":poisson_over(values["baseline_naive"][0],18.5)}
                 q.update({"p_over_"+str(x).replace(".","_"):arm_probs[arm][x] for x in LINES}); w.writerow(q)
 
 
 def main():
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="step", required=True)
-    sub.add_parser("dev")
+    sub.add_parser("dev"); sub.add_parser("virgin")
     args = ap.parse_args()
     if args.step == "dev": dev()
-    else: raise SystemExit("DEV only; virgin is forbidden in TH Phase B")
+    else: virgin()
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ from core import FeatureBuilder, attach_naive, baseline_prediction, load, model_
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = ROOT / "data" / "cy_matches.csv"
-PRED = HERE.parents[1] / "predictions" / "c_bg_virgin_predictions.csv"
+PRED = HERE.parents[1] / "predictions" / "c_cy_virgin_predictions.csv"
 DEV_SEASONS = ("2021/2022", "2022/2023", "2023/2024", "2024/2025")
 TARGET_SEASONS = ("2022/2023", "2023/2024", "2024/2025")
 
@@ -112,7 +112,7 @@ def dev():
 
 def gate_passes(dev_result):
     out = {}
-    for arm in ("gate_zero", "poss"):
+    for arm in ("gate_zero",):
         p = next(x for x in dev_result if x["arm"] == arm and x["season"] == "pooled" and x["kind"] == "model")
         b1 = next(x for x in dev_result if x["arm"] == arm and x["season"] == "pooled" and x["kind"] == "league_base_rate")
         b2 = next(x for x in dev_result if x["arm"] == arm and x["season"] == "pooled" and x["kind"] == "naive_trailing_10")
@@ -128,7 +128,7 @@ def virgin(arms, dev_result):
     rows = feature_rows(DEV_SEASONS + ("2025/2026",))
     target = [r for r in rows if r["season"] == "2025/2026"]
     train = [r for r in rows if r["season"] != "2025/2026"]
-    result = {"protocol":{"league":"BG-FirstLeague","virgin_season":"2025/2026","n":len(target),"scored_arms":list(arms),"primary_line":9.5,"sign_convention":"actual_minus_predicted"}}
+    result = {"protocol":{"league":"CY-1Division","virgin_season":"2025/2026","n":len(target),"scored_arms":list(arms),"primary_line":9.5,"sign_convention":"actual_minus_predicted"}}
     params_out = {}
     for arm in arms:
         params = fit_params(train, arm)
@@ -162,6 +162,8 @@ def virgin(arms, dev_result):
                 mu,r=model_prediction(row,params,arm)
                 bl, br = baseline_prediction(row, "league_base_rate"); bn, bnr = baseline_prediction(row, "naive_trailing_10")
                 q={"match_id":row["match_id"],"season":row["season"],"date":row["date"].isoformat(),"home":row["home"],"away":row["away"],"actual_target":row["y"],"arm":arm,"predicted_mean":mu,"p_over_8_5":over_prob(mu,r,8.5),"p_over_9_5":over_prob(mu,r,9.5),"p_over_10_5":over_prob(mu,r,10.5),"baseline_league_p_over_9_5":over_prob(bl,br,9.5),"baseline_naive_p_over_9_5":over_prob(bn,bnr,9.5)}; w.writerow(q)
+    import shutil
+    shutil.copyfile(HERE / "predictions_virgin_all.csv", HERE / "predictions_virgin.csv")
     (HERE / "results_virgin.json").write_text(json.dumps(result, indent=2) + "\n")
     (HERE / "fitted_params_virgin.json").write_text(json.dumps(params_out, indent=2) + "\n")
     if result["shipped_arm"]:
