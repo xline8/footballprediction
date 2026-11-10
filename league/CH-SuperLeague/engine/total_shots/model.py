@@ -7,7 +7,7 @@ import numpy as np
 BASE_HL = 365.0
 REFIT_DAYS = 7
 ETA_LO, ETA_HI = -6.0, 4.0
-M_BAR = 24.9
+M_BAR = 27.44  # audit fix 2026-11-11: league dev mean per T_CH_VERDICT (was J1 template value 24.9)
 
 
 def logloss(p, y):

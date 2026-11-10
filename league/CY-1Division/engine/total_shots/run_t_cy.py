@@ -248,16 +248,16 @@ def virgin(export_arm=None, requested_arms=None):
     # it is not part of the dev-only season set in the initial accumulator.
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")
     eligible=[]
-    best_base=min(out["metrics"][a]["logloss"]["17.5"] for a in ("baseline_league","baseline_naive"))
-    reference="A" if "A" in passing else min(passing, key=lambda a: dev_result["metrics"][a]["pooled"]["logloss"]["17.5"])
+    best_base=min(out["metrics"][a]["logloss"]["18.5"] for a in ("baseline_league","baseline_naive"))
+    reference="A" if "A" in passing else min(passing, key=lambda a: dev_result["metrics"][a]["pooled"]["logloss"]["18.5"])
     for arm in passing:
-        v=out["metrics"][arm]; sign=arm==reference or sum(dev_result["metrics"][arm][s]["logloss"]["17.5"]<=dev_result["metrics"][reference][s]["logloss"]["17.5"] for s in ("2022/2023","2023/2024","2024/2025"))>=2
-        if v["logloss"]["17.5"]<=out["metrics"][reference]["logloss"]["17.5"] and v["logloss"]["17.5"]<=best_base and abs(v["calibration_pp"])<=1.0+v["calibration_se_pp"] and sign: eligible.append(arm)
-    chosen=min(eligible,key=lambda a:(out["metrics"][a]["logloss"]["17.5"],("A","B","C").index(a))) if eligible else None
+        v=out["metrics"][arm]; sign=arm==reference or sum(dev_result["metrics"][arm][s]["logloss"]["18.5"]<=dev_result["metrics"][reference][s]["logloss"]["18.5"] for s in ("2022/2023","2023/2024","2024/2025"))>=2
+        if v["logloss"]["18.5"]<=out["metrics"][reference]["logloss"]["18.5"] and v["logloss"]["18.5"]<=best_base and abs(v["calibration_pp"])<=1.0+v["calibration_se_pp"] and sign: eligible.append(arm)
+    chosen=min(eligible,key=lambda a:(out["metrics"][a]["logloss"]["18.5"],("A","B","C").index(a))) if eligible else None
     if chosen: out["shipped_arm"]=chosen
     else: out["shipped_arm"]=None
     write_predictions_all(preds, passing)
-    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arms":passing,"shipped_arm":chosen,"lambda":p["lambda"],"r_A":p["r_A"],"level_cell":list(cell),"trailing_r_window":200,"primary_line":17.5}, indent=2) + "\n")
+    (HERE / "fitted_params_virgin.json").write_text(json.dumps({"arms":passing,"shipped_arm":chosen,"lambda":p["lambda"],"r_A":p["r_A"],"level_cell":list(cell),"trailing_r_window":200,"primary_line":18.5}, indent=2) + "\n")
     if chosen:
         write_predictions(preds, chosen, p["r_A"])
     (HERE / "results_virgin.json").write_text(json.dumps(out, indent=2) + "\n")

@@ -7,7 +7,7 @@ import numpy as np
 BASE_HL = 365.0
 REFIT_DAYS = 7
 ETA_LO, ETA_HI = -6.0, 4.0
-M_BAR = 24.9
+M_BAR = 26.4  # audit fix 2026-11-11: dev pooled level per PREREG_T_CL (was J1 template value 24.9)
 
 
 def logloss(p, y):
