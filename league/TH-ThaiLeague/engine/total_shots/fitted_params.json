@@ -14,6 +14,7 @@
     26.5,
     27.5
   ],
+  "half_split": [0.4522, 0.5478],
   "base_half_life": 365.0,
   "refit_days": 7,
   "eta_clip": [

@@ -1175,3 +1175,68 @@ supervising shell deadlocked on its own command-line pattern
 (the run itself was later completed as the proof pair above).
 All completed runs were made with `MALLOC_ARENA_MAX=2` on the
 runner process, which changes no output.
+
+TH-ThaiLeague has joined with corners (arm gate_zero, CLEAN PASS in
+`reports/C_TH_VERDICT.md`: virgin LL 0.6994 at the primary 9.5 line,
+calibration +0.62pp against a 1.0pp boundary) and total shots
+(arm B, PROVISIONAL PASS in `reports/T_TH_VERDICT.md`: virgin LL
+0.6908 at the primary 26.5 line, calibration −1.03pp within 1 SE of
+3.23pp). Goals, SOT, and cards failed their dev gates and are
+excluded. Corners configuration is primary 9.5, ladder
+8.5/9.5/10.5, halves share 0.4622, 1H ladder 3.5/4.5/5.5, and 2H
+ladder 4.5/5.5/6.5; total shots is primary 26.5, ladder
+25.5/26.5/27.5, halves share 0.4522, 1H ladder 11.5/12.5/13.5, and
+2H ladder 13.5/14.5/15.5 — all read from the league's frozen
+preregs and `config.yaml` and cross-checked against the shipped
+virgin predictions. No runner dispatch change was needed: the
+corners calls match the engine's signatures exactly
+(`FeatureBuilder` / `fit_params` / `model_prediction` /
+`over_prob`, with the engine's fit scoring at the registered 9.5
+line), and the arm-B dispatch (the SCO/USL/RU precedent) calls
+exactly the composition TH ships — TH's total-shots `model.py` is
+identical to RU-PremierLeague's, and TH's B parameters match the
+verdict (lambda 100, r_A 107.848, level cell (30, 0.5, 50)). One
+engine defect was found and fixed: TH's `fitted_params.json`
+carried no `half_split`, which the arm-B dispatch reads, so the
+file would have crashed the runner; it now carries
+[0.4522, 0.5478], the frozen constant the shipped virgin
+predictions use (their 1H/FT ratio is 0.4522 on every row). The
+data builder needed the usual two fixes: its frozen 1,262-match
+count was a hard equality — a bug for a league whose 2026/2027
+season is still running — now a floor, and it ignored the
+runner's INDEX/MAIN_REPO globals (it read the index from a
+hard-coded main-checkout root via argparse); it now follows the
+runner contract, with the explicit CLI override preserved. The
+builder encodes missing values as empty fields: there are no
+'nan' strings anywhere in either CSV, the `BallPossesion` casing
+is the standard one, no team name is non-ASCII, and corners and
+total shots are missing on exactly the 240 score-only 2021/2022
+rows (the stats era starts 2022/2023), which both adapters drop.
+TH-ThaiLeague is a world league (Thailand, `Thai League`, FotMob
+id 8984) over seasons 2021/2022–2026/2027, a clean 240-match
+double round-robin per complete season (1,262 matches and 2,524
+team rows at the join: five complete seasons plus 62 played in
+2026/2027); at the join FotMob listed exactly the remaining 178
+fixtures of 2026/2027 (from 2026-11-21), all predicted in both
+markets with zero errors, and nothing settled (every ledger entry
+is a future fixture; the TH ledger holds 356 entries with no
+duplicate (market, match_id, run_date) key). On the full current
+history the live corners fit is gamma 0.15, r 1.1461, beta
+[0.0, 0.0], fit_n 1,012 (the virgin fit was r 1.1285 on n 710).
+An independent recompute of the first joined fixture (1000017781,
+Pattani FC–Sukhothai FC, 2026-11-21) through TH's own engines in
+a separate process matched all twelve daily-CSV fields with max
+difference 0.0 in each market, and a synthetic settlement on
+match 1000017780 (Ratchaburi FC–Buriram United, 2026-11-08)
+graded corners actual 9.0 and total-shots actual 35.0 correctly,
+settled each market exactly once (a second pass settled nothing),
+and left the artifacts md5-clean. Two end-to-end proof runs
+(runner date 2026-11-09; 35 leagues, 80 markets) each produced
+11,033 predictions with zero errors anywhere and fetched nothing
+new in any league in either run; every output was bit-identical
+between the runs (256 files, md5 sets equal). The first attempt
+at run 1 was OOM-killed at the AR-LigaProfesional rebuild after
+seven leagues with zero errors; its full rerun completed in
+about 36 minutes and run 2 in about 26 minutes. All completed
+runs were made with `MALLOC_ARENA_MAX=2` on the runner process,
+which changes no output.
