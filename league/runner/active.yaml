@@ -1208,3 +1208,41 @@ leagues:
         primary_line: 17.5
         ladder: [16.5, 17.5, 18.5]
         halves_share_1h: null
+  CL-LigaDePrimera:
+    source: world
+    fotmob_id: 273
+    ccode: CHI
+    country: Chile
+    world_league: Liga de Primera
+    warehouse: data_enrichment/fotmob_world/Chile/Liga de Primera
+    data:
+      matches: league/CL-LigaDePrimera/data/cl_matches.csv
+      team_matches: league/CL-LigaDePrimera/data/cl_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: RS
+        engine_dir: league/CL-LigaDePrimera/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.4456
+        div: CL-LigaDePrimera
+        ratio_prior: 20000
+        ladder_1h: [2.5, 3.5, 4.5]
+        ladder_2h: [3.5, 4.5, 5.5]
+      corners:
+        arm: gate_zero
+        engine_dir: league/CL-LigaDePrimera/engine/corners
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.4644
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      total_shots:
+        arm: A
+        engine_dir: league/CL-LigaDePrimera/engine/total_shots
+        primary_line: 25.5
+        ladder: [24.5, 25.5, 26.5]
+        halves_share_1h: 0.4535
+        ladder_1h: [10.5, 11.5, 12.5]
+        ladder_2h: [12.5, 13.5, 14.5]

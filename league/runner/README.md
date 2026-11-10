@@ -177,7 +177,11 @@ the existing behavior. RU-1Division is the first corners user; BG-FirstLeague
 is the first SOT and total-shots user (its join generalised the opt-in to
 total shots; the SOT opt-in itself is the identical code that landed with
 the CZ-Liga join, whose own SOT market is held at the operational gate —
-diacritic name split; see the CZ-Liga join record below).
+diacritic name split; see the CZ-Liga join record below). For total shots
+arm A only, a league whose `fitted_params.json` carries no `half_split` at
+all (and which is not FT-only) takes the split from its market's
+`halves_share_1h` config; CL-LigaDePrimera is the first user. Leagues
+carrying `half_split` are unchanged.
 
 NO-Eliteserien has joined with corners (gate_zero, primary 10.5, halves
 share 0.473), cards (gate_zero, primary 2.5, halves share 0.317,
@@ -1643,3 +1647,105 @@ rebuilt data CSVs are bit-identical to the branch proof
 a06d42bb8d3ca881c83a4e0b3246d6dc, total shots
 5c509bc04d247ea6c349ad574d890a8d), 85 fixtures in each
 market, fetched_new 0, 0 settled, ledger 255 entries.
+
+CL-LigaDePrimera has joined with SOT (arm `RS`, PROVISIONAL PASS in
+`reports/S_CL_VERDICT.md`: virgin LL 0.669732 at the primary 8.5
+line, calibration −2.56pp within 1 SE of 3.16pp), corners (arm
+`gate_zero`, PROVISIONAL PASS in `reports/C_CL_VERDICT.md`: virgin
+LL 0.694482 at the primary 9.5 line, calibration +1.86pp within
+1 SE of 3.24pp), and total shots (arm `A`, CLEAN PASS in
+`reports/T_CL_VERDICT.md`: virgin LL 0.638337 at the primary 25.5
+line, calibration −0.65pp). Goals and cards failed their dev gates
+(virgin not read) and are excluded. SOT configuration is primary
+8.5, ladder 7.5/8.5/9.5, halves share 0.4456, `div:
+CL-LigaDePrimera`, ratio prior 20000, 1H ladder 2.5/3.5/4.5, 2H
+ladder 3.5/4.5/5.5. The SOT engine accepts the runner's
+`ratio_prior` keyword exactly as the AU engines do, and the value
+is load-bearing: with 20000 the engine reproduces all 240 shipped
+virgin predictions to 5.8e-15, while the runner's default of 200
+differs by up to 0.416 — the config therefore carries 20000
+explicitly (the PE-Liga1 RS pattern). Corners is primary 9.5,
+ladder 8.5/9.5/10.5, halves share 0.4644, 1H ladder 3.5/4.5/5.5,
+2H ladder 4.5/5.5/6.5; on the virgin the two registered arms are
+numerically identical (both fits select gamma 0.0, r
+1.085980122368, beta [0.0], fit_n 981, and both reproduce the
+shipped predictions at 0.0), so the simpler Gate Zero ships, and
+its core's fit grid hard-codes the registered 9.5 primary, as the
+reference cores do. Total shots is primary 25.5, ladder
+24.5/25.5/26.5, halves share 0.4535, 1H ladder 10.5/11.5/12.5, 2H
+ladder 12.5/13.5/14.5 (the runner's arm-A default line sets),
+lambda 300.0, r_A 172.0647; a walk-forward replay of arm A
+reproduces the shipped virgin predictions to 3.4e-8 on the point
+estimate (the regression solver's convergence level; the
+probabilities agree to 2.5e-9). One adapter amendment was
+genuinely needed: CL's frozen `fitted_params.json` carries no
+`half_split` (every other non-FT-only league's carries one), so
+`predict_total_shots` arm A now falls back to the market's
+`halves_share_1h` config when `half_split` is absent — documented
+with the other opt-ins above. The amendment is inert for existing
+leagues: an old-versus-new probe of `predict_total_shots` returned
+bit-identical rows on NL-EersteDivisie, BG-FirstLeague (FT-only),
+PE-Liga1, and J1, and every pre-existing league's outputs were
+unchanged across the proof runs below except the one ZA-PSL file
+noted there. Halves presentation follows the league's frozen
+constants (period splits exist from 2023: 873 of the 1,448 built
+rows carry first/second-half splits); the league freezes no halves
+ladders, so the 1H/2H line sets are the runner's defaults for
+these adapters, and the shipped virgin CSVs carry FT ladders
+only. (The T-CL prereg's Outputs parenthetical claims FT-only
+presentation and no halves constant; that contradicts the same
+prereg's Halves bullet, the league config, and the verdict, which
+govern.) The data builder needed no change: its only assertion is
+already a floor (`>= 1448` matches), it honours the runner's
+`INDEX`/`MAIN_REPO` globals (verified by a simulated runner
+import: 1,448 matches, 2,896 team rows), missing values are empty
+fields (no `nan` strings in either CSV; corners, SOT, and total
+shots are missing together on exactly 3 rows — 1 in 2022, 2 in
+2026 — which the adapters drop), and its `BallPossesion` casing
+is the standard one. Keying follows each engine: the builder
+canonicalises team names by FotMob id (four ids carry multiple
+raw spellings — Unión La Calera, Curicó Unido, Ñublense, and
+Universidad Católica each also appear in an ASCII or older form),
+the SOT engine keys on those canonical names, and corners and
+total shots key on the team id. All 24 upcoming payload names at
+the join match the canonical CSV names exactly, so CL has no
+CZ-type SOT name split. One documentation defect in the league
+build is recorded plainly: the engine READMEs under
+`league/CL-LigaDePrimera/engine/` state wrong primary lines
+(SOT 7.5, corners 8.5, total shots 15.5 — stale template copies);
+the preregs, verdicts, shipped virgin predictions, and the
+engines' own fit grids all agree on 8.5 / 9.5 / 25.5, and those
+govern. CL-LigaDePrimera is a calendar-year world league (Chile,
+`Liga de Primera`, FotMob id 273, ccode CHI) with a single
+round-robin and no Apertura/Clausura or play-off phase in the
+feed (every built row is phase `regular`), over seasons
+2021–2026 (272 matches in 2021, 240 in each of 2022–2025, 216
+played in 2026 at the join; the virgin is the complete 2025
+season). At the 2026-11-10 join, FotMob listed the remaining 24
+fixtures of 2026 (from 2026-11-20), all predicted in all three
+markets with zero errors, and nothing settled (the ledger holds
+72 entries, 24 per market, no duplicate keys). The live corners
+fit is gamma 0.15, r 1.1354203407175327, beta [0.0], fit_n 1,435.
+An independent recompute of the first fixture (1000013269,
+Cobresal–Audax Italiano, 2026-11-20) from the engine code alone
+matched all twelve daily-CSV fields with max difference 0.0 in
+each market, and a synthetic settlement on match 1000013267
+(Universidad de Concepción–O'Higgins, 2026-11-08) graded SOT
+actual 11.0, corners actual 7.0, and total-shots actual 32.0
+correctly on the FT lines, settled each market exactly once (a
+second pass settled nothing), and left the artifacts md5-clean.
+Two end-to-end proof runs on 2026-11-10 (41 leagues, 90
+markets) each completed with zero errors and 11,825 predictions; both
+fetched nothing new in any league (every played CL match was
+already in the shared warehouse), and nothing settled. Of 442
+compared files, 440 were bit-identical between the runs,
+including every CL-LigaDePrimera output and both FotMob indexes;
+the exceptions are the append-only run log and ZA-PSL's corners
+daily CSV — a pre-existing league untouched by this join: its FT
+values in run 2 are bit-equal to run 1's ledger values on all 160
+fixtures (exp_total and all three ladder lines at 0.0) and a
+fresh process reproduces the run-2 file exactly, so the delta is
+confined to the non-ledger fields (derived halves values and/or
+the payload name spellings ZA is documented to be unstable for).
+All runs were made with `MALLOC_ARENA_MAX=2` on the runner
+process, which changes no output.
