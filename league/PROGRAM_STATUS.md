@@ -342,6 +342,20 @@ parallelised):
   already load the VM; ledger notes OOM risk). Next: merge each join
   as its builder reports; no new conveyor builds until the joins
   clear. Heartbeat refreshed; counter header fixed 41→42.
+- 2026-11-10 11:52 — **BRANCH SWEEP CATCH: PE-Liga1 erratum
+  merged late.** The sweep after the recovery merges found
+  build/pe-liga1 carrying one unmerged commit (0068119e,
+  2026-11-09 19:18): a docs-only correction to
+  reports/C_PE_VERDICT.md — the first dev table had carried
+  figures from a superseded intermediate corners run; correct
+  pooled dev LL@9.5 is Gate Zero 0,679867 / X7 0,679829.
+  Gate outcomes unchanged (dev PASS both arms; X7 sign check
+  3/6 either way); all virgin figures were already correct.
+  Cherry-picked as 6db755fa (1 file, 18+/5-). The sweep now
+  reads clean: open build branches are only the in-flight
+  BO/SA-1 builders, the BG join, and the halted local
+  EC-SerieA branch (2 commits, intentional — external EC
+  superseded it).
 - 2026-11-10 11:50 — **EPERM RECOVERY + POISONED-COMMIT
   INCIDENT (final-audit item).** Writes recovered ~11:32
   (verified: file write + git log/status clean); the resume
