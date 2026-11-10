@@ -231,7 +231,7 @@ Verdicts: PASS / FAIL per gate leg, from the candidate's report in
 - Phase Final activation — ENG-Championship: **JOINED 2026-11-09** — merged 6a09d11 (conflicts resolved serially; ENG block appended after NO). Proof: 372 fixtures × 2 markets, recompute 0.0 both, run 2 fetched 0, 205 files bit-identical; ENG SOT engine was the sixth missing ratio_prior (fixed); builder assert → floor >= 2963. Runner now serves **13 leagues / 34 markets**
 - Phase Final activation — DE-2Bundesliga: **JOINED (SOT only) 2026-11-09** — merged 0e058b9. SOT RS live (207 fixtures, recompute 0.0). **Cards X8 STOPPED at the operational gate (case b)**: FotMob's leagues payload has no referee field; matchDetails Referee.text is empty for all 6 nearest upcoming fixtures (populated only around matchday), while 230/306 (75,2%) of X8's virgin predictions carried an active referee multiplier — a daily fallback-driven run would ship Gate Zero under the X8 label. Not shipped; revisit only if appointments appear pre-match in the pull. Runner now serves **14 leagues / 35 markets**
 - Phase Final activation — IN-ISL: **JOIN QUEUED** (next free slot; sot/gate_zero primary 8.5 halves 0,453 + corners/gate_zero primary 10.5 halves 0,458; config from ISL's frozen preregs). Held, with DE-3Liga, to respect the 6-concurrent cap (4 builds + 2 joins in flight).
-- HEARTBEAT: 2026-11-10 19:17 WIB — **▶ Berjalan normal.** 137 leagues complete, 122 passing markets. Runner **42 leagues / 94 markets**. AL-KategoriaSuperiore merged #137 (d17a8638) — 0/5, nothing ships (G-AL FAIL dev, all 3 legs). Builds in flight (5/5): Montenegro 1. CFL (232), Scotland League One (124), Slovenia Prva Liga (173), Azerbaijan Premier League (262), Armenia Premier League (118, launching now as the AL refill). Joins in flight (2/2): CY-1Division (rebasing) + NO-OBOSLigaen corners (launched). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue: 14 remain after Armenia (18:42 recompute) — Iceland 1. Deild (216, 812) next, then RECOMPUTE the tail. Next milestone 150 (13 liga lagi). (Quota rule, user 17:12.)
+- HEARTBEAT: 2026-11-10 19:23 WIB — **▶ Berjalan normal.** 138 leagues complete, 122 passing markets. Runner **42 leagues / 94 markets**. ME-1CFL merged #138 (b62804d7) — 0/5, nothing ships (G-ME PASSED dev, FAILED virgin LL leg 1.1004 vs climatology 1.0719 — first dev-pass → virgin-fail since TN #130). Builds in flight (5/5): Scotland League One (124), Slovenia Prva Liga (173), Azerbaijan Premier League (262), Armenia Premier League (118), Iceland 1. Deild (216, launched 19:23 as the ME refill). Joins in flight (2/2): CY-1Division (rebasing) + NO-OBOSLigaen corners (launched). EXTERNAL SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail 16–19. Queue RECOMPUTED 19:24: 9 remain — head Panama LPF (9039, 811) → Faroe Islands Premier League (250, 810) → Malaysia Liga Super (8985, 793) → Iceland 2. Deild (10226, 792). Next milestone 150 (12 liga lagi). (Quota rule, user 17:12.)
 
 ## Phase Final — Daily League Pipeline (BUILD ITEM — activates per league on first PASS)
 
@@ -327,7 +327,10 @@ BA refill 2026-11-10 19:05, SCO-LeagueOne (124, 969) launched as
 the IE refill 2026-11-10 19:07, SLO-PrvaLiga (173, 956) launched as
 the MK refill 2026-11-10 19:11, AZ-PremierLeague (262, 914)
 launched as the VN refill 2026-11-10 19:16, AM-PremierLeague
-(118, 881) launched as the AL refill 2026-11-10 19:17. Queue RECOMPUTED 2026-11-10
+(118, 881) launched as the AL refill 2026-11-10 19:17. IS-1Deild
+(216, 812) launched as the ME refill 2026-11-10 19:23 — the LAST
+league on the 18:42 recompute; tail RECOMPUTED 19:24 (9 remain,
+head Panama LPF 9039). Queue RECOMPUTED 2026-11-10
 18:42 (plain-n order, 127 consumed config ids + external/in-flight
 excluded): 21 leagues remain — head Kazakhstan Premier League (225,
 1,124) → Bosnia Premier League (267, 1,036) → Ireland First Division
@@ -336,7 +339,17 @@ excluded): 21 leagues remain — head Kazakhstan Premier League (225,
 Superiore (260, 969) → Scotland League One (124, 969) → Slovenia
 Prva Liga (173, 956) → Azerbaijan Premier League (262, 914) →
 Armenia Premier League (118, 881) → Iceland 1. Deild (216, 812) →
-recompute after those.
+**RECOMPUTED 2026-11-10 19:24 (plain-n order, 138 consumed config
+ids + external/in-flight/top-5-production excluded): 9 leagues
+remain** — head Panama LPF (9039, 811) → Faroe Islands Premier
+League (250, 810) → Malaysia Liga Super (8985, 793) → Iceland
+2. Deild (10226, 792) → Bangladesh Football League (10443, 394) →
+Hungary NB II (9117, 344) → New Zealand Championship (8870, 229) →
+Uzbekistan Superliga (540, 215) → Faroe Islands Løgmanssteypið
+(9523, 6 — cup, 6 matches only; assess buildability, likely
+not-buildable). Note: top-5 production ids (87/55/47/53/54) are
+excluded from the conveyor queue by design; 3 consumed config ids
+(8974, 9136, 223) have no index rows.
 EXTERNAL
 SKIP-LOCAL: SG (461), MD (231), IN (8982), KW (529) — Muse-2 tail
 assignments 16–19. Next actions: launch NO-OBOS join + refill build
@@ -1179,6 +1192,54 @@ parallelised):
   d092ae89; results_dev.csv force-added. Counter 137; passing
   markets stay 122. Build lane 5/5 running (ME, SCO, SLO, AZ,
   AM); next refill Iceland 1. Deild (216).
+- 2026-11-10 19:23 — **ME-1CFL COMPLETE + MERGED (league #138,
+  b62804d7).** G-ME **PASSED dev, FAILED virgin leg (i)** — the
+  first dev-pass → virgin-fail since TN #130. Dev pooled n=539
+  (2022/23–2024/25): Gate Zero 1.069383/0.219356/0.684857 vs
+  climatology 1.090641/0.226923/0.689907 — dev gate PASSES all 3
+  legs (OU margin thin, 0.0051, carried by 2024/25 alone: OU
+  0.6467 vs 0.6853; the other two dev seasons lose OU). SHRINK ≡
+  Gate Zero (0 differing predictions). Virgin 2025/26 (n=180,
+  read ONCE, legitimately after the dev pass; fit train n=718,
+  cutoff 2025-08-04, h=0.161, rho=0.0): 1X2 LL 1.100431 vs
+  climatology 1.071892 — leg (i) FAIL; RPS 0.237812, OU2.5 LL
+  0.752933 vs climatology 0.684552; calibration home-win
+  +3.68pp (SE 3.82pp, PROVISIONAL PASS) and OU2.5 −1.49pp
+  (SE 3.94pp, PROVISIONAL PASS); leg (iii) sign check 3/3.
+  Nothing ships. Cause measured: home wins spiked to 45.0% in
+  the virgin season (dev pooled 40.1%). Confirmatory 2026/2027
+  remains reserved and unread. S/C/K/T NOT BUILDABLE
+  (preregistered Phase A: stats/lineup/referee null on all rows;
+  shotmap is `{"shots": [], "Periods": {"All": []}}` everywhere
+  — SOT/total-shots not buildable despite the 2-key dict; Card
+  events Red 74 + YellowRed 51, **Yellow 0** — no cards target).
+  Corpus: 972 index rows → 971 played; one ghost fixture
+  (3818692, Sutjeska–Mornar R36 2021/22, never started, 4
+  phantom goal events) excluded; 2024/25 is 179 rows because
+  the Buducnost–Decic R36 fixture is absent from the index
+  entirely. Single phase, 10 teams × 36 rounds, no split/playoff.
+  EDA: goals/match drifts 2.64 → 2.37; F2 — chronological
+  split-half GF r=0.13 (team attack drifts hard: Mornar
+  0.91→1.35, Sutjeska 1.75→1.38) but season-parity split-half
+  r=0.69 both sides, so traits exist under drift (decay's job);
+  1H goals share frozen at 0.426643 (true variance −0.0046,
+  noise). No Montenegrin sibling league — no X2; SHRINK is the
+  thin-data treatment. **Defects found (all recorded in the
+  verdict):** (1) Codex added an `over05` key to `dc.py`'s
+  `probs()` (for the 1H OU 0.5 line) — deviation from the
+  verbatim-copy instruction, verified harmless (dev byte-identical
+  under final code); (2) the harness `_calibration_leg`
+  arithmetic string misstates "abs(...) <= 1.0pp" when the
+  difference exceeds it; the status logic is correct and
+  independently verified. Cosmetic; left unfixed post-virgin-read
+  by design. Coordinator recomputed dev pooled + virgin LL/RPS/OU/
+  calibration from the CSVs exactly (LL 1.100431, OU 0.752933, HW
+  cal +3.68pp, OU cal −1.49pp; halves split 0.4266; 180 probs sum
+  to 1); prereg 5d9d733c precedes fitting cde1bea9;
+  results_dev.csv (539 per-match rows) + virgin predictions (180
+  rows) committed by the builder. Counter 138; passing markets
+  stay 122. Build lane 5/5 running (SCO, SLO, AZ, AM, IS-1Deild
+  launched 19:23 as the ME refill); queue tail RECOMPUTE now.
 - 2026-11-10 15:50 — **EXTERNAL SKIP-LOCAL (user instruction via
   Jarvis): Muse-2's cap rises 2 → 4 leagues; assignments 16–19
   from the TAIL of the pool — SG-PremierLeague (461),
