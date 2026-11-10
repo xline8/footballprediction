@@ -13,7 +13,8 @@ REPO = HERE.parents[2]
 INDEX_NAME = "data_enrichment/fotmob_world_index.csv"
 LEAGUE_ID = "120"
 STAT_KEYS = ("total_shots", "ShotsOnTarget", "corners", "yellow_cards",
-             "red_cards", "fouls", "touches_opp_box", "BallPossesion")
+             "red_cards", "fouls", "touches_opp_box", "BallPossesion",
+             "big_chance")
 PERIODS = (("All", ""), ("FirstHalf", "fh_"), ("SecondHalf", "sh_"))
 
 
