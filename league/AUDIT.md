@@ -104,6 +104,89 @@ writes FT-only predictions. Corrected.
   reading "provisional iff |diff| ≤ 0.01 + SE") implemented in one
   harness but never exercised (virgin unread). Recorded for §6.
 
+### 5.5 Halves-split literals, second sweep (FIXED, commit 80c06162)
+
+A short-form multiplier sweep (`* .412` / `*.383` shapes the first
+sweep missed) found the same class in 24 more files, each adjudicated
+against the league's prereg (not just its config): J1 constants
+(.412/.588 goals, .448 SOT, .383 cards) or another league's value
+sitting where the prereg froze the league's own. Two sub-patterns:
+probability computation correct but written lambdas wrong (BR-SerieB,
+NL-Eredivisie, CZ-Liga, RO-LigaI), and both wrong (AU-ALeague,
+DK-Superligaen, ENG-Championship, ES-LaLiga2, SCO-Premiership,
+TR-SuperLig, SE-Superettan, KR-KLeague1, DE-3Liga, NL-EersteDivisie —
+the last internally inconsistent, .444 in one line and .412 in the
+next). Realised in shipped artefacts for the two passing goals
+markets: SCO virgin CSV lam split median **0.412 vs frozen 0.4405**
+(n=228) and TR **0.412 vs 0.4403** (n=306); every other instance was
+latent (the market failed before any virgin write) or in an unshipped
+writer. Also fixed in this batch: BR-SerieA corners complement typo
+(0.512 for 0.526, pair summed to 0.986); BR-SerieA cards writer
+(fields 2.5/3.5/4.5 vs loop (3.5,4.5,4.5) vs prereg ladder
+3.5/4.5/5.5, plus §5.7); AT-Bundesliga cards verdict-writer identity
+(wrote `K_J1_VERDICT.md` titled "K-J1" — the artefact on disk is the
+correct `K_AT_VERDICT.md`, so the defect was latent in code).
+Re-test: py_compile OK; the multiplier sweep now reports **0
+divergent literals tree-wide**.
+
+### 5.6 Gate-arithmetic tokens diverging from prereg (FIXED, commit b7881d90)
+
+Token-level divergences between harness verdict-writers / gate
+runners and the frozen prereg text, each verified outcome-neutral
+against its verdict before fixing:
+
+- AR cards + AT cards verdict writers: provisional calibration test
+  `|diff| ≤ .01 OR |diff| ≤ SE` instead of the prereg's `≤ .01 + SE`
+  (strictly stricter; K-AR arms fail under either form — breaches
+  3.95/4.95pp vs SE ≈3.2pp; K-AT virgin never read).
+- AR cards sign check `≥2` of 6 blocks and AR corners `sum ≥ 2`,
+  where the prereg requires at least half (≥3); verdicts reapplied
+  or observed 6/6 — neutral.
+- AT cards best-baseline omitted the naive baseline from the min.
+- BR/BRB cards both-pass selection minimised virgin LL at line 3.5
+  where PREREG_K freezes selection at LL@4.5; selection never engaged
+  (no eligible arm in either league).
+- BR/BRB corners sealed calibration computed at 9.5 where the prereg
+  primary is 10.5; both verdicts already state the correct-line
+  calibration (C-BR +3.38pp would-be-provisional, moot under its leg
+  (i) LL failure; C-BRB manually corrected) — code now computes at
+  10.5.
+- BR cards harness stored the 4.5-line calibration under keys
+  `diff_3_5`/`se_3_5` while its gate runner reads `diff_4_5` (a
+  KeyError crash path); AR cards stored it under the inherited name
+  `diff_2_5` (disclosed in the K-AR verdict itself). Keys renamed to
+  the true line in code; archived JSONs untouched.
+
+### 5.7 Systemic latent class — unguarded sealed-read paths (RECORDED, not fixed)
+
+Across batches 01–02 alone, ~15 callable paths in league engines
+would read the sealed season without the prereg's dev-pass guard
+(unguarded `virgin-predict` CLI branches, `passing or [gate_zero]`
+fallbacks, `virgin()` variants that load sealed rows before checking
+dev results: AR ×several, AR-PrimeraBNacional, AT-2Liga, AT-Bundesliga,
+AU-ALeague, AU-ALeagueWomen, BD, BE, BR, BRB…). In **every** case the
+verdict and the coordinator's verification record that the guarded
+path was the one executed and the sealed window was read exactly
+once or not at all — no verdict is affected. The class is recorded
+here rather than patched file-by-file: the engines are frozen
+build artefacts, the procedural guard held everywhere it mattered,
+and a blanket patch would churn ~150 files to protect paths nobody
+will invoke again. It becomes a build-checklist proposal in §6
+(the guard must live in code, not in procedure).
+
+### 5.8 Recorded deviations inside verdicts (not code bugs)
+
+- AR cards harness computed its dev baselines differently from
+  PREREG_K_AR (NB-over of a decayed mean instead of the empirical
+  prior-block over-rate; NB sizes re-estimated instead of the frozen
+  r=112.39). The K-AR verdict ran on, and disclosed, the numbers
+  that actually ran; the candidate fails on the virgin calibration
+  leg under any of these variants. Recorded, not rewritten.
+- SOT harnesses in the J1-template family return Gate Zero as the
+  "chosen" arm when no arm passes, and write its predictions CSV
+  "for the record only". Verdicts govern (FAIL is stated plainly);
+  the shape is misleading but documented in the verdicts themselves.
+
 _(further batch findings appended as the classification proceeds)_
 
 ## 6. Proposals for a future program

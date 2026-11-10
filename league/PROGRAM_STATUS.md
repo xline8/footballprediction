@@ -5942,3 +5942,12 @@ parallelised):
   committed in batches.
 - AUDIT HEARTBEAT: 2026-11-11 01:35 WIB — audit started; skeleton
   extraction in progress.
+- AUDIT PROGRESS 2026-11-11 ~02:05 WIB: classification batches 01–02
+  complete (130/785 candidates, schema-validated); batch 03 running.
+  Fix batches committed: ca1da555 (halves constants batch 1 + CL
+  READMEs + CY comment), 80c06162 (halves batch 2 — 27 files, incl.
+  SCO/TR shipped CSVs proven to carry J1's 0.412 split vs frozen
+  0.4405/0.4403), b7881d90 (gate-arithmetic tokens vs prereg, all
+  verified outcome-neutral). Systemic latent class recorded in
+  AUDIT.md §5.7 (unguarded sealed-read CLI paths; procedural guard
+  held in every verdict). AUDIT HEARTBEAT: 2026-11-11 02:05 WIB.
