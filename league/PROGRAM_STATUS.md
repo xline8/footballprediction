@@ -5969,3 +5969,9 @@ parallelised):
   b1942096). HU-NBI T "naive" baseline is arm B in code — verified
   non-decisive (all arms lose to the true base rate too). AUDIT.md
   §5.12 records batches 04–06 adjudications.
+- AUDIT QUOTA-WAIT 2026-11-11 ~02:47 WIB: Codex usage limit hit
+  during batch 10 launch (error: "You've hit your usage limit...
+  try again at 9:06 PM" UTC = 04:06 WIB). Classification stands at
+  585/785 (batches 01–09, all schema-valid). Batches 10–12 queued
+  to auto-run sequentially after 04:08 WIB; synthesis follows.
+  AUDIT HEARTBEAT: 2026-11-11 02:47 WIB (QUOTA-WAIT until 04:06 WIB).
