@@ -1656,3 +1656,25 @@ leagues:
         regular_rounds_only: true
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  LV-Virsliga:
+    source: world
+    fotmob_id: 226
+    ccode: LVA
+    country: Latvia
+    world_league: Virsliga
+    warehouse: data_enrichment/fotmob_world/Latvia/Virsliga
+    data:
+      matches: league/LV-Virsliga/data/lv_virsliga_matches.csv
+      team_matches: league/LV-Virsliga/data/lv_virsliga_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/LV-Virsliga/engine/sot
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.4637
+        div: LV-Virsliga
+        ratio_prior: 200
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
