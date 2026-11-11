@@ -6,14 +6,14 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 18:37 WIB — P3 Gate Zero FAILED, P3 killed
-per its pre-registered rule; P1/P4/P5 Gate Zero tests still running.
+HEARTBEAT: 2026-11-11 18:40 WIB — P1 Gate Zero FAILED, P1 killed
+(robust to all sensitivity variants); P4/P5 still running.
 
 ## Workstream state
 
 | WS | Gate Zero (pre-registered, AUDIT.md §6) | GZ state | Build state |
 |---|---|---|---|
-| P1 forward-stability admission leg | Replay over 221 dev-passers' persisted dev artefacts: adopt iff the forward (last-dev-season) leg would have stopped ≥⅓ of the sealed calibration failures AND killed ≤10% of the 122 eventual passes | LAUNCHED 18:29 | — |
+| P1 forward-stability admission leg | Replay over 221 dev-passers' persisted dev artefacts: adopt iff the forward (last-dev-season) leg would have stopped ≥⅓ of the sealed calibration failures AND killed ≤10% of the 122 eventual passes | **FAILED 18:40 — P1 KILLED.** Measure A = 18/68 = 26.5% stopped (< ⅓ required); Measure B = 11/120 = 9.2% killed (≤10% ✓). Coverage 68/70 cal failures, 120/122 passes. Robust: max attainable A under every arm-selection variant = 32.9% < 33.3%. Finding: most cal failures kept last-season ranking but drifted in LEVEL — an LL-only forward leg structurally cannot catch them (that mechanism is P4's target) | DEAD — not built |
 | P2 design-seal EDA | Process control: zero sealed-season rows in EDA/reliability artefacts over the program's first 10 new builds | TOOLING DELIVERED 18:35; verdict PENDING-BUILDS by construction (0 of 10 builds yet) | Filter + scanner built (`league/design_seal/`); self-test PASS on AE-ProLeague (post-filter zero sealed rows). Baseline census: **153 of 157** league dirs carry sealed-season aggregates in builder-facing `analysis/` artefacts (138 JSON + 135 MD-table); 1 MENTION (J3), 1 CLEAN (J2), 2 NO_SEAL |
 | P3 variance-component ratings | Offline on 6 thin built leagues (2 scores-only, 2 one-stats-season, 2 mid): pooled dev LL improves vs shipped Gate Zero in ≥5/6, none worse by >0.002 | **FAILED 18:37 — P3 KILLED** (improvements 4/6 < 5/6; tolerance leg held, worst regression +0.001890 < 0.002). Split recorded as evidence only, NO re-scope: VC improved all 4 goals leagues (Δ −0.0042…−0.0135) and lost narrowly in both SOT leagues (+0.0019, +0.0003). Replication gate passed first (shipped GZ reproduced exactly, MX within 3e-6) | DEAD — not built |
 | P4 recalibration arm | Same replay protocol as P1 (level-only refit on last dev slice): adopt iff it rescues ≥⅓ of sealed calibration failures AND breaks ≤10% of passes (kill rule "as P1") | LAUNCHED 18:29 | — |
@@ -66,3 +66,13 @@ per its pre-registered rule; P1/P4/P5 Gate Zero tests still running.
   `league/improvement_scratch/P3/` (run ≈10 s, numpy-only; worker
   implemented directly with an exact-replication gate in place of
   Codex — replication of shipped GZ was exact in 5/6, 3e-6 in MX).
+- 2026-11-11 18:40 WIB — **P1 GATE ZERO: FAIL → P1 KILLED.**
+  Forward (last-dev-season) leg replayed over persisted artefacts
+  for all 221 dev-passers (no sealed reads). It would have stopped
+  only 18/68 measurable sealed calibration failures (26.5%, needed
+  ≥⅓) while killing 11/120 passes (9.2%, within the ≤10% leg).
+  Sensitivity: under every arm-selection variant the stop rate caps
+  at 32.9% — the kill does not hinge on judgement calls. Diagnosis
+  recorded: calibration failures are predominantly LEVEL drift with
+  ranking intact; a log-loss forward leg cannot see them. Full
+  report + per-candidate CSV: `league/improvement_scratch/P1/`.
