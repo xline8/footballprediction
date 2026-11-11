@@ -506,6 +506,14 @@ def predict_goals(cfg, upcoming):
         groups.setdefault(date.fromisoformat(f["date"]), []).append(f)
     rows = []
     share = float(market["halves_share_1h"])
+    # Some scores-only engines (KZ-PremierLeague) define
+    # adjusted_lambdas(model, home, away, arm, counts) — five parameters,
+    # no movers/multipliers — which neither call form below fits. Detect
+    # that exact shape once and call it as written; every other engine
+    # takes the existing path unchanged.
+    _params = inspect.signature(arms.adjusted_lambdas).parameters
+    five_arg_counts = (list(_params) == ["model", "home", "away", "arm", "counts"]
+                       and _params["counts"].default is inspect.Parameter.empty)
     for cutoff in sorted(groups):
         group = sorted(groups[cutoff], key=lambda f: int(f["match_id"]))
         train = [g for g in games if g["date"] < cutoff]
@@ -519,7 +527,9 @@ def predict_goals(cfg, upcoming):
         counts = arms.match_counts(train) if hasattr(arms, "match_counts") else None
         for f in group:
             hi, ai = int(f["home_id"]), int(f["away_id"])
-            if counts is None:
+            if five_arg_counts:
+                lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], counts)
+            elif counts is None:
                 lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], set(), multipliers)
             else:
                 lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], set(), multipliers, counts)
