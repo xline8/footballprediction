@@ -483,22 +483,36 @@ def predict_goals(cfg, upcoming):
     dc = import_from(market["engine_dir"], "dc.py", "daily_goals_dc")
     arms = import_from(market["engine_dir"], "arms.py", "daily_goals_arms")
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    # BA-PremierLeague is scores-only: its builder writes no
+    # expected_goals_* columns, so the xG reads below use .get() (None
+    # degrades to the goals-only observation exactly as the engines do
+    # when xgh/xga are None). Leagues carrying the columns are
+    # unchanged: .get() returns the same value. The same league opts
+    # into exclude_awarded: its frozen prereg excludes the 4 awarded
+    # matches from every fit, and its harness drops them in load();
+    # the runner must do the same or the live fit would include
+    # 3-0/0-3 scorelines that do not reflect play. Other goals leagues
+    # (SCO, TR, KZ) do not opt in — their harnesses never excluded
+    # awarded rows — so their fits are unchanged.
+    exclude_awarded = bool(market.get("exclude_awarded", False))
 
     def num(value):
         return None if value in ("", None) else float(value)
 
     games = []
     for r in raw:
+        if exclude_awarded and str(r.get("awarded", "")).strip().lower() in ("true", "1", "yes"):
+            continue
         games.append({"match_id": str(r["match_id"]), "season": r["season"],
                       "date": date.fromisoformat(r["date"]), "hi": int(r["home_team_id"]),
                       "ai": int(r["away_team_id"]), "home": r["home_team"],
                       "away": r["away_team"], "yh": int(r["home_goals"]),
-                      "ya": int(r["away_goals"]), "xgh": num(r["expected_goals_home"]),
-                      "xga": num(r["expected_goals_away"]),
-                      "oph": num(r["expected_goals_open_play_home"]),
-                      "opa": num(r["expected_goals_open_play_away"]),
-                      "sph": num(r["expected_goals_set_play_home"]),
-                      "spa": num(r["expected_goals_set_play_away"])})
+                      "ya": int(r["away_goals"]), "xgh": num(r.get("expected_goals_home")),
+                      "xga": num(r.get("expected_goals_away")),
+                      "oph": num(r.get("expected_goals_open_play_home")),
+                      "opa": num(r.get("expected_goals_open_play_away")),
+                      "sph": num(r.get("expected_goals_set_play_home")),
+                      "spa": num(r.get("expected_goals_set_play_away"))})
     games.sort(key=lambda g: (g["date"], g["match_id"]))
 
     groups = {}

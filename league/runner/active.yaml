@@ -1719,3 +1719,23 @@ leagues:
         halves_share_1h: 0.4539
         ladder_1h: [0.5, 1.5, 2.5]
         ladder_2h: [1.5, 2.5, 3.5]
+  BA-PremierLeague:
+    source: world
+    fotmob_id: 267
+    ccode: BIH
+    country: Bosnia-Herzegovina
+    world_league: Premier League
+    warehouse: data_enrichment/fotmob_world/Bosnia-Herzegovina/Premier League
+    data:
+      matches: league/BA-PremierLeague/data/ba_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      goals:
+        arm: gate_zero
+        engine_dir: league/BA-PremierLeague/engine/goals
+        primary_line: 2.5
+        ladder: [1.5, 2.5, 3.5]
+        halves_share_1h: 0.4493
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+        exclude_awarded: true
