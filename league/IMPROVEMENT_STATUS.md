@@ -6,13 +6,14 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:47 WIB — Lane 1 wave 1 VERDICTS
+HEARTBEAT: 2026-11-11 20:12 WIB — Lane 1 wave 1 VERDICTS
 COMPLETE: 13 of 13 — **2 CLEAN PASS / 2 PROVISIONAL PASS /
-9 FAIL**. Join proofs running for G-TZ and K-FO; K-ID queued.
-K-CO: user decision 19:47 — HELD-BY-REFEREE-GATE in the join
-queue (not dropped); recheck referee presence as matchdays
-approach; join as PROVISIONAL once ≥1 upcoming fixture names
-a referee.
+9 FAIL**. **G-TZ JOINED (runner now 60 leagues / 120
+markets).** Join proof running for K-FO; K-ID proof launched
+into the slot G-TZ freed (join lane 2/2). K-CO: user decision
+19:47 — HELD-BY-REFEREE-GATE in the join queue (not dropped);
+recheck referee presence as matchdays approach; join as
+PROVISIONAL once ≥1 upcoming fixture names a referee.
 
 ## Workstream state
 
@@ -103,7 +104,16 @@ a referee.
     would destroy the method; runner fit verified float-exact vs
     the virgin fit). **Join proof launched 19:03** (two full
     runner runs + byte-compare + merged-state verification
-    before merge, per the established pattern).
+    before merge, per the established pattern). **JOINED
+    2026-11-11 20:12 WIB** — proof MERGE-READY: two runs of
+    13,283 predictions each, 0 errors, all 451 prediction/state
+    files bit-identical (only run_log.jsonl differs, by design);
+    TZ 137 upcoming / 137 predicted / 0 errors; independent
+    recompute of all 137 live predictions diff 0.0 on every
+    float field. Merged c979d05a; merged state verified
+    (active.yaml parses: 60 leagues / 120 markets, TZ present).
+    **Runner now 60 leagues / 120 markets.** K-ID join proof
+    launched into the freed join slot.
   - **T-CA — FAIL (dev)** (19:04). Cohort B test of the §5.9
     M_BAR case: prereg first commit d7f3cbff, M_BAR derived via
     gate_lib = 22.8326 (copied 24.15 forbidden). Corrected arm C
@@ -345,3 +355,9 @@ a referee.
   carries a named referee, run the standard join proof and
   join as PROVISIONAL. Join prep stays on branch
   build/lane1-kco (423d37b7), unmerged, until then.
+- 2026-11-11 20:12 WIB — **G-TZ JOINED THE RUNNER** (merged
+  c979d05a). Join proof MERGE-READY: 2 runs × 13,283
+  predictions, 0 errors, 451/451 prediction/state files
+  bit-identical; TZ 137/137 predicted, independent recompute
+  diff 0.0. Merged state verified: 60 leagues / 120 markets.
+  K-ID join proof launched into the freed slot.
