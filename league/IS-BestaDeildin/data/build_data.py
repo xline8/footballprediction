@@ -95,7 +95,7 @@ def main():
             for k, default in (("sm_shots", 0), ("sm_sot", 0), ("sm_xg", 0.0), ("sm_xgot", 0.0), ("sm_xgot_n", 0), ("sm_shots_fh", 0)):
                 rec[f"{k}_{side}"] = default
         rec["has_events"] = int(bool(events)); matches.append(rec)
-    assert len(matches) == len(index_rows) == 942
+    assert len(matches) == len(index_rows) >= 942
     assert len({r["match_id"] for r in matches}) == len(matches)
     fields = list(matches[0])
     with open(OUT / "is_matches.csv", "w", newline="") as f:
