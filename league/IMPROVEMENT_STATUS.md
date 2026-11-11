@@ -6,10 +6,10 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:13 WIB — Lane 1 wave 1: verdicts 10 of
-13 (**2 CLEAN PASS** / 2 provisional pass / 6 fail). Join proofs
-running for G-TZ and K-FO (2/2); K-ID proof queued third. K-CO
-pass banked, shipping blocked (user decision flagged).
+HEARTBEAT: 2026-11-11 19:14 WIB — Lane 1 wave 1: verdicts 11 of
+13 (2 clean pass / 2 provisional pass / 7 fail). Join proofs
+running for G-TZ and K-FO; K-ID queued. Remaining verdicts:
+C-PY, T-AUW.
 
 ## Workstream state
 
@@ -57,7 +57,7 @@ pass banked, shipping blocked (user decision flagged).
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **2 CLEAN PASS / 2 PROVISIONAL PASS / 6 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **2 CLEAN PASS / 2 PROVISIONAL PASS / 7 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -160,6 +160,19 @@ pass banked, shipping blocked (user decision flagged).
     frozen harness's 1,376 rows). **Join proof queued** behind
     G-TZ and K-FO (join lane cap 2). Prereg+dev+verdict
     cherry-picked as record (e26f4441, 758a6cf8, 1f9575b7).
+  - **T-HU-NBI — FAIL (dev)** (19:13). Cohort B, both corrections
+    applied: prereg first commit c5dfe1ff; M_BAR derived =
+    19.0425 (exactly the prereg-documented own level; copied
+    24.9 forbidden) and the §5.12 naive restored to the true
+    trailing-10 (0.716694, far weaker than the corrupt =B
+    0.705784). Both arms of record (B 0.705654, C 0.704224)
+    beat the true naive pooled and per-season but lose the
+    binding leg to the base rate (0.695587) by 0.0101 / 0.0086;
+    sign leg vs base also fails (1 of 3 seasons). The +5.86-shot
+    distortion did NOT decide the fail — as with T-CA, the
+    §5.9 plausibility case is refuted by the corrected run.
+    **Window 2025/2026 (n=198) never read, remains sealed.**
+    Merged as record (c5f8e977).
   - **K-FO — CLEAN PASS** (19:10). Prereg first commit 49dc7666;
     dev reproduced EXACTLY (abs diff 0.0; SHRINK 0.681000 vs base
     0.682420 / naive 0.693044; sign 3/4). Single sealed read
@@ -273,3 +286,6 @@ pass banked, shipping blocked (user decision flagged).
   (join lane now 2/2 with G-TZ).
 - 2026-11-11 19:12 WIB — Lane 1 verdict 10/13: **K-ID CLEAN
   PASS** (X5 blend; all legs clean). Join proof queued third.
+- 2026-11-11 19:13 WIB — Lane 1 verdict 11/13: T-HU-NBI FAIL
+  at dev under both corrections (window unread, stays sealed).
+  Cohort B now 0-for-2; T-AUW is its last case.
