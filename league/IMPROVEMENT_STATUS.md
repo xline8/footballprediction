@@ -6,8 +6,9 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 18:41 WIB — P4 Gate Zero FAILED on both
-measures, P4 killed; only P5 Gate Zero still running.
+HEARTBEAT: 2026-11-11 18:51 WIB — **GATE ZERO PHASE COMPLETE.**
+P5 PASSED and is adopted (gate library delivered). Lane 1 wave-1
+cohort analysis launched.
 
 ## Workstream state
 
@@ -17,7 +18,7 @@ measures, P4 killed; only P5 Gate Zero still running.
 | P2 design-seal EDA | Process control: zero sealed-season rows in EDA/reliability artefacts over the program's first 10 new builds | TOOLING DELIVERED 18:35; verdict PENDING-BUILDS by construction (0 of 10 builds yet) | Filter + scanner built (`league/design_seal/`); self-test PASS on AE-ProLeague (post-filter zero sealed rows). Baseline census: **153 of 157** league dirs carry sealed-season aggregates in builder-facing `analysis/` artefacts (138 JSON + 135 MD-table); 1 MENTION (J3), 1 CLEAN (J2), 2 NO_SEAL |
 | P3 variance-component ratings | Offline on 6 thin built leagues (2 scores-only, 2 one-stats-season, 2 mid): pooled dev LL improves vs shipped Gate Zero in ≥5/6, none worse by >0.002 | **FAILED 18:37 — P3 KILLED** (improvements 4/6 < 5/6; tolerance leg held, worst regression +0.001890 < 0.002). Split recorded as evidence only, NO re-scope: VC improved all 4 goals leagues (Δ −0.0042…−0.0135) and lost narrowly in both SOT leagues (+0.0019, +0.0003). Replication gate passed first (shipped GZ reproduced exactly, MX within 3e-6) | DEAD — not built |
 | P4 recalibration arm | Same replay protocol as P1 (level-only refit on last dev slice): adopt iff it rescues ≥⅓ of sealed calibration failures AND breaks ≤10% of passes (kill rule "as P1") | **FAILED 18:41 — P4 KILLED on both measures.** Rescue A = 12/40 = 30.0% (< ⅓, short by one); break B = 26/84 = 31.0% (limit ≤10%). Coverage A 57.1%, B 68.9% (above floor; SOT nearly unmeasurable — template persists no per-match dev). Mechanism: last-dev-season bias is often OPPOSITE in sign to the sealed bias, so the shift pushes passers out of band. Stricter provisional form dies harder (8/38, 35/82) | DEAD — not built |
-| P5 shared gate library | Library must reproduce every shipped verdict's legs from persisted artefacts bit-for-bit on 10 sampled leagues | LAUNCHED 18:29 | — |
+| P5 shared gate library | Library must reproduce every shipped verdict's legs from persisted artefacts bit-for-bit on 10 sampled leagues | **PASSED 18:50 — P5 ADOPTED.** 283 comparison rows: 275 reproduced, **0 mismatches**, 8 not-reproducible BY DESIGN (dev-fails have no sealed artefacts — the correct reproduction of a dev FAIL; pooled-only dev schemas reproduce at decision level). Leg decisions 60/60 agree. Criterion \|Δ\| ≤ 5e-7; observed ≤ 2.5e-14. Zero artefact inconsistencies; one sign-convention case (C-GR, prereg froze actual−predicted) translated exactly — the §5.11 class the library now eliminates | **BUILT** — `league/gate_lib/` (fail-closed sealed loader, mechanical prereg parser, derived-constant checker, one sign convention; stdlib-only, self-tests pass). All future program builds MUST consume it |
 | P6 worst-fold dev reporting | No statistical Gate Zero pre-registered (information only, adoptable independently) | N/A — **ADOPTED** by coordinator 18:35 into this program's verdict format (worst dev season's legs beside pooled legs in every verdict from now on) | Tool built (`league/worst_fold/`); extracts 373/428 (87%) of persisted dev artefacts; demos on AE SOT, J1 goals, AT corners, AE cards |
 
 ## Lane 1 — unread sealed windows
@@ -28,11 +29,18 @@ measures, P4 killed; only P5 Gate Zero still running.
   every FAIL-at-dev candidate from audit §1; sealed window named
   from the original prereg for 119, to be pinned verbatim at fresh
   preregistration for the remaining 91.
-- State: no window read; no fresh preregistration yet. Candidates
-  are prepared per workstream as methods freeze (Gate Zero
-  verdicts first). Candidates whose failure mode needs no method
-  change may be preregistered once the P5 library (or the shipped
-  harness under P2's seal) is cleared for use.
+- State: no window read; no fresh preregistration yet. Gate Zero
+  phase closed 18:50 with P5 adopted — the library + P2 seal are
+  now the cleared harness for Lane 1. Wave-1 cohort analysis
+  launched 18:51: (A) variants-moot candidates (audit §2 cause 4 —
+  a variant beat both baselines on dev but was never read because
+  Gate Zero failed; re-entry designates that variant as the arm of
+  record under a fresh prereg) intersected with this inventory;
+  (B) dev-fail candidates whose dev legs were computed under an
+  audit-fixed bug class (§5.6 gate arithmetic, §5.9 M_BAR,
+  §5.1/§5.5 halves) — re-entry under corrected code. A same-method
+  re-run is NOT a Lane 1 entry: it would deterministically
+  reproduce the dev FAIL and never reach the window.
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -88,3 +96,13 @@ measures, P4 killed; only P5 Gate Zero still running.
   program — what remains against it is P2's seal hygiene, P6's
   worst-fold visibility, and Lane 1's fresh windows. Report + CSV +
   replay script: `league/improvement_scratch/P4/`.
+- 2026-11-11 18:50 WIB — **P5 GATE ZERO: PASS → P5 ADOPTED AND
+  BUILT.** The shared gate library (`league/gate_lib/`) reproduced
+  every reproducible shipped verdict leg on the 10-league sample
+  (275/283 rows within \|Δ\| ≤ 5e-7, observed ≤ 2.5e-14; 60/60 leg
+  decisions agree; 0 mismatches; 8 by-design non-reproductions are
+  dev-fails with no sealed artefacts). No artefact inconsistencies
+  found. **Gate Zero phase is now complete: P5 PASS, P6 adopted,
+  P2 tooling delivered (verdict pending-builds), P1/P3/P4 killed
+  by their own pre-registered rules.** Lane 1 wave-1 cohort
+  analysis launched. Reports: `league/improvement_scratch/P5/`.
