@@ -6,11 +6,11 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 20:12 WIB — Lane 1 wave 1 VERDICTS
+HEARTBEAT: 2026-11-11 20:39 WIB — Lane 1 wave 1 VERDICTS
 COMPLETE: 13 of 13 — **2 CLEAN PASS / 2 PROVISIONAL PASS /
-9 FAIL**. **G-TZ JOINED (runner now 60 leagues / 120
-markets).** Join proof running for K-FO; K-ID proof launched
-into the slot G-TZ freed (join lane 2/2). K-CO: user decision
+9 FAIL**. **G-TZ and K-FO JOINED (runner now 61 leagues /
+121 markets).** K-ID join proof running (last unblocked
+join). K-CO: user decision
 19:47 — HELD-BY-REFEREE-GATE in the join queue (not dropped);
 recheck referee presence as matchdays approach; join as
 PROVISIONAL once ≥1 upcoming fixture names a referee.
@@ -233,7 +233,19 @@ PROVISIONAL once ≥1 upcoming fixture names a referee.
     Note: FO's 2026 season is complete — it predicts live only
     when FotMob publishes 2027 fixtures (seasons list then needs
     2027). Prereg+verdict cherry-picked as record (3a3b963f,
-    5fc54fce).
+    5fc54fce). **JOINED 2026-11-11 20:39 WIB** — proof
+    MERGE-READY: runs of 13,146 / 13,148 predictions, 0 errors
+    (one transient LV feed pull error in run 2, zero output
+    impact); FO/AU snapshots byte-identical between runs, all
+    other diffs concretely live-feed-explained (GR new fixture,
+    AR/RU reschedules, ZA name change); synthetic settlement on
+    match 5136308 settled 1-then-0 with files restored
+    byte-identical; AU cards inertness confirmed (133 both
+    runs). Merged 885a27bb (active.yaml + README conflicts
+    resolved as the union of the TZ and FO entries; merged
+    state verified: 61 leagues / 121 markets, both entries
+    present, run_daily.py compiles, both adapter feature sets
+    intact). **Runner now 61 leagues / 121 markets.**
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -361,3 +373,10 @@ PROVISIONAL once ≥1 upcoming fixture names a referee.
   bit-identical; TZ 137/137 predicted, independent recompute
   diff 0.0. Merged state verified: 60 leagues / 120 markets.
   K-ID join proof launched into the freed slot.
+- 2026-11-11 20:39 WIB — **K-FO JOINED THE RUNNER** (merged
+  885a27bb). Join proof MERGE-READY: runs 13,146 / 13,148
+  predictions, diffs all live-feed-explained, synthetic
+  settlement 1-then-0, AU inertness confirmed. Merge conflicts
+  in active.yaml/README resolved as union (TZ + FO entries);
+  merged state verified: 61 leagues / 121 markets,
+  run_daily.py compiles with both adapter feature sets.
