@@ -6,8 +6,8 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:00 WIB — Lane 1 wave 1 running: verdicts
-1 of 13 in (0 pass / 1 fail); batch 2 started (K-CO launched).
+HEARTBEAT: 2026-11-11 19:01 WIB — Lane 1 wave 1 running: verdicts
+2 of 13 in (0 pass / 2 fail); K-SE launched.
 
 ## Workstream state
 
@@ -55,7 +55,7 @@ HEARTBEAT: 2026-11-11 19:00 WIB — Lane 1 wave 1 running: verdicts
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **0 PASS / 1 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **0 PASS / 2 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -64,6 +64,19 @@ HEARTBEAT: 2026-11-11 19:00 WIB — Lane 1 wave 1 running: verdicts
     PASSED outright (−0.92pp, SE 3.29pp); sign 4/4. Nothing ships;
     the 2026 window is now burned for this candidate. Branch
     merged to the mainline as programme record (a5311c4f).
+  - **K-AT — FAIL** (19:01). Prereg first commit 39b18fec;
+    dev reproduced exactly (X8 0.6560816 vs base 0.6802749 /
+    naive 0.6636086; sign 3/3). Single sealed read (2025/2026,
+    n=195): leg (i) FAIL — X8 LL@4.5 0.6569 > GZ 0.6509 and best
+    baseline 0.6503; leg (ii) FAIL — calibration +7.25pp (SE
+    3.42pp), beyond tolerance AND the 1-SE provisional boundary.
+    Cause: sealed-season level drop (over-rate 34.4% vs 42.4% dev)
+    that every arm missed — era drift again, now measured on a
+    Lane 1 window. Nothing ships; window burned for this
+    candidate. Side finding: the original harness's virgin
+    verdict writer crashes when Gate Zero isn't dev-passing
+    (KeyError 'gate_zero', §5.6 class) — verdict-neutral here; all
+    leg arithmetic was gate_lib's. Merged as record (a8fa4bdd).
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -139,3 +152,5 @@ HEARTBEAT: 2026-11-11 19:00 WIB — Lane 1 wave 1 running: verdicts
 - 2026-11-11 19:00 WIB — Lane 1 verdict 1/13: K-NO-OBOS FAIL
   (sealed leg i; details in the wave tally above). Batch 2 opens:
   K-CO launched into the freed lane.
+- 2026-11-11 19:01 WIB — Lane 1 verdict 2/13: K-AT FAIL (sealed
+  legs i+ii; level drop). K-SE launched into the freed lane.
