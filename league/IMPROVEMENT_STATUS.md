@@ -6,8 +6,8 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 18:35 WIB — P2 tooling + P6 tool delivered;
-Gate Zero replays P1/P3/P4/P5 still running.
+HEARTBEAT: 2026-11-11 18:37 WIB — P3 Gate Zero FAILED, P3 killed
+per its pre-registered rule; P1/P4/P5 Gate Zero tests still running.
 
 ## Workstream state
 
@@ -15,7 +15,7 @@ Gate Zero replays P1/P3/P4/P5 still running.
 |---|---|---|---|
 | P1 forward-stability admission leg | Replay over 221 dev-passers' persisted dev artefacts: adopt iff the forward (last-dev-season) leg would have stopped ≥⅓ of the sealed calibration failures AND killed ≤10% of the 122 eventual passes | LAUNCHED 18:29 | — |
 | P2 design-seal EDA | Process control: zero sealed-season rows in EDA/reliability artefacts over the program's first 10 new builds | TOOLING DELIVERED 18:35; verdict PENDING-BUILDS by construction (0 of 10 builds yet) | Filter + scanner built (`league/design_seal/`); self-test PASS on AE-ProLeague (post-filter zero sealed rows). Baseline census: **153 of 157** league dirs carry sealed-season aggregates in builder-facing `analysis/` artefacts (138 JSON + 135 MD-table); 1 MENTION (J3), 1 CLEAN (J2), 2 NO_SEAL |
-| P3 variance-component ratings | Offline on 6 thin built leagues (2 scores-only, 2 one-stats-season, 2 mid): pooled dev LL improves vs shipped Gate Zero in ≥5/6, none worse by >0.002 | LAUNCHED 18:29 | — |
+| P3 variance-component ratings | Offline on 6 thin built leagues (2 scores-only, 2 one-stats-season, 2 mid): pooled dev LL improves vs shipped Gate Zero in ≥5/6, none worse by >0.002 | **FAILED 18:37 — P3 KILLED** (improvements 4/6 < 5/6; tolerance leg held, worst regression +0.001890 < 0.002). Split recorded as evidence only, NO re-scope: VC improved all 4 goals leagues (Δ −0.0042…−0.0135) and lost narrowly in both SOT leagues (+0.0019, +0.0003). Replication gate passed first (shipped GZ reproduced exactly, MX within 3e-6) | DEAD — not built |
 | P4 recalibration arm | Same replay protocol as P1 (level-only refit on last dev slice): adopt iff it rescues ≥⅓ of sealed calibration failures AND breaks ≤10% of passes (kill rule "as P1") | LAUNCHED 18:29 | — |
 | P5 shared gate library | Library must reproduce every shipped verdict's legs from persisted artefacts bit-for-bit on 10 sampled leagues | LAUNCHED 18:29 | — |
 | P6 worst-fold dev reporting | No statistical Gate Zero pre-registered (information only, adoptable independently) | N/A — **ADOPTED** by coordinator 18:35 into this program's verdict format (worst dev season's legs beside pooled legs in every verdict from now on) | Tool built (`league/worst_fold/`); extracts 373/428 (87%) of persisted dev artefacts; demos on AE SOT, J1 goals, AT corners, AE cards |
@@ -56,3 +56,13 @@ Gate Zero replays P1/P3/P4/P5 still running.
   delivered (`league/worst_fold/`); coordinator ADOPTS P6 into the
   program verdict format effective immediately (information only,
   no gate changes). Report: `league/improvement_scratch/P2P6/report.md`.
+- 2026-11-11 18:37 WIB — **P3 GATE ZERO: FAIL → P3 KILLED.**
+  Variance components improved pooled dev LL in 4 of 6 sampled thin
+  leagues (needed ≥5): MD-NationalDivision −0.0042, SG-PremierLeague
+  −0.0062, J3 −0.0135, MX-ExpansionMX −0.0078 (all goals); LV-Virsliga
+  SOT +0.0019 and SA-FirstDivision SOT +0.0003 regressed. Kill rule
+  applied as written; the goals-vs-SOT split is evidence for the
+  record, not a re-scope. Full report + code:
+  `league/improvement_scratch/P3/` (run ≈10 s, numpy-only; worker
+  implemented directly with an exact-replication gate in place of
+  Codex — replication of shipped GZ was exact in 5/6, 3e-6 in MX).
