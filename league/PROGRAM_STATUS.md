@@ -6129,3 +6129,15 @@ parallelised):
   until 04:06 expired; audit COMPLETE 05:20), no PAUSED-BY-USER. Counter
   still 156; next milestone 175 (19 leagues away). Heartbeat NOT
   refreshed (no resume; heartbeat edits reserved for resume).
+- WATCHDOG 2026-11-11 12:15 WIB — heartbeat line read 11:24 (51 min old)
+  but the program is LIVE, not stalled: AR-PrimeraBNacional cards X8
+  join proof run 1 RUNNING in wt-runner58 (branch
+  build/runner-ar-primerab; run_daily.py PID 9153, started 11:47 WIB,
+  CPU-active — 20:09 CPU time; run_log.jsonl 360 rows, entries to
+  12:15:35 WIB, last league HR-HNL, 0 rows with non-empty errors; the
+  new AR cards market not yet reached in run order). No duplicate
+  builders launched; no resume needed. No Codex processes running (proof
+  run is the venv runner, not Codex). No QUOTA-WAIT (audit QUOTA-WAIT
+  until 04:06 expired; audit COMPLETE 05:20), no PAUSED-BY-USER. Counter
+  still 156; next milestone 175 (19 leagues away). Heartbeat NOT
+  refreshed (no resume; heartbeat edits reserved for resume).
