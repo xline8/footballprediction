@@ -6050,3 +6050,21 @@ parallelised):
   05:20), no PAUSED-BY-USER. Counter still 156; next milestone 175
   (19 leagues away). Heartbeat NOT refreshed (no resume; heartbeat
   edits reserved for resume).
+- WATCHDOG 2026-11-11 08:48 WIB — heartbeat line read 07:52 (56 min old)
+  but the program is LIVE, not stalled: SA-FirstDivision SOT join proof
+  run 2 RUNNING in wt-runner56 (run_daily.py PID 1813, wrapper PID 1811,
+  started 08:47 WIB, CPU-active — log entries to 08:48, J1 SOT 240
+  predicted, 0 errors; output ~/workspace/safd_proof/run2.log). Run 1
+  exited (PID 35104 gone; run-1 outputs hashed, 276 files) with one
+  defect: SA-FirstDivision predicted 0 — AttributeError("module
+  'daily_SA-FirstDivision_builder' has no attribute 'main'") at 08:41;
+  build_data.py was fixed in the worktree at 08:43 (now defines main();
+  uncommitted) and run 2 relaunched 08:47 after the fix — an earlier
+  08:43 attempt (PID 38916) is no longer running. SA-FD not yet reached
+  in run 2 at check time; verify it predicts on this run before merge.
+  No duplicate builders launched; no resume needed. No Codex processes
+  running (proof runs are the venv runner, not Codex). No QUOTA-WAIT
+  (audit QUOTA-WAIT until 04:06 expired; audit COMPLETE 05:20), no
+  PAUSED-BY-USER. Counter still 156; next milestone 175 (19 leagues
+  away). Heartbeat NOT refreshed (no resume; heartbeat edits reserved
+  for resume).
