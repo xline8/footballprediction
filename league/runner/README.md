@@ -2509,3 +2509,58 @@ reproduces the Lane 1 virgin fit float-exactly (max diff 0.0) on the
 virgin window's first matchday, and the league builder's frozen
 counts are asserted as floors so the in-progress 2026/2027 season
 can grow.
+FO-PremierLeague has joined with cards only (arm `shrink`, CLEAN PASS
+under Lane 1 entry L1-K-FO — see
+`league/FO-PremierLeague/reports/VERDICT_L1_K_FO.md`: SHRINK pooled
+dev LL@3.5 0.681000 vs base rate 0.682420 / naive 0.693044, reproduced
+exactly under `league/gate_lib/`; single sealed read on 2026, n=135 —
+SHRINK LL@3.5 0.686989 vs Gate Zero 0.688355 / base 0.693280 / naive
+0.730895, calibration predicted − actual −0.63pp (SE 4.29pp), clean;
+sign check 3/4). Goals FAIL and SOT/corners/total shots are NOT
+BUILDABLE, so cards is the league's only market. It is a Faroe
+Islands world league (FotMob id 250, ccode FRO, calendar-year seasons
+2021–2026, 810 matches at the join, one awarded match excluded).
+Cards configuration is primary 3.5, ladder 1.5/2.5/3.5/4.5, halves
+share 0.348 (the frozen FO cards constant), 1H ladder 0.5/1.5/2.5,
+2H ladder 1.5/2.5/3.5, `cards_actual: [yellow_home, yellow_away]`
+(the graded target is the event-unified yellows, which the builder
+writes under those columns), plus the new `exclude_excluded: true`
+opt-in. The join needed three adapter changes in `run_daily.py`, all
+inert for the leagues already served: the cards arm whitelist now
+also accepts `shrink`; `predict_cards` dispatches on the engine's
+own interface — an `Online` whose constructor takes the shrinkage
+prior is built with K=8 for `gate_zero` / K=16 for `shrink` (FO's
+J1-seed engine is the first such engine in the runner), and an
+engine exposing `predict(row)` instead of `prediction(row, arm)` is
+called through that entry point, with `date`/`match_id` added to the
+prediction row for its causality assertion (the other engines ignore
+the extra keys); and `_cards_history_rows` drops `excluded=1` rows
+when a market opts into `exclude_excluded` (FO's awarded match) and
+falls back to the builder's `home`/`away` team columns when no
+`home_team`/`home_name` column exists. FO's builder was also brought
+to the runner contract: it now exposes `INDEX`/`MAIN_REPO` and a
+no-argument `main()` writing the league's own matches CSV (the CLI
+form is unchanged and byte-identical), with its frozen build-time
+totals asserted as floors so future seasons can grow the index; the
+six completed seasons keep their exact eligible counts. Verified at
+join prep (NOT a full end-to-end runner proof — that runs at merge
+time, as with the other Lane 1 joins): the runner-form builder
+rebuilds the 810-row table byte-identically; the runner's
+`predict_cards` on a dev-only history reproduces the shipped virgin
+fit float-exactly on the virgin window's first fixture (match
+5136308, AB Argir–B68 Toftir: exp_total 4.254741778131308,
+P(over 3.5) 0.6001950627998901, and the full ladder/halves row
+identical); a future-dated live prediction runs cleanly; a synthetic
+settlement on match 5136308 (actual total 3 via
+`yellow_home`/`yellow_away`) settled exactly once with the touched
+files restored; and inertness was proven on AU-ALeague cards
+(`gate_zero`): HEAD vs amended `predict_cards` on a fixed fixture is
+identical. No referee arm exists in this league (identity coverage
+0/810) and none is configured. The 2026 season is complete, so the
+join predicts nothing live until FotMob publishes the 2027 season
+(the `seasons` list will need the new season added then, as for the
+other calendar-year leagues). This worktree arrived without the
+`data_enrichment/fotmob_world` symlink, so the symlink to the main
+checkout's warehouse was restored (git-ignored, no commit impact)
+before the builder proof; the worktree carries no `.venv`, so the
+proofs used the main checkout's `.venv`.

@@ -1761,3 +1761,24 @@ leagues:
         ladder_2h: [1.5, 2.5, 3.5]
         exclude_awarded: true
         team_key: name
+  FO-PremierLeague:
+    source: world
+    fotmob_id: 250
+    ccode: FRO
+    country: Faroe Islands
+    world_league: Premier League
+    warehouse: data_enrichment/fotmob_world/Faroe Islands/Premier League
+    data:
+      matches: league/FO-PremierLeague/data/fo_premier_league_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      cards:
+        arm: shrink
+        engine_dir: league/FO-PremierLeague/engine/cards
+        primary_line: 3.5
+        ladder: [1.5, 2.5, 3.5, 4.5]
+        halves_share_1h: 0.348
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+        cards_actual: [yellow_home, yellow_away]
+        exclude_excluded: true

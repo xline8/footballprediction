@@ -13,6 +13,9 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+MAIN_REPO = Path.home() / "workspace" / "footballprediction"
+INDEX = MAIN_REPO / "data_enrichment" / "fotmob_world_index.csv"
 LEAGUE_ID = "250"
 AWARDED_ID = "3822183"
 SEASONS = {"2021": 135, "2022": 135, "2023": 135, "2024": 135,
@@ -30,16 +33,19 @@ def events(content):
     return (((content or {}).get("matchFacts") or {}).get("events") or {}).get("events") or []
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--repo-root", default=".")
-    ap.add_argument("--out", required=True)
-    args = ap.parse_args()
-    root = Path(args.repo_root)
-    index = root / "data_enrichment" / "fotmob_world_index.csv"
+def main(repo_root=None, out=None):
+    # Runner contract (league/runner/run_daily.py rebuild_csv_world):
+    # the runner points INDEX / MAIN_REPO at its checkout and calls
+    # main() with no arguments; the table then goes to this league's
+    # own data path. The CLI below passes repo_root / out explicitly.
+    root = Path(repo_root) if repo_root is not None else MAIN_REPO
+    index = INDEX if repo_root is None else root / "data_enrichment" / "fotmob_world_index.csv"
     with index.open(newline="") as fh:
         source = [r for r in csv.DictReader(fh) if r["league_id"] == LEAGUE_ID]
-    assert len(source) == 810, len(source)
+    # Frozen build-time count asserted as a FLOOR (the TZ runner
+    # pattern): the daily runner rebuilds this table as future
+    # seasons grow the index, so exact equality would break it.
+    assert len(source) >= 810, len(source)
 
     names = defaultdict(Counter)
     loaded = []
@@ -91,13 +97,13 @@ def main():
             "red_home": count("Red", True), "red_away": count("Red", False),
             "cards_source": "events", "awarded": int(awarded), "excluded": int(awarded),
         })
-    assert ht_seen == 810
-    assert non_awarded_goal_checks == 809
-    assert sum(r["excluded"] == 0 for r in rows) == 809
+    assert ht_seen == len(source)
+    assert non_awarded_goal_checks >= 809
+    assert sum(r["excluded"] == 0 for r in rows) >= 809
     assert sum(r["match_id"] == AWARDED_ID and r["excluded"] == 1 for r in rows) == 1
     assert {s: sum(r["season"] == s and r["excluded"] == 0 for r in rows) for s in SEASONS} == {"2021": 135, "2022": 134, "2023": 135, "2024": 135, "2025": 135, "2026": 135}
     rows.sort(key=lambda r: (r["date"], int(r["match_id"])))
-    out = Path(args.out)
+    out = Path(out) if out is not None else HERE / "fo_premier_league_matches.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
@@ -107,4 +113,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo-root", default=".")
+    ap.add_argument("--out", required=True)
+    cli = ap.parse_args()
+    main(cli.repo_root, cli.out)
