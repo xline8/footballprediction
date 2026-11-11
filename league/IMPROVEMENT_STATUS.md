@@ -6,8 +6,8 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:06 WIB — Lane 1 wave 1: verdicts 6 of 13
-(1 provisional pass / 5 fail). G-TZ join proof running; C-PY
+HEARTBEAT: 2026-11-11 19:07 WIB — Lane 1 wave 1: verdicts 7 of 13
+(1 provisional pass / 6 fail). G-TZ join proof running; T-HU-NBI
 launched (build lanes full at 5).
 
 ## Workstream state
@@ -56,7 +56,7 @@ launched (build lanes full at 5).
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 5 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 6 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -120,6 +120,17 @@ launched (build lanes full at 5).
     ROSE (actual over-rate 0.5292 vs dev 0.4431) and every arm
     under-predicted it. Nothing ships; window burned for this
     candidate. Merged as record (ac2af5b9).
+  - **K-US — FAIL (sealed leg ii)** (19:06). Prereg first commit
+    bdb4d3aa; dev reproduced exactly (X8 0.670898 vs base
+    0.677134 / naive 0.682714; sign 2/3). Single sealed read
+    (2025, n=540): leg (i) **PASSED** — X8 LL@4.5 0.674312, best
+    of four (GZ 0.676249, base 0.684326, naive 0.695332);
+    leg (ii) FAIL — calibration −4.220pp (SE 2.105pp; provisional
+    boundary 3.105pp). A shared level miss: Gate Zero also failed
+    calibration (−4.067pp); actual over-rate 0.4204 vs predicted
+    0.3782. P6 note: X8 loses its worst dev fold (2022); its
+    pooled margin rests on 2023–2024. Nothing ships; window
+    burned for this candidate. Merged as record (48f07243).
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -206,3 +217,6 @@ launched (build lanes full at 5).
   K-ID launched into the freed lane.
 - 2026-11-11 19:05 WIB — Lane 1 verdict 6/13: K-SE FAIL (sealed
   calibration; leg i passed). C-PY launched into the freed lane.
+- 2026-11-11 19:06 WIB — Lane 1 verdict 7/13: K-US FAIL (sealed
+  calibration; leg i passed — third consecutive X8 with the best
+  sealed ranking and a failed level). T-HU-NBI launched.
