@@ -6,10 +6,11 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:10 WIB — Lane 1 wave 1: verdicts 12 of
-13 (2 clean pass / 2 provisional pass / 8 fail). Join proofs
-running for G-TZ and K-FO; K-ID queued. Remaining verdict:
-C-PY only. Cohort B closed 0-for-3.
+HEARTBEAT: 2026-11-11 19:11 WIB — Lane 1 wave 1 VERDICTS
+COMPLETE: 13 of 13 — **2 CLEAN PASS / 2 PROVISIONAL PASS /
+9 FAIL**. Join proofs running for G-TZ and K-FO; K-ID queued.
+K-CO provisional pass held from shipping (referee operational
+gate 0/10 — user decision pending).
 
 ## Workstream state
 
@@ -57,7 +58,7 @@ C-PY only. Cohort B closed 0-for-3.
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **2 CLEAN PASS / 2 PROVISIONAL PASS / 8 FAIL** of 13):
+- WAVE 1 VERDICTS — FINAL (tally **2 CLEAN PASS / 2 PROVISIONAL PASS / 9 FAIL** of 13; cohort A 2 clean / 2 provisional / 6 fail, cohort B 0-for-3):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -186,6 +187,21 @@ C-PY only. Cohort B closed 0-for-3.
     sealed.** Cohort B closes 0-for-3: in all three cases the
     copied constant did NOT decide the original fail. Merged as
     record (4bdd8412).
+  - **C-PY — FAIL (sealed legs i+ii)** (19:11). Wave 1's last
+    verdict. Prereg first commit 40ab323a; dev reproduced
+    EXACTLY (X7 0.6918 vs base 0.7313 / naive 0.7180; sign 2/2).
+    Single sealed read on the FROZEN cohort — 2026-Clausura,
+    n=112 exactly as the original prereg froze it (snapshot held
+    exactly 112 rows; no widening): leg (i) FAIL — X7 0.6973 >
+    Gate Zero 0.6927 (X7 beat both baselines, but the leg is
+    conjunctive); leg (ii) FAIL — calibration −7.80pp (SE
+    4.70pp), beyond the 1-SE provisional boundary (Gate Zero
+    itself −8.21pp); sign 2/2. Cause: the sealed tournament's
+    corner level jumped (actual over-rate 0.625 vs dev 0.4905);
+    every arm under-predicted. Sealed numbers cross-checked
+    against the original harness's virgin() — identical to every
+    digit. Window now burned for this candidate. Merged as
+    record (25e32e29).
   - **K-FO — CLEAN PASS** (19:10). Prereg first commit 49dc7666;
     dev reproduced EXACTLY (abs diff 0.0; SHRINK 0.681000 vs base
     0.682420 / naive 0.693044; sign 3/4). Single sealed read
@@ -307,3 +323,11 @@ C-PY only. Cohort B closed 0-for-3.
   base; window 2025/2026 unread, stays sealed). **Cohort B
   closes 0-for-3** — the §5.9 copied-constant hypothesis is
   refuted in all three corrected re-runs. Only C-PY remains.
+- 2026-11-11 19:11 WIB — Lane 1 verdict 13/13: C-PY FAIL
+  (sealed legs i+ii; frozen n=112 cohort read exactly as
+  preregistered). **WAVE 1 VERDICTS COMPLETE: 2 CLEAN PASS
+  (K-FO, K-ID) / 2 PROVISIONAL PASS (G-TZ, K-CO) / 9 FAIL.**
+  Ships pending join proofs (G-TZ, K-FO running; K-ID queued);
+  K-CO held on the referee operational gate (user decision).
+  Three dev-fail windows never read and stay sealed (T-CA
+  2025, T-HU-NBI 2025/2026, T-AUW 2025/2026).
