@@ -1594,3 +1594,41 @@ leagues:
           ShotsOnTarget_home: home_ShotsOnTarget
           ShotsOnTarget_away: away_ShotsOnTarget
         exclude_phases: ["finals"]
+  IS-BestaDeildin:
+    source: world
+    fotmob_id: 215
+    ccode: ISL
+    country: Iceland
+    world_league: Besta deildin
+    warehouse: data_enrichment/fotmob_world/Iceland/Besta deildin
+    data:
+      matches: league/IS-BestaDeildin/data/is_matches.csv
+      team_matches: league/IS-BestaDeildin/data/is_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/IS-BestaDeildin/engine/sot
+        primary_line: 9.5
+        ladder: [8.5, 9.5, 10.5]
+        halves_share_1h: 0.4644
+        div: IS-BestaDeildin
+        ratio_prior: 200
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
+      corners:
+        arm: x7
+        engine_dir: league/IS-BestaDeildin/engine/corners
+        primary_line: 11.5
+        ladder: [10.5, 11.5, 12.5]
+        halves_share_1h: 0.4707
+        ladder_1h: [5.0, 5.5, 6.0]
+        ladder_2h: [5.5, 6.0, 6.5]
+      total_shots:
+        arm: B
+        engine_dir: league/IS-BestaDeildin/engine/total_shots
+        primary_line: 27.5
+        ladder: [26.5, 27.5, 28.5]
+        halves_share_1h: 0.4623
+        ladder_1h: [11.5, 12.5, 13.5]
+        ladder_2h: [13.5, 14.5, 15.5]
