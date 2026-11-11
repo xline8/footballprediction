@@ -6,10 +6,10 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:14 WIB — Lane 1 wave 1: verdicts 11 of
-13 (2 clean pass / 2 provisional pass / 7 fail). Join proofs
-running for G-TZ and K-FO; K-ID queued. Remaining verdicts:
-C-PY, T-AUW.
+HEARTBEAT: 2026-11-11 19:10 WIB — Lane 1 wave 1: verdicts 12 of
+13 (2 clean pass / 2 provisional pass / 8 fail). Join proofs
+running for G-TZ and K-FO; K-ID queued. Remaining verdict:
+C-PY only. Cohort B closed 0-for-3.
 
 ## Workstream state
 
@@ -57,7 +57,7 @@ C-PY, T-AUW.
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **2 CLEAN PASS / 2 PROVISIONAL PASS / 7 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **2 CLEAN PASS / 2 PROVISIONAL PASS / 8 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -173,6 +173,19 @@ C-PY, T-AUW.
     §5.9 plausibility case is refuted by the corrected run.
     **Window 2025/2026 (n=198) never read, remains sealed.**
     Merged as record (c5f8e977).
+  - **T-AUW — FAIL (dev)** (19:10). Cohort B's last case (§5.9
+    M_BAR): prereg first commit 8843187b designates arms B/C of
+    record (A never touches M_BAR; its FAIL reproduces exactly —
+    T-CA precedent); M_BAR derived via gate_lib = 27.6788 (copied
+    24.9 forbidden). Corrected dev (n=369): B 0.698867, C 0.698633
+    — both lose to naive 0.696919 AND to base rate 0.698602 (C by
+    0.00003). The correction moved B only −0.000083 (right
+    direction, far from enough) and C +0.000216 (wrong way);
+    shipped A + baselines reproduced to ≤6e-16. Sign 1/3 both
+    arms (moot). **Window 2025/2026 (n=110) never read, remains
+    sealed.** Cohort B closes 0-for-3: in all three cases the
+    copied constant did NOT decide the original fail. Merged as
+    record (4bdd8412).
   - **K-FO — CLEAN PASS** (19:10). Prereg first commit 49dc7666;
     dev reproduced EXACTLY (abs diff 0.0; SHRINK 0.681000 vs base
     0.682420 / naive 0.693044; sign 3/4). Single sealed read
@@ -289,3 +302,8 @@ C-PY, T-AUW.
 - 2026-11-11 19:13 WIB — Lane 1 verdict 11/13: T-HU-NBI FAIL
   at dev under both corrections (window unread, stays sealed).
   Cohort B now 0-for-2; T-AUW is its last case.
+- 2026-11-11 19:10 WIB — Lane 1 verdict 12/13: T-AUW FAIL at
+  dev under corrected M_BAR 27.6788 (arms B/C lose naive and
+  base; window 2025/2026 unread, stays sealed). **Cohort B
+  closes 0-for-3** — the §5.9 copied-constant hypothesis is
+  refuted in all three corrected re-runs. Only C-PY remains.
