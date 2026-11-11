@@ -478,7 +478,7 @@ def predict_sot(cfg, upcoming, run_date):
 
 def predict_goals(cfg, upcoming):
     market = cfg["markets"]["goals"]
-    if market["arm"] not in ("gate_zero", "x3"):
+    if market["arm"] not in ("gate_zero", "x3", "shrink"):
         raise ValueError(f"unknown goals arm: {market['arm']}")
     dc = import_from(market["engine_dir"], "dc.py", "daily_goals_dc")
     arms = import_from(market["engine_dir"], "arms.py", "daily_goals_arms")
@@ -495,6 +495,14 @@ def predict_goals(cfg, upcoming):
     # (SCO, TR, KZ) do not opt in — their harnesses never excluded
     # awarded rows — so their fits are unchanged.
     exclude_awarded = bool(market.get("exclude_awarded", False))
+    # TZ-PremierLeague opts into team_key: name — its frozen prereg keys
+    # teams by name because FotMob ids are shared across club renames
+    # (1396530 = Singida Big Stars / Fountain Gate FC; 1171766 = Ihefu
+    # FC / Singida Black Stars), and the SHRINK arm's bite depends on
+    # the renames NOT being merged. Keying history or fixtures by id
+    # would silently change the gated method. Leagues without the key
+    # key by id exactly as before.
+    by_name = market.get("team_key") == "name"
 
     def num(value):
         return None if value in ("", None) else float(value)
@@ -504,8 +512,10 @@ def predict_goals(cfg, upcoming):
         if exclude_awarded and str(r.get("awarded", "")).strip().lower() in ("true", "1", "yes"):
             continue
         games.append({"match_id": str(r["match_id"]), "season": r["season"],
-                      "date": date.fromisoformat(r["date"]), "hi": int(r["home_team_id"]),
-                      "ai": int(r["away_team_id"]), "home": r["home_team"],
+                      "date": date.fromisoformat(r["date"]),
+                      "hi": r["home_team"] if by_name else int(r["home_team_id"]),
+                      "ai": r["away_team"] if by_name else int(r["away_team_id"]),
+                      "home": r["home_team"],
                       "away": r["away_team"], "yh": int(r["home_goals"]),
                       "ya": int(r["away_goals"]), "xgh": num(r.get("expected_goals_home")),
                       "xga": num(r.get("expected_goals_away")),
@@ -540,7 +550,7 @@ def predict_goals(cfg, upcoming):
         multipliers = arms.x3_multipliers(train, cutoff) if market["arm"] == "x3" else {}
         counts = arms.match_counts(train) if hasattr(arms, "match_counts") else None
         for f in group:
-            hi, ai = int(f["home_id"]), int(f["away_id"])
+            hi, ai = (f["home"], f["away"]) if by_name else (int(f["home_id"]), int(f["away_id"]))
             if five_arg_counts:
                 lh, la = arms.adjusted_lambdas(model, hi, ai, market["arm"], counts)
             elif counts is None:

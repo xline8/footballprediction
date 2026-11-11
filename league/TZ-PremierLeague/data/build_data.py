@@ -71,12 +71,22 @@ def main():
     with INDEX.open(encoding="utf-8", newline="") as f:
         rows = [build(r) for r in csv.DictReader(f) if r["league_id"] == LEAGUE_ID]
     rows.sort(key=lambda r: (r["date"], r["match_id"]))
-    assert len(rows) == 1284
+    # Frozen build-time counts asserted as FLOORS (the AU/MLS runner
+    # pattern): the daily runner rebuilds this table as the in-progress
+    # season (2026/2027) grows, so exact-equality asserts would break
+    # the rebuild. Completed seasons keep their exact counts; the
+    # in-progress season and all totals are floors.
+    assert len(rows) >= 1284
     expected = {"2021/2022": 239, "2022/2023": 240, "2023/2024": 240,
                 "2024/2025": 240, "2025/2026": 239, "2026/2027": 84}
-    assert {s: sum(r["eligible"] and r["season"] == s for r in rows) for s in expected} == expected
-    assert sum(r["eligible"] for r in rows) == 1282
-    assert sum(r["awarded"] for r in rows) == 2
+    per_season = {s: sum(r["eligible"] and r["season"] == s for r in rows) for s in expected}
+    for s, n in expected.items():
+        if s == "2026/2027":
+            assert per_season[s] >= n, (s, per_season[s], n)
+        else:
+            assert per_season[s] == n, (s, per_season[s], n)
+    assert sum(r["eligible"] for r in rows) >= 1282
+    assert sum(r["awarded"] for r in rows) >= 2
     HERE.mkdir(parents=True, exist_ok=True)
     with (HERE / "tz_matches.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS); w.writeheader(); w.writerows(rows)
@@ -88,7 +98,7 @@ def main():
                          "stage": r["stage"], "sub_tournament": r["sub_tournament"],
                          "team_id": r[f"{side}_team_id"], "team": r[f"{side}_team"], "venue": side,
                          "goals_for": r[f"{side}_goals"], "goals_against": r[f"{other}_goals"]})
-    assert len(team) == 2564
+    assert len(team) >= 2564
     with (HERE / "tz_team_matches.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(team[0])); w.writeheader(); w.writerows(team)
     print(f"matches={len(rows)} eligible={sum(r['eligible'] for r in rows)} team_rows={len(team)}")

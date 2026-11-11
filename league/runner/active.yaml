@@ -1739,3 +1739,25 @@ leagues:
         ladder_1h: [0.5, 1.5, 2.5]
         ladder_2h: [1.5, 2.5, 3.5]
         exclude_awarded: true
+  TZ-PremierLeague:
+    source: world
+    fotmob_id: 9066
+    ccode: TAN
+    country: Tanzania
+    world_league: Premier League
+    warehouse: data_enrichment/fotmob_world/Tanzania/Premier League
+    data:
+      matches: league/TZ-PremierLeague/data/tz_matches.csv
+      team_matches: league/TZ-PremierLeague/data/tz_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      goals:
+        arm: shrink
+        engine_dir: league/TZ-PremierLeague/engine/goals
+        primary_line: 2.5
+        ladder: [1.5, 2.5, 3.5]
+        halves_share_1h: 0.4867818118
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+        exclude_awarded: true
+        team_key: name
