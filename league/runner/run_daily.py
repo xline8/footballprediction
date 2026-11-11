@@ -592,9 +592,17 @@ def _cards_history_rows(cfg, raw, include_referee=False):
     ypr = market.get("cards_target") == "yellow_plus_red"
     ypr_cols = ("yellow_cards_home", "red_cards_home", "yellow_cards_away", "red_cards_away")
     exclude_seasons = set(cfg["markets"]["cards"].get("exclude_seasons", ()))
+    # Opt-in excluded-row drop (FO-PremierLeague): its frozen cards
+    # harness drops the builder's excluded=1 row (the awarded match)
+    # from every pass. When a market opts into exclude_excluded, those
+    # rows never enter the history; leagues without the key, and CSVs
+    # without an excluded column, are unchanged.
+    exclude_excluded = bool(market.get("exclude_excluded", False))
     rows_hist = []
     for r in raw:
         if r["season"] in exclude_seasons:
+            continue
+        if exclude_excluded and str(r.get("excluded", "")).strip() == "1":
             continue
         if ypr:
             if any(r.get(c, "") in ("", None) for c in ypr_cols):
@@ -608,8 +616,8 @@ def _cards_history_rows(cfg, raw, include_referee=False):
         d = date.fromisoformat(r["date"])
         home_id = r.get("home_team_id") or r.get("home_id")
         away_id = r.get("away_team_id") or r.get("away_id")
-        home = r.get("home_team") or r.get("home_name")
-        away = r.get("away_team") or r.get("away_name")
+        home = r.get("home_team") or r.get("home_name") or r.get("home")
+        away = r.get("away_team") or r.get("away_name") or r.get("away")
         extra = {"referee": r.get("referee", ""), "key": (r["date"], r["match_id"])} if include_referee else {}
         rows_hist.append({"match_id": r["match_id"], "date": r["date"], "day": d.toordinal(),
             "home_id": int(home_id), "away_id": int(away_id), "home": home, "away": away,
@@ -643,16 +651,34 @@ def _cards_referees(upcoming):
 def predict_cards(cfg, upcoming):
     market = cfg["markets"]["cards"]
     arm = market["arm"]
-    if arm not in ("gate_zero", "x8"):
+    if arm not in ("gate_zero", "x8", "shrink"):
         raise ValueError(f"unknown cards arm: {arm}")
     model = import_from(market["engine_dir"], "model.py", "daily_cards_model")
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
     rows_hist = _cards_history_rows(cfg, raw, include_referee=(arm == "x8"))
     referee_map = _cards_referees(upcoming) if arm == "x8" else {}
-    online = model.Online()
+    # FO-PremierLeague's frozen cards engine (the J1-seed harness
+    # family) differs from the runner's usual cards interface in two
+    # ways: its Online takes the shrinkage prior as a constructor
+    # argument (Gate Zero K=8, SHRINK K=16), and its prediction entry
+    # point is predict(row), not prediction(row, arm). Dispatch on
+    # the engine's own signature/shape: engines whose Online takes
+    # no constructor argument and that expose prediction(row, arm)
+    # — every cards league already served — take exactly the old
+    # path. The extra date/match_id keys on the prediction row below
+    # are the keys FO's predict() uses for its causality assertion;
+    # the other engines ignore them.
+    if len(inspect.signature(model.Online.__init__).parameters) > 1:
+        online = model.Online({"gate_zero": 8, "shrink": 16, "x8": 8}[arm])
+    else:
+        online = model.Online()
+    def _predict(online, row):
+        if hasattr(online, "prediction"):
+            return online.prediction(row, arm)
+        return online.predict(row)
     records = []
     for row in rows_hist:
-        p = online.prediction(row, arm)
+        p = _predict(online, row)
         records.append({"y": row["y"], "model": p["model"], "base": p["base"], "naive": p["naive"]})
         online.update(row)
     if hasattr(model, "estimate_r"):
@@ -667,10 +693,11 @@ def predict_cards(cfg, upcoming):
     rows = []
     for f in sorted(upcoming, key=lambda x: (x["date"], x["match_id"])):
         d = date.fromisoformat(f["date"])
-        prediction_row = {"home_id": int(f["home_id"]), "away_id": int(f["away_id"]), "day": d.toordinal()}
+        prediction_row = {"home_id": int(f["home_id"]), "away_id": int(f["away_id"]), "day": d.toordinal(),
+                          "date": f["date"], "match_id": str(f["match_id"])}
         if arm == "x8":
             prediction_row["referee"] = referee_map.get(int(f["match_id"]), "")
-        p = online.prediction(prediction_row, arm)
+        p = _predict(online, prediction_row)
         mu = p["model"]
         out = {"market": "cards", "arm": arm, "match_id": int(f["match_id"]), "date": f["date"],
                "home_team": f["home"], "away_team": f["away"], "exp_total": mu,
