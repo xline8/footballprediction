@@ -6,8 +6,8 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 18:40 WIB — P1 Gate Zero FAILED, P1 killed
-(robust to all sensitivity variants); P4/P5 still running.
+HEARTBEAT: 2026-11-11 18:41 WIB — P4 Gate Zero FAILED on both
+measures, P4 killed; only P5 Gate Zero still running.
 
 ## Workstream state
 
@@ -16,7 +16,7 @@ HEARTBEAT: 2026-11-11 18:40 WIB — P1 Gate Zero FAILED, P1 killed
 | P1 forward-stability admission leg | Replay over 221 dev-passers' persisted dev artefacts: adopt iff the forward (last-dev-season) leg would have stopped ≥⅓ of the sealed calibration failures AND killed ≤10% of the 122 eventual passes | **FAILED 18:40 — P1 KILLED.** Measure A = 18/68 = 26.5% stopped (< ⅓ required); Measure B = 11/120 = 9.2% killed (≤10% ✓). Coverage 68/70 cal failures, 120/122 passes. Robust: max attainable A under every arm-selection variant = 32.9% < 33.3%. Finding: most cal failures kept last-season ranking but drifted in LEVEL — an LL-only forward leg structurally cannot catch them (that mechanism is P4's target) | DEAD — not built |
 | P2 design-seal EDA | Process control: zero sealed-season rows in EDA/reliability artefacts over the program's first 10 new builds | TOOLING DELIVERED 18:35; verdict PENDING-BUILDS by construction (0 of 10 builds yet) | Filter + scanner built (`league/design_seal/`); self-test PASS on AE-ProLeague (post-filter zero sealed rows). Baseline census: **153 of 157** league dirs carry sealed-season aggregates in builder-facing `analysis/` artefacts (138 JSON + 135 MD-table); 1 MENTION (J3), 1 CLEAN (J2), 2 NO_SEAL |
 | P3 variance-component ratings | Offline on 6 thin built leagues (2 scores-only, 2 one-stats-season, 2 mid): pooled dev LL improves vs shipped Gate Zero in ≥5/6, none worse by >0.002 | **FAILED 18:37 — P3 KILLED** (improvements 4/6 < 5/6; tolerance leg held, worst regression +0.001890 < 0.002). Split recorded as evidence only, NO re-scope: VC improved all 4 goals leagues (Δ −0.0042…−0.0135) and lost narrowly in both SOT leagues (+0.0019, +0.0003). Replication gate passed first (shipped GZ reproduced exactly, MX within 3e-6) | DEAD — not built |
-| P4 recalibration arm | Same replay protocol as P1 (level-only refit on last dev slice): adopt iff it rescues ≥⅓ of sealed calibration failures AND breaks ≤10% of passes (kill rule "as P1") | LAUNCHED 18:29 | — |
+| P4 recalibration arm | Same replay protocol as P1 (level-only refit on last dev slice): adopt iff it rescues ≥⅓ of sealed calibration failures AND breaks ≤10% of passes (kill rule "as P1") | **FAILED 18:41 — P4 KILLED on both measures.** Rescue A = 12/40 = 30.0% (< ⅓, short by one); break B = 26/84 = 31.0% (limit ≤10%). Coverage A 57.1%, B 68.9% (above floor; SOT nearly unmeasurable — template persists no per-match dev). Mechanism: last-dev-season bias is often OPPOSITE in sign to the sealed bias, so the shift pushes passers out of band. Stricter provisional form dies harder (8/38, 35/82) | DEAD — not built |
 | P5 shared gate library | Library must reproduce every shipped verdict's legs from persisted artefacts bit-for-bit on 10 sampled leagues | LAUNCHED 18:29 | — |
 | P6 worst-fold dev reporting | No statistical Gate Zero pre-registered (information only, adoptable independently) | N/A — **ADOPTED** by coordinator 18:35 into this program's verdict format (worst dev season's legs beside pooled legs in every verdict from now on) | Tool built (`league/worst_fold/`); extracts 373/428 (87%) of persisted dev artefacts; demos on AE SOT, J1 goals, AT corners, AE cards |
 
@@ -76,3 +76,15 @@ HEARTBEAT: 2026-11-11 18:40 WIB — P1 Gate Zero FAILED, P1 killed
   recorded: calibration failures are predominantly LEVEL drift with
   ranking intact; a log-loss forward leg cannot see them. Full
   report + per-candidate CSV: `league/improvement_scratch/P1/`.
+- 2026-11-11 18:41 WIB — **P4 GATE ZERO: FAIL → P4 KILLED.**
+  Level-only refit on the last dev season, replayed over persisted
+  per-match artefacts: rescues 12/40 measurable sealed calibration
+  failures (30.0%, needed ≥⅓) and BREAKS 26/84 measurable passes
+  (31.0%, limit ≤10%). The dev-era level is not a reliable estimate
+  of the sealed-era level — era level shifts are not predictable
+  from the final dev season in either direction. Both era-drift
+  workstreams (P1, P4) are now dead; the era-drift problem (99
+  sealed deaths, 70 on calibration) has NO adopted remedy in this
+  program — what remains against it is P2's seal hygiene, P6's
+  worst-fold visibility, and Lane 1's fresh windows. Report + CSV +
+  replay script: `league/improvement_scratch/P4/`.
