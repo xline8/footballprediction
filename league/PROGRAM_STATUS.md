@@ -6029,3 +6029,13 @@ parallelised):
   PAUSED-BY-USER. Counter still 156; next milestone 175 (19 leagues
   away). Heartbeat NOT refreshed (no resume; heartbeat edits reserved
   for resume).
+- WATCHDOG 2026-11-11 07:46 WIB — heartbeat line read 06:28 (78 min old)
+  but the program is LIVE, not stalled: IS-BestaDeildin join proof run 1
+  finished since the 07:16 check and run 2 is RUNNING in wt-runner55
+  (run_daily.py PID 29386, started 07:19 WIB, CPU-active — CPU time
+  19:24→19:43 across the check; run_log.jsonl entries to 07:45,
+  SK-1Liga SOT 48 predicted, 0 errors). No duplicate builders launched;
+  no resume needed. No Codex processes running (proof run is the venv
+  runner, not Codex). No QUOTA-WAIT, no PAUSED-BY-USER. Counter still
+  156; next milestone 175 (19 leagues away). Heartbeat NOT refreshed
+  (no resume; heartbeat edits reserved for resume).
