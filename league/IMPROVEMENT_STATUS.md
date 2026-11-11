@@ -6,9 +6,11 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:07 WIB — Lane 1 wave 1: verdicts 7 of 13
-(1 provisional pass / 6 fail). G-TZ join proof running; T-HU-NBI
-launched (build lanes full at 5).
+HEARTBEAT: 2026-11-11 19:09 WIB — Lane 1 wave 1: verdicts 8 of 13
+(**2 provisional pass** / 6 fail). K-CO passed but shipping is
+BLOCKED on the referee operational gate (0/10) — user decision
+flagged. G-TZ join proof running; T-AUW launched (all 13 now
+launched or done).
 
 ## Workstream state
 
@@ -56,7 +58,7 @@ launched (build lanes full at 5).
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 6 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **2 PROVISIONAL PASS / 6 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -131,6 +133,22 @@ launched (build lanes full at 5).
     0.3782. P6 note: X8 loses its worst dev fold (2022); its
     pooled margin rests on 2023–2024. Nothing ships; window
     burned for this candidate. Merged as record (48f07243).
+  - **K-CO — PROVISIONAL PASS, shipping BLOCKED** (19:08).
+    Prereg first commit 6557938e; dev reproduced (X8 0.691751
+    vs base 0.695579 / naive 0.707987). Single sealed read
+    (2026-Apertura, n=204): leg (i) PASS — X8 LL@5.5 0.665796,
+    best of four; calibration −1.574pp (SE 3.413pp) →
+    PROVISIONAL; sign 5/5. The wave's first X8 pass — and its
+    level held within the band where K-SE/K-US's did not.
+    **Referee operational gate: 0/10** — no upcoming CO fixture
+    carries a referee name in FotMob, so live it would run as
+    Gate-Zero-equivalent on every fixture. Verdict banked;
+    join prep committed on branch build/lane1-kco (423d37b7)
+    but NOT merged. Ships when a matchday probe shows CO
+    appointments published pre-match, OR the user accepts
+    fallback-only live behaviour — **user decision, flagged to
+    the parent 19:09**. Prereg+verdict cherry-picked to the
+    mainline as record (6753b8de, 6833c495).
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -220,3 +238,7 @@ launched (build lanes full at 5).
 - 2026-11-11 19:06 WIB — Lane 1 verdict 7/13: K-US FAIL (sealed
   calibration; leg i passed — third consecutive X8 with the best
   sealed ranking and a failed level). T-HU-NBI launched.
+- 2026-11-11 19:08 WIB — Lane 1 verdict 8/13: **K-CO PROVISIONAL
+  PASS** (first X8 pass) but shipping blocked at the referee
+  operational gate (0/10) — user decision flagged. T-AUW
+  launched; all 13 wave-1 candidates now launched or done.
