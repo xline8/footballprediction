@@ -1632,3 +1632,27 @@ leagues:
         halves_share_1h: 0.4623
         ladder_1h: [11.5, 12.5, 13.5]
         ladder_2h: [13.5, 14.5, 15.5]
+  SA-FirstDivision:
+    source: world
+    fotmob_id: 10721
+    ccode: KSA
+    country: Saudi Arabia
+    world_league: Saudi First Division
+    warehouse: data_enrichment/fotmob_world/Saudi Arabia/Saudi First Division
+    data:
+      matches: league/SA-FirstDivision/data/safd_matches.csv
+      team_matches: league/SA-FirstDivision/data/safd_team_matches.csv
+    seasons: ["2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      sot:
+        arm: GZ
+        engine_dir: league/SA-FirstDivision/engine/sot
+        primary_line: 8.5
+        ladder: [7.5, 8.5, 9.5]
+        halves_share_1h: 0.454
+        div: SA-FirstDivision
+        ratio_prior: 200
+        seasons: ["2025/2026", "2026/2027"]
+        regular_rounds_only: true
+        ladder_1h: [3.5, 4.5, 5.5]
+        ladder_2h: [4.5, 5.5, 6.5]
