@@ -6019,3 +6019,13 @@ parallelised):
   Next: coordinator merges DK-1Division join after verification,
   then the join queue; improvement program Gate Zero phase starts
   now that the audit is closed.
+- WATCHDOG 2026-11-11 07:16 WIB — heartbeat line read 06:28 (48 min old)
+  but the program is LIVE, not stalled: IS-BestaDeildin join proof run 1
+  RUNNING in wt-runner55 (run_daily.py PID 25867, CPU-active — CPU time
+  19:15→19:36 across the check; run_log.jsonl entries to 07:16,
+  SE-Superettan cards predict/settle, 0 errors, 331 entries). No
+  duplicate builders launched; no resume needed. No Codex processes
+  running (proof run is the venv runner, not Codex). No QUOTA-WAIT, no
+  PAUSED-BY-USER. Counter still 156; next milestone 175 (19 leagues
+  away). Heartbeat NOT refreshed (no resume; heartbeat edits reserved
+  for resume).
