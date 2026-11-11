@@ -6,9 +6,8 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 18:51 WIB — **GATE ZERO PHASE COMPLETE.**
-P5 PASSED and is adopted (gate library delivered). Lane 1 wave-1
-cohort analysis launched.
+HEARTBEAT: 2026-11-11 18:56 WIB — Lane 1 wave 1 FIXED at 13
+candidates (rulings below); batch 1 (5 builders) launched.
 
 ## Workstream state
 
@@ -29,18 +28,33 @@ cohort analysis launched.
   every FAIL-at-dev candidate from audit §1; sealed window named
   from the original prereg for 119, to be pinned verbatim at fresh
   preregistration for the remaining 91.
-- State: no window read; no fresh preregistration yet. Gate Zero
-  phase closed 18:50 with P5 adopted — the library + P2 seal are
-  now the cleared harness for Lane 1. Wave-1 cohort analysis
-  launched 18:51: (A) variants-moot candidates (audit §2 cause 4 —
-  a variant beat both baselines on dev but was never read because
-  Gate Zero failed; re-entry designates that variant as the arm of
-  record under a fresh prereg) intersected with this inventory;
-  (B) dev-fail candidates whose dev legs were computed under an
-  audit-fixed bug class (§5.6 gate arithmetic, §5.9 M_BAR,
-  §5.1/§5.5 halves) — re-entry under corrected code. A same-method
-  re-run is NOT a Lane 1 entry: it would deterministically
-  reproduce the dev FAIL and never reach the window.
+- State: wave-1 cohort FIXED 18:56 at **13 candidates** (cohort
+  report: `league/improvement_scratch/LANE1_WAVE1/cohort_report.md`).
+  Cohort A (variants-moot): 10 confirmed in inventory, 9 eligible
+  now — K-CO, K-FO (SHRINK), K-ID (X5), K-NO-OBOS (X8), K-PE (X8),
+  K-SE (X8), K-US (X8), C-PY (X7), G-TZ (SHRINK). Cohort B
+  (bug-affected): 42 screened, **3 survivors**, all §5.9 M_BAR —
+  T-CA, T-HU-NBI, T-AUW (§5.6/§5.1/§5.5/§5.10 yield zero; every
+  instance certified neutral or FT-unaffected by the audit).
+  **Coordinator rulings:** K-AT ACCEPTED as cohort A #10 (an 11th
+  variants-moot case documented in its own verdict, X8 beats both
+  baselines, window unread) → wave = 13. K-MX EXCLUDED from wave 1
+  (uncertified dev computation, outside the named classes; needs a
+  forensic dev certification first — deferred, not rejected).
+  K-TR DEFERRED (its window was spoiled by the §5.7 realised
+  breach — burned in substance; eligible on the completed
+  2026/2027 window in a later wave). Inventory substance flags:
+  K-BR, G-NL, C-NL sit in the mechanical inventory but their
+  windows are burned in substance — NOT Lane-1-eligible.
+  Execution design per entry: winning/corrected arm = arm of
+  record, Gate Zero demoted to baseline (its veto is the defect
+  being corrected), original prereg legs otherwise identical,
+  gate_lib + P2 seal + P6 worst-fold, fresh prereg committed on
+  the build branch BEFORE any sealed access, one read, verdict
+  final; PASS → runner join by the established join-proof pattern;
+  X8 cards entries check the referee operational gate before
+  shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
+  K-AT. Batches 2–3 follow as lanes free.
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -106,3 +120,10 @@ cohort analysis launched.
   P2 tooling delivered (verdict pending-builds), P1/P3/P4 killed
   by their own pre-registered rules.** Lane 1 wave-1 cohort
   analysis launched. Reports: `league/improvement_scratch/P5/`.
+- 2026-11-11 18:55 WIB — Lane 1 wave-1 cohort analysis complete:
+  cohort A 10/10 confirmed (9 eligible; K-TR deferred, window
+  burned by the §5.7 breach), cohort B 42 screened → 3 survivors
+  (all §5.9 M_BAR). Coordinator accepted K-AT as cohort A #10 and
+  excluded K-MX (uncertified dev) → **wave 1 = 13 candidates**.
+  Batch 1 (K-PE, G-TZ, T-CA, K-NO-OBOS, K-AT) launched 18:56.
+  Report: `league/improvement_scratch/LANE1_WAVE1/`.
