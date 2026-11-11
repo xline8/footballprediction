@@ -6,11 +6,10 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 20:39 WIB — Lane 1 wave 1 VERDICTS
-COMPLETE: 13 of 13 — **2 CLEAN PASS / 2 PROVISIONAL PASS /
-9 FAIL**. **G-TZ and K-FO JOINED (runner now 61 leagues /
-121 markets).** K-ID join proof running (last unblocked
-join). K-CO: user decision
+HEARTBEAT: 2026-11-11 21:49 WIB — Lane 1 wave 1 COMPLETE:
+13 verdicts (2 clean / 2 provisional / 9 fail); **all
+unblocked joins DONE — G-TZ, K-FO, K-ID in; runner now 62
+leagues / 122 markets.** K-CO: user decision
 19:47 — HELD-BY-REFEREE-GATE in the join queue (not dropped);
 recheck referee presence as matchdays approach; join as
 PROVISIONAL once ≥1 upcoming fixture names a referee.
@@ -178,6 +177,18 @@ PROVISIONAL once ≥1 upcoming fixture names a referee.
     frozen harness's 1,376 rows). **Join proof queued** behind
     G-TZ and K-FO (join lane cap 2). Prereg+dev+verdict
     cherry-picked as record (e26f4441, 758a6cf8, 1f9575b7).
+    **JOINED 2026-11-11 21:49 WIB** — proof MERGE-READY: two
+    runs of 13,374 predictions, 0 errors, 301/301 snapshot
+    files bit-identical; ID 226 upcoming / 226 predicted / 0
+    errors; independent recompute diff 0.0 on all 12 float
+    fields; history load 1,376 rows verified twice. Merged
+    8f8b4b00 (conflicts in active.yaml/README/run_daily.py
+    resolved as unions of the three Lane 1 adapter opt-in sets;
+    merged state verified functionally: config parses to 62
+    leagues / 122 markets via the runner's own parser, and
+    _cards_history_rows under the merged code loads ID 1,376
+    and FO 809 rows exactly). **Runner now 62 leagues / 122
+    markets. All unblocked wave-1 joins are done.**
   - **T-HU-NBI — FAIL (dev)** (19:13). Cohort B, both corrections
     applied: prereg first commit c5dfe1ff; M_BAR derived =
     19.0425 (exactly the prereg-documented own level; copied
@@ -380,3 +391,12 @@ PROVISIONAL once ≥1 upcoming fixture names a referee.
   in active.yaml/README resolved as union (TZ + FO entries);
   merged state verified: 61 leagues / 121 markets,
   run_daily.py compiles with both adapter feature sets.
+- 2026-11-11 21:49 WIB — **K-ID JOINED THE RUNNER** (merged
+  8f8b4b00). Join proof MERGE-READY: 2 runs × 13,374
+  predictions, 0 errors, 301/301 files bit-identical, ID
+  226/226, recompute diff 0.0. Three-way adapter conflicts
+  resolved as unions; merged state verified functionally
+  (62 leagues / 122 markets; ID history 1,376 rows, FO 809
+  rows under merged code). **LANE 1 WAVE 1 FULLY CLOSED** —
+  verdicts 13/13, joins 3/3 unblocked; K-CO remains
+  HELD-BY-REFEREE-GATE per the user's 19:47 decision.
