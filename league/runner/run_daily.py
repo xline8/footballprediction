@@ -228,7 +228,13 @@ def pull_and_fixtures_world(name, cfg):
             if not status.get("finished") and not status.get("cancelled"):
                 upcoming.append({"match_id": int(f["id"]), "date": str(status.get("utcTime") or "")[:10],
                     "home": (f.get("home") or {}).get("name") or "", "away": (f.get("away") or {}).get("name") or "",
-                    "home_id": (f.get("home") or {}).get("id"), "away_id": (f.get("away") or {}).get("id")})
+                    "home_id": (f.get("home") or {}).get("id"), "away_id": (f.get("away") or {}).get("id"),
+                    # The pull's fixture dicts carry `round` ("1".."34"
+                    # regular; "Promotion Play-offs - ..." for playoffs,
+                    # verified on SA-FirstDivision 2025/2026) — carried
+                    # so a market can opt into regular-rounds-only
+                    # prediction; no other consumer reads it.
+                    "round": f.get("round")})
     log_step(name, "pull_fixtures", {"fetched_new": fetched,
         "fixtures_upcoming": len(upcoming), "errors": errors})
     return upcoming, errors
@@ -309,6 +315,22 @@ def predict_sot(cfg, upcoming, run_date):
     # without either key read their CSV exactly as before.
     columns = market.get("columns", {})
     exclude_phases = set(market.get("exclude_phases", ()))
+    # Opt-in per-league season allowlist (default inert, mirroring the
+    # ratio_prior signature-check pattern below): SA-FirstDivision's
+    # SOT loader is load_matches(path, seasons) — seasons is a
+    # REQUIRED positional — so the stock one-argument call would raise
+    # TypeError. When the market carries a `seasons` list AND the
+    # loader's signature accepts a second positional, pass it; leagues
+    # without the key, and loaders that take only one argument, call
+    # exactly as before. SA passes ["2025/2026", "2026/2027"] only:
+    # score-only 2024/2025 (empty stat fields) would crash the
+    # loader's bare float(r[k]).
+    load_seasons = None
+    if market.get("seasons") is not None:
+        params = list(inspect.signature(model.load_matches).parameters.values())
+        if len(params) >= 2 and params[1].kind in (inspect.Parameter.POSITIONAL_ONLY,
+                                                    inspect.Parameter.POSITIONAL_OR_KEYWORD):
+            load_seasons = set(market["seasons"])
     src_path = ROOT / cfg["data"]["matches"]
     if columns or exclude_phases:
         raw = list(csv.DictReader(src_path.open(encoding="utf-8", newline="")))
@@ -337,11 +359,13 @@ def predict_sot(cfg, upcoming, run_date):
             with tmp:
                 w = csv.DictWriter(tmp, fieldnames=fields)
                 w.writeheader(); w.writerows(rows_norm)
-            matches = model.load_matches(tmp.name)
+            matches = (model.load_matches(tmp.name, load_seasons) if load_seasons is not None
+                       else model.load_matches(tmp.name))
         finally:
             os.unlink(tmp.name)
     else:
-        matches = model.load_matches(src_path)
+        matches = (model.load_matches(src_path, load_seasons) if load_seasons is not None
+                   else model.load_matches(src_path))
     # Opt-in per-league season exclusion (default inert, mirroring the
     # corners/total-shots-C precedent): CN-SuperLeague's frozen SOT
     # harness fits on 2023+ only (2021/2022 are excluded eras), so its
@@ -406,6 +430,20 @@ def predict_sot(cfg, upcoming, run_date):
     share = None if ft_only else market["halves_share_1h"]
     rows = []
     for f in upcoming:
+        # Opt-in regular-rounds-only (SA-FirstDivision): the frozen
+        # harness excludes playoffs (phase != regular), but the pull
+        # returns whatever FotMob lists as upcoming, including the
+        # promotion playoffs (~May 2027). The pull's fixture dicts
+        # carry `round` ("1".."34" regular; "Promotion Play-offs -
+        # Semi-finals"/"Final" for playoffs, verified on the completed
+        # 2025/2026 payload), so when the market opts in, skip a
+        # fixture whose round is not a plain round number. A fixture
+        # with no round info passes through (hand-built/synthetic
+        # fixtures carry none), and leagues without the key are
+        # unchanged.
+        if market.get("regular_rounds_only") and f.get("round") is not None \
+                and not str(f["round"]).isdigit():
+            continue
         # Most SOT engines key team state on the team name (their
         # load_matches "home" field); ES-LaLiga2's keys on the FotMob
         # team_id instead (its load_matches "home" is home_team_id, and

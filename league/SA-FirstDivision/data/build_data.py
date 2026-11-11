@@ -175,8 +175,12 @@ def team_rows(matches):
     return result
 
 
-if __name__ == "__main__":
+def main():
     matches = build_rows()
     write_csv(OUT / "safd_matches.csv", matches)
     write_csv(OUT / "safd_team_matches.csv", team_rows(matches))
     print(f"index rows {len(matches)}; matches {len(matches)}; team_rows {2 * len(matches)}")
+
+
+if __name__ == "__main__":
+    main()
