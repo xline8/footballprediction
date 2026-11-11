@@ -6081,3 +6081,18 @@ parallelised):
   05:20), no PAUSED-BY-USER. Counter still 156; next milestone 175
   (19 leagues away). Heartbeat NOT refreshed (no resume; heartbeat edits
   reserved for resume).
+- WATCHDOG 2026-11-11 09:46 WIB — heartbeat line read 07:52 (114 min old)
+  but the program is LIVE, not stalled: SA-FirstDivision SOT join proof
+  run 2 FINISHED 09:45:00 WIB (rows 822–1216 of
+  wt-runner56/league/runner/run_log.jsonl, 395 rows, 0 errors; SA-FD
+  summary is the final row — run-1 defect AttributeError FIXED and
+  verified: SA-FD predict step SOT 68 predicted, 0 errors, 68 upcoming
+  fixtures). No run_daily process running at check time because the run
+  had just ended; coordinator still active — a delayed verification
+  command is queued (PID 7305, sleep 600 then reads run-3 rows 822+).
+  No duplicate builders launched; no resume needed. No Codex processes
+  running (proof runs are the venv runner, not Codex). No QUOTA-WAIT
+  (audit QUOTA-WAIT until 04:06 expired; audit COMPLETE 05:20), no
+  PAUSED-BY-USER. Counter still 156; next milestone 175 (19 leagues
+  away). Heartbeat NOT refreshed (no resume; heartbeat edits reserved
+  for resume).
