@@ -6,8 +6,8 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:05 WIB — Lane 1 wave 1: verdicts 5 of 13
-(1 provisional pass / 4 fail). G-TZ join proof running; K-ID
+HEARTBEAT: 2026-11-11 19:06 WIB — Lane 1 wave 1: verdicts 6 of 13
+(1 provisional pass / 5 fail). G-TZ join proof running; C-PY
 launched (build lanes full at 5).
 
 ## Workstream state
@@ -56,7 +56,7 @@ launched (build lanes full at 5).
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 4 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 5 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -110,6 +110,16 @@ launched (build lanes full at 5).
     refuted by the corrected run itself. Sign check also 1/3.
     **Window 2025 (n=112) was never read and remains sealed.**
     Merged as record (36dde961).
+  - **K-SE — FAIL (sealed leg ii)** (19:05). Prereg first commit
+    6e3804f3; dev reproduced byte-identically (X8 0.677040 vs
+    base 0.6884 / naive 0.6871; sign 3/3). Single sealed read
+    (2025, n=240): leg (i) **PASSED** — X8 LL@3.5 0.6803 ≤ GZ
+    0.6970 and ≤ naive 0.6952, the best ranking on the window;
+    leg (ii) FAIL outright — calibration −4.52pp (SE 3.18pp;
+    provisional boundary 4.18pp). The sealed season's card level
+    ROSE (actual over-rate 0.5292 vs dev 0.4431) and every arm
+    under-predicted it. Nothing ships; window burned for this
+    candidate. Merged as record (ac2af5b9).
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -194,3 +204,5 @@ launched (build lanes full at 5).
 - 2026-11-11 19:04 WIB — Lane 1 verdict 5/13: T-CA FAIL at dev
   under its corrected constant (window unread, stays sealed).
   K-ID launched into the freed lane.
+- 2026-11-11 19:05 WIB — Lane 1 verdict 6/13: K-SE FAIL (sealed
+  calibration; leg i passed). C-PY launched into the freed lane.
