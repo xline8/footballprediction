@@ -1699,3 +1699,23 @@ leagues:
         ladder_2h: [1.5, 2.5, 3.5]
         exclude_seasons: ["2021", "2022"]
         cards_actual: [yellow_home, yellow_away]
+  KZ-PremierLeague:
+    source: world
+    fotmob_id: 225
+    ccode: KAZ
+    country: Kazakhstan
+    world_league: Premier League
+    warehouse: data_enrichment/fotmob_world/Kazakhstan/Premier League
+    data:
+      matches: league/KZ-PremierLeague/data/kz_premier_matches.csv
+      team_matches: league/KZ-PremierLeague/data/kz_premier_team_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      goals:
+        arm: gate_zero
+        engine_dir: league/KZ-PremierLeague/engine/goals
+        primary_line: 2.5
+        ladder: [1.5, 2.5, 3.5]
+        halves_share_1h: 0.4539
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
