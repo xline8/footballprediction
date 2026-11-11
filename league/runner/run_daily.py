@@ -592,9 +592,18 @@ def _cards_history_rows(cfg, raw, include_referee=False):
     ypr = market.get("cards_target") == "yellow_plus_red"
     ypr_cols = ("yellow_cards_home", "red_cards_home", "yellow_cards_away", "red_cards_away")
     exclude_seasons = set(cfg["markets"]["cards"].get("exclude_seasons", ()))
+    # Opt-in per-league phase exclusion (default inert, mirroring the
+    # corners precedent): ID-SuperLeague's frozen cards harness loads
+    # only `regular` rows — its builder flags the 2023/2024 championship
+    # series and a two-legged AFC playoff — so its market config
+    # excludes those phases. Leagues without the key are unchanged,
+    # including ones whose CSVs carry no phase column at all.
+    exclude_phases = set(market.get("exclude_phases", ()))
     rows_hist = []
     for r in raw:
         if r["season"] in exclude_seasons:
+            continue
+        if r.get("phase") in exclude_phases:
             continue
         if ypr:
             if any(r.get(c, "") in ("", None) for c in ypr_cols):
@@ -643,7 +652,7 @@ def _cards_referees(upcoming):
 def predict_cards(cfg, upcoming):
     market = cfg["markets"]["cards"]
     arm = market["arm"]
-    if arm not in ("gate_zero", "x8"):
+    if arm not in ("gate_zero", "x8", "x5"):
         raise ValueError(f"unknown cards arm: {arm}")
     model = import_from(market["engine_dir"], "model.py", "daily_cards_model")
     raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
@@ -671,7 +680,11 @@ def predict_cards(cfg, upcoming):
         if arm == "x8":
             prediction_row["referee"] = referee_map.get(int(f["match_id"]), "")
         p = online.prediction(prediction_row, arm)
-        mu = p["model"]
+        # X5 (ID-SuperLeague, Lane 1 L1-K-ID): the shipped arm blends
+        # the model mean with the naive trailing-10 mean, scored with
+        # the model's r exactly as in its frozen harness. Other arms
+        # use the model mean unchanged.
+        mu = 0.5 * p["model"] + 0.5 * p["naive"] if arm == "x5" else p["model"]
         out = {"market": "cards", "arm": arm, "match_id": int(f["match_id"]), "date": f["date"],
                "home_team": f["home"], "away_team": f["away"], "exp_total": mu,
                "exp_1h": share * mu, "exp_2h": (1 - share) * mu}
