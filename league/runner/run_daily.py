@@ -540,12 +540,14 @@ def predict_goals(cfg, upcoming):
     return rows
 
 
-def predict_cards(cfg, upcoming):
+def _cards_history_rows(cfg, raw, include_referee=False):
     market = cfg["markets"]["cards"]
-    if market["arm"] != "gate_zero":
-        raise ValueError(f"unknown cards arm: {market['arm']}")
-    model = import_from(market["engine_dir"], "model.py", "daily_cards_model")
-    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    # Referee identity is attached ONLY for the x8 arm. Several
+    # gate_zero engines carry dormant referee branches that activate the
+    # moment a row has a referee (KR-KLeague1's update() then requires
+    # row["kickoff_utc"], which the runner never supplied) — attaching
+    # it unconditionally breaks them, so gate_zero rows stay exactly as
+    # before (no referee/key keys at all).
     # CN-SuperLeague's builder writes no yellow_home/yellow_away alias:
     # its frozen stats-feed target lives directly under
     # yellow_cards_home/yellow_cards_away (also the runner's settlement
@@ -580,29 +582,83 @@ def predict_cards(cfg, upcoming):
                 continue
             yh, ya = int(float(r[ycol_h])), int(float(r[ycol_a]))
         d = date.fromisoformat(r["date"])
+        home_id = r.get("home_team_id") or r.get("home_id")
+        away_id = r.get("away_team_id") or r.get("away_id")
+        home = r.get("home_team") or r.get("home_name")
+        away = r.get("away_team") or r.get("away_name")
+        extra = {"referee": r.get("referee", ""), "key": (r["date"], r["match_id"])} if include_referee else {}
         rows_hist.append({"match_id": r["match_id"], "date": r["date"], "day": d.toordinal(),
-            "home_id": int(r["home_team_id"]), "away_id": int(r["away_team_id"]),
-            "home": r["home_team"], "away": r["away_team"], "yh": yh, "ya": ya, "y": yh + ya})
+            "home_id": int(home_id), "away_id": int(away_id), "home": home, "away": away,
+            "yh": yh, "ya": ya, "y": yh + ya, **extra})
     rows_hist.sort(key=lambda x: (x["date"], x["match_id"]))
+    return rows_hist
+
+
+def _cards_referees(upcoming):
+    import httpx
+    from stealth import proxy_url
+    referees, failed = {}, []
+    with httpx.Client(headers=world_pull.HEADERS, timeout=60, follow_redirects=True, proxy=proxy_url()) as client:
+        for fixture in upcoming:
+            mid = int(fixture["match_id"])
+            if fixture.get("referee"):
+                referees[mid] = str(fixture["referee"]).strip()
+                continue
+            try:
+                payload = world_pull.get(client, "matchDetails", {"matchId": mid}, 0.0)
+                box = (((payload.get("content") or {}).get("matchFacts") or {}).get("infoBox") or {})
+                referees[mid] = str((box.get("Referee") or {}).get("text") or "").strip()
+            except Exception:
+                referees[mid] = ""
+                failed.append(mid)
+    if failed:
+        print(f"warning: cards referee fetch failed for match ids: {', '.join(map(str, failed))}")
+    return referees
+
+
+def predict_cards(cfg, upcoming):
+    market = cfg["markets"]["cards"]
+    arm = market["arm"]
+    if arm not in ("gate_zero", "x8"):
+        raise ValueError(f"unknown cards arm: {arm}")
+    model = import_from(market["engine_dir"], "model.py", "daily_cards_model")
+    raw = list(csv.DictReader((ROOT / cfg["data"]["matches"]).open(encoding="utf-8")))
+    rows_hist = _cards_history_rows(cfg, raw, include_referee=(arm == "x8"))
+    referee_map = _cards_referees(upcoming) if arm == "x8" else {}
     online = model.Online()
     records = []
     for row in rows_hist:
-        p = online.prediction(row, market["arm"])
+        p = online.prediction(row, arm)
         records.append({"y": row["y"], "model": p["model"], "base": p["base"], "naive": p["naive"]})
         online.update(row)
-    r_model = model.estimate_r(records, "model")
+    if hasattr(model, "estimate_r"):
+        r_model = model.estimate_r(records, "model")
+        def nb_over(mu, line):
+            return model.nb_over(mu, r_model, line)
+    else:
+        r_model = model.R
+        def nb_over(mu, line):
+            return model.nb_over(mu, line)
     share = market["halves_share_1h"]
     rows = []
     for f in sorted(upcoming, key=lambda x: (x["date"], x["match_id"])):
         d = date.fromisoformat(f["date"])
-        p = online.prediction({"home_id": int(f["home_id"]), "away_id": int(f["away_id"]), "day": d.toordinal()}, market["arm"])
+        prediction_row = {"home_id": int(f["home_id"]), "away_id": int(f["away_id"]), "day": d.toordinal()}
+        if arm == "x8":
+            prediction_row["referee"] = referee_map.get(int(f["match_id"]), "")
+        p = online.prediction(prediction_row, arm)
         mu = p["model"]
-        out = {"market": "cards", "arm": market["arm"], "match_id": int(f["match_id"]), "date": f["date"],
+        out = {"market": "cards", "arm": arm, "match_id": int(f["match_id"]), "date": f["date"],
                "home_team": f["home"], "away_team": f["away"], "exp_total": mu,
                "exp_1h": share * mu, "exp_2h": (1 - share) * mu}
-        out.update({f"p_over_{L}": model.nb_over(mu, r_model, L) for L in market["ladder"]})
-        out.update({f"p_1h_over_{L}": model.nb_over(share * mu, r_model, L) for L in market.get("ladder_1h", (0.5, 1.5, 2.5))})
-        out.update({f"p_2h_over_{L}": model.nb_over((1 - share) * mu, r_model, L) for L in market.get("ladder_2h", (1.5, 2.5, 3.5))})
+        out.update({f"p_over_{L}": nb_over(mu, L) for L in market["ladder"]})
+        out.update({f"p_1h_over_{L}": nb_over(share * mu, L) for L in market.get("ladder_1h", (0.5, 1.5, 2.5))})
+        out.update({f"p_2h_over_{L}": nb_over((1 - share) * mu, L) for L in market.get("ladder_2h", (1.5, 2.5, 3.5))})
+        if arm == "x8":
+            referee = prediction_row["referee"]
+            out.update({"referee": referee, "n_prior": p["ref_prior"], "multiplier": p["ref_factor"],
+                        "fallback": bool(not referee or p["ref_prior"] < 8),
+                        "fallback_reason": "unknown_identity" if not referee else ("thin_history" if p["ref_prior"] < 8 else "")})
         rows.append(out)
     return rows
 

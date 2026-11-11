@@ -1678,3 +1678,24 @@ leagues:
         ratio_prior: 200
         ladder_1h: [3.5, 4.5, 5.5]
         ladder_2h: [4.5, 5.5, 6.5]
+  AR-PrimeraBNacional:
+    source: world
+    fotmob_id: 8965
+    ccode: ARG
+    country: Argentina
+    world_league: Primera B Nacional
+    warehouse: data_enrichment/fotmob_world/Argentina/Primera B Nacional
+    data:
+      matches: league/AR-PrimeraBNacional/data/bnac_matches.csv
+    seasons: ["2021", "2022", "2023", "2024", "2025", "2026"]
+    markets:
+      cards:
+        arm: x8
+        engine_dir: league/AR-PrimeraBNacional/engine/cards
+        primary_line: 4.5
+        ladder: [3.5, 4.5, 5.5]
+        halves_share_1h: 0.3900912370
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+        exclude_seasons: ["2021", "2022"]
+        cards_actual: [yellow_home, yellow_away]
