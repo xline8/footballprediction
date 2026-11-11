@@ -126,7 +126,10 @@ def phase_for(row, content):
 
 
 def build_match(row):
-    path = WAREHOUSE / row["path"]
+    # Payload root derived from INDEX at call time: the daily runner
+    # overrides INDEX to its own repo root (rebuild_csv_world), while
+    # standalone runs use the WAREHOUSE-based default above.
+    path = Path(INDEX).parents[1] / row["path"]
     payload = json.load(path.open())
     general = payload.get("general") or {}
     header = payload.get("header") or {}

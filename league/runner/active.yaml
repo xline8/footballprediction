@@ -1782,3 +1782,25 @@ leagues:
         ladder_2h: [1.5, 2.5, 3.5]
         cards_actual: [yellow_home, yellow_away]
         exclude_excluded: true
+  ID-SuperLeague:
+    source: world
+    fotmob_id: 8983
+    ccode: IDN
+    country: Indonesia
+    world_league: Super League
+    warehouse: data_enrichment/fotmob_world/Indonesia/Super League
+    data:
+      matches: league/ID-SuperLeague/data/id_matches.csv
+      team_matches: league/ID-SuperLeague/data/id_team_matches.csv
+    seasons: ["2021/2022", "2022/2023", "2023/2024", "2024/2025", "2025/2026", "2026/2027"]
+    markets:
+      cards:
+        arm: x5
+        engine_dir: league/ID-SuperLeague/engine/cards
+        primary_line: 4.5
+        ladder: [3.5, 4.5, 5.5]
+        halves_share_1h: 0.385
+        ladder_1h: [0.5, 1.5, 2.5]
+        ladder_2h: [1.5, 2.5, 3.5]
+        exclude_phases: [championship_playoff, stray_playoff]
+        cards_actual: [yellow_home, yellow_away]

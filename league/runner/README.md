@@ -2564,3 +2564,30 @@ other calendar-year leagues). This worktree arrived without the
 checkout's warehouse was restored (git-ignored, no commit impact)
 before the builder proof; the worktree carries no `.venv`, so the
 proofs used the main checkout's `.venv`.
+ID-SuperLeague has joined with cards only (arm `x5`, CLEAN PASS under
+Lane 1 entry L1-K-ID — see `league/ID-SuperLeague/reports/VERDICT_L1_K_ID.md`:
+dev pooled LL@4.5 0.6940 reproduced exactly via gate_lib against base
+rate 0.6959 and naive trailing-10 0.6978, Gate Zero 0.7003 failing dev
+as documented; single sealed read of 2025/2026, n=306: X5 LL@4.5
+0.6846 vs Gate Zero 0.6859, base rate 0.6923, naive 0.6933;
+calibration −0.91pp (SE 2.84pp), clean; sign check 3/3). Goals failed
+its dev gate in the original build and SOT, corners and total shots
+are NOT BUILDABLE (no stats-feed target in the virgin season), so
+cards is the league's only market. The target is event-unified
+yellows scored only on events_complete matches — the builder writes
+`yellow_home`/`yellow_away` empty for truncated feeds, so the
+runner's history loader drops those rows exactly as the frozen
+harness does — and the market opts into `exclude_phases`
+(championship_playoff, stray_playoff) so non-regular rows stay out
+of every fit, mirroring the harness's phase rule. Two adapter
+changes, both inert for existing leagues: the cards arm whitelist
+now accepts `x5` (the shipped mean is 0.5·model + 0.5·naive
+trailing-10, scored with the model's r, exactly as the frozen
+harness), and `_cards_history_rows` honours the `exclude_phases`
+opt-in (absent the key, every row loads as before). The league
+builder now derives the payload root from its INDEX at call time so
+the runner's INDEX override governs rebuilds. X5 uses no referee
+data (referee identity is absent in this league), so there is no
+referee operational gate. Join preparation only — NOT merged; the
+coordinator's join proof (two full runner runs + byte-compare) runs
+before any merge, per the established pattern.
