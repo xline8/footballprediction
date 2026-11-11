@@ -6,12 +6,13 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 23:02 WIB — Watchdog RESUMED coordination
-(heartbeat 21:49 was 69 min old, ≥ 45-min threshold). Action this
-run: **K-CO referee-gate recheck — still 0/10** (10 upcoming
+HEARTBEAT: 2026-11-11 23:58 WIB — Watchdog RESUMED coordination
+(heartbeat 23:02 was 56 min old, ≥ 45-min threshold). Action this
+run: **K-CO referee-gate recheck — still 0/10** (same 10 upcoming
 Clausura Round 19 fixtures, 12–14 Nov, none carries a referee name
 in FotMob fixture payload or matchDetails infoBox; script +
-snapshot: `league/improvement_scratch/KCO_RECHECK/`). K-CO stays
+snapshot: `league/improvement_scratch/KCO_RECHECK/`,
+`recheck_2026-11-11_2358.json`). K-CO stays
 HELD-BY-REFEREE-GATE per the user's 19:47 decision; recheck again
 as the 12–14 Nov matchdays arrive (appointments often publish only
 near kickoff). No other action: Lane 1 wave 1 fully closed
@@ -399,6 +400,20 @@ PENDING-BUILDS; no QUOTA-WAIT, no PAUSED-BY-USER.
   in active.yaml/README resolved as union (TZ + FO entries);
   merged state verified: 61 leagues / 121 markets,
   run_daily.py compiles with both adapter feature sets.
+- 2026-11-11 23:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  23:02 was 56 min old, ≥ 45-min threshold; no Codex/run_daily
+  process running, no new commits since 23:02). **K-CO referee-gate
+  recheck: still 0/10** — same 10 upcoming Clausura Round 19
+  fixtures (12–14 Nov) carry no referee name in FotMob (fixture
+  payload nor matchDetails infoBox); recheck script + JSON snapshot
+  in `league/improvement_scratch/KCO_RECHECK/`
+  (`recheck_2026-11-11_2358.json`). K-CO stays
+  HELD-BY-REFEREE-GATE per the user's 19:47 decision; recheck again
+  as the 12–14 Nov matchdays arrive. No wave-2 launch: no eligible
+  cohort exists yet (remaining 197 candidates wait for a method
+  difference; K-MX needs forensic dev certification; K-TR waits for
+  the completed 2026/2027 window). P2 formal verdict still
+  PENDING-BUILDS. No QUOTA-WAIT, no PAUSED-BY-USER.
 - 2026-11-11 23:02 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   21:49 was 69 min old, ≥ 45-min threshold; no Codex/run_daily
   process running, no new commits since 21:49). **K-CO referee-gate
