@@ -6155,3 +6155,17 @@ parallelised):
   COMPLETE 05:20), no PAUSED-BY-USER. Counter still 156; next milestone
   175 (19 leagues away). Heartbeat NOT refreshed (no resume; heartbeat
   edits reserved for resume).
+- WATCHDOG 2026-11-11 13:15 WIB — heartbeat line read 11:24 (111 min old)
+  but the program is LIVE, not stalled: AR-PrimeraBNacional cards X8
+  join proof run 2 FINISHED 12:45:32 WIB (run_log.jsonl 810 rows, ALL
+  with empty errors; AR cards predict 9/9, summary row present) and the
+  join branch is COMMITTED (4450088d, 12:47:43 WIB, build/runner-ar-
+  primerab — 2 proof runs, 57 leagues/117 markets, 13,031 predictions
+  each, 0 errors, fetched_new=0 in run 2). Merge into main is the
+  pending coordinator step; no run_daily/Codex process running at check
+  time because the proof runs have ended, not because work died. No
+  duplicate builders launched; no resume needed. No Codex processes
+  running. No QUOTA-WAIT (audit QUOTA-WAIT until 04:06 expired; audit
+  COMPLETE 05:20), no PAUSED-BY-USER. Counter still 156; next milestone
+  175 (19 leagues away). Heartbeat NOT refreshed (no resume; heartbeat
+  edits reserved for resume).
