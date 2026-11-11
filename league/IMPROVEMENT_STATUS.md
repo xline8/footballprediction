@@ -6,8 +6,9 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:01 WIB — Lane 1 wave 1 running: verdicts
-2 of 13 in (0 pass / 2 fail); K-SE launched.
+HEARTBEAT: 2026-11-11 19:03 WIB — Lane 1 wave 1: verdicts 4 of 13
+(**1 PROVISIONAL PASS** / 3 fail). G-TZ join proof running; K-US
+and K-FO launched (build lanes full at 5).
 
 ## Workstream state
 
@@ -55,7 +56,7 @@ HEARTBEAT: 2026-11-11 19:01 WIB — Lane 1 wave 1 running: verdicts
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **0 PASS / 2 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 3 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -77,6 +78,28 @@ HEARTBEAT: 2026-11-11 19:01 WIB — Lane 1 wave 1 running: verdicts
     verdict writer crashes when Gate Zero isn't dev-passing
     (KeyError 'gate_zero', §5.6 class) — verdict-neutral here; all
     leg arithmetic was gate_lib's. Merged as record (a8fa4bdd).
+  - **K-PE — FAIL** (19:02). Prereg first commit 4ce8a892; dev
+    reproduced (X8 0.687450 vs base 0.707846 / naive 0.692826;
+    sign 3/3). Single sealed read (2025, n=323): leg (i) FAIL —
+    X8 LL@4.5 0.690626 beat both baselines but lost to Gate Zero
+    0.680517 (leg i is vs Gate Zero under the original both-pass
+    semantics); calibration −3.376pp (provisional band, moot);
+    sign 3/3. Nothing ships; window burned for this candidate.
+    Merged as record (611f6539).
+  - **G-TZ — PROVISIONAL PASS** (19:02). Prereg first commit
+    2b5b21a4; dev reproduced EXACTLY (max diff 0.0; SHRINK 1X2 LL
+    0.925501 vs climatology 1.069080, RPS 0.180158 vs 0.223944,
+    OU 0.689404 vs base 0.692720; sign 3/3). Single sealed read
+    (2025/2026, n=239): leg (i) PASS — 1X2 LL 0.882665 ≤
+    climatology 1.068084 (margin −0.185); calibration: home-win
+    −0.509pp CLEAN, OU +2.669pp within 1 SE → leg PROVISIONAL;
+    sign 3/3. SHRINK ships provisionally. Join prep on branch
+    build/lane1-gtz (active.yaml + opt-in `team_key: name` —
+    FotMob IDs are shared across TZ club renames and ID-keying
+    would destroy the method; runner fit verified float-exact vs
+    the virgin fit). **Join proof launched 19:03** (two full
+    runner runs + byte-compare + merged-state verification
+    before merge, per the established pattern).
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -154,3 +177,7 @@ HEARTBEAT: 2026-11-11 19:01 WIB — Lane 1 wave 1 running: verdicts
   K-CO launched into the freed lane.
 - 2026-11-11 19:01 WIB — Lane 1 verdict 2/13: K-AT FAIL (sealed
   legs i+ii; level drop). K-SE launched into the freed lane.
+- 2026-11-11 19:02 WIB — Lane 1 verdicts 3–4/13: K-PE FAIL
+  (sealed leg i vs Gate Zero); **G-TZ PROVISIONAL PASS** — the
+  wave's first pass. Join proof for G-TZ launched; K-US and K-FO
+  launched (build lanes: T-CA, K-CO, K-SE, K-US, K-FO).
