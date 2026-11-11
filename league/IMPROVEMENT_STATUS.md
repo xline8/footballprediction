@@ -6,11 +6,13 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:11 WIB — Lane 1 wave 1 VERDICTS
+HEARTBEAT: 2026-11-11 19:47 WIB — Lane 1 wave 1 VERDICTS
 COMPLETE: 13 of 13 — **2 CLEAN PASS / 2 PROVISIONAL PASS /
 9 FAIL**. Join proofs running for G-TZ and K-FO; K-ID queued.
-K-CO provisional pass held from shipping (referee operational
-gate 0/10 — user decision pending).
+K-CO: user decision 19:47 — HELD-BY-REFEREE-GATE in the join
+queue (not dropped); recheck referee presence as matchdays
+approach; join as PROVISIONAL once ≥1 upcoming fixture names
+a referee.
 
 ## Workstream state
 
@@ -144,11 +146,16 @@ gate 0/10 — user decision pending).
     carries a referee name in FotMob, so live it would run as
     Gate-Zero-equivalent on every fixture. Verdict banked;
     join prep committed on branch build/lane1-kco (423d37b7)
-    but NOT merged. Ships when a matchday probe shows CO
-    appointments published pre-match, OR the user accepts
-    fallback-only live behaviour — **user decision, flagged to
-    the parent 19:09**. Prereg+verdict cherry-picked to the
-    mainline as record (6753b8de, 6833c495).
+    but NOT merged. **USER DECISION 2026-11-11 19:47 WIB: HOLD
+    AND RECHECK — do NOT drop it.** K-CO X8 stays in the join
+    queue as **HELD-BY-REFEREE-GATE** (it passed provisionally
+    on the numbers). Recheck referee presence on its upcoming
+    fixtures as matchdays approach (appointments often publish
+    only near kickoff — the DE-2.Bundesliga precedent); when
+    ≥1 upcoming fixture carries a named referee, run the
+    standard join proof and join it as PROVISIONAL.
+    Prereg+verdict cherry-picked to the mainline as record
+    (6753b8de, 6833c495).
   - **K-ID — CLEAN PASS** (19:12). Prereg first commit 61bbb96c;
     dev reproduced EXACTLY (abs diff 0.0; X5 blend 0.694041 vs
     base 0.695916 / naive 0.697785; sign 3/3). Single sealed read
@@ -331,3 +338,10 @@ gate 0/10 — user decision pending).
   K-CO held on the referee operational gate (user decision).
   Three dev-fail windows never read and stay sealed (T-CA
   2025, T-HU-NBI 2025/2026, T-AUW 2025/2026).
+- 2026-11-11 19:47 WIB — **USER DECISION on K-CO: HOLD AND
+  RECHECK** (not dropped). K-CO X8 stays in the join queue as
+  HELD-BY-REFEREE-GATE. Recheck referee presence on upcoming
+  CO fixtures as matchdays approach; when ≥1 upcoming fixture
+  carries a named referee, run the standard join proof and
+  join as PROVISIONAL. Join prep stays on branch
+  build/lane1-kco (423d37b7), unmerged, until then.
