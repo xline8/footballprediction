@@ -6,9 +6,9 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:03 WIB — Lane 1 wave 1: verdicts 4 of 13
-(**1 PROVISIONAL PASS** / 3 fail). G-TZ join proof running; K-US
-and K-FO launched (build lanes full at 5).
+HEARTBEAT: 2026-11-11 19:05 WIB — Lane 1 wave 1: verdicts 5 of 13
+(1 provisional pass / 4 fail). G-TZ join proof running; K-ID
+launched (build lanes full at 5).
 
 ## Workstream state
 
@@ -56,7 +56,7 @@ and K-FO launched (build lanes full at 5).
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 3 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **1 PROVISIONAL PASS / 4 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -100,6 +100,16 @@ and K-FO launched (build lanes full at 5).
     the virgin fit). **Join proof launched 19:03** (two full
     runner runs + byte-compare + merged-state verification
     before merge, per the established pattern).
+  - **T-CA — FAIL (dev)** (19:04). Cohort B test of the §5.9
+    M_BAR case: prereg first commit d7f3cbff, M_BAR derived via
+    gate_lib = 22.8326 (copied 24.15 forbidden). Corrected arm C
+    dev LL@22.5 0.687304 vs naive 0.686318 — still loses by
+    0.000986 (shipped margin 0.000902; the correction moved C by
+    only +0.000084, the wrong way). The copied constant did NOT
+    decide the original fail; the cohort-B plausibility case is
+    refuted by the corrected run itself. Sign check also 1/3.
+    **Window 2025 (n=112) was never read and remains sealed.**
+    Merged as record (36dde961).
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -181,3 +191,6 @@ and K-FO launched (build lanes full at 5).
   (sealed leg i vs Gate Zero); **G-TZ PROVISIONAL PASS** — the
   wave's first pass. Join proof for G-TZ launched; K-US and K-FO
   launched (build lanes: T-CA, K-CO, K-SE, K-US, K-FO).
+- 2026-11-11 19:04 WIB — Lane 1 verdict 5/13: T-CA FAIL at dev
+  under its corrected constant (window unread, stays sealed).
+  K-ID launched into the freed lane.
