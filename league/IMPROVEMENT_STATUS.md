@@ -6,8 +6,8 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 18:56 WIB — Lane 1 wave 1 FIXED at 13
-candidates (rulings below); batch 1 (5 builders) launched.
+HEARTBEAT: 2026-11-11 19:00 WIB — Lane 1 wave 1 running: verdicts
+1 of 13 in (0 pass / 1 fail); batch 2 started (K-CO launched).
 
 ## Workstream state
 
@@ -55,6 +55,15 @@ candidates (rulings below); batch 1 (5 builders) launched.
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
+- WAVE 1 VERDICTS (running tally **0 PASS / 1 FAIL** of 13):
+  - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
+    dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
+    0.668295 / naive 0.672943; sign 4/4). Single sealed read
+    (2026, n=240): X8 LL@3.5 **0.712425 — leg (i) FAIL**, last of
+    four (GZ 0.696439, base 0.690062, naive 0.697490); calibration
+    PASSED outright (−0.92pp, SE 3.29pp); sign 4/4. Nothing ships;
+    the 2026 window is now burned for this candidate. Branch
+    merged to the mainline as programme record (a5311c4f).
 
 ## Lane 2 — provisional shipping, live verdict
 
@@ -127,3 +136,6 @@ candidates (rulings below); batch 1 (5 builders) launched.
   excluded K-MX (uncertified dev) → **wave 1 = 13 candidates**.
   Batch 1 (K-PE, G-TZ, T-CA, K-NO-OBOS, K-AT) launched 18:56.
   Report: `league/improvement_scratch/LANE1_WAVE1/`.
+- 2026-11-11 19:00 WIB — Lane 1 verdict 1/13: K-NO-OBOS FAIL
+  (sealed leg i; details in the wave tally above). Batch 2 opens:
+  K-CO launched into the freed lane.
