@@ -6,10 +6,10 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-11 19:11 WIB — Lane 1 wave 1: verdicts 9 of 13
-(**1 CLEAN PASS** / 2 provisional pass / 6 fail). Join proofs
-running for G-TZ and K-FO (join lane 2/2). K-CO pass banked,
-shipping blocked (user decision flagged).
+HEARTBEAT: 2026-11-11 19:13 WIB — Lane 1 wave 1: verdicts 10 of
+13 (**2 CLEAN PASS** / 2 provisional pass / 6 fail). Join proofs
+running for G-TZ and K-FO (2/2); K-ID proof queued third. K-CO
+pass banked, shipping blocked (user decision flagged).
 
 ## Workstream state
 
@@ -57,7 +57,7 @@ shipping blocked (user decision flagged).
   X8 cards entries check the referee operational gate before
   shipping. Batch 1 launched 18:56: K-PE, G-TZ, T-CA, K-NO-OBOS,
   K-AT. Batches 2–3 follow as lanes free.
-- WAVE 1 VERDICTS (running tally **1 CLEAN PASS / 2 PROVISIONAL PASS / 6 FAIL** of 13):
+- WAVE 1 VERDICTS (running tally **2 CLEAN PASS / 2 PROVISIONAL PASS / 6 FAIL** of 13):
   - **K-NO-OBOS — FAIL** (19:00). Prereg first commit bde0aefb;
     dev reproduced exactly (X8 0.655345 vs GZ 0.669336 / base
     0.668295 / naive 0.672943; sign 4/4). Single sealed read
@@ -148,6 +148,18 @@ shipping blocked (user decision flagged).
     fallback-only live behaviour — **user decision, flagged to
     the parent 19:09**. Prereg+verdict cherry-picked to the
     mainline as record (6753b8de, 6833c495).
+  - **K-ID — CLEAN PASS** (19:12). Prereg first commit 61bbb96c;
+    dev reproduced EXACTLY (abs diff 0.0; X5 blend 0.694041 vs
+    base 0.695916 / naive 0.697785; sign 3/3). Single sealed read
+    (2025/2026, n=306): leg (i) PASS — X5 LL@4.5 0.684568 ≤ GZ
+    0.685854 ≤ base 0.692258; leg (ii) PASS CLEAN — calibration
+    −0.91pp (SE 2.84pp); leg (iii) 3/3. X5 ships clean. ID is a
+    NEW league to the runner (cards only); join prep on branch
+    build/lane1-kid (dd63dee2: x5 adapter whitelist + exclude_
+    phases opt-in, smoke-tested: history loads exactly the
+    frozen harness's 1,376 rows). **Join proof queued** behind
+    G-TZ and K-FO (join lane cap 2). Prereg+dev+verdict
+    cherry-picked as record (e26f4441, 758a6cf8, 1f9575b7).
   - **K-FO — CLEAN PASS** (19:10). Prereg first commit 49dc7666;
     dev reproduced EXACTLY (abs diff 0.0; SHRINK 0.681000 vs base
     0.682420 / naive 0.693044; sign 3/4). Single sealed read
@@ -259,3 +271,5 @@ shipping blocked (user decision flagged).
 - 2026-11-11 19:10 WIB — Lane 1 verdict 9/13: **K-FO CLEAN
   PASS** (SHRINK; all legs clean). Join proof launched
   (join lane now 2/2 with G-TZ).
+- 2026-11-11 19:12 WIB — Lane 1 verdict 10/13: **K-ID CLEAN
+  PASS** (X5 blend; all legs clean). Join proof queued third.
