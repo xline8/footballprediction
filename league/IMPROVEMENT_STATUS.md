@@ -6,25 +6,17 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-12 18:58 WIB — Watchdog RESUMED coordination
-(heartbeat 17:58 was 60 min old, ≥ 45-min threshold). The K-CO join
-proof Codex process had FINISHED: report MERGE-READY
-(`league/improvement_scratch/KCO_JOIN/report.md`, commit 25adfc85).
-Coordinator verified independently before merging: both runner runs
-exit 0 (13,521 / 13,520 predictions, 0 errors); diff file holds
-exactly 3 differing files (2 prediction CSVs + run_log.jsonl) as the
-report adjudicates; 397 snapshot files per run; run-2 CO CSVs 10 rows
-each × 4 markets. **MERGED c6ecf8fc — K-CO cards X8 JOINED the
-runner as PROVISIONAL** (62 leagues / 123 markets; CO was already a
-runner league, cards is its 4th market — the 16:58 brief's "63
-leagues" was a miscount, corrected in the merge message). Merged
-state verified: active.yaml parses to 62/123, CO cards arm x8 line
-5.5, run_daily.py compiles. All wave-1 joins now done (4/4:
-G-TZ, K-FO, K-ID, K-CO). No wave-2 launch: no eligible cohort exists
-yet (remaining 197 candidates wait for a method difference; K-MX
-needs forensic dev certification first; K-TR waits for the completed
-2026/2027 window); P2 formal verdict still PENDING-BUILDS; no
-QUOTA-WAIT, no PAUSED-BY-USER.
+HEARTBEAT: 2026-11-12 19:58 WIB — Watchdog RESUMED coordination
+(heartbeat 18:58 was 60 min old, ≥ 45-min threshold). Merged state
+verified intact: active.yaml parses to 62 leagues / 123 markets, CO
+cards arm x8 line 5.5, run_daily.py compiles; no Codex process
+running, no new commits since 18:58. Nothing launchable this run:
+all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197
+candidates wait for a method difference, K-MX forensic dev
+certification has no defined procedure in the charter (deferred, not
+launched by the watchdog), K-TR waits for the completed 2026/2027
+window; P2 formal verdict still PENDING-BUILDS (0 of 10 new builds).
+No QUOTA-WAIT, no PAUSED-BY-USER.
 
 ## Workstream state
 
@@ -403,6 +395,17 @@ QUOTA-WAIT, no PAUSED-BY-USER.
   in active.yaml/README resolved as union (TZ + FO entries);
   merged state verified: 61 leagues / 121 markets,
   run_daily.py compiles with both adapter feature sets.
+- 2026-11-12 19:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  18:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
+  no new commits since 18:58). **Merged state verified intact:**
+  active.yaml parses to 62 leagues / 123 markets, CO cards arm x8
+  line 5.5, run_daily.py compiles. **Nothing launchable this run:**
+  all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197
+  candidates wait for a method difference, K-MX forensic dev
+  certification has no defined procedure in the charter (deferred,
+  not launched by the watchdog), K-TR waits for the completed
+  2026/2027 window; P2 formal verdict still PENDING-BUILDS (0 of 10
+  new builds). No QUOTA-WAIT, no PAUSED-BY-USER.
 - 2026-11-12 18:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   17:58 was 60 min old, ≥ 45-min threshold; K-CO join proof Codex
   process finished, no process running). **K-CO JOIN PROOF VERIFIED
