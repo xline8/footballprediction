@@ -1235,12 +1235,20 @@ def settle(name, market, cfg, rows, run_date):
         return sum(values)
     primary = cfg["markets"][market]["primary_line"]
     if ledger.exists():
+        canonical = {}
+        for line in ledger.read_text(encoding="utf-8").splitlines():
+            if not line.strip(): continue
+            x = json.loads(line)
+            if x["market"] != market or x["run_date"] > x["date"]: continue
+            match_id = str(x["match_id"])
+            current = canonical.get(match_id)
+            if current is None or x["run_date"] >= current["run_date"]:
+                canonical[match_id] = x
         with report.open("a", encoding="utf-8") as out:
-            for line in ledger.read_text(encoding="utf-8").splitlines():
-                if not line.strip(): continue
-                x = json.loads(line); key = f"{market}:{x['match_id']}:{x['run_date']}"
+            for x in canonical.values():
+                key = f"{market}:{x['match_id']}"
                 r = csv_rows.get(str(x["match_id"]))
-                if x["market"] != market or key in settled or not r: continue
+                if key in settled or not r: continue
                 if market == "cards" and cfg["markets"][market].get("cards_target") == "yellow_plus_red":
                     ypr_cols = ("yellow_cards_home", "red_cards_home", "yellow_cards_away", "red_cards_away")
                     if any(r.get(c, "") in ("", None) for c in ypr_cols): continue
