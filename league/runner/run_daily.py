@@ -601,6 +601,15 @@ def _cards_history_rows(cfg, raw, include_referee=False):
     # the key are unchanged.
     ypr = market.get("cards_target") == "yellow_plus_red"
     ypr_cols = ("yellow_cards_home", "red_cards_home", "yellow_cards_away", "red_cards_away")
+    # Opt-in frozen target (CO-PrimeraA): its frozen cards target is the
+    # event-unified yellows (Yellow = 1, YellowRed = 1 additional), which
+    # its builder writes under ev_yellow_inc2nd_home/away; the default
+    # alias path would fit the stats feed, whose 2021-2022 level the
+    # frozen prereg rejected. When a market opts into
+    # cards_target: event_unified_yellows, read those columns instead;
+    # leagues without the key are unchanged.
+    eu = market.get("cards_target") == "event_unified_yellows"
+    eu_cols = ("ev_yellow_inc2nd_home", "ev_yellow_inc2nd_away")
     exclude_seasons = set(cfg["markets"]["cards"].get("exclude_seasons", ()))
     # Opt-in excluded-row drop (FO-PremierLeague): its frozen cards
     # harness drops the builder's excluded=1 row (the awarded match)
@@ -623,7 +632,11 @@ def _cards_history_rows(cfg, raw, include_referee=False):
             continue
         if r.get("phase") in exclude_phases:
             continue
-        if ypr:
+        if eu:
+            if any(r.get(c, "") in ("", None) for c in eu_cols):
+                continue
+            yh, ya = int(float(r[eu_cols[0]])), int(float(r[eu_cols[1]]))
+        elif ypr:
             if any(r.get(c, "") in ("", None) for c in ypr_cols):
                 continue
             yh = int(float(r["yellow_cards_home"])) + int(float(r["red_cards_home"]))
@@ -637,7 +650,12 @@ def _cards_history_rows(cfg, raw, include_referee=False):
         away_id = r.get("away_team_id") or r.get("away_id")
         home = r.get("home_team") or r.get("home_name") or r.get("home")
         away = r.get("away_team") or r.get("away_name") or r.get("away")
-        extra = {"referee": r.get("referee", ""), "key": (r["date"], r["match_id"])} if include_referee else {}
+        # kickoff_utc (date at 00:00Z, the frozen harness's own key
+        # construction) rides along for x8 engines whose referee state
+        # is keyed by it (CO-PrimeraA's J1-mechanics port); engines
+        # keyed by "key" (AR-PrimeraBNacional) never read it.
+        extra = {"referee": r.get("referee", ""), "key": (r["date"], r["match_id"]),
+                 "kickoff_utc": r["date"] + "T00:00:00Z"} if include_referee else {}
         rows_hist.append({"match_id": r["match_id"], "date": r["date"], "day": d.toordinal(),
             "home_id": int(home_id), "away_id": int(away_id), "home": home, "away": away,
             "yh": yh, "ya": ya, "y": yh + ya, **extra})
@@ -716,6 +734,10 @@ def predict_cards(cfg, upcoming):
                           "date": f["date"], "match_id": str(f["match_id"])}
         if arm == "x8":
             prediction_row["referee"] = referee_map.get(int(f["match_id"]), "")
+            # Same kickoff key the history rows carry, for x8 engines
+            # whose referee prior is filtered strictly before kickoff
+            # by timestamp (CO-PrimeraA); key-based engines ignore it.
+            prediction_row["kickoff_utc"] = f["date"] + "T00:00:00Z"
         p = _predict(online, prediction_row)
         # X5 (ID-SuperLeague, Lane 1 L1-K-ID): the shipped arm blends
         # the model mean with the naive trailing-10 mean, scored with
@@ -730,9 +752,15 @@ def predict_cards(cfg, upcoming):
         out.update({f"p_2h_over_{L}": nb_over((1 - share) * mu, L) for L in market.get("ladder_2h", (1.5, 2.5, 3.5))})
         if arm == "x8":
             referee = prediction_row["referee"]
-            out.update({"referee": referee, "n_prior": p["ref_prior"], "multiplier": p["ref_factor"],
-                        "fallback": bool(not referee or p["ref_prior"] < 8),
-                        "fallback_reason": "unknown_identity" if not referee else ("thin_history" if p["ref_prior"] < 8 else "")})
+            # Engines report the referee state under ref_prior/ref_factor
+            # (AR-PrimeraBNacional) or n_prior/multiplier (CO-PrimeraA's
+            # J1-mechanics port); read whichever spelling the engine
+            # ships, preferring the original one.
+            n_prior = p.get("ref_prior", p.get("n_prior", 0))
+            ref_factor = p.get("ref_factor", p.get("multiplier", 1.0))
+            out.update({"referee": referee, "n_prior": n_prior, "multiplier": ref_factor,
+                        "fallback": bool(not referee or n_prior < 8),
+                        "fallback_reason": "unknown_identity" if not referee else ("thin_history" if n_prior < 8 else "")})
         rows.append(out)
     return rows
 
