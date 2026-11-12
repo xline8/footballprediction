@@ -6,27 +6,20 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-12 16:58 WIB — Watchdog RESUMED coordination
-(heartbeat 15:58 was 60 min old, ≥ 45-min threshold). Action this
-run: **K-CO referee-gate recheck — GATE PASSED 2/10** (Deportivo
-Pasto vs Junior FC, 12 Nov — Diego Alejandro Ruíz Casas; Llaneros FC
-vs Chicó FC, 13 Nov — Carlos Márquez; script + snapshot:
-`league/improvement_scratch/KCO_RECHECK/`,
-`recheck_2026-11-12_1658.json`). Per the user's 19:47 decision (join
-as PROVISIONAL when ≥1 upcoming fixture names a referee), the
-standard join proof was LAUNCHED via Codex luna (brief
-`league/improvement_scratch/KCO_JOIN/brief.md`; worktree
-`~/workspace/wt-lane1-kco`, branch build/lane1-kco, join prep
-423d37b7; progress log `league/improvement_scratch/KCO_JOIN/codex.log`
-in the worktree). Proof = two full runner runs + byte-compare +
-independent recompute + synthetic settlement; merge ONLY if
-MERGE-READY (runner would become 63 leagues / 123 markets). No other
-action: Lane 1 wave 1 fully closed (13/13 verdicts, 3/3 unblocked
-joins in — runner 62 leagues / 122 markets); no launchable wave-2
-cohort exists yet (remaining 197 candidates wait for a method
-difference; P1/P3/P4 dead; K-MX needs forensic dev certification
-first; K-TR waits for the completed 2026/2027 window); P2 formal
-verdict still PENDING-BUILDS; no QUOTA-WAIT, no PAUSED-BY-USER.
+HEARTBEAT: 2026-11-12 17:58 WIB — Watchdog check: heartbeat 16:58
+was 60 min old (≥ 45-min threshold), but the K-CO join proof is
+RUNNING — Codex luna process live since 17:40 WIB (relaunched after
+the 16:58 launch crashed and a second attempt hit a read-only
+filesystem block; this attempt created
+`~/workspace/kco-proof/`, wrote pre_manifest.txt, and its first
+full runner run is ~13 min in with no error). NOT a stall — no
+duplicate launch. No other action: Lane 1 wave 1 fully closed
+(13/13 verdicts, 3/3 unblocked joins in — runner 62 leagues /
+122 markets); no launchable wave-2 cohort exists yet (remaining 197
+candidates wait for a method difference; P1/P3/P4 dead; K-MX needs
+forensic dev certification first; K-TR waits for the completed
+2026/2027 window); P2 formal verdict still PENDING-BUILDS; no
+QUOTA-WAIT, no PAUSED-BY-USER.
 
 ## Workstream state
 
@@ -405,6 +398,19 @@ verdict still PENDING-BUILDS; no QUOTA-WAIT, no PAUSED-BY-USER.
   in active.yaml/README resolved as union (TZ + FO entries);
   merged state verified: 61 leagues / 121 markets,
   run_daily.py compiles with both adapter feature sets.
+- 2026-11-12 17:58 WIB — **WATCHDOG CHECK — proof running, no
+  stall.** Heartbeat 16:58 was 60 min old (≥ 45-min threshold), but
+  a Codex luna process is LIVE since 17:40 WIB running the K-CO
+  join proof (relaunched: the 16:58 launch crashed 32 s in on a
+  Rust stderr-pipe panic; the second attempt was blocked by a
+  read-only filesystem error at 17:38; this third attempt created
+  `~/workspace/kco-proof/`, wrote pre_manifest.txt, and its first
+  full runner run is ~13 min in with no error output). No duplicate
+  launch — a second proof would corrupt the running one. Next
+  watchdog run should verify MERGE-READY / NOT MERGE-READY from
+  the proof's report before doing anything else. No wave-2 launch:
+  no eligible cohort exists yet. P2 formal verdict still
+  PENDING-BUILDS. No QUOTA-WAIT, no PAUSED-BY-USER.
 - 2026-11-12 16:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   15:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
   no new commits since 15:58). **K-CO referee-gate
