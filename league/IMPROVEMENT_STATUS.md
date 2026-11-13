@@ -6,11 +6,11 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-13 11:58 WIB — Watchdog RESUMED coordination
-(heartbeat 10:58 was 60 min old, ≥ 45-min threshold). Merged state
+HEARTBEAT: 2026-11-13 12:58 WIB — Watchdog RESUMED coordination
+(heartbeat 11:58 was 60 min old, ≥ 45-min threshold). Merged state
 verified intact: active.yaml parses to 62 leagues / 123 markets, CO
 cards arm x8 line 5.5, run_daily.py compiles; no Codex process
-running, no new commits since 10:58 (HEAD 611b9d17 is the 10:58
+running, no new commits since 11:58 (HEAD 2cf7c275 is the 11:58
 heartbeat commit). Nothing launchable this run:
 all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197
 candidates wait for a method difference, K-MX forensic dev
@@ -270,6 +270,17 @@ No QUOTA-WAIT, no PAUSED-BY-USER.
 
 ## Event log
 
+- 2026-11-13 12:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  11:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
+  no new commits since 11:58). **Merged state verified intact:**
+  active.yaml parses to 62 leagues / 123 markets, CO cards arm x8
+  line 5.5, run_daily.py compiles. **Nothing launchable this run:**
+  all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197
+  candidates wait for a method difference, K-MX forensic dev
+  certification has no defined procedure in the charter (deferred,
+  not launched by the watchdog), K-TR waits for the completed
+  2026/2027 window; P2 formal verdict still PENDING-BUILDS (0 of 10
+  new builds). No QUOTA-WAIT, no PAUSED-BY-USER.
 - 2026-11-13 11:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   10:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
   no new commits since 10:58). **Merged state verified intact:**
