@@ -6,15 +6,16 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-13 19:58 WIB — Watchdog RESUMED coordination
-(heartbeat 18:58 was 60 min old, ≥ 45-min threshold). Merged state
+HEARTBEAT: 2026-11-13 20:58 WIB — Watchdog RESUMED coordination
+(heartbeat 19:58 was 60 min old, ≥ 45-min threshold). Merged state
 verified intact: active.yaml parses to 62 leagues / 123 markets, CO
 cards arm x8 line 5.5, run_daily.py compiles; no Codex process
-running. No new commits since 18:58 (HEAD f54776a6 is the 18:58
-watchdog heartbeat commit). Nothing launchable this run:
-all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197
-candidates wait for a method difference, K-MX forensic dev
-certification has no defined procedure in the charter (deferred, not
+running. One new commit since 19:58 (e47f0b25, 20:11 WIB — senior-audit
+fix-all port to top-5 production: api_server.py, pipeline_orchestrator.py,
+run_daily_shadow.py; touches no improvement-program files). Nothing
+launchable this run: all wave-1 joins complete (4/4); no wave-2 cohort
+— remaining 197 candidates wait for a method difference, K-MX forensic
+dev certification has no defined procedure in the charter (deferred, not
 launched by the watchdog), K-TR waits for the completed 2026/2027
 window; P2 formal verdict still PENDING-BUILDS (0 of 10 new builds).
 No QUOTA-WAIT, no PAUSED-BY-USER.
@@ -270,6 +271,19 @@ No QUOTA-WAIT, no PAUSED-BY-USER.
 
 ## Event log
 
+- 2026-11-13 20:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  19:58 was 60 min old, ≥ 45-min threshold; no Codex process running).
+  **Merged state verified intact:** active.yaml parses to 62 leagues /
+  123 markets, CO cards arm x8 line 5.5, run_daily.py compiles. One
+  new commit since 19:58 (e47f0b25, 20:11 WIB — senior-audit fix-all
+  port to top-5 production; touches no improvement-program files).
+  **Nothing launchable this run:** all wave-1 joins complete (4/4);
+  no wave-2 cohort — remaining 197 candidates wait for a method
+  difference, K-MX forensic dev certification has no defined procedure
+  in the charter (deferred, not launched by the watchdog), K-TR waits
+  for the completed 2026/2027 window; P2 formal verdict still
+  PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no
+  PAUSED-BY-USER.
 - 2026-11-13 19:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   18:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
   no new commits since 18:58 — HEAD f54776a6 is the 18:58 watchdog
