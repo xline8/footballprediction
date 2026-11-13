@@ -6,12 +6,15 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-13 23:58 WIB — Watchdog RESUMED coordination
-(heartbeat 22:58 was 60 min old, ≥ 45-min threshold). Merged state
+HEARTBEAT: 2026-11-14 00:58 WIB — Watchdog RESUMED coordination
+(heartbeat 23:58 was 60 min old, ≥ 45-min threshold). Merged state
 verified intact: active.yaml parses to 62 leagues / 123 markets, CO
 cards arm x8 line 5.5, run_daily.py compiles; no Codex process
-running. No new commits since 22:58 (HEAD 37631d57 is the 22:58
-watchdog heartbeat commit).
+running. No new commits since 23:58 (HEAD de70b23f is the 23:58
+watchdog heartbeat commit). Working tree carries uncommitted
+pipeline-run modifications (xg_raw/*, fotmob_world_index.csv,
+league/BG-FirstLeague/data/build_data.py) — production-runner
+artefacts, not improvement-program files; left alone.
 Nothing launchable this run: all wave-1 joins complete (4/4); no
 wave-2 cohort — remaining 197 candidates wait for a method
 difference, K-MX forensic dev certification has no defined procedure
@@ -271,6 +274,22 @@ PAUSED-BY-USER.
 
 ## Event log
 
+- 2026-11-14 00:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  23:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
+  no new commits since 23:58 — HEAD de70b23f is the 23:58 watchdog
+  heartbeat commit). **Merged state verified intact:** active.yaml
+  parses to 62 leagues / 123 markets, CO-PrimeraA cards arm x8 line
+  5.5, run_daily.py compiles. Working tree carries uncommitted
+  pipeline-run modifications (xg_raw/*, fotmob_world_index.csv,
+  league/BG-FirstLeague/data/build_data.py) — production-runner
+  artefacts, not improvement-program files; left alone. **Nothing
+  launchable this run:** all wave-1 joins complete (4/4); no wave-2
+  cohort — remaining 197 candidates wait for a method difference,
+  K-MX forensic dev certification has no defined procedure in the
+  charter (deferred, not launched by the watchdog), K-TR waits for
+  the completed 2026/2027 window; P2 formal verdict still
+  PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no
+  PAUSED-BY-USER.
 - 2026-11-13 23:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   22:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
   no new commits since 22:58 — HEAD 37631d57 is the 22:58 watchdog
