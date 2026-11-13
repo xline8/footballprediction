@@ -6,13 +6,13 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-13 07:58 WIB — Watchdog RESUMED coordination
-(heartbeat 06:58 was 60 min old, ≥ 45-min threshold). Merged state
+HEARTBEAT: 2026-11-13 08:58 WIB — Watchdog RESUMED coordination
+(heartbeat 07:58 was 60 min old, ≥ 45-min threshold). Merged state
 verified intact: active.yaml parses to 62 leagues / 123 markets, CO
 cards arm x8 line 5.5, run_daily.py compiles; no Codex process
-running, no new commits since 06:58 (HEAD 1d0b5962 is the 06:58
-heartbeat commit). The league runner run_daily.py is running
-concurrently (production daily run, not improvement work — left
+running, no new commits since 07:58 (HEAD 25f82423 is the 07:58
+heartbeat commit). The production daily report run_daily_shadow.py
+is running concurrently (08:52 report, not improvement work — left
 alone). Nothing launchable this run:
 all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197
 candidates wait for a method difference, K-MX forensic dev
@@ -398,6 +398,19 @@ No QUOTA-WAIT, no PAUSED-BY-USER.
   in active.yaml/README resolved as union (TZ + FO entries);
   merged state verified: 61 leagues / 121 markets,
   run_daily.py compiles with both adapter feature sets.
+- 2026-11-13 08:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  07:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
+  no new commits since 07:58). **Merged state verified intact:**
+  active.yaml parses to 62 leagues / 123 markets, CO cards arm x8
+  line 5.5, run_daily.py compiles. The production daily report
+  run_daily_shadow.py is running concurrently (08:52 report — left
+  alone). **Nothing launchable this run:** all wave-1 joins complete
+  (4/4); no wave-2 cohort — remaining 197 candidates wait for a
+  method difference, K-MX forensic dev certification has no defined
+  procedure in the charter (deferred, not launched by the watchdog),
+  K-TR waits for the completed 2026/2027 window; P2 formal verdict
+  still PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no
+  PAUSED-BY-USER.
 - 2026-11-13 07:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   06:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
   no new commits since 06:58). **Merged state verified intact:**
