@@ -6,11 +6,11 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-14 21:58 WIB — Watchdog RESUMED coordination
-(heartbeat 20:58 was 60 min old, ≥ 45-min threshold). Merged state
+HEARTBEAT: 2026-11-14 22:58 WIB — Watchdog RESUMED coordination
+(heartbeat 21:58 was 60 min old, ≥ 45-min threshold). Merged state
 verified intact: active.yaml parses to 62 leagues / 123 markets, CO
 cards arm x8 line 5.5, run_daily.py compiles; no Codex process
-running. No new commits since 20:58 (HEAD 059eff5b is the 20:58
+running. No new commits since 21:58 (HEAD bd441dc3 is the 21:58
 watchdog heartbeat commit itself). Working tree carries uncommitted
 pipeline-run modifications (xg_raw/*, fotmob_world_index.csv,
 league/BG-FirstLeague/data/build_data.py) — production-runner
@@ -276,6 +276,27 @@ below, section text left untouched.
   is frozen AND validated on Lane 1 windows (charter rule).
 
 ## Event log
+
+- 2026-11-14 22:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  21:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
+  no new commits since 21:58 — HEAD bd441dc3 is the 21:58 watchdog
+  heartbeat commit). **Merged state verified intact:** active.yaml
+  parses to 62 leagues / 123 markets, CO cards arm x8 line 5.5,
+  run_daily.py compiles. Working tree carries uncommitted
+  pipeline-run modifications (xg_raw/*, fotmob_world_index.csv,
+  league/BG-FirstLeague/data/build_data.py) — production-runner
+  artefacts, not improvement-program files; left alone. **Nothing
+  launchable this run:** all wave-1 joins complete (4/4); no wave-2
+  cohort — remaining 197 candidates wait for a method difference,
+  K-MX forensic dev certification has no defined procedure in the
+  charter (deferred, not launched by the watchdog), K-TR waits for
+  the completed 2026/2027 window; P2 formal verdict still
+  PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no
+  PAUSED-BY-USER. **Ledger correction flagged (unchanged):** the
+  main-body K-CO section still reads HELD-BY-REFEREE-GATE / join
+  prep NOT merged — stale; K-CO is in active.yaml (cards arm x8,
+  primary line 5.5). Section text left as-is (watchdog edits
+  heartbeat + own notes only).
 
 - 2026-11-14 21:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   20:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
