@@ -6,11 +6,11 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-14 10:58 WIB — Watchdog RESUMED coordination
-(heartbeat 09:58 was 60 min old, ≥ 45-min threshold). Merged state
+HEARTBEAT: 2026-11-14 11:58 WIB — Watchdog RESUMED coordination
+(heartbeat 10:58 was 60 min old, ≥ 45-min threshold). Merged state
 verified intact: active.yaml parses to 62 leagues / 123 markets, CO
 cards arm x8 line 5.5, run_daily.py compiles; no Codex process
-running. No new commits since 09:58 (HEAD e71b2fd8 is the 09:58
+running. No new commits since 10:58 (HEAD 3ee247c2 is the 10:58
 watchdog heartbeat commit). Working tree carries uncommitted
 pipeline-run modifications (xg_raw/*, fotmob_world_index.csv,
 league/BG-FirstLeague/data/build_data.py) — production-runner
@@ -21,7 +21,11 @@ difference, K-MX forensic dev certification has no defined procedure
 in the charter (deferred, not launched by the watchdog), K-TR waits
 for the completed 2026/2027 window; P2 formal verdict still
 PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no
-PAUSED-BY-USER.
+PAUSED-BY-USER. Verified this run: K-CO is already IN the runner
+(join c6ecf8fc, referee gate passed 2/10; today's runner run
+predicted 8 CO cards fixtures) — the main-body K-CO section still
+reading HELD-BY-REFEREE-GATE / NOT merged is stale; flagged in the
+event log below, section text left untouched.
 
 ## Workstream state
 
@@ -274,6 +278,28 @@ PAUSED-BY-USER.
 
 ## Event log
 
+- 2026-11-14 11:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  10:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
+  no new commits since 10:58 — HEAD 3ee247c2 is the 10:58 watchdog
+  heartbeat commit). **Merged state verified intact:** active.yaml
+  parses to 62 leagues / 123 markets, CO cards arm x8 line 5.5,
+  run_daily.py compiles. Working tree carries uncommitted
+  pipeline-run modifications (xg_raw/*, fotmob_world_index.csv,
+  league/BG-FirstLeague/data/build_data.py) — production-runner
+  artefacts, not improvement-program files; left alone. **Nothing
+  launchable this run:** all wave-1 joins complete (4/4); no wave-2
+  cohort — remaining 197 candidates wait for a method difference,
+  K-MX forensic dev certification has no defined procedure in the
+  charter (deferred, not launched by the watchdog), K-TR waits for
+  the completed 2026/2027 window; P2 formal verdict still
+  PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no
+  PAUSED-BY-USER. **Ledger correction flagged:** the main-body K-CO
+  section still reads HELD-BY-REFEREE-GATE / join prep NOT merged —
+  stale. Verified: K-CO joined the runner 2026-11-11 (c6ecf8fc;
+  referee gate passed 2/10 on 12–14 Nov fixtures, join proof
+  MERGE-READY 25adfc85, recorded in commit 26c057d3); today's
+  runner run predicted 8 CO cards fixtures. Section text left
+  as-is (watchdog edits heartbeat + own notes only).
 - 2026-11-14 10:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   09:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
   no new commits since 09:58 — HEAD e71b2fd8 is the 09:58 watchdog
