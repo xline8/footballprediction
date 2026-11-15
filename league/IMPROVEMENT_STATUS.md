@@ -6,7 +6,7 @@ Charter: `league/IMPROVEMENT_PROGRAM.md` (user decisions 2026-11-11
 audit closed and the build/join program reached ALL-DONE
 (runner 59 leagues / 119 markets).
 
-HEARTBEAT: 2026-11-15 18:58 WIB — Watchdog RESUMED coordination (heartbeat 17:58 was 60 min old, ≥ 45-min threshold). Merged state verified intact: league/runner/active.yaml parses to 62 leagues / 123 markets, CO-PrimeraA cards arm x8 line 5.5, league/runner/run_daily.py compiles; no Codex process running. No new commits since 17:58 (HEAD f182b203 is the 17:58 watchdog heartbeat commit itself). Working tree carries uncommitted pipeline-run modifications (xg_raw/*, fotmob_world_index.csv, league/BG-FirstLeague/data/build_data.py) — production-runner artefacts, not improvement-program files; left alone. Nothing launchable this run: all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197 candidates wait for a method difference, K-MX forensic dev certification has no defined procedure in the charter (deferred, not launched by the watchdog), K-TR waits for the completed 2026/2027 window; P2 formal verdict still PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no PAUSED-BY-USER. Verified this run: K-CO is in active.yaml (cards arm x8, primary line 5.5) — the main-body K-CO section still reading HELD-BY-REFEREE-GATE / NOT merged is stale; flagged in the event log below, section text left untouched.
+HEARTBEAT: 2026-11-15 19:58 WIB — Watchdog RESUMED coordination (heartbeat 18:58 was 60 min old, ≥ 45-min threshold). Merged state verified intact: league/runner/active.yaml parses to 62 leagues / 123 markets, CO-PrimeraA cards arm x8 line 5.5 (join commit c6ecf8fc is an ancestor of HEAD), league/runner/run_daily.py compiles; no Codex process running. No new commits since 18:58 (HEAD 21ee73df is the 18:58 watchdog heartbeat commit itself). Working tree carries uncommitted pipeline-run modifications (xg_raw/*, fotmob_world_index.csv, league/BG-FirstLeague/data/build_data.py) — production-runner artefacts, not improvement-program files; left alone. Nothing launchable this run: all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197 candidates wait for a method difference, K-MX forensic dev certification has no defined procedure in the charter (deferred, not launched by the watchdog), K-TR waits for the completed 2026/2027 window; P2 formal verdict still PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no PAUSED-BY-USER. Ledger correction flagged at 18:58 still stands (main-body K-CO section stale — reads HELD-BY-REFEREE-GATE / NOT merged while K-CO is live in active.yaml); section text left untouched.
 
 ## Workstream state
 
@@ -258,6 +258,28 @@ HEARTBEAT: 2026-11-15 18:58 WIB — Watchdog RESUMED coordination (heartbeat 17:
   is frozen AND validated on Lane 1 windows (charter rule).
 
 ## Event log
+
+- 2026-11-15 19:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
+  18:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
+  no new commits since 18:58 — HEAD 21ee73df is the 18:58 watchdog
+  heartbeat commit). **Merged state verified intact:**
+  league/runner/active.yaml parses to 62 leagues / 123 markets,
+  CO-PrimeraA cards arm x8 line 5.5 (join commit c6ecf8fc confirmed
+  an ancestor of HEAD), league/runner/run_daily.py compiles.
+  Working tree carries uncommitted pipeline-run modifications
+  (xg_raw/*, fotmob_world_index.csv,
+  league/BG-FirstLeague/data/build_data.py) — production-runner
+  artefacts, not improvement-program files; left alone.
+  **Nothing launchable this run:** all wave-1 joins complete (4/4);
+  no wave-2 cohort — remaining 197 candidates wait for a method
+  difference, K-MX forensic dev certification has no defined
+  procedure in the charter (deferred, not launched by the watchdog),
+  K-TR waits for the completed 2026/2027 window; P2 formal verdict
+  still PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no
+  PAUSED-BY-USER. **Ledger correction flagged at 18:58 still
+  stands:** the main-body K-CO section still reads
+  HELD-BY-REFEREE-GATE / NOT merged — stale; K-CO is in active.yaml
+  (cards arm x8, primary line 5.5). Section text left untouched.
 
 - 2026-11-15 18:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat
   17:58 was 60 min old, ≥ 45-min threshold; no Codex process running,
