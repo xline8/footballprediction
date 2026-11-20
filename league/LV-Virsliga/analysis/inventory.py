@@ -38,7 +38,7 @@ def stat_map(period):
 
 def main():
     rows = [r for r in csv.DictReader(open(IDX)) if r["league_id"] == "226"]
-    assert len(rows) == 1017, len(rows)
+    assert len(rows) == 1018, len(rows)
     per_season = {}
     all_keys = Counter()
     team_names = defaultdict(set)  # team id -> names

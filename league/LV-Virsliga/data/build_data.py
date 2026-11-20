@@ -9,8 +9,14 @@ ids carry two name spellings each: 8016 FK Liepaja/Liepaja,
 Exclusion (frozen in PREPROCESSING): the 6 two-legged relegation
 play-off finals (leagueRoundName == 'final', 2022-2024, 2 per
 season) are NOT league matches — the opponent is a 1. liga side —
-and are excluded from every table. The warehouse holds 1,017 rows;
-the tables hold 1,011.
+and are excluded from every table. Also excluded: match 5162094,
+2026-11-08 Riga FC vs RFS, round 36, 0-3 forfeit — never played
+(Riga FC refused to play; LFF ruling 2026-11-13; no stats, no
+events). Note: 16 older awarded matches (2021 Noah Jurmala
+forfeits + 2022 Metta-Auda) are DELIBERATELY KEPT in the tables —
+they are part of the frozen data the engines were fitted on, so a
+blanket awarded-exclusion would corrupt history. The warehouse
+holds 1,018 rows; the tables hold 1,011.
 """
 import argparse, csv, json
 from pathlib import Path
@@ -121,17 +127,20 @@ def main():
     warehouse = args.warehouse_root
     index = warehouse / "data_enrichment" / "fotmob_world_index.csv"
     source = [r for r in csv.DictReader(index.open()) if r["league_id"] == "226"]
-    assert len(source) == 1017, len(source)
+    assert len(source) == 1018, len(source)
     rows, excluded = [], []
     for r in source:
         payload = json.loads((warehouse / r["path"]).read_text())
         if str((payload.get("general") or {}).get("leagueRoundName")) == "final":
             excluded.append(r["match_id"])
             continue
+        if ((payload.get("header") or {}).get("status") or {}).get("awarded") and r["match_id"] == "5162094":
+            excluded.append(r["match_id"])
+            continue
         rows.append(build(r, warehouse))
     rows.sort(key=lambda r: (r["date"], r["match_id"]))
     assert len(rows) == 1011, len(rows)
-    assert len(excluded) == 6, excluded
+    assert len(excluded) == 7, excluded
     with (HERE / "lv_virsliga_matches.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     team = []
