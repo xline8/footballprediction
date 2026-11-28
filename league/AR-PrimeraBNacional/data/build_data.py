@@ -24,7 +24,7 @@ SEASONS = ["2021", "2022", "2023", "2024", "2025", "2026"]
 EXPECTED_GROUP = {"2021": 578, "2022": 666, "2023": 648, "2024": 722,
                   "2025": 612, "2026": 648}
 EXPECTED_PLAYOFF = {"2021": 12, "2022": 14, "2023": 21, "2024": 23,
-                    "2025": 22, "2026": 12}
+                    "2025": 22, "2026": 13}
 
 
 def warehouse_root() -> Path:
@@ -116,7 +116,7 @@ def main():
     index_path = root / "fotmob_world_index.csv"
     with index_path.open(newline="", encoding="utf-8") as f:
         index = [r for r in csv.DictReader(f) if r.get("league_id") == LEAGUE_ID]
-    assert len(index) == 3978, len(index)
+    assert len(index) == 3979, len(index)
     loaded = []
     canonical = {}
     for ir in index:
@@ -215,7 +215,7 @@ def main():
             team_rows.append(tr)
     rows.sort(key=lambda r: (r["date"], int(r["match_id"])))
     team_rows.sort(key=lambda r: (r["date"], int(r["match_id"]), r["home_away"]))
-    assert phase_counts == Counter({"group": 3874, "playoff": 104}), phase_counts
+    assert phase_counts == Counter({"group": 3874, "playoff": 105}), phase_counts
     assert dict(season_group) == EXPECTED_GROUP, season_group
     assert season_playoff == Counter(EXPECTED_PLAYOFF), season_playoff
     assert len({r["match_id"] for r in rows}) == len(rows)
@@ -226,11 +226,11 @@ def main():
     assert stats_key_rows == 121, stats_key_rows
     assert no_event_season == Counter({"2021": 75, "2022": 76}), no_event_season
     assert card_event_season == Counter({"2021": 145, "2022": 187, "2023": 3534,
-                                         "2024": 3777, "2025": 3157, "2026": 3248}), card_event_season
+                                         "2024": 3777, "2025": 3157, "2026": 3252}), card_event_season
     assert yellow_event_season == Counter({"2021": 0, "2022": 0, "2023": 3320,
-                                           "2024": 3514, "2025": 2965, "2026": 3056}), yellow_event_season
+                                           "2024": 3514, "2025": 2965, "2026": 3060}), yellow_event_season
     assert referee_season == Counter({"2022": 604, "2023": 634, "2024": 703,
-                                      "2025": 615, "2026": 658}), referee_season
+                                      "2025": 615, "2026": 659}), referee_season
     assert {s: len({x["home_id"] for x in rows if x["season"] == s} |
                    {x["away_id"] for x in rows if x["season"] == s})
             for s in EXPECTED_GROUP} == {"2021": 35, "2022": 37, "2023": 37,
