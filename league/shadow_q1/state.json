@@ -1,0 +1,21 @@
+{
+  "from_date": "2026-11-30",
+  "n_scoped_total": 0,
+  "n_settled": 0,
+  "join_mismatches": 0,
+  "stats": {
+    "hit_rate": null,
+    "mean_p_ship": null,
+    "calibration_gap_ship": null,
+    "mean_log_loss_ship": null,
+    "mean_p_adj": null,
+    "calibration_gap_adj": null,
+    "mean_log_loss_adj": null,
+    "se_adj_gap": null
+  },
+  "gate": {
+    "status": "PENDING",
+    "leg_i": null,
+    "leg_ii": null
+  }
+}
