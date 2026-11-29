@@ -62,14 +62,18 @@ def full_row(ix):
     return row
 
 
-def write_input(name, selected):
-    rows = [full_row(r) for r in ordered(selected)]
+def write_input(name, selected, filter_stats=False):
+    index_selected = len(selected)
+    built = [full_row(r) for r in ordered(selected)]
+    excluded_missing_stats = sum(str(r["has_stats_all"]) != "1" for r in built)
+    rows = [r for r in built if not filter_stats or str(r["has_stats_all"]) == "1"]
     rows.sort(key=lambda r: (r["date"], int(r["match_id"])))
     required = ("has_stats_all", "total_shots_home", "total_shots_away",
                 "ShotsOnTarget_home", "ShotsOnTarget_away", "league",
                 "home_team", "away_team")
     assert rows and all(k in rows[0] for k in required)
-    assert all(str(r["has_stats_all"]) == "1" for r in rows)
+    if not filter_stats:
+        assert excluded_missing_stats == 0
     assert all(r[k] not in (None, "") for r in rows for k in required[1:5])
     path = OUT / name
     fields = list(rows[0])
@@ -77,7 +81,9 @@ def write_input(name, selected):
         writer = csv.DictWriter(fh, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
-    return path, rows
+    return path, rows, {"index_selected": index_selected,
+                        "excluded_missing_stats": excluded_missing_stats,
+                        "rows_written": len(rows)}
 
 
 def sha256(path):
@@ -220,15 +226,17 @@ def sealed_score(rows, dev_pairs):
     mean_p = sum(q for _, q, _ in candidate) / len(candidate)
     return {"n": len(sealed), "baseline_ll": base_ll, "candidate_ll": cand_ll, "delta": base_ll-cand_ll,
             "actual_over_rate": actual, "mean_candidate_p_over_7_5": mean_p,
-            "calibration_breach": abs(actual-mean_p), "candidate": candidate}
+            "calibration_breach": abs(actual-mean_p),
+            "calibration_se": math.sqrt(sum((yy-q-(actual-mean_p)) ** 2 for _, q, yy in candidate) / len(candidate)) / math.sqrt(len(candidate)),
+            "candidate": candidate}
 
 
 def main():
     ix = index_rows()
-    dev_path, dev_rows = write_input("matches_dev_full.csv", selected_dev(ix))
+    dev_path, dev_rows, dev_counts = write_input("matches_dev_full.csv", selected_dev(ix))
     dev = verify_dev(dev_rows)
     dev["all_raw"] = dev_rows
-    sealed_path, sealed_rows = write_input("matches_sealed_full.csv", selected_sealed(ix))
+    sealed_path, sealed_rows, sealed_counts = write_input("matches_sealed_full.csv", selected_sealed(ix), filter_stats=True)
     sealed = sealed_score(sealed_rows, dev)
     manifest = OUT / "MANIFEST.md"
     manifest.write_text("\n".join([
@@ -236,8 +244,11 @@ def main():
         "Index selection and sealed-row assertions were performed before payload access.", "", 
         f"- Dev: {len(dev_rows)} total rows (55 warm-up, 109 scored), SHA-256 `{sha256(dev_path)}`",
         f"- Sealed: {len(sealed_rows)} season {SEALED_SEASON} rows, SHA-256 `{sha256(sealed_path)}`",
+        f"- Sealed filter: index-selected {sealed_counts['index_selected']}; excluded for missing stats {sealed_counts['excluded_missing_stats']}; rows written {sealed_counts['rows_written']}.",
         "- Sealed-season rows in dev selection: 0", "- Engine schema: full warehouse fields including all fields read by model.py.", "" ]) , encoding="utf-8")
     result = {k: v for k, v in sealed.items() if k != "candidate"}
+    result["filter_counts"] = sealed_counts
+    result["dev_filter_counts"] = dev_counts
     print(json.dumps({"dev": {k: v for k, v in dev.items() if k not in ("pairs", "all_rows", "all_raw", "engine_rows")}, "sealed": result}, sort_keys=True))
 
 

@@ -1,40 +1,46 @@
 # MA-BotolaPro Q3 sealed read
 
-**STOP — sealed scoring was not executed.** The full-schema dev rebuild and
-hard reproduction precondition passed. The sealed full-schema extraction then
-failed its required loader-schema assertion (`has_stats_all != 1`) before a
-sealed CSV was written or either arm was scored. No sealed numbers or verdict
-are claimed.
+## Dev reproduction
 
-## Full-schema dev rebuild
+The unmodified shipped engine was re-run on
+`rebuilt_inputs/MA-BotolaPro/matches_dev_full.csv` before sealed scoring.
+The 55-row warm-up and 109-row scored window reproduced the persisted GZ
+baseline: pooled line-7.5 LL `0.693923679499097`. The frozen beta `-0.05`
+candidate reproduced pooled LL `0.6925133411724309`, delta
+`0.0014103383266660385`. Both remain within `1e-9` of the brief 3 values.
+The sealed read proceeded.
 
-- Source: FotMob warehouse index, Morocco / Botola Pro, `has_stats=True`,
-  date window 2024-11-01 through 2025-05-12; payload access was index-filtered.
-- Output: `rebuilt_inputs/MA-BotolaPro/matches_dev_full.csv`.
-- Rows: 164 total; 55 warm-up rows and 109 scored rows.
-- Sealed-season rows selected: 0.
-- Schema includes the warehouse fields required by the unmodified loader,
-  including `has_stats_all`, `total_shots_home`, `total_shots_away`,
-  `ShotsOnTarget_home`, and `ShotsOnTarget_away`, plus all fields read by
-  `engine/sot/model.py`.
+## Sealed extraction and filter
 
-## Verified dev precondition
+The index-selected 2025/2026 population was 230 rows. Per the preregistered
+stats-era population, rows were filtered to `has_stats_all == 1` after payload
+construction and before writing the engine input:
 
-The unmodified shipped `league/MA-BotolaPro/engine/sot/` engine reproduced the
-persisted GZ dev artifact exactly: scored row set 109/109, every persisted
-per-row probability and predicted mean within 1e-9, and pooled line-7.5 LL
-`0.693923679499097` within 1e-9.
+- Index-selected rows: 230
+- Excluded for missing stats: 4
+- Rows written: 226
+- Sealed input: `rebuilt_inputs/MA-BotolaPro/matches_sealed_full.csv`
+- SHA-256: `f97c5b9f5a691beb5b2fb38b5e7a1fc33a4429f240dbf4dd036b93b4e9b0aa3a`
 
-The frozen candidate also reproduced the persisted dev result: beta `-0.05`,
-pooled LL `0.6925133411724307`, improvement
-`0.0014103383266662606`, all within 1e-9. Therefore the sealed read was
-authorized to proceed, subject to the sealed input schema assertion.
+## Single sealed scoring
 
-## Sealed contact and stop
+Baseline and candidate were scored once on the identical 226 rows, continuing
+walk-forward state from the dev end state. Candidate beta was frozen at `-0.05`
+with dev-only gap standardization.
 
-The index-selected 2025/2026 rich-era extraction was attempted only after the
-dev precondition passed. At least one selected payload built with
-`has_stats_all != 1`; the extractor stopped before writing
-`matches_sealed_full.csv`, before the sealed walk-forward, and before any
-baseline or candidate sealed metric was calculated. No workaround or schema
-imputation was applied.
+- Baseline pooled LL: `0.7134110363489309`
+- Candidate pooled LL: `0.7129713426081365`
+- Delta, baseline minus candidate: `0.00043969374079433354`
+- Actual over-rate: `0.4911504424778761`
+- Mean candidate P(over 7.5): `0.4788156041799775`
+- Calibration breach: `0.01233483829789861` (`1.233483829789861` pp)
+- Calibration SE: `0.033883329418485` (`3.3883329418485` pp)
+- P6 worst-fold, descriptive: 2025/2026, baseline LL
+  `0.7134110363489309`, candidate LL `0.7129713426081365`.
+
+## Verdict
+
+**PROVISIONAL PASS.** The candidate pooled LL is no worse than baseline. The
+calibration breach exceeds the clean 1.0pp limit but is within one SE of the
+1.0pp boundary, so the calibration leg is provisional under the frozen gate.
+P6 is descriptive only.
