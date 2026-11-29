@@ -18,3 +18,4 @@
 - 2026-11-29 23:14 WIB - Cohort manifest written. Built: 0; skipped-ambiguous: 13; absent-in-warehouse: 0. Sealed-row assertions: not evaluated because no league passed the prereg boundary gate.
 - 2026-11-29 23:15 WIB - Local scoped commit attempted and failed verbatim: `fatal: Unable to create '/home/hatch/workspace/footballprediction/.git/index.lock': Read-only file system`.
 - 2026-11-29 23:15 WIB - Escalated local commit succeeded as `2b5891fb`; only the two explicitly scoped Q3 files were committed; no push attempted.
+- 2026-11-29 23:24 WIB - Coordinator: Codex split-extraction run returned empty (no table written); coordinator extracted splits directly from the 13 original SOT preregs. SPLIT_TABLE.md committed: 13/13 RESOLVED with verbatim citations (MA date-window, QA round/match, VE tournament-block special filters; KR1 confirmatory 2026 also excluded). Rebuild relaunched with SPLIT_TABLE.md as split authority.
