@@ -257,7 +257,101 @@ HEARTBEAT: 2026-11-29 20:58 WIB — HEARTBEAT: 2026-11-29 19:58 WIB — HEARTBEA
 - CLOSED. Opens per workstream only after that workstream's method
   is frozen AND validated on Lane 1 windows (charter rule).
 
+
+## Pattern candidates — user order 2026-11-29 21:25 WIB
+
+Source: five pattern tests run by the coordinator on the user's
+order (2026-11-29 21:19 WIB), from (a) the live league grading
+ledger (n=1,444, 2026-11-10..28) and (b) the league warehouse
+match history. Two tests found nothing and are closed without
+candidates: matchup interaction (both-high / both-low pairs,
+79,561 matches, effects at most 0.05 SD — nothing beyond the
+additive expectation) and per-team x per-market best-WR
+selection (live cells median n=2, max 4 — small-sample noise at
+current grading depth). Three candidates are registered below.
+None changes the runner; each enters by its own pre-registered
+gate. Evidence scans: coordinator runs 2026-11-29 21:14-21:24
+WIB over the grading ledgers and warehouse CSVs.
+
+- **Q1 — SOT Over @ line 8.5 calibration correction (SHADOW,
+  prospective).** Evidence: live ledger, SOT picks with chosen
+  side Over at primary line 8.5: n=146, hit 71.9% vs mean model
+  58.8% (gap +13.1pp). Wider cell SOT Over all lines: +5.9pp,
+  n=316, stable across both halves of the window (+6.1 / +5.9).
+  Under @8.5 neutral (+0.6pp, n=69); Over @7.5 negative
+  (-3.3pp, n=120) — the effect is scoped to 8.5, not generic.
+  FROZEN RULE (registered before any prospective data exists):
+  shadow arm only — for SOT predictions with chosen side Over
+  and primary line 8.5, p_adj = min(p_chosen + 0.07, 0.97);
+  delta = +0.07 is roughly half the observed gap, shrunk
+  against regression to the mean; shipped picks NOT modified.
+  Population: predictions with run_date >= 2026-11-30 only.
+  GATE (at >=150 settled scoped picks): (i) shadow calibration
+  error within its own 1-SE band AND smaller in absolute value
+  than the shipped arm's on the same picks; (ii) shadow
+  log-loss <= shipped log-loss on the same picks. KILL RULE:
+  either leg fails at n=150 -> candidate dies; a different
+  delta is a NEW candidate with a new preregistration, never a
+  retune. If both legs pass, adoption into the shipped
+  calibration layer still requires the user's word
+  (runner-change rule). Relation to P4: P4's killed arm
+  corrected level from the last DEV slice; Q1's correction is
+  fitted on live grading and judged purely prospectively — it
+  cannot read its own verdict data in advance.
+
+- **Q2 — Referee term for cards markets shipped without one.**
+  Evidence: warehouse split-half across 49 leagues, 55,337
+  matches with named referee + yellow cards: referee card rate
+  persists (split-half r = 0.42; 837 referees with >=5 matches
+  in both halves); referees >=0.5 cards above their league
+  mean in half 1 ran +0.22 cards/match vs league mean in
+  half 2; referees >=0.5 below ran -0.22. The X8 arm already
+  carries a referee term where shipped (e.g. K-CO); scope here
+  is live cards markets whose shipped arm has NO referee term
+  (census frozen in each build's preregistration). Live cards
+  is the runner's worst market (calibration -7.5pp, n=88).
+  GATE ZERO per league (dev replay; gate_lib, P2 seal, P6
+  worst-fold): arm = shipped cards model + referee adjustment
+  of lambda by the shrunk referee rate ratio (shrinkage fitted
+  on dev only; adjustment capped at +/-10% of the league
+  mean); legs mirror the league's original cards
+  preregistration: (i) dev LL at primary line <= shipped arm
+  and <= baselines; (ii) calibration within the original band;
+  (iii) sign across dev seasons. Survivors proceed to Lane 1
+  unread windows from the cards inventory (49) where the
+  league has one — single read, verdict final. KILL RULE per
+  league: any dev leg fails -> that league's candidate dies at
+  dev, window never read. Wave-1 lesson carried in: X8's
+  binding failure mode was calibration under level drift,
+  hence the +/-10% cap.
+
+- **Q3 — Supremacy interaction term for SOT (SOT-GAP).**
+  Evidence: pooled walk-forward on warehouse history (team
+  rates from prior matches only, >=8 prior per team; 79,561
+  matches evaluated): the SOT total residual vs the additive
+  expectation rises monotonically with the pre-match strength
+  gap (goal-difference rate): balanced tercile +0.006 SD,
+  middle +0.028 SD, lopsided +0.079 SD (about +0.24 SOT per
+  match). Corners show nothing (+0.019 SD) — scope is SOT
+  only. GATE ZERO per league (dev replay; gate_lib, P2 seal,
+  P6 worst-fold): arm = shipped SOT model with lambda_total
+  multiplied by (1 + beta * gap_z), beta and the gap
+  definition fitted on dev only; legs: (i) pooled dev LL
+  improves vs shipped arm; (ii) no dev season worse by
+  >0.002; (iii) sign across dev seasons. Survivors proceed to
+  Lane 1 unread windows from the SOT inventory (13) — single
+  read, verdict final. KILL RULE: any dev leg fails -> dies
+  at dev, window never read.
+
+Execution order (coordinator): Q1 shadow tracker first (no
+sealed read, purely prospective — population opens with the
+2026-11-30 runner output), then Q3 dev replays, then Q2 dev
+replays. Implementation on Codex luna per charter; local
+commits only, never push.
+
 ## Event log
+
+- 2026-11-29 21:25 WIB — **PATTERN CANDIDATES Q1-Q3 REGISTERED** on the user's direct order ("gas 1-3"), from the coordinator's five pattern tests of 21:14-21:24 WIB (live grading ledger n=1,444 + warehouse history). Q1 SOT Over @8.5 shadow calibration correction (evidence +13.1pp, n=146; frozen delta +0.07, prospective-only population run_date >= 2026-11-30, verdict at >=150 settled scoped picks, kill rule frozen). Q2 referee term for cards markets shipped without one (warehouse split-half r=0.42 over 55,337 matches / 49 leagues; per-league Gate Zero dev replay, survivors to Lane 1 cards inventory). Q3 SOT supremacy interaction (walk-forward residual +0.079 SD in the lopsided tercile over 79,561 matches; per-league Gate Zero dev replay, survivors to Lane 1 SOT inventory). Two sibling tests closed with no candidate: matchup interaction (at most 0.05 SD) and per-team best-WR selection (live cells median n=2). No runner change; the registration itself reads no sealed window. New section "Pattern candidates" added to this ledger.
 
 - 2026-11-29 20:58 WIB — **WATCHDOG RESUMED coordination** (heartbeat 19:58 was 60 min old, ≥ 45-min threshold; no commits since 19:58 — HEAD 9fbb1ba0 is the 19:58 watchdog heartbeat commit itself, no substantive work). **Merged state verified intact:** league/runner/active.yaml parses to 62 leagues / 123 markets, CO-PrimeraA cards arm x8 line 5.5 (join commit c6ecf8fc confirmed an ancestor of HEAD), league/runner/run_daily.py compiles; no Codex process running. Working tree carries uncommitted pipeline-run modifications (255 files: 138 untracked, 95 deleted, 22 modified — xg_raw/* incl. deleted backup-fixture files, data_enrichment/fotmob_world_index.csv, league/BG-FirstLeague/data/build_data.py, ta/corner_params.json) — production-runner artefacts, not improvement-program files; left alone. **Nothing launchable this run:** all wave-1 joins complete (4/4); no wave-2 cohort — remaining 197 candidates wait for a method difference, K-MX forensic dev certification has no defined procedure in the charter (deferred, not launched by the watchdog), K-TR waits for the completed 2026/2027 window; P2 formal verdict still PENDING-BUILDS (0 of 10 new builds). No QUOTA-WAIT, no PAUSED-BY-USER. **Ledger correction flagged at 18:58 still stands:** the main-body K-CO section still reads HELD-BY-REFEREE-GATE / NOT merged — stale; K-CO is in active.yaml (cards arm x8, primary line 5.5). Section text left untouched.
 
