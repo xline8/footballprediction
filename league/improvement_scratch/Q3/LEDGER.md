@@ -67,3 +67,4 @@
   (MA-BotolaPro), 1 replicated FAIL (HU-NBI), and 11 FAIL-blocked. No
   sealed-window data was read. No push attempted.
 - 2026-11-29 23:36 WIB — MA-BotolaPro sealed read STOP: required persisted baseline predictions, virgin result, and rebuilt sealed input were missing; no scoring script, dev dry-run, or sealed row read.
+- 2026-11-29 23:39 WIB — MA-BotolaPro sealed read brief 2 STOP: rebuilt dev input has 164 compact SOT rows but lacks all five fields required by the unmodified shipped engine, so the dry-run has 0 engine-valid rows versus 109 persisted GZ rows (delta -109); configured engine data path is absent, baseline/candidate reproduction was not produced, and no sealed index, payload, or row was read.
