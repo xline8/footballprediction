@@ -1,37 +1,40 @@
 # MA-BotolaPro Q3 sealed read
 
-**STOP - sealed read not executed.** The brief 2 hard precondition failed
-before any sealed input was extracted or read.
+**STOP — sealed scoring was not executed.** The full-schema dev rebuild and
+hard reproduction precondition passed. The sealed full-schema extraction then
+failed its required loader-schema assertion (`has_stats_all != 1`) before a
+sealed CSV was written or either arm was scored. No sealed numbers or verdict
+are claimed.
 
-## Dev dry-run precondition
+## Full-schema dev rebuild
 
-The required rebuilt dev file exists with 164 rows, but its header is the
-compact rebuild schema:
+- Source: FotMob warehouse index, Morocco / Botola Pro, `has_stats=True`,
+  date window 2024-11-01 through 2025-05-12; payload access was index-filtered.
+- Output: `rebuilt_inputs/MA-BotolaPro/matches_dev_full.csv`.
+- Rows: 164 total; 55 warm-up rows and 109 scored rows.
+- Sealed-season rows selected: 0.
+- Schema includes the warehouse fields required by the unmodified loader,
+  including `has_stats_all`, `total_shots_home`, `total_shots_away`,
+  `ShotsOnTarget_home`, and `ShotsOnTarget_away`, plus all fields read by
+  `engine/sot/model.py`.
 
-`match_id,date,season,home,away,sot_h,sot_a,goals_h,goals_a`
+## Verified dev precondition
 
-The unmodified shipped SOT engine requires `has_stats_all`,
-`total_shots_home`, `total_shots_away`, `ShotsOnTarget_home`, and
-`ShotsOnTarget_away`. All five fields are absent. Its loader therefore
-accepts zero rows from the rebuilt dev file, so the required full baseline
-and candidate walk-forward cannot run. The engine's configured default input
-`league/MA-BotolaPro/data/ma_botola_matches.csv` is also absent.
+The unmodified shipped `league/MA-BotolaPro/engine/sot/` engine reproduced the
+persisted GZ dev artifact exactly: scored row set 109/109, every persisted
+per-row probability and predicted mean within 1e-9, and pooled line-7.5 LL
+`0.693923679499097` within 1e-9.
 
-Observed reproduction delta:
+The frozen candidate also reproduced the persisted dev result: beta `-0.05`,
+pooled LL `0.6925133411724307`, improvement
+`0.0014103383266662606`, all within 1e-9. Therefore the sealed read was
+authorized to proceed, subject to the sealed input schema assertion.
 
-- persisted GZ dev predictions: 109 rows;
-- engine-valid rows from the required rebuilt dev input: 0;
-- row-count delta: -109;
-- recomputed baseline LL and per-row probabilities: not produced;
-- recomputed candidate LL and beta reproduction: not produced.
+## Sealed contact and stop
 
-The persisted reference values remain baseline LL `0.693923679499097`,
-candidate LL `0.6925133411724307`, and candidate improvement
-`0.0014103383266662606`, but they do not satisfy the new dry-run
-precondition because no walk-forward was recomputed from the required input.
-
-## Sealed contact
-
-No `matches_sealed.csv` was created or read. No warehouse index or sealed
-payload was opened. No baseline or candidate sealed scoring was performed,
-and no sealed verdict is claimed.
+The index-selected 2025/2026 rich-era extraction was attempted only after the
+dev precondition passed. At least one selected payload built with
+`has_stats_all != 1`; the extractor stopped before writing
+`matches_sealed_full.csv`, before the sealed walk-forward, and before any
+baseline or candidate sealed metric was calculated. No workaround or schema
+imputation was applied.

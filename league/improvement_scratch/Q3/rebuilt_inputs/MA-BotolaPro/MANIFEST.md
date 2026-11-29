@@ -1,20 +1,16 @@
 # MA-BotolaPro rebuilt input manifest
 
-Status: built
-Source authority: SPLIT_TABLE.md
-Payload access: index-selected rows only; sealed-row assertion passed (0).
+Status: dev full-schema rebuild completed; sealed extraction stopped.
+Source authority: `SPLIT_TABLE.md` and the FotMob warehouse index.
+Index selection preceded payload access. No engine file was modified.
 
-| Season | Warehouse index rows before filter | Rows written |
-|---|---:|---:|
-| 2021/2022 | 240 | 0 |
-| 2022/2023 | 240 | 0 |
-| 2023/2024 | 240 | 0 |
-| 2024/2025 | 240 | 164 |
-| 2025/2026 | 240 | 0 |
-| 2026/2027 | 55 | 0 |
+| Input | Rows | SHA-256 | Result |
+|---|---:|---|---|
+| `matches_dev_full.csv` | 164 (55 warm-up, 109 scored) | `8d0017e3d14d98de5babfa65894ce3273059a866e04655cdd6bfe9729c12de47` | built and verified |
+| `matches_sealed_full.csv` | not written | — | stopped: selected payload had `has_stats_all != 1` |
 
-Dev scored rows: 109
-Prereq count cross-check: none
-SHA-256 (matches_dev.csv): `4af4b51c06f940303402f871de9fdd59fc51e1c6be51bc627f862bb0f7a7ff34`
+Dev selection sealed-season rows: 0.
 
-Inputs only. No beta fit, replay, or verdict was run.
+The dev CSV uses the full warehouse row schema accepted by the unmodified
+SOT loader, including every field read by `engine/sot/model.py`. The sealed
+input was not written and no sealed scoring or verdict was produced.
