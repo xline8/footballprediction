@@ -22,6 +22,10 @@ jobs:
         run: python -m compileall -q .
       - name: Run unit tests
         run: python -m pytest tests/ -q
+      - name: Run sample demo
+        run: python demo/demo_predict.py
+      - name: Run gate library tests
+        run: python league/gate_lib/tests/run_tests.py
       # test_core.py is not run here: it needs the generated data files
       # (all_matches_clean.csv, ta/*.csv, ledger/), which are gitignored
       # runtime artifacts. It runs in the full local environment instead.
