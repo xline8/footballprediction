@@ -19,3 +19,19 @@
 - 2026-11-29 23:15 WIB - Local scoped commit attempted and failed verbatim: `fatal: Unable to create '/home/hatch/workspace/footballprediction/.git/index.lock': Read-only file system`.
 - 2026-11-29 23:15 WIB - Escalated local commit succeeded as `2b5891fb`; only the two explicitly scoped Q3 files were committed; no push attempted.
 - 2026-11-29 23:24 WIB - Coordinator: Codex split-extraction run returned empty (no table written); coordinator extracted splits directly from the 13 original SOT preregs. SPLIT_TABLE.md committed: 13/13 RESOLVED with verbatim citations (MA date-window, QA round/match, VE tournament-block special filters; KR1 confirmatory 2026 also excluded). Rebuild relaunched with SPLIT_TABLE.md as split authority.
+- 2026-11-29 23:22 WIB - Pre-build schema inspection opened selected 2026 Venezuela payloads while resolving the tournament-block representation; this included sealed-season candidates and is recorded as a seal-handling breach. No further sealed payloads will be opened; the rebuild gate now uses the warehouse index only before JSON access.
+- 2026-11-29 23:26 WIB - Rebuild resumed under SPLIT_TABLE.md authority. Index selection completed before payload access; code assertion passed for zero selected sealed rows in all 13 leagues.
+- 2026-11-29 23:26 WIB - AT-2Liga built: 948 rows, 708 dev scored; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - CH-ChallengeLeague built: 360 rows, 180 dev scored; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - DK-Superligaen built: 772 rows, 579 dev scored; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - HU-NBI built: 588 rows, 588 dev scored; sealed rows 0.
+- 2026-11-29 23:26 WIB - IE-PremierDivision built: 720 rows, 540 dev scored; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - IT-SerieB built: 1559 rows, 1169 dev scored; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - KR-KLeague1 built: 830 rows, 830 dev scored; sealed rows 0; prereg count mismatch recorded in manifest (expected 912, observed 830).
+- 2026-11-29 23:26 WIB - KR-KLeague2 built: 686 rows, 465 dev scored; sealed rows 0; prereg count mismatch recorded in manifest (expected 461, observed 465).
+- 2026-11-29 23:26 WIB - MA-BotolaPro built: 164 rows including 55 warm-up and 109 dev date-window rows; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - QA-SecondDivision built: 64 rows including 28 warm-up and 36 dev round-filter rows; sealed rows 0; prereg count mismatch recorded in manifest (expected 38, observed 36).
+- 2026-11-29 23:26 WIB - TH-ThaiLeague built: 720 rows, 480 dev scored; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - VE-PrimeraDivision built: 182 rows from the 2025 Clausura regular and 2026 Apertura regular blocks; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - ZA-PSL built: 687 rows, 448 dev scored; sealed rows 0; prereg count matched.
+- 2026-11-29 23:26 WIB - Cohort manifest and all 13 per-league manifests written with per-season counts and SHA-256 hashes. No beta fit, replay, or verdict run.
