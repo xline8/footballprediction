@@ -78,3 +78,10 @@ data_enrichment/raw/
 # OS
 Thumbs.db
 .DS_Store
+
+# Runtime locks, checkpoints and resume logs from enrichment runs
+data_enrichment/**/*.lock
+data_enrichment/**/*checkpoint*.json
+data_enrichment/sot_backfill/gap_raw/
+data_enrichment/*_resume_*.log
+.wtest2
