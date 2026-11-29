@@ -35,3 +35,4 @@
 - 2026-11-29 23:26 WIB - VE-PrimeraDivision built: 182 rows from the 2025 Clausura regular and 2026 Apertura regular blocks; sealed rows 0; prereg count matched.
 - 2026-11-29 23:26 WIB - ZA-PSL built: 687 rows, 448 dev scored; sealed rows 0; prereg count matched.
 - 2026-11-29 23:26 WIB - Cohort manifest and all 13 per-league manifests written with per-season counts and SHA-256 hashes. No beta fit, replay, or verdict run.
+- 2026-11-29 23:27 WIB - Validation passed for all 13 CSV schemas, manifest dev counts, SHA-256 values, and zero-sealed assertions. Manifests/builder committed as `33374f81`; the 13 ignored CSV inputs were explicitly force-added and committed as `97737868`; no push attempted.
