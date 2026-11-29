@@ -2799,6 +2799,29 @@ def test_api_predictions_freshness_gate():
             os.utime(path, (fresh, fresh))
             rows = api.load_predictions()
             assert len(rows) == 1 and rows[0]["home"] == "alpha", rows
+
+            with open(path + ".meta.json", "w", encoding="utf-8") as f:
+                f.write('{"generated_at_utc": %s}' % (_time.time() - 72 * 3600))
+            os.utime(path, (_time.time(), _time.time()))
+            try:
+                api.load_predictions()
+                raise AssertionError("stale generation stamp must be rejected")
+            except api.HTTPException as exc:
+                assert exc.status_code == 503 and "72." in exc.detail
+
+            with open(path + ".meta.json", "w", encoding="utf-8") as f:
+                f.write('{"generated_at_utc": %s}' % (_time.time() - 1 * 3600))
+            old = _time.time() - 72 * 3600
+            os.utime(path, (old, old))
+            rows = api.load_predictions()
+            assert len(rows) == 1 and rows[0]["home"] == "alpha", rows
+
+            os.remove(path + ".meta.json")
+            try:
+                api.load_predictions()
+                raise AssertionError("without a stamp, old mtime must be rejected")
+            except api.HTTPException as exc:
+                assert exc.status_code == 503 and "72." in exc.detail
         finally:
             api.BASE_DIR = old_base
 

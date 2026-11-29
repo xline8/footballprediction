@@ -29,6 +29,7 @@ from data_loader import get_loader
 from model_state import ModelState
 from model_v2 import DC, norm3, norm2, blend3, blend2, xg_key  # Reuse existing implementation
 from features import build_feature_rows, _load_xg_map
+from product_stamp import stamp_product
 import model_features_1x2 as mf  # shadow T3 (fitur), side-by-side
 
 
@@ -222,6 +223,7 @@ def generate_predictions(force_refit: bool = False, output_file: str = None) -> 
             except OSError:
                 os.chmod(tmp_path, 0o644)
             os.replace(tmp_path, output_file)
+            stamp_product(output_file)
         finally:
             if os.path.exists(tmp_path):
                 try:

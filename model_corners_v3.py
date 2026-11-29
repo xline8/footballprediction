@@ -26,6 +26,8 @@ import tempfile
 from collections import defaultdict, deque
 from datetime import datetime
 
+from product_stamp import stamp_product
+
 # Direktori dari paths (sumber kebenaran tunggal), pola yang sama
 # dengan download.py: hardcode ~/football-data hanya sama dengan
 # lokasi proyek berkat symlink deployment (audit ronde 9).
@@ -581,6 +583,7 @@ def predict_upcoming():
         w.writerows(rows)
 
     _atomic_text_write(UPCOMING_OUT, write_upcoming)
+    stamp_product(UPCOMING_OUT)
     print(f"  {len(rows)} upcoming corner predictions -> {UPCOMING_OUT}")
     return len(rows)
 

@@ -18,6 +18,7 @@ import os
 import sys
 import json
 import csv
+import math
 import time
 from datetime import datetime, date, timezone
 from typing import List, Dict, Optional
@@ -114,12 +115,29 @@ def _require_fresh_product(path: str, product: str) -> None:
         raise HTTPException(
             status_code=503,
             detail=f"file {product} tidak ada: {path}")
-    age_hours = (time.time() - os.path.getmtime(path)) / 3600.0
+    age_hours = (time.time() - _product_generated_epoch(path)) / 3600.0
     if age_hours > MAX_PREDICTIONS_AGE_HOURS:
         raise HTTPException(
             status_code=503,
             detail=(f"file {product} basi: umur {age_hours:.1f} jam > batas "
                     f"{MAX_PREDICTIONS_AGE_HOURS:.1f} jam ({path})"))
+
+
+def _product_generated_epoch(path: str) -> float:
+    """Return the generation time, falling back to the file mtime."""
+    stamp_path = path + ".meta.json"
+    if os.path.exists(stamp_path):
+        try:
+            with open(stamp_path, "r", encoding="utf-8") as f:
+                stamp = json.load(f)
+            generated = stamp.get("generated_at_utc") if isinstance(stamp, dict) else None
+            if (isinstance(generated, (int, float))
+                    and not isinstance(generated, bool)
+                    and math.isfinite(generated)):
+                return float(generated)
+        except (OSError, TypeError, ValueError, json.JSONDecodeError):
+            pass
+    return os.path.getmtime(path)
 
 
 def _load_csv_product(path: str, product: str,
@@ -319,7 +337,7 @@ async def get_pipeline_status():
             # menyajikan file apa adanya, jadi sesudah run yang
             # gagal/sebagian, basi adalah satu-satunya sinyal bahwa
             # yang tersaji bukan produk run terakhir.
-            'age_hours': round((time.time() - os.path.getmtime(os.path.join(BASE_DIR, 'predictions_upcoming.csv'))) / 3600, 2)
+            'age_hours': round((time.time() - _product_generated_epoch(os.path.join(BASE_DIR, 'predictions_upcoming.csv'))) / 3600, 2)
             if os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) else None
         },
         'picks': {},
