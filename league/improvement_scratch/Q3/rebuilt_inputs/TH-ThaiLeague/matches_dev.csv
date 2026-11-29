@@ -1,0 +1,721 @@
+match_id,date,season,home,away,sot_h,sot_a,goals_h,goals_a
+3934933,2022-08-12,2022/2023,Bangkok United,Khonkaen United FC,10,1,2,0
+3934943,2022-08-13,2022/2023,Ratchaburi FC,Muang Thong United,3,3,1,0
+3934944,2022-08-13,2022/2023,Lampang FC,Nong Bua Pitchaya FC,2,7,1,0
+3934945,2022-08-13,2022/2023,Nakhon Ratchasima FC,Buriram United,3,6,1,2
+3934940,2022-08-14,2022/2023,Sukhothai FC,Prachuap FC,2,6,0,3
+3934941,2022-08-14,2022/2023,Chiangrai United,Police Tero FC,5,3,1,0
+3934942,2022-08-14,2022/2023,Port FC,Lamphun Warrior,4,1,0,0
+3934939,2022-08-19,2022/2023,Buriram United,Sukhothai FC,12,1,6,1
+3934937,2022-08-20,2022/2023,Nong Bua Pitchaya FC,Bangkok United,3,3,0,1
+3934938,2022-08-20,2022/2023,Police Tero FC,Chonburi FC,2,3,0,2
+3934934,2022-08-21,2022/2023,Prachuap FC,Nakhon Ratchasima FC,5,7,0,1
+3934935,2022-08-21,2022/2023,Khonkaen United FC,Ratchaburi FC,4,4,0,2
+3934936,2022-08-21,2022/2023,Muang Thong United,Lampang FC,9,5,2,2
+3934946,2022-08-21,2022/2023,Lamphun Warrior,Chiangrai United,0,5,0,1
+3934987,2022-08-26,2022/2023,Port FC,Prachuap FC,9,4,5,2
+3934974,2022-08-27,2022/2023,Lampang FC,Bangkok United,1,8,0,5
+3934975,2022-08-27,2022/2023,Sukhothai FC,Khonkaen United FC,1,4,0,0
+3934976,2022-08-27,2022/2023,Chonburi FC,Buriram United,4,4,2,3
+3934971,2022-08-28,2022/2023,Nakhon Ratchasima FC,Muang Thong United,6,3,1,1
+3934972,2022-08-28,2022/2023,Ratchaburi FC,Lamphun Warrior,6,2,1,0
+3934973,2022-08-28,2022/2023,Chiangrai United,Nong Bua Pitchaya FC,6,2,2,0
+3934969,2022-08-31,2022/2023,Chonburi FC,BG Pathum United,6,2,1,0
+3934977,2022-09-02,2022/2023,Nong Bua Pitchaya FC,Ratchaburi FC,2,3,0,2
+3934978,2022-09-03,2022/2023,Khonkaen United FC,Lampang FC,2,0,1,0
+3934985,2022-09-03,2022/2023,Prachuap FC,Chiangrai United,5,4,2,1
+3934986,2022-09-03,2022/2023,Bangkok United,Nakhon Ratchasima FC,5,0,3,0
+3934981,2022-09-04,2022/2023,Muang Thong United,Sukhothai FC,3,2,2,0
+3934982,2022-09-04,2022/2023,Buriram United,BG Pathum United,7,4,2,2
+3934983,2022-09-04,2022/2023,Lamphun Warrior,Chonburi FC,5,5,0,2
+3934980,2022-09-09,2022/2023,BG Pathum United,Lamphun Warrior,4,2,1,0
+3934967,2022-09-10,2022/2023,Nakhon Ratchasima FC,Nong Bua Pitchaya FC,5,3,2,1
+3934968,2022-09-10,2022/2023,Chonburi FC,Prachuap FC,5,1,1,0
+3934979,2022-09-10,2022/2023,Port FC,Khonkaen United FC,6,4,4,1
+3934953,2022-09-11,2022/2023,Sukhothai FC,Bangkok United,2,7,0,0
+3934954,2022-09-11,2022/2023,Ratchaburi FC,Police Tero FC,4,1,1,1
+3934955,2022-09-11,2022/2023,Chiangrai United,Lampang FC,9,3,5,1
+3934966,2022-09-11,2022/2023,Buriram United,Muang Thong United,6,2,1,1
+3934952,2022-09-14,2022/2023,BG Pathum United,Port FC,8,4,4,2
+3934951,2022-09-16,2022/2023,Khonkaen United FC,Chiangrai United,2,4,0,0
+3934948,2022-09-17,2022/2023,Muang Thong United,Chonburi FC,3,9,1,5
+3934949,2022-09-17,2022/2023,Police Tero FC,Buriram United,4,7,1,4
+3934950,2022-09-17,2022/2023,Nakhon Ratchasima FC,Lamphun Warrior,6,4,2,2
+3934956,2022-09-18,2022/2023,Prachuap FC,BG Pathum United,5,3,2,2
+3934957,2022-09-18,2022/2023,Nong Bua Pitchaya FC,Port FC,4,1,0,0
+3934964,2022-09-18,2022/2023,Lampang FC,Sukhothai FC,1,3,0,1
+3934984,2022-09-28,2022/2023,Police Tero FC,Port FC,4,8,2,2
+3934960,2022-10-01,2022/2023,BG Pathum United,Muang Thong United,10,5,3,0
+3934961,2022-10-01,2022/2023,Police Tero FC,Lamphun Warrior,6,3,0,0
+3934962,2022-10-01,2022/2023,Nakhon Ratchasima FC,Khonkaen United FC,1,0,1,0
+3934963,2022-10-01,2022/2023,Chiangrai United,Sukhothai FC,3,2,1,1
+3934947,2022-10-02,2022/2023,Chonburi FC,Nong Bua Pitchaya FC,4,6,2,1
+3934958,2022-10-02,2022/2023,Buriram United,Prachuap FC,10,4,3,1
+3934959,2022-10-02,2022/2023,Port FC,Bangkok United,5,6,1,1
+3935008,2022-10-02,2022/2023,Ratchaburi FC,Lampang FC,4,7,1,0
+3935009,2022-10-07,2022/2023,Lamphun Warrior,Buriram United,7,7,0,2
+3935010,2022-10-08,2022/2023,Prachuap FC,Police Tero FC,3,6,2,4
+3935011,2022-10-08,2022/2023,Nong Bua Pitchaya FC,BG Pathum United,5,4,1,0
+3935012,2022-10-08,2022/2023,Sukhothai FC,Ratchaburi FC,2,1,1,0
+3935013,2022-10-09,2022/2023,Muang Thong United,Port FC,3,6,0,0
+3935014,2022-10-09,2022/2023,Bangkok United,Chiangrai United,9,6,4,2
+3935015,2022-10-09,2022/2023,Khonkaen United FC,Chonburi FC,1,4,0,3
+3935016,2022-10-09,2022/2023,Lampang FC,Nakhon Ratchasima FC,4,2,2,1
+3934970,2022-10-12,2022/2023,BG Pathum United,Police Tero FC,7,5,3,1
+3935017,2022-10-14,2022/2023,Nakhon Ratchasima FC,Sukhothai FC,5,2,1,1
+3935022,2022-10-15,2022/2023,Chonburi FC,Bangkok United,3,5,0,1
+3935023,2022-10-15,2022/2023,Ratchaburi FC,Chiangrai United,4,3,1,1
+3935024,2022-10-15,2022/2023,Buriram United,Nong Bua Pitchaya FC,4,5,3,1
+3935018,2022-10-16,2022/2023,BG Pathum United,Khonkaen United FC,8,1,2,0
+3935019,2022-10-16,2022/2023,Police Tero FC,Muang Thong United,4,2,2,1
+3935020,2022-10-16,2022/2023,Prachuap FC,Lamphun Warrior,6,3,1,0
+3935021,2022-10-16,2022/2023,Port FC,Lampang FC,8,5,2,1
+4043486,2022-10-19,2022/2023,Bangkok United,Ratchaburi FC,3,2,0,1
+3935007,2022-10-21,2022/2023,Chiangrai United,Nakhon Ratchasima FC,5,0,1,0
+3934989,2022-10-22,2022/2023,Nong Bua Pitchaya FC,Lamphun Warrior,6,5,0,1
+3935005,2022-10-22,2022/2023,Khonkaen United FC,Buriram United,5,7,1,1
+3935006,2022-10-22,2022/2023,Lampang FC,Police Tero FC,7,7,1,3
+3934990,2022-10-23,2022/2023,Sukhothai FC,Port FC,1,4,1,3
+3934991,2022-10-23,2022/2023,Muang Thong United,Prachuap FC,8,2,5,0
+3934992,2022-10-23,2022/2023,Bangkok United,BG Pathum United,5,2,2,0
+3934993,2022-10-23,2022/2023,Ratchaburi FC,Chonburi FC,4,2,1,1
+3934994,2022-10-28,2022/2023,Police Tero FC,Nong Bua Pitchaya FC,5,2,2,1
+3934995,2022-10-29,2022/2023,Chonburi FC,Sukhothai FC,6,1,1,1
+3934996,2022-10-29,2022/2023,BG Pathum United,Lampang FC,8,4,2,2
+3934997,2022-10-29,2022/2023,Prachuap FC,Khonkaen United FC,1,4,1,1
+3934998,2022-10-30,2022/2023,Buriram United,Bangkok United,2,1,1,0
+3934999,2022-10-30,2022/2023,Port FC,Chiangrai United,3,3,1,1
+3935000,2022-10-30,2022/2023,Nakhon Ratchasima FC,Ratchaburi FC,3,3,1,1
+3935001,2022-10-30,2022/2023,Lamphun Warrior,Muang Thong United,7,6,0,5
+3934988,2022-11-05,2022/2023,Sukhothai FC,Police Tero FC,2,4,1,0
+3935003,2022-11-05,2022/2023,Chiangrai United,Chonburi FC,6,4,1,1
+3935039,2022-11-05,2022/2023,Lampang FC,Buriram United,2,6,0,3
+3935041,2022-11-05,2022/2023,Nakhon Ratchasima FC,BG Pathum United,3,8,0,4
+3935002,2022-11-06,2022/2023,Khonkaen United FC,Muang Thong United,7,3,1,1
+3935004,2022-11-06,2022/2023,Ratchaburi FC,Port FC,5,2,1,1
+3935038,2022-11-06,2022/2023,Bangkok United,Lamphun Warrior,6,1,2,0
+3935040,2022-11-06,2022/2023,Nong Bua Pitchaya FC,Prachuap FC,6,4,3,1
+3935035,2022-11-09,2022/2023,Buriram United,Chiangrai United,9,5,4,1
+3935036,2022-11-09,2022/2023,BG Pathum United,Sukhothai FC,2,4,0,1
+3935037,2022-11-11,2022/2023,Prachuap FC,Ratchaburi FC,5,7,1,5
+3935026,2022-11-12,2022/2023,Port FC,Nakhon Ratchasima FC,5,1,2,0
+3935032,2022-11-12,2022/2023,Nong Bua Pitchaya FC,Muang Thong United,5,2,2,2
+3935034,2022-11-12,2022/2023,Lamphun Warrior,Khonkaen United FC,4,1,1,1
+3935025,2022-11-13,2022/2023,Police Tero FC,Bangkok United,4,1,1,0
+3935033,2022-11-13,2022/2023,Chonburi FC,Lampang FC,10,1,4,0
+3935027,2022-11-19,2022/2023,Sukhothai FC,Nong Bua Pitchaya FC,2,2,0,0
+3935028,2022-11-19,2022/2023,Port FC,Buriram United,4,7,1,3
+3935029,2022-11-19,2022/2023,Chiangrai United,Muang Thong United,3,3,3,1
+3935030,2022-11-19,2022/2023,Bangkok United,Prachuap FC,3,2,1,1
+3935031,2022-11-20,2022/2023,Ratchaburi FC,BG Pathum United,7,4,3,0
+3935042,2022-11-20,2022/2023,Nakhon Ratchasima FC,Chonburi FC,2,5,1,0
+3935050,2022-11-20,2022/2023,Khonkaen United FC,Police Tero FC,4,3,0,0
+3935051,2022-11-20,2022/2023,Lampang FC,Lamphun Warrior,3,7,1,2
+3935043,2022-11-25,2022/2023,Chonburi FC,Port FC,5,3,1,0
+3935044,2022-11-25,2022/2023,Buriram United,Ratchaburi FC,5,4,1,0
+3935045,2022-11-26,2022/2023,Muang Thong United,Bangkok United,1,4,1,1
+3935046,2022-11-26,2022/2023,BG Pathum United,Chiangrai United,6,5,3,1
+3935047,2022-11-27,2022/2023,Lamphun Warrior,Sukhothai FC,5,2,3,1
+3935048,2022-11-27,2022/2023,Police Tero FC,Nakhon Ratchasima FC,6,4,1,0
+3935049,2022-11-27,2022/2023,Prachuap FC,Lampang FC,6,2,1,1
+3935052,2022-11-27,2022/2023,Nong Bua Pitchaya FC,Khonkaen United FC,2,4,1,1
+4069408,2023-01-21,2022/2023,Lampang FC,Muang Thong United,8,8,1,5
+4069413,2023-01-21,2022/2023,Ratchaburi FC,Khonkaen United FC,3,2,0,2
+4069415,2023-01-21,2022/2023,Nakhon Ratchasima FC,Prachuap FC,4,7,1,2
+4069419,2023-01-21,2022/2023,Bangkok United,Nong Bua Pitchaya FC,7,1,3,1
+4069414,2023-01-22,2022/2023,Sukhothai FC,Buriram United,5,6,0,3
+4069416,2023-01-22,2022/2023,Chonburi FC,Police Tero FC,9,4,5,3
+4069417,2023-01-22,2022/2023,Chiangrai United,Lamphun Warrior,2,2,1,1
+4069418,2023-01-22,2022/2023,Port FC,BG Pathum United,2,3,2,1
+4069410,2023-01-28,2022/2023,Prachuap FC,Port FC,5,3,1,1
+4069412,2023-01-28,2022/2023,Muang Thong United,Nakhon Ratchasima FC,10,4,3,0
+4069421,2023-01-28,2022/2023,Bangkok United,Lampang FC,6,4,1,0
+4069437,2023-01-28,2022/2023,Nong Bua Pitchaya FC,Chiangrai United,4,3,1,2
+4069409,2023-01-29,2022/2023,Buriram United,Chonburi FC,9,0,2,0
+4069411,2023-01-29,2022/2023,Lamphun Warrior,Ratchaburi FC,3,5,1,1
+4069420,2023-01-29,2022/2023,Khonkaen United FC,Sukhothai FC,4,3,2,1
+4069436,2023-01-29,2022/2023,Police Tero FC,BG Pathum United,2,0,0,0
+4069444,2023-02-03,2022/2023,Port FC,Police Tero FC,7,2,2,2
+4069440,2023-02-04,2022/2023,Sukhothai FC,Muang Thong United,4,3,2,1
+4069442,2023-02-04,2022/2023,Chiangrai United,Prachuap FC,6,6,3,2
+4069443,2023-02-04,2022/2023,BG Pathum United,Buriram United,4,4,0,2
+4069438,2023-02-05,2022/2023,Ratchaburi FC,Nong Bua Pitchaya FC,6,2,2,1
+4069439,2023-02-05,2022/2023,Nakhon Ratchasima FC,Bangkok United,2,11,0,4
+4069441,2023-02-05,2022/2023,Lampang FC,Khonkaen United FC,4,6,1,1
+4069445,2023-02-05,2022/2023,Chonburi FC,Lamphun Warrior,8,0,2,0
+4069424,2023-02-11,2022/2023,Nong Bua Pitchaya FC,Nakhon Ratchasima FC,3,2,1,1
+4069433,2023-02-11,2022/2023,Lamphun Warrior,BG Pathum United,6,2,3,0
+4069434,2023-02-11,2022/2023,Prachuap FC,Chonburi FC,4,2,3,1
+4069435,2023-02-11,2022/2023,Khonkaen United FC,Port FC,5,5,1,0
+4069422,2023-02-12,2022/2023,Police Tero FC,Ratchaburi FC,3,1,1,0
+4069423,2023-02-12,2022/2023,Muang Thong United,Buriram United,5,5,4,4
+4069425,2023-02-12,2022/2023,Bangkok United,Sukhothai FC,12,0,3,0
+4069446,2023-02-12,2022/2023,Lampang FC,Chiangrai United,0,2,0,0
+4069426,2023-02-17,2022/2023,Ratchaburi FC,Bangkok United,2,2,0,1
+4069427,2023-02-18,2022/2023,BG Pathum United,Prachuap FC,3,5,2,1
+4069432,2023-02-18,2022/2023,Chiangrai United,Khonkaen United FC,7,3,3,1
+4069447,2023-02-18,2022/2023,Buriram United,Police Tero FC,10,2,3,0
+4069428,2023-02-19,2022/2023,Sukhothai FC,Lampang FC,5,1,1,1
+4069429,2023-02-19,2022/2023,Port FC,Nong Bua Pitchaya FC,7,2,2,1
+4069430,2023-02-19,2022/2023,Lamphun Warrior,Nakhon Ratchasima FC,1,2,0,0
+4069431,2023-02-19,2022/2023,Chonburi FC,Muang Thong United,3,3,0,1
+4069448,2023-02-25,2022/2023,Lampang FC,Ratchaburi FC,3,5,1,0
+4069466,2023-02-25,2022/2023,Muang Thong United,BG Pathum United,2,1,1,0
+4069467,2023-02-25,2022/2023,Sukhothai FC,Chiangrai United,3,1,3,0
+4069470,2023-02-25,2022/2023,Lamphun Warrior,Police Tero FC,5,4,2,2
+4069465,2023-02-26,2022/2023,Bangkok United,Port FC,4,3,1,2
+4069468,2023-02-26,2022/2023,Khonkaen United FC,Nakhon Ratchasima FC,4,3,3,2
+4069469,2023-02-26,2022/2023,Prachuap FC,Buriram United,4,3,0,1
+4069471,2023-02-26,2022/2023,Nong Bua Pitchaya FC,Chonburi FC,4,3,2,1
+4069472,2023-03-04,2022/2023,Ratchaburi FC,Sukhothai FC,4,2,1,1
+4069473,2023-03-04,2022/2023,Chiangrai United,Bangkok United,4,8,1,2
+4069474,2023-03-04,2022/2023,Nakhon Ratchasima FC,Lampang FC,9,2,3,0
+4069478,2023-03-04,2022/2023,Chonburi FC,Khonkaen United FC,8,6,2,2
+4069464,2023-03-05,2022/2023,Police Tero FC,Prachuap FC,3,4,1,1
+4069475,2023-03-05,2022/2023,Port FC,Muang Thong United,3,5,2,3
+4069476,2023-03-05,2022/2023,BG Pathum United,Nong Bua Pitchaya FC,4,6,1,3
+4069477,2023-03-05,2022/2023,Buriram United,Lamphun Warrior,6,0,2,0
+4069463,2023-03-10,2022/2023,Sukhothai FC,Nakhon Ratchasima FC,4,8,2,3
+4069449,2023-03-11,2022/2023,Chiangrai United,Ratchaburi FC,3,2,0,0
+4069453,2023-03-11,2022/2023,Muang Thong United,Police Tero FC,6,3,1,0
+4069454,2023-03-11,2022/2023,Lamphun Warrior,Prachuap FC,6,2,0,0
+4069450,2023-03-12,2022/2023,Khonkaen United FC,BG Pathum United,2,0,0,0
+4069451,2023-03-12,2022/2023,Nong Bua Pitchaya FC,Buriram United,3,8,0,1
+4069452,2023-03-12,2022/2023,Lampang FC,Port FC,6,6,1,3
+4069455,2023-03-12,2022/2023,Bangkok United,Chonburi FC,4,2,3,1
+4069457,2023-03-18,2022/2023,Buriram United,Khonkaen United FC,9,3,4,1
+4069458,2023-03-18,2022/2023,Nakhon Ratchasima FC,Chiangrai United,4,3,3,1
+4069461,2023-03-18,2022/2023,Prachuap FC,Muang Thong United,3,3,0,1
+4069462,2023-03-18,2022/2023,Lamphun Warrior,Nong Bua Pitchaya FC,6,1,1,0
+4069456,2023-03-19,2022/2023,Port FC,Sukhothai FC,5,1,2,0
+4069459,2023-03-19,2022/2023,Police Tero FC,Lampang FC,3,4,1,1
+4069460,2023-03-19,2022/2023,Chonburi FC,Ratchaburi FC,5,5,1,2
+4069479,2023-03-19,2022/2023,BG Pathum United,Bangkok United,1,4,0,1
+4069480,2023-04-02,2022/2023,Ratchaburi FC,Nakhon Ratchasima FC,5,3,1,1
+4069485,2023-04-02,2022/2023,Khonkaen United FC,Prachuap FC,3,9,0,3
+4069487,2023-04-02,2022/2023,Nong Bua Pitchaya FC,Police Tero FC,3,4,1,2
+4069483,2023-04-03,2022/2023,Lampang FC,BG Pathum United,3,4,0,1
+4069481,2023-04-04,2022/2023,Sukhothai FC,Chonburi FC,2,2,1,0
+4069482,2023-04-04,2022/2023,Chiangrai United,Port FC,3,11,2,3
+4069484,2023-04-04,2022/2023,Bangkok United,Buriram United,7,3,4,3
+4069486,2023-04-04,2022/2023,Muang Thong United,Lamphun Warrior,7,3,3,1
+4069488,2023-04-08,2022/2023,Police Tero FC,Sukhothai FC,3,6,2,2
+4069502,2023-04-08,2022/2023,BG Pathum United,Nakhon Ratchasima FC,9,4,5,2
+4069503,2023-04-08,2022/2023,Prachuap FC,Nong Bua Pitchaya FC,9,2,5,1
+4069504,2023-04-08,2022/2023,Muang Thong United,Khonkaen United FC,11,3,2,0
+4069505,2023-04-09,2022/2023,Lamphun Warrior,Bangkok United,2,3,2,1
+4069506,2023-04-09,2022/2023,Port FC,Ratchaburi FC,6,2,1,0
+4069507,2023-04-09,2022/2023,Chonburi FC,Chiangrai United,6,4,1,3
+4069508,2023-04-09,2022/2023,Buriram United,Lampang FC,5,0,2,0
+4069501,2023-04-22,2022/2023,Chiangrai United,Buriram United,4,3,1,2
+4069509,2023-04-22,2022/2023,Khonkaen United FC,Lamphun Warrior,5,4,1,0
+4069510,2023-04-22,2022/2023,Sukhothai FC,BG Pathum United,6,3,2,0
+4069512,2023-04-22,2022/2023,Ratchaburi FC,Prachuap FC,5,2,1,1
+4069489,2023-04-23,2022/2023,Muang Thong United,Nong Bua Pitchaya FC,5,6,3,1
+4069490,2023-04-23,2022/2023,Bangkok United,Police Tero FC,7,3,4,1
+4069500,2023-04-23,2022/2023,Nakhon Ratchasima FC,Port FC,3,3,1,1
+4069511,2023-04-23,2022/2023,Lampang FC,Chonburi FC,5,6,1,3
+4069491,2023-04-29,2022/2023,Police Tero FC,Khonkaen United FC,8,2,3,0
+4069492,2023-04-29,2022/2023,Nong Bua Pitchaya FC,Sukhothai FC,2,3,1,1
+4069493,2023-04-29,2022/2023,Lamphun Warrior,Lampang FC,6,1,2,1
+4069494,2023-04-29,2022/2023,Chonburi FC,Nakhon Ratchasima FC,5,2,2,1
+4069495,2023-04-30,2022/2023,Buriram United,Port FC,9,7,2,3
+4069496,2023-04-30,2022/2023,Prachuap FC,Bangkok United,6,5,2,1
+4069497,2023-04-30,2022/2023,BG Pathum United,Ratchaburi FC,14,5,4,2
+4069498,2023-04-30,2022/2023,Muang Thong United,Chiangrai United,8,4,1,2
+4069499,2023-05-06,2022/2023,Chiangrai United,BG Pathum United,4,2,2,1
+4069513,2023-05-06,2022/2023,Lampang FC,Prachuap FC,6,8,4,3
+4069514,2023-05-06,2022/2023,Bangkok United,Muang Thong United,2,1,2,0
+4069526,2023-05-06,2022/2023,Khonkaen United FC,Nong Bua Pitchaya FC,5,5,2,1
+4069522,2023-05-07,2022/2023,Ratchaburi FC,Buriram United,3,2,1,1
+4069523,2023-05-07,2022/2023,Port FC,Chonburi FC,5,2,3,1
+4069524,2023-05-07,2022/2023,Nakhon Ratchasima FC,Police Tero FC,3,10,1,3
+4069525,2023-05-07,2022/2023,Sukhothai FC,Lamphun Warrior,6,2,1,2
+4069515,2023-05-12,2022/2023,Police Tero FC,Chiangrai United,3,6,2,1
+4069516,2023-05-12,2022/2023,Khonkaen United FC,Bangkok United,5,4,1,1
+4069517,2023-05-12,2022/2023,Muang Thong United,Ratchaburi FC,10,2,4,0
+4069518,2023-05-12,2022/2023,Nong Bua Pitchaya FC,Lampang FC,9,0,1,0
+4069519,2023-05-12,2022/2023,Prachuap FC,Sukhothai FC,7,1,2,0
+4069520,2023-05-12,2022/2023,BG Pathum United,Chonburi FC,7,0,1,0
+4069521,2023-05-12,2022/2023,Lamphun Warrior,Port FC,6,3,3,1
+4069527,2023-05-12,2022/2023,Buriram United,Nakhon Ratchasima FC,8,2,4,0
+4239295,2023-08-11,2023/2024,Nakhon Pathom,Port FC,3,7,2,2
+4239296,2023-08-11,2023/2024,Police Tero FC,BG Pathum United,6,3,2,2
+4239298,2023-08-12,2023/2024,Uthai Thani FC,Bangkok United,9,6,1,4
+4239299,2023-08-12,2023/2024,Khonkaen United FC,Buriram United,1,4,0,0
+4239297,2023-08-13,2023/2024,Prachuap FC,Ratchaburi FC,3,4,1,0
+4239300,2023-08-13,2023/2024,Muang Thong United,Chiangrai United,2,1,0,1
+4239301,2023-08-13,2023/2024,Trat FC,Chonburi FC,4,7,2,2
+4239302,2023-08-14,2023/2024,Lamphun Warrior,Sukhothai FC,4,5,1,2
+4246527,2023-08-18,2023/2024,Port FC,Police Tero FC,7,3,3,1
+4246529,2023-08-18,2023/2024,BG Pathum United,Prachuap FC,2,3,0,0
+4246530,2023-08-19,2023/2024,Chiangrai United,Uthai Thani FC,7,1,3,0
+4246532,2023-08-19,2023/2024,Ratchaburi FC,Nakhon Pathom,5,3,0,1
+4246545,2023-08-19,2023/2024,Bangkok United,Muang Thong United,5,4,0,0
+4246526,2023-08-20,2023/2024,Sukhothai FC,Trat FC,7,4,0,0
+4246531,2023-08-20,2023/2024,Buriram United,Lamphun Warrior,5,1,3,0
+4246528,2023-08-21,2023/2024,Chonburi FC,Khonkaen United FC,10,1,0,0
+4246533,2023-08-25,2023/2024,Lamphun Warrior,Bangkok United,2,3,0,2
+4246525,2023-08-26,2023/2024,Trat FC,Chiangrai United,3,2,0,0
+4246534,2023-08-26,2023/2024,Police Tero FC,Chonburi FC,4,5,3,2
+4246542,2023-08-26,2023/2024,Sukhothai FC,Buriram United,1,3,0,1
+4246523,2023-08-27,2023/2024,Prachuap FC,Nakhon Pathom,4,6,2,2
+4246543,2023-08-27,2023/2024,Khonkaen United FC,Ratchaburi FC,4,9,2,2
+4246524,2023-08-28,2023/2024,Muang Thong United,Port FC,4,7,1,3
+4246544,2023-08-28,2023/2024,Uthai Thani FC,BG Pathum United,3,3,0,2
+4246522,2023-09-15,2023/2024,Buriram United,Trat FC,5,2,4,0
+4246535,2023-09-15,2023/2024,Bangkok United,Sukhothai FC,6,3,3,0
+4246537,2023-09-16,2023/2024,BG Pathum United,Muang Thong United,8,5,5,2
+4246538,2023-09-16,2023/2024,Chiangrai United,Khonkaen United FC,3,4,2,0
+4246541,2023-09-16,2023/2024,Ratchaburi FC,Police Tero FC,9,4,6,1
+4246536,2023-09-17,2023/2024,Chonburi FC,Lamphun Warrior,3,5,1,0
+4246539,2023-09-17,2023/2024,Port FC,Prachuap FC,7,5,3,1
+4246540,2023-09-18,2023/2024,Nakhon Pathom,Uthai Thani FC,4,6,2,1
+4246506,2023-09-22,2023/2024,Trat FC,Port FC,4,7,2,1
+4246504,2023-09-23,2023/2024,Muang Thong United,Nakhon Pathom,7,3,3,1
+4246520,2023-09-23,2023/2024,Lamphun Warrior,Chiangrai United,4,4,2,1
+4246505,2023-09-24,2023/2024,Khonkaen United FC,Prachuap FC,8,6,4,3
+4246507,2023-09-24,2023/2024,Uthai Thani FC,Ratchaburi FC,6,2,1,0
+4246502,2023-09-25,2023/2024,Bangkok United,BG Pathum United,4,2,2,0
+4246503,2023-09-25,2023/2024,Police Tero FC,Buriram United,2,6,1,2
+4246498,2023-09-29,2023/2024,BG Pathum United,Lamphun Warrior,4,5,3,0
+4246501,2023-09-30,2023/2024,Port FC,Khonkaen United FC,10,6,6,1
+4246509,2023-09-30,2023/2024,Prachuap FC,Muang Thong United,6,5,1,3
+4246518,2023-09-30,2023/2024,Ratchaburi FC,Trat FC,8,5,3,1
+4246500,2023-10-01,2023/2024,Chonburi FC,Uthai Thani FC,3,4,0,2
+4246519,2023-10-01,2023/2024,Nakhon Pathom,Police Tero FC,2,5,1,2
+4246508,2023-10-02,2023/2024,Chiangrai United,Sukhothai FC,4,4,2,1
+4246512,2023-10-06,2023/2024,Lamphun Warrior,Ratchaburi FC,3,5,1,1
+4246517,2023-10-06,2023/2024,Uthai Thani FC,Port FC,3,8,1,5
+4246511,2023-10-07,2023/2024,Trat FC,Nakhon Pathom,7,7,4,3
+4246513,2023-10-07,2023/2024,Police Tero FC,Prachuap FC,2,2,1,1
+4246514,2023-10-07,2023/2024,Sukhothai FC,BG Pathum United,8,7,1,2
+4246510,2023-10-08,2023/2024,Bangkok United,Chiangrai United,5,1,2,1
+4246515,2023-10-08,2023/2024,Khonkaen United FC,Muang Thong United,5,5,0,1
+4246516,2023-10-08,2023/2024,Buriram United,Chonburi FC,7,4,2,2
+4246570,2023-10-20,2023/2024,BG Pathum United,Trat FC,7,0,3,0
+4246575,2023-10-20,2023/2024,Chiangrai United,Buriram United,2,1,0,0
+4246573,2023-10-21,2023/2024,Nakhon Pathom,Khonkaen United FC,7,5,4,2
+4246574,2023-10-21,2023/2024,Ratchaburi FC,Sukhothai FC,7,7,3,1
+4246571,2023-10-22,2023/2024,Prachuap FC,Uthai Thani FC,5,4,1,2
+4246572,2023-10-22,2023/2024,Port FC,Lamphun Warrior,10,3,3,2
+4246587,2023-10-22,2023/2024,Police Tero FC,Muang Thong United,8,4,2,1
+4246568,2023-10-27,2023/2024,Police Tero FC,Khonkaen United FC,6,6,1,3
+4246584,2023-10-27,2023/2024,Sukhothai FC,Port FC,4,3,2,1
+4246569,2023-10-28,2023/2024,Uthai Thani FC,Muang Thong United,13,4,4,2
+4246577,2023-10-28,2023/2024,Lamphun Warrior,Nakhon Pathom,4,4,2,0
+4246585,2023-10-28,2023/2024,Chiangrai United,Chonburi FC,5,5,1,1
+4246576,2023-10-29,2023/2024,Bangkok United,Ratchaburi FC,4,1,3,1
+4246578,2023-10-29,2023/2024,Trat FC,Prachuap FC,2,6,1,0
+4246586,2023-10-29,2023/2024,Buriram United,BG Pathum United,4,1,0,0
+4246581,2023-11-04,2023/2024,Port FC,Bangkok United,2,5,0,2
+4246583,2023-11-04,2023/2024,Khonkaen United FC,Uthai Thani FC,7,4,2,2
+4246554,2023-11-05,2023/2024,Nakhon Pathom,Sukhothai FC,3,5,2,2
+4246582,2023-11-05,2023/2024,Ratchaburi FC,Chonburi FC,7,6,1,2
+4246566,2023-11-06,2023/2024,Police Tero FC,Lamphun Warrior,5,5,2,2
+4246579,2023-11-06,2023/2024,Trat FC,Muang Thong United,6,4,0,1
+4246521,2023-11-10,2023/2024,Sukhothai FC,Chonburi FC,5,4,3,2
+4246553,2023-11-24,2023/2024,Buriram United,Ratchaburi FC,4,0,0,0
+4246555,2023-11-24,2023/2024,Bangkok United,Nakhon Pathom,4,3,1,1
+4246549,2023-11-25,2023/2024,Chonburi FC,BG Pathum United,6,5,1,3
+4246550,2023-11-25,2023/2024,Sukhothai FC,Prachuap FC,4,4,2,0
+4246551,2023-11-25,2023/2024,Lamphun Warrior,Muang Thong United,6,5,3,1
+4246547,2023-11-26,2023/2024,Uthai Thani FC,Police Tero FC,5,3,0,1
+4246552,2023-11-26,2023/2024,Chiangrai United,Port FC,2,5,1,1
+4246548,2023-11-27,2023/2024,Trat FC,Khonkaen United FC,6,5,2,2
+4246562,2023-12-01,2023/2024,Ratchaburi FC,Chiangrai United,10,4,3,0
+4246565,2023-12-01,2023/2024,Uthai Thani FC,Sukhothai FC,5,3,0,0
+4246560,2023-12-02,2023/2024,Police Tero FC,Trat FC,3,8,1,3
+4246561,2023-12-02,2023/2024,Nakhon Pathom,Chonburi FC,6,1,1,0
+4246563,2023-12-02,2023/2024,Port FC,BG Pathum United,6,9,2,3
+4246556,2023-12-03,2023/2024,Khonkaen United FC,Lamphun Warrior,5,6,2,2
+4246557,2023-12-03,2023/2024,Prachuap FC,Bangkok United,2,5,0,1
+4246564,2023-12-03,2023/2024,Muang Thong United,Buriram United,5,5,2,2
+4246559,2023-12-09,2023/2024,Bangkok United,Khonkaen United FC,7,2,4,0
+4246589,2023-12-09,2023/2024,BG Pathum United,Ratchaburi FC,3,5,2,1
+4246591,2023-12-09,2023/2024,Buriram United,Nakhon Pathom,11,1,4,1
+4246588,2023-12-10,2023/2024,Trat FC,Uthai Thani FC,4,3,2,3
+4246590,2023-12-10,2023/2024,Chonburi FC,Port FC,4,9,0,2
+4246592,2023-12-10,2023/2024,Lamphun Warrior,Prachuap FC,7,2,2,1
+4246546,2023-12-11,2023/2024,Chiangrai United,Police Tero FC,3,3,1,2
+4246558,2023-12-12,2023/2024,Sukhothai FC,Muang Thong United,4,4,1,2
+4246617,2023-12-15,2023/2024,Prachuap FC,Chonburi FC,5,4,3,1
+4246593,2023-12-16,2023/2024,Nakhon Pathom,Chiangrai United,6,4,1,2
+4246594,2023-12-16,2023/2024,Khonkaen United FC,BG Pathum United,4,7,1,1
+4246614,2023-12-16,2023/2024,Muang Thong United,Ratchaburi FC,4,5,1,1
+4246616,2023-12-16,2023/2024,Uthai Thani FC,Lamphun Warrior,5,6,2,2
+4246615,2023-12-17,2023/2024,Trat FC,Bangkok United,3,5,1,2
+4246618,2023-12-17,2023/2024,Port FC,Buriram United,9,2,4,1
+4246619,2023-12-17,2023/2024,Police Tero FC,Sukhothai FC,3,6,2,3
+4246625,2023-12-23,2023/2024,Buriram United,Uthai Thani FC,7,2,4,0
+4246628,2023-12-23,2023/2024,Chonburi FC,Muang Thong United,4,3,2,1
+4246629,2023-12-23,2023/2024,Sukhothai FC,Khonkaen United FC,9,4,2,3
+4246620,2023-12-24,2023/2024,Bangkok United,Police Tero FC,6,1,1,1
+4246621,2023-12-24,2023/2024,Lamphun Warrior,Trat FC,9,1,5,1
+4246622,2023-12-24,2023/2024,BG Pathum United,Nakhon Pathom,4,2,1,2
+4246626,2023-12-24,2023/2024,Chiangrai United,Prachuap FC,1,7,1,1
+4246627,2023-12-25,2023/2024,Port FC,Ratchaburi FC,7,4,3,0
+4246497,2023-12-28,2023/2024,Chonburi FC,Bangkok United,5,1,0,0
+4246567,2023-12-28,2023/2024,BG Pathum United,Chiangrai United,5,3,2,2
+4246580,2023-12-28,2023/2024,Prachuap FC,Buriram United,4,4,1,2
+4246499,2024-01-06,2023/2024,Bangkok United,Buriram United,0,4,0,1
+4246598,2024-02-09,2023/2024,Muang Thong United,Bangkok United,3,6,1,2
+4246596,2024-02-10,2023/2024,Khonkaen United FC,Chonburi FC,3,2,1,0
+4246623,2024-02-10,2023/2024,Nakhon Pathom,Ratchaburi FC,1,4,0,1
+4246624,2024-02-10,2023/2024,Prachuap FC,BG Pathum United,1,1,1,1
+4246597,2024-02-11,2023/2024,Lamphun Warrior,Buriram United,4,5,1,2
+4246611,2024-02-11,2023/2024,Trat FC,Sukhothai FC,2,5,1,1
+4246612,2024-02-11,2023/2024,Police Tero FC,Port FC,2,13,0,4
+4246613,2024-02-11,2023/2024,Uthai Thani FC,Chiangrai United,6,3,1,1
+4246599,2024-02-13,2023/2024,Nakhon Pathom,Prachuap FC,2,1,1,1
+4246602,2024-02-13,2023/2024,Ratchaburi FC,Khonkaen United FC,3,0,1,0
+4246603,2024-02-14,2023/2024,Port FC,Muang Thong United,9,7,4,3
+4246604,2024-02-14,2023/2024,Chonburi FC,Police Tero FC,7,7,4,2
+4246606,2024-02-14,2023/2024,Buriram United,Sukhothai FC,11,2,4,0
+4246600,2024-02-15,2023/2024,BG Pathum United,Uthai Thani FC,3,1,2,0
+4246601,2024-02-15,2023/2024,Chiangrai United,Trat FC,7,4,3,1
+4246609,2024-02-17,2023/2024,Sukhothai FC,Bangkok United,2,2,0,0
+4246640,2024-02-17,2023/2024,Prachuap FC,Port FC,1,1,1,1
+4246641,2024-02-17,2023/2024,Lamphun Warrior,Chonburi FC,8,4,2,1
+4246642,2024-02-17,2023/2024,Police Tero FC,Ratchaburi FC,2,3,0,1
+4246595,2024-02-18,2023/2024,Uthai Thani FC,Nakhon Pathom,5,4,1,1
+4246607,2024-02-18,2023/2024,Trat FC,Buriram United,6,10,3,4
+4246610,2024-02-18,2023/2024,Muang Thong United,BG Pathum United,5,7,2,0
+4246608,2024-02-19,2023/2024,Khonkaen United FC,Chiangrai United,0,4,0,0
+4246634,2024-02-23,2023/2024,Nakhon Pathom,Muang Thong United,6,6,2,2
+4246633,2024-02-24,2023/2024,Prachuap FC,Khonkaen United FC,4,4,1,0
+4246635,2024-02-24,2023/2024,Buriram United,Police Tero FC,14,2,6,2
+4246638,2024-02-24,2023/2024,Port FC,Trat FC,4,7,1,0
+4246639,2024-02-24,2023/2024,Chiangrai United,Lamphun Warrior,4,3,0,2
+4246632,2024-02-25,2023/2024,BG Pathum United,Bangkok United,4,6,2,2
+4246636,2024-02-25,2023/2024,Chonburi FC,Sukhothai FC,5,1,3,1
+4246637,2024-02-25,2023/2024,Ratchaburi FC,Uthai Thani FC,6,2,1,0
+4246630,2024-03-02,2023/2024,Sukhothai FC,Chiangrai United,8,3,2,1
+4246631,2024-03-02,2023/2024,Police Tero FC,Nakhon Pathom,2,5,1,1
+4246644,2024-03-02,2023/2024,Khonkaen United FC,Port FC,1,4,0,0
+4246661,2024-03-02,2023/2024,Lamphun Warrior,BG Pathum United,4,5,2,0
+4246643,2024-03-03,2023/2024,Buriram United,Bangkok United,8,3,3,2
+4246659,2024-03-03,2023/2024,Muang Thong United,Prachuap FC,3,6,2,1
+4246660,2024-03-03,2023/2024,Uthai Thani FC,Chonburi FC,6,4,1,1
+4246658,2024-03-04,2023/2024,Trat FC,Ratchaburi FC,4,7,2,2
+4246665,2024-03-08,2023/2024,Prachuap FC,Police Tero FC,7,4,2,0
+4246657,2024-03-09,2023/2024,Ratchaburi FC,Lamphun Warrior,4,2,2,0
+4246664,2024-03-09,2023/2024,BG Pathum United,Sukhothai FC,10,5,7,1
+4246666,2024-03-09,2023/2024,Chiangrai United,Bangkok United,0,3,0,1
+4246667,2024-03-09,2023/2024,Port FC,Uthai Thani FC,5,3,3,3
+4246662,2024-03-10,2023/2024,Muang Thong United,Khonkaen United FC,10,5,4,0
+4246663,2024-03-10,2023/2024,Chonburi FC,Buriram United,5,4,1,1
+4246668,2024-03-10,2023/2024,Nakhon Pathom,Trat FC,4,3,2,1
+4246645,2024-03-30,2023/2024,Lamphun Warrior,Port FC,5,5,2,2
+4246647,2024-03-30,2023/2024,Uthai Thani FC,Prachuap FC,1,5,2,2
+4246648,2024-03-30,2023/2024,Sukhothai FC,Ratchaburi FC,3,5,1,0
+4246651,2024-03-30,2023/2024,Trat FC,BG Pathum United,5,10,2,1
+4246646,2024-03-31,2023/2024,Muang Thong United,Police Tero FC,9,4,3,1
+4246649,2024-03-31,2023/2024,Bangkok United,Chonburi FC,14,3,6,0
+4246650,2024-03-31,2023/2024,Buriram United,Chiangrai United,4,2,2,1
+4246656,2024-03-31,2023/2024,Khonkaen United FC,Nakhon Pathom,6,9,2,1
+4246669,2024-04-02,2023/2024,Prachuap FC,Trat FC,6,4,2,1
+4246687,2024-04-02,2023/2024,Port FC,Sukhothai FC,4,1,1,0
+4246652,2024-04-03,2023/2024,Muang Thong United,Uthai Thani FC,8,3,5,2
+4246653,2024-04-03,2023/2024,Khonkaen United FC,Police Tero FC,8,0,4,0
+4246654,2024-04-03,2023/2024,Chonburi FC,Chiangrai United,7,5,2,0
+4246655,2024-04-03,2023/2024,BG Pathum United,Buriram United,3,4,1,1
+4246686,2024-04-04,2023/2024,Nakhon Pathom,Lamphun Warrior,4,3,1,0
+4246688,2024-04-04,2023/2024,Ratchaburi FC,Bangkok United,2,6,1,2
+4246683,2024-04-06,2023/2024,Muang Thong United,Trat FC,5,2,2,0
+4246684,2024-04-06,2023/2024,Buriram United,Prachuap FC,4,0,1,0
+4246690,2024-04-06,2023/2024,Chiangrai United,BG Pathum United,6,6,2,3
+4246692,2024-04-06,2023/2024,Uthai Thani FC,Khonkaen United FC,3,2,2,0
+4246671,2024-04-07,2023/2024,Sukhothai FC,Nakhon Pathom,8,6,3,1
+4246685,2024-04-07,2023/2024,Lamphun Warrior,Police Tero FC,6,1,1,1
+4246689,2024-04-07,2023/2024,Chonburi FC,Ratchaburi FC,8,5,0,1
+4246691,2024-04-07,2023/2024,Bangkok United,Port FC,7,5,2,2
+4246605,2024-04-18,2023/2024,Bangkok United,Lamphun Warrior,5,4,2,2
+4246672,2024-04-19,2023/2024,Port FC,Chiangrai United,8,6,1,2
+4246673,2024-04-20,2023/2024,Police Tero FC,Uthai Thani FC,4,5,1,0
+4246674,2024-04-20,2023/2024,Ratchaburi FC,Buriram United,3,8,1,4
+4246677,2024-04-20,2023/2024,Khonkaen United FC,Trat FC,5,4,1,1
+4246678,2024-04-20,2023/2024,BG Pathum United,Chonburi FC,6,6,1,1
+4246675,2024-04-21,2023/2024,Prachuap FC,Sukhothai FC,4,2,2,1
+4246676,2024-04-21,2023/2024,Muang Thong United,Lamphun Warrior,2,3,2,1
+4246679,2024-04-21,2023/2024,Nakhon Pathom,Bangkok United,1,9,1,2
+4246670,2024-04-27,2023/2024,BG Pathum United,Port FC,5,7,1,3
+4246680,2024-04-27,2023/2024,Buriram United,Muang Thong United,8,3,3,1
+4246681,2024-04-27,2023/2024,Sukhothai FC,Uthai Thani FC,8,6,1,3
+4246709,2024-04-27,2023/2024,Chonburi FC,Nakhon Pathom,5,6,0,1
+4246682,2024-04-28,2023/2024,Chiangrai United,Ratchaburi FC,3,2,1,0
+4246693,2024-04-28,2023/2024,Lamphun Warrior,Khonkaen United FC,6,5,2,3
+4246710,2024-04-28,2023/2024,Trat FC,Police Tero FC,5,7,4,2
+4246708,2024-04-29,2023/2024,Bangkok United,Prachuap FC,4,1,0,0
+4246702,2024-05-03,2023/2024,Uthai Thani FC,Trat FC,5,6,3,1
+4246700,2024-05-04,2023/2024,Ratchaburi FC,BG Pathum United,1,2,0,1
+4246703,2024-05-04,2023/2024,Nakhon Pathom,Buriram United,1,9,0,2
+4246706,2024-05-04,2023/2024,Muang Thong United,Sukhothai FC,9,3,5,0
+4246707,2024-05-04,2023/2024,Police Tero FC,Chiangrai United,4,0,0,0
+4246701,2024-05-05,2023/2024,Prachuap FC,Lamphun Warrior,5,3,2,0
+4246704,2024-05-05,2023/2024,Khonkaen United FC,Bangkok United,2,9,2,2
+4246705,2024-05-05,2023/2024,Port FC,Chonburi FC,3,8,2,0
+4246694,2024-05-10,2023/2024,BG Pathum United,Khonkaen United FC,8,4,3,2
+4246697,2024-05-11,2023/2024,Ratchaburi FC,Muang Thong United,3,4,1,2
+4246711,2024-05-11,2023/2024,Sukhothai FC,Police Tero FC,8,4,2,0
+4246712,2024-05-11,2023/2024,Chiangrai United,Nakhon Pathom,3,3,0,0
+4246695,2024-05-12,2023/2024,Bangkok United,Trat FC,12,2,5,0
+4246698,2024-05-12,2023/2024,Chonburi FC,Prachuap FC,4,3,1,1
+4246699,2024-05-12,2023/2024,Buriram United,Port FC,2,2,1,1
+4246696,2024-05-13,2023/2024,Lamphun Warrior,Uthai Thani FC,4,4,1,2
+4246720,2024-05-17,2023/2024,Police Tero FC,Bangkok United,4,6,3,0
+4246721,2024-05-18,2023/2024,Uthai Thani FC,Buriram United,1,7,0,2
+4246722,2024-05-18,2023/2024,Trat FC,Lamphun Warrior,8,2,2,2
+4246723,2024-05-18,2023/2024,Muang Thong United,Chonburi FC,9,0,6,0
+4246726,2024-05-18,2023/2024,Prachuap FC,Chiangrai United,5,1,1,0
+4246724,2024-05-19,2023/2024,Khonkaen United FC,Sukhothai FC,12,3,5,1
+4246725,2024-05-19,2023/2024,Ratchaburi FC,Port FC,6,4,2,2
+4246727,2024-05-19,2023/2024,Nakhon Pathom,BG Pathum United,4,5,1,3
+4246713,2024-05-26,2023/2024,Buriram United,Khonkaen United FC,12,8,8,2
+4246714,2024-05-26,2023/2024,Port FC,Nakhon Pathom,12,3,6,0
+4246715,2024-05-26,2023/2024,BG Pathum United,Police Tero FC,9,3,4,2
+4246716,2024-05-26,2023/2024,Ratchaburi FC,Prachuap FC,3,6,3,0
+4246717,2024-05-26,2023/2024,Chiangrai United,Muang Thong United,8,8,2,3
+4246718,2024-05-26,2023/2024,Sukhothai FC,Lamphun Warrior,5,6,0,3
+4246719,2024-05-26,2023/2024,Chonburi FC,Trat FC,8,5,3,2
+4246728,2024-05-26,2023/2024,Bangkok United,Uthai Thani FC,9,1,3,0
+4526256,2024-08-09,2024/2025,Bangkok United,Prachuap FC,6,3,2,1
+4526257,2024-08-10,2024/2025,Rayong FC,Port FC,3,6,1,3
+4526258,2024-08-10,2024/2025,Nong Bua Pitchaya FC,Buriram United,1,9,0,4
+4526261,2024-08-10,2024/2025,Sukhothai FC,BG Pathum United,4,8,1,3
+4526239,2024-08-11,2024/2025,Ratchaburi FC,Nakhon Pathom,6,7,2,3
+4526259,2024-08-11,2024/2025,Nakhon Ratchasima FC,Muang Thong United,2,8,2,1
+4526260,2024-08-11,2024/2025,Lamphun Warrior,Uthai Thani FC,2,2,1,0
+4526262,2024-08-12,2024/2025,Chiangrai United,Khonkaen United FC,7,1,2,0
+4526255,2024-08-16,2024/2025,BG Pathum United,Rayong FC,3,6,0,1
+4526264,2024-08-17,2024/2025,Ratchaburi FC,Uthai Thani FC,3,5,1,1
+4526267,2024-08-17,2024/2025,Prachuap FC,Nong Bua Pitchaya FC,10,3,4,0
+4526263,2024-08-18,2024/2025,Nakhon Pathom,Nakhon Ratchasima FC,4,2,1,2
+4526265,2024-08-18,2024/2025,Buriram United,Bangkok United,8,6,4,2
+4526266,2024-08-18,2024/2025,Muang Thong United,Lamphun Warrior,5,5,1,0
+4526269,2024-08-18,2024/2025,Khonkaen United FC,Sukhothai FC,7,4,1,1
+4526268,2024-08-19,2024/2025,Port FC,Chiangrai United,7,2,5,1
+4526250,2024-08-23,2024/2025,Rayong FC,Muang Thong United,3,6,1,1
+4526249,2024-08-24,2024/2025,Nong Bua Pitchaya FC,Nakhon Pathom,7,3,2,1
+4526251,2024-08-24,2024/2025,Nakhon Ratchasima FC,Lamphun Warrior,2,5,1,1
+4526253,2024-08-24,2024/2025,Sukhothai FC,Prachuap FC,4,5,2,0
+4526254,2024-08-24,2024/2025,Khonkaen United FC,Port FC,4,6,1,2
+4526248,2024-08-25,2024/2025,Bangkok United,Uthai Thani FC,7,2,0,0
+4526252,2024-08-25,2024/2025,Ratchaburi FC,BG Pathum United,7,4,4,1
+4526270,2024-08-25,2024/2025,Chiangrai United,Buriram United,0,9,0,5
+4526240,2024-08-27,2024/2025,Lamphun Warrior,Nong Bua Pitchaya FC,8,5,3,3
+4526247,2024-08-27,2024/2025,Port FC,Sukhothai FC,7,7,4,1
+4526241,2024-08-28,2024/2025,Uthai Thani FC,Nakhon Ratchasima FC,5,3,1,1
+4526242,2024-08-28,2024/2025,BG Pathum United,Chiangrai United,6,1,2,0
+4526243,2024-08-28,2024/2025,Prachuap FC,Rayong FC,6,2,3,0
+4526244,2024-08-28,2024/2025,Muang Thong United,Ratchaburi FC,5,3,2,0
+4526245,2024-08-29,2024/2025,Nakhon Pathom,Bangkok United,3,5,0,3
+4526246,2024-08-29,2024/2025,Khonkaen United FC,Buriram United,3,11,0,3
+4526271,2024-08-31,2024/2025,Sukhothai FC,Uthai Thani FC,10,11,2,3
+4526294,2024-08-31,2024/2025,Nong Bua Pitchaya FC,Muang Thong United,2,5,0,0
+4526295,2024-08-31,2024/2025,Rayong FC,Nakhon Ratchasima FC,5,1,1,1
+4526303,2024-08-31,2024/2025,Chiangrai United,Prachuap FC,3,4,1,1
+4526272,2024-09-01,2024/2025,Khonkaen United FC,BG Pathum United,1,9,0,3
+4526273,2024-09-01,2024/2025,Bangkok United,Lamphun Warrior,5,3,3,2
+4526296,2024-09-01,2024/2025,Ratchaburi FC,Port FC,4,4,2,2
+4526297,2024-09-01,2024/2025,Buriram United,Nakhon Pathom,7,3,3,0
+4526299,2024-09-12,2024/2025,Port FC,Buriram United,5,6,0,0
+4526302,2024-09-14,2024/2025,Nakhon Ratchasima FC,Bangkok United,2,9,1,1
+4526304,2024-09-14,2024/2025,BG Pathum United,Nong Bua Pitchaya FC,6,2,1,1
+4526293,2024-09-15,2024/2025,Lamphun Warrior,Ratchaburi FC,3,3,1,0
+4526300,2024-09-15,2024/2025,Uthai Thani FC,Rayong FC,4,2,3,1
+4526301,2024-09-15,2024/2025,Muang Thong United,Sukhothai FC,10,2,4,2
+4526305,2024-09-15,2024/2025,Prachuap FC,Khonkaen United FC,8,2,1,0
+4526308,2024-09-20,2024/2025,Khonkaen United FC,Nakhon Pathom,4,6,0,0
+4526307,2024-09-21,2024/2025,Nong Bua Pitchaya FC,Uthai Thani FC,6,8,3,2
+4526309,2024-09-21,2024/2025,Ratchaburi FC,Nakhon Ratchasima FC,10,1,4,0
+4526310,2024-09-21,2024/2025,Sukhothai FC,Lamphun Warrior,8,8,4,0
+4526275,2024-09-22,2024/2025,Buriram United,Prachuap FC,14,3,6,0
+4526284,2024-09-22,2024/2025,Port FC,BG Pathum United,6,3,1,2
+4526311,2024-09-22,2024/2025,Rayong FC,Bangkok United,1,5,0,3
+4526279,2024-09-27,2024/2025,Muang Thong United,Khonkaen United FC,5,0,0,0
+4526281,2024-09-27,2024/2025,Bangkok United,Ratchaburi FC,3,8,0,0
+4526276,2024-09-28,2024/2025,Prachuap FC,Port FC,2,1,0,0
+4526277,2024-09-28,2024/2025,Nakhon Pathom,Sukhothai FC,4,1,0,1
+4526280,2024-09-28,2024/2025,Nakhon Ratchasima FC,Nong Bua Pitchaya FC,6,4,2,1
+4526278,2024-09-29,2024/2025,Lamphun Warrior,Rayong FC,7,1,4,1
+4526282,2024-09-29,2024/2025,Uthai Thani FC,Chiangrai United,6,3,3,0
+4526287,2024-10-04,2024/2025,Chiangrai United,Lamphun Warrior,4,2,2,0
+4526274,2024-10-05,2024/2025,Ratchaburi FC,Rayong FC,7,5,2,0
+4526285,2024-10-05,2024/2025,Khonkaen United FC,Uthai Thani FC,4,3,0,1
+4526286,2024-10-05,2024/2025,Prachuap FC,BG Pathum United,7,5,2,2
+4526289,2024-10-05,2024/2025,Sukhothai FC,Nakhon Ratchasima FC,11,0,1,0
+4526288,2024-10-06,2024/2025,Nong Bua Pitchaya FC,Bangkok United,5,7,2,3
+4526290,2024-10-06,2024/2025,Port FC,Nakhon Pathom,7,1,2,0
+4526428,2024-10-17,2024/2025,Buriram United,Uthai Thani FC,8,1,1,0
+4526314,2024-10-19,2024/2025,Nakhon Ratchasima FC,Port FC,6,9,2,3
+4526315,2024-10-19,2024/2025,Lamphun Warrior,Khonkaen United FC,4,1,0,1
+4526316,2024-10-19,2024/2025,Muang Thong United,BG Pathum United,5,4,1,1
+4526312,2024-10-20,2024/2025,Nakhon Pathom,Prachuap FC,4,4,1,1
+4526317,2024-10-20,2024/2025,Bangkok United,Sukhothai FC,8,1,4,1
+4526318,2024-10-20,2024/2025,Ratchaburi FC,Chiangrai United,4,5,1,0
+4526313,2024-10-21,2024/2025,Rayong FC,Nong Bua Pitchaya FC,10,4,3,1
+4526346,2024-10-25,2024/2025,Nong Bua Pitchaya FC,Ratchaburi FC,5,8,5,3
+4526335,2024-10-26,2024/2025,Buriram United,Lamphun Warrior,10,3,1,1
+4526344,2024-10-26,2024/2025,Sukhothai FC,Rayong FC,8,11,3,1
+4526348,2024-10-26,2024/2025,Khonkaen United FC,Nakhon Ratchasima FC,3,1,0,0
+4526349,2024-10-26,2024/2025,BG Pathum United,Nakhon Pathom,7,2,3,1
+4526319,2024-10-27,2024/2025,Port FC,Muang Thong United,3,4,1,1
+4526345,2024-10-27,2024/2025,Prachuap FC,Uthai Thani FC,5,0,3,0
+4526347,2024-10-27,2024/2025,Chiangrai United,Bangkok United,3,10,1,2
+4526337,2024-11-02,2024/2025,Bangkok United,Port FC,12,3,2,0
+4526340,2024-11-02,2024/2025,Ratchaburi FC,Sukhothai FC,4,3,2,2
+4526342,2024-11-02,2024/2025,Muang Thong United,Prachuap FC,6,6,0,2
+4526338,2024-11-03,2024/2025,Rayong FC,Chiangrai United,4,3,2,0
+4526341,2024-11-03,2024/2025,Uthai Thani FC,Nakhon Pathom,6,5,2,1
+4526343,2024-11-03,2024/2025,Nong Bua Pitchaya FC,Khonkaen United FC,11,6,6,1
+4526339,2024-11-04,2024/2025,Lamphun Warrior,BG Pathum United,3,4,2,2
+4526332,2024-11-08,2024/2025,Sukhothai FC,Nong Bua Pitchaya FC,11,6,5,2
+4526329,2024-11-09,2024/2025,Prachuap FC,Ratchaburi FC,7,6,3,2
+4526330,2024-11-09,2024/2025,Chiangrai United,Nakhon Ratchasima FC,5,4,0,2
+4526331,2024-11-09,2024/2025,BG Pathum United,Uthai Thani FC,8,4,2,1
+4526320,2024-11-10,2024/2025,Rayong FC,Buriram United,4,3,1,1
+4526328,2024-11-10,2024/2025,Khonkaen United FC,Bangkok United,4,8,2,3
+4526333,2024-11-11,2024/2025,Muang Thong United,Nakhon Pathom,7,2,3,1
+4526376,2024-11-22,2024/2025,Buriram United,Sukhothai FC,8,2,2,0
+4526321,2024-11-23,2024/2025,Uthai Thani FC,Port FC,5,3,1,1
+4526325,2024-11-23,2024/2025,Rayong FC,Nakhon Pathom,4,6,2,2
+4526326,2024-11-23,2024/2025,Muang Thong United,Bangkok United,7,4,2,1
+4526322,2024-11-24,2024/2025,Ratchaburi FC,Khonkaen United FC,4,1,2,0
+4526323,2024-11-24,2024/2025,Lamphun Warrior,Prachuap FC,2,3,0,0
+4526324,2024-11-24,2024/2025,Nong Bua Pitchaya FC,Chiangrai United,2,6,0,2
+4526327,2024-11-24,2024/2025,Nakhon Ratchasima FC,BG Pathum United,3,1,1,0
+4526372,2024-11-29,2024/2025,Prachuap FC,Nakhon Ratchasima FC,6,2,2,2
+4526369,2024-11-30,2024/2025,Khonkaen United FC,Rayong FC,3,2,0,1
+4526371,2024-11-30,2024/2025,Chiangrai United,Sukhothai FC,1,0,0,0
+4526374,2024-11-30,2024/2025,Nakhon Pathom,Lamphun Warrior,3,4,0,3
+4526368,2024-12-01,2024/2025,BG Pathum United,Bangkok United,6,4,1,0
+4526370,2024-12-01,2024/2025,Port FC,Nong Bua Pitchaya FC,7,2,2,1
+4526298,2024-12-07,2024/2025,Nakhon Pathom,Chiangrai United,4,4,2,1
+4526373,2024-12-08,2024/2025,Buriram United,Ratchaburi FC,12,2,6,0
+4526336,2024-12-14,2024/2025,Nakhon Ratchasima FC,Buriram United,2,9,1,5
+4526306,2024-12-15,2024/2025,Chiangrai United,Muang Thong United,5,5,3,1
+4526291,2024-12-22,2024/2025,Buriram United,Muang Thong United,7,0,1,0
+4526283,2024-12-29,2024/2025,BG Pathum United,Buriram United,1,8,0,2
+4526334,2025-01-08,2024/2025,Port FC,Lamphun Warrior,6,6,2,1
+4526383,2025-01-10,2024/2025,Nong Bua Pitchaya FC,Prachuap FC,6,5,1,0
+4526378,2025-01-11,2024/2025,Nakhon Ratchasima FC,Nakhon Pathom,3,5,0,3
+4526379,2025-01-11,2024/2025,Lamphun Warrior,Muang Thong United,2,7,1,5
+4526380,2025-01-11,2024/2025,Uthai Thani FC,Ratchaburi FC,2,6,1,2
+4526382,2025-01-11,2024/2025,Sukhothai FC,Khonkaen United FC,12,2,1,0
+4526367,2025-01-12,2024/2025,Bangkok United,Buriram United,4,2,3,2
+4526377,2025-01-12,2024/2025,Rayong FC,BG Pathum United,2,1,1,1
+4526381,2025-01-12,2024/2025,Chiangrai United,Port FC,1,2,1,0
+4526357,2025-01-14,2024/2025,Nakhon Pathom,Nong Bua Pitchaya FC,6,2,1,1
+4526359,2025-01-14,2024/2025,Lamphun Warrior,Nakhon Ratchasima FC,8,3,3,0
+4526352,2025-01-15,2024/2025,Port FC,Khonkaen United FC,4,5,1,2
+4526353,2025-01-15,2024/2025,BG Pathum United,Ratchaburi FC,8,4,1,2
+4526355,2025-01-15,2024/2025,Prachuap FC,Sukhothai FC,3,2,1,1
+4526356,2025-01-15,2024/2025,Buriram United,Chiangrai United,11,1,8,0
+4526351,2025-01-16,2024/2025,Muang Thong United,Rayong FC,9,3,4,0
+4526354,2025-01-16,2024/2025,Uthai Thani FC,Bangkok United,4,3,0,2
+4526361,2025-01-18,2024/2025,Chiangrai United,BG Pathum United,5,2,1,0
+4526364,2025-01-18,2024/2025,Nong Bua Pitchaya FC,Lamphun Warrior,1,2,0,0
+4526350,2025-01-19,2024/2025,Ratchaburi FC,Muang Thong United,3,4,1,0
+4526358,2025-01-19,2024/2025,Buriram United,Khonkaen United FC,14,6,9,0
+4526360,2025-01-19,2024/2025,Nakhon Ratchasima FC,Uthai Thani FC,4,7,3,2
+4526365,2025-01-19,2024/2025,Rayong FC,Prachuap FC,4,8,3,2
+4526362,2025-01-20,2024/2025,Sukhothai FC,Port FC,9,6,3,2
+4526363,2025-01-20,2024/2025,Bangkok United,Nakhon Pathom,2,1,1,1
+4526387,2025-01-24,2024/2025,Port FC,Ratchaburi FC,4,6,3,3
+4526366,2025-01-25,2024/2025,Lamphun Warrior,Bangkok United,4,1,0,1
+4526386,2025-01-25,2024/2025,Nakhon Ratchasima FC,Rayong FC,7,5,3,3
+4526417,2025-01-25,2024/2025,Muang Thong United,Nong Bua Pitchaya FC,7,4,2,1
+4526384,2025-01-26,2024/2025,Prachuap FC,Chiangrai United,5,4,2,0
+4526385,2025-01-26,2024/2025,Uthai Thani FC,Sukhothai FC,4,6,3,0
+4526408,2025-01-26,2024/2025,Nakhon Pathom,Buriram United,1,5,1,3
+4526409,2025-01-26,2024/2025,BG Pathum United,Khonkaen United FC,7,2,4,1
+4526419,2025-01-29,2024/2025,Prachuap FC,Buriram United,3,8,1,2
+4526410,2025-02-01,2024/2025,Rayong FC,Uthai Thani FC,4,4,2,3
+4526413,2025-02-01,2024/2025,Ratchaburi FC,Lamphun Warrior,7,1,1,1
+4526416,2025-02-01,2024/2025,Nong Bua Pitchaya FC,BG Pathum United,6,1,1,1
+4526407,2025-02-02,2024/2025,Sukhothai FC,Muang Thong United,7,6,1,3
+4526411,2025-02-02,2024/2025,Khonkaen United FC,Prachuap FC,3,9,1,4
+4526412,2025-02-02,2024/2025,Chiangrai United,Nakhon Pathom,5,1,3,0
+4526414,2025-02-02,2024/2025,Bangkok United,Nakhon Ratchasima FC,7,4,2,1
+4526415,2025-02-02,2024/2025,Buriram United,Port FC,7,4,0,1
+4526425,2025-02-07,2024/2025,Bangkok United,Rayong FC,9,2,2,2
+4526418,2025-02-08,2024/2025,Nakhon Ratchasima FC,Ratchaburi FC,5,8,1,1
+4526421,2025-02-08,2024/2025,Muang Thong United,Chiangrai United,4,1,2,1
+4526420,2025-02-09,2024/2025,Nakhon Pathom,Khonkaen United FC,6,3,2,1
+4526423,2025-02-09,2024/2025,Lamphun Warrior,Sukhothai FC,4,0,1,0
+4526424,2025-02-09,2024/2025,BG Pathum United,Port FC,5,2,1,0
+4526422,2025-02-10,2024/2025,Uthai Thani FC,Nong Bua Pitchaya FC,10,3,3,0
+4526389,2025-02-15,2024/2025,Chiangrai United,Uthai Thani FC,2,0,1,0
+4526391,2025-02-15,2024/2025,Sukhothai FC,Nakhon Pathom,5,1,0,0
+4526398,2025-02-15,2024/2025,Nong Bua Pitchaya FC,Nakhon Ratchasima FC,6,3,1,1
+4526395,2025-02-17,2024/2025,Rayong FC,Lamphun Warrior,7,5,2,3
+4526396,2025-02-21,2024/2025,Nakhon Ratchasima FC,Sukhothai FC,11,6,2,2
+4526388,2025-02-22,2024/2025,BG Pathum United,Prachuap FC,1,5,1,0
+4526397,2025-02-22,2024/2025,Uthai Thani FC,Khonkaen United FC,3,4,0,0
+4526399,2025-02-22,2024/2025,Rayong FC,Ratchaburi FC,5,9,1,4
+4526401,2025-02-23,2024/2025,Bangkok United,Nong Bua Pitchaya FC,10,1,1,0
+4526402,2025-02-23,2024/2025,Muang Thong United,Buriram United,5,4,1,3
+4526403,2025-02-23,2024/2025,Lamphun Warrior,Chiangrai United,6,1,1,0
+4526292,2025-03-01,2024/2025,Uthai Thani FC,Buriram United,3,10,0,0
+4526406,2025-03-01,2024/2025,Port FC,Nakhon Ratchasima FC,15,2,4,2
+4526426,2025-03-01,2024/2025,Nong Bua Pitchaya FC,Rayong FC,4,2,1,1
+4526429,2025-03-01,2024/2025,BG Pathum United,Muang Thong United,3,2,2,0
+4526404,2025-03-02,2024/2025,Sukhothai FC,Bangkok United,2,9,1,3
+4526405,2025-03-02,2024/2025,Prachuap FC,Nakhon Pathom,3,3,1,0
+4526427,2025-03-02,2024/2025,Chiangrai United,Ratchaburi FC,1,3,0,1
+4526430,2025-03-02,2024/2025,Khonkaen United FC,Lamphun Warrior,1,3,0,0
+4526432,2025-03-08,2024/2025,Nakhon Pathom,BG Pathum United,2,8,1,4
+4526434,2025-03-08,2024/2025,Rayong FC,Sukhothai FC,5,4,2,1
+4526436,2025-03-08,2024/2025,Bangkok United,Chiangrai United,4,4,3,2
+4526431,2025-03-09,2024/2025,Uthai Thani FC,Prachuap FC,6,4,3,1
+4526433,2025-03-09,2024/2025,Ratchaburi FC,Nong Bua Pitchaya FC,10,3,4,0
+4526435,2025-03-09,2024/2025,Muang Thong United,Port FC,6,3,1,2
+4526437,2025-03-09,2024/2025,Nakhon Ratchasima FC,Khonkaen United FC,10,5,3,1
+4526461,2025-03-14,2024/2025,BG Pathum United,Lamphun Warrior,2,0,1,0
+4526457,2025-03-15,2024/2025,Sukhothai FC,Ratchaburi FC,7,7,2,1
+4526459,2025-03-15,2024/2025,Nakhon Pathom,Uthai Thani FC,4,3,1,0
+4526460,2025-03-15,2024/2025,Khonkaen United FC,Nong Bua Pitchaya FC,5,4,0,1
+4526455,2025-03-16,2024/2025,Buriram United,Nakhon Ratchasima FC,11,6,5,0
+4526456,2025-03-16,2024/2025,Chiangrai United,Rayong FC,3,4,1,0
+4526458,2025-03-16,2024/2025,Prachuap FC,Muang Thong United,11,5,5,0
+4526462,2025-03-16,2024/2025,Port FC,Bangkok United,1,1,0,0
+4526463,2025-03-26,2024/2025,Lamphun Warrior,Buriram United,2,7,1,2
+4526452,2025-03-28,2024/2025,Ratchaburi FC,Prachuap FC,9,3,3,2
+4526448,2025-03-29,2024/2025,Nakhon Ratchasima FC,Chiangrai United,2,7,1,4
+4526449,2025-03-29,2024/2025,Uthai Thani FC,BG Pathum United,6,3,1,1
+4526450,2025-03-29,2024/2025,Buriram United,Rayong FC,5,3,2,1
+4526454,2025-03-29,2024/2025,Nong Bua Pitchaya FC,Sukhothai FC,2,6,1,1
+4526438,2025-03-30,2024/2025,Nakhon Pathom,Muang Thong United,5,7,2,4
+4526451,2025-03-30,2024/2025,Bangkok United,Khonkaen United FC,9,4,5,0
+4526453,2025-03-30,2024/2025,Lamphun Warrior,Port FC,6,5,3,2
+4526390,2025-04-02,2024/2025,Khonkaen United FC,Muang Thong United,9,2,2,1
+4526393,2025-04-02,2024/2025,Ratchaburi FC,Bangkok United,3,7,1,2
+4526440,2025-04-04,2024/2025,Chiangrai United,Nong Bua Pitchaya FC,6,4,2,1
+4526442,2025-04-05,2024/2025,Port FC,Uthai Thani FC,4,1,1,1
+4526445,2025-04-05,2024/2025,Prachuap FC,Lamphun Warrior,2,9,2,1
+4526446,2025-04-05,2024/2025,Bangkok United,Muang Thong United,6,9,2,1
+4526441,2025-04-06,2024/2025,Sukhothai FC,Buriram United,3,13,1,2
+4526443,2025-04-06,2024/2025,BG Pathum United,Nakhon Ratchasima FC,3,3,1,0
+4526444,2025-04-06,2024/2025,Khonkaen United FC,Ratchaburi FC,6,9,4,7
+4526447,2025-04-06,2024/2025,Nakhon Pathom,Rayong FC,1,3,1,2
+4526392,2025-04-10,2024/2025,Port FC,Prachuap FC,6,3,0,2
+4526394,2025-04-12,2024/2025,Buriram United,BG Pathum United,2,5,1,2
+4526375,2025-04-13,2024/2025,Muang Thong United,Uthai Thani FC,5,7,2,0
+4526400,2025-04-13,2024/2025,Nakhon Pathom,Port FC,8,5,2,2
+4526439,2025-04-19,2024/2025,Ratchaburi FC,Buriram United,6,4,3,2
+4526464,2025-04-19,2024/2025,Bangkok United,BG Pathum United,7,2,3,0
+4526465,2025-04-19,2024/2025,Sukhothai FC,Chiangrai United,9,7,3,3
+4526469,2025-04-19,2024/2025,Lamphun Warrior,Nakhon Pathom,3,3,1,1
+4526466,2025-04-20,2024/2025,Nong Bua Pitchaya FC,Port FC,5,9,1,2
+4526467,2025-04-20,2024/2025,Nakhon Ratchasima FC,Prachuap FC,6,5,1,1
+4526468,2025-04-20,2024/2025,Rayong FC,Khonkaen United FC,9,1,4,0
+4526470,2025-04-20,2024/2025,Uthai Thani FC,Muang Thong United,3,4,1,1
+4526471,2025-04-27,2024/2025,BG Pathum United,Sukhothai FC,10,6,4,4
+4526472,2025-04-27,2024/2025,Khonkaen United FC,Chiangrai United,5,7,3,1
+4526474,2025-04-27,2024/2025,Muang Thong United,Nakhon Ratchasima FC,7,3,2,0
+4526476,2025-04-27,2024/2025,Uthai Thani FC,Lamphun Warrior,4,5,1,1
+4526473,2025-04-30,2024/2025,Prachuap FC,Bangkok United,5,12,2,4
+4526475,2025-04-30,2024/2025,Nakhon Pathom,Ratchaburi FC,7,8,1,6
+4526477,2025-04-30,2024/2025,Port FC,Rayong FC,11,3,4,1
+4526478,2025-04-30,2024/2025,Buriram United,Nong Bua Pitchaya FC,11,1,7,0

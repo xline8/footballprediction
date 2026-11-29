@@ -1,0 +1,721 @@
+match_id,date,season,home,away,sot_h,sot_a,goals_h,goals_a
+3787085,2022-02-18,2022,Shamrock Rovers,UCD,10,1,3,0
+3787099,2022-02-18,2022,Shelbourne,St. Patrick's Athletic,5,6,0,3
+3787183,2022-02-18,2022,Dundalk,Derry City,7,3,2,2
+3787080,2022-02-25,2022,UCD,Finn Harps,2,5,0,0
+3787081,2022-02-25,2022,St. Patrick's Athletic,Sligo Rovers,7,7,1,2
+3787082,2022-02-25,2022,Drogheda United,Shelbourne,4,6,0,2
+3787083,2022-02-25,2022,Bohemian FC,Dundalk,2,6,2,2
+3787184,2022-02-25,2022,Derry City,Shamrock Rovers,3,1,2,1
+3787077,2022-02-28,2022,UCD,Shelbourne,2,1,0,0
+3787078,2022-02-28,2022,Dundalk,Finn Harps,5,2,3,0
+3787079,2022-02-28,2022,Bohemian FC,St. Patrick's Athletic,5,1,1,0
+3787087,2022-02-28,2022,Shamrock Rovers,Drogheda United,7,2,3,1
+3787185,2022-02-28,2022,Derry City,Sligo Rovers,4,1,0,0
+3787088,2022-03-04,2022,Drogheda United,UCD,6,2,4,2
+3787097,2022-03-04,2022,Finn Harps,Bohemian FC,4,5,1,1
+3787098,2022-03-04,2022,St. Patrick's Athletic,Shamrock Rovers,3,7,1,0
+3787186,2022-03-04,2022,Shelbourne,Derry City,1,4,0,1
+3787096,2022-03-05,2022,Sligo Rovers,Dundalk,2,1,0,0
+3787092,2022-03-11,2022,Shamrock Rovers,Bohemian FC,3,0,1,0
+3787093,2022-03-11,2022,Finn Harps,St. Patrick's Athletic,3,4,0,2
+3787094,2022-03-11,2022,Shelbourne,Dundalk,3,3,1,1
+3787095,2022-03-11,2022,Drogheda United,Sligo Rovers,3,7,0,3
+3787076,2022-03-14,2022,St. Patrick's Athletic,UCD,8,1,2,0
+3787089,2022-03-14,2022,Sligo Rovers,Finn Harps,6,6,3,1
+3787090,2022-03-14,2022,Dundalk,Shamrock Rovers,5,5,0,0
+3787091,2022-03-14,2022,Bohemian FC,Shelbourne,6,4,1,1
+3787201,2022-03-14,2022,Derry City,Drogheda United,6,3,2,0
+3787060,2022-03-18,2022,Shamrock Rovers,Sligo Rovers,10,3,2,2
+3787061,2022-03-18,2022,UCD,Bohemian FC,7,3,1,1
+3787062,2022-03-18,2022,Shelbourne,Finn Harps,0,4,0,3
+3787075,2022-03-18,2022,Drogheda United,Dundalk,6,4,1,0
+3787202,2022-03-18,2022,Derry City,St. Patrick's Athletic,9,3,2,1
+3787056,2022-04-01,2022,Sligo Rovers,Shelbourne,5,2,0,1
+3787057,2022-04-01,2022,Finn Harps,Shamrock Rovers,2,6,0,3
+3787058,2022-04-01,2022,St. Patrick's Athletic,Drogheda United,3,3,1,1
+3787059,2022-04-01,2022,Dundalk,UCD,6,2,2,0
+3787211,2022-04-01,2022,Bohemian FC,Derry City,5,8,1,2
+3787086,2022-04-04,2022,Finn Harps,Drogheda United,8,3,2,2
+3787187,2022-04-04,2022,UCD,Derry City,0,7,0,2
+3787084,2022-04-05,2022,Sligo Rovers,Bohemian FC,3,5,0,1
+3787053,2022-04-08,2022,St. Patrick's Athletic,Dundalk,2,1,0,0
+3787054,2022-04-08,2022,Shelbourne,Shamrock Rovers,2,5,1,2
+3787055,2022-04-08,2022,Drogheda United,Bohemian FC,5,5,1,1
+3787063,2022-04-09,2022,Sligo Rovers,UCD,6,4,2,2
+3787210,2022-04-09,2022,Finn Harps,Derry City,2,4,1,2
+3787064,2022-04-15,2022,Bohemian FC,Finn Harps,5,5,2,2
+3787072,2022-04-15,2022,Shamrock Rovers,St. Patrick's Athletic,3,1,1,0
+3787073,2022-04-15,2022,UCD,Drogheda United,2,6,0,2
+3787074,2022-04-15,2022,Dundalk,Sligo Rovers,8,4,2,1
+3787209,2022-04-15,2022,Derry City,Shelbourne,6,3,1,2
+3787068,2022-04-18,2022,Shamrock Rovers,Dundalk,5,3,1,0
+3787069,2022-04-18,2022,Finn Harps,Sligo Rovers,1,6,0,1
+3787070,2022-04-18,2022,UCD,St. Patrick's Athletic,3,3,1,2
+3787071,2022-04-18,2022,Shelbourne,Bohemian FC,6,6,1,4
+3787208,2022-04-18,2022,Drogheda United,Derry City,3,6,1,1
+3787065,2022-04-22,2022,St. Patrick's Athletic,Finn Harps,6,2,2,0
+3787066,2022-04-22,2022,Dundalk,Shelbourne,3,2,2,1
+3787067,2022-04-22,2022,Bohemian FC,Shamrock Rovers,4,6,1,3
+3787207,2022-04-22,2022,Derry City,UCD,11,2,7,1
+3787052,2022-04-23,2022,Sligo Rovers,Drogheda United,7,3,3,2
+3787100,2022-04-29,2022,Dundalk,Drogheda United,5,3,4,1
+3787101,2022-04-29,2022,Bohemian FC,UCD,6,4,3,0
+3787102,2022-04-29,2022,Finn Harps,Shelbourne,1,0,1,0
+3787121,2022-04-29,2022,Sligo Rovers,Shamrock Rovers,2,6,1,1
+3787206,2022-04-29,2022,St. Patrick's Athletic,Derry City,1,5,0,4
+3787122,2022-05-06,2022,Drogheda United,St. Patrick's Athletic,0,8,0,4
+3787123,2022-05-06,2022,Shelbourne,Sligo Rovers,8,3,2,1
+3787124,2022-05-06,2022,UCD,Dundalk,5,6,2,2
+3787125,2022-05-06,2022,Shamrock Rovers,Finn Harps,10,2,3,1
+3787205,2022-05-06,2022,Derry City,Bohemian FC,3,4,1,1
+3787139,2022-05-09,2022,Shamrock Rovers,Sligo Rovers,5,1,3,1
+3787229,2022-05-09,2022,Derry City,St. Patrick's Athletic,5,1,0,0
+3787126,2022-05-13,2022,Dundalk,Bohemian FC,5,4,3,1
+3787127,2022-05-13,2022,Shelbourne,Drogheda United,3,1,1,0
+3787128,2022-05-13,2022,Finn Harps,UCD,0,3,0,1
+3787204,2022-05-13,2022,Shamrock Rovers,Derry City,3,2,1,0
+3787129,2022-05-14,2022,Sligo Rovers,St. Patrick's Athletic,4,3,1,1
+3787133,2022-05-19,2022,UCD,Shamrock Rovers,1,7,0,3
+3787130,2022-05-20,2022,Bohemian FC,Sligo Rovers,7,2,2,1
+3787131,2022-05-20,2022,Drogheda United,Finn Harps,3,4,3,1
+3787132,2022-05-20,2022,St. Patrick's Athletic,Shelbourne,4,5,1,2
+3787203,2022-05-20,2022,Derry City,Dundalk,7,3,1,2
+3787120,2022-05-23,2022,Finn Harps,Dundalk,1,4,0,1
+3787134,2022-05-23,2022,Drogheda United,Shamrock Rovers,1,4,1,0
+3787135,2022-05-23,2022,Shelbourne,UCD,5,6,2,0
+3787136,2022-05-23,2022,St. Patrick's Athletic,Bohemian FC,4,5,3,0
+3787223,2022-05-23,2022,Sligo Rovers,Derry City,8,8,2,1
+3787103,2022-05-27,2022,Dundalk,St. Patrick's Athletic,4,5,1,0
+3787104,2022-05-27,2022,UCD,Sligo Rovers,2,7,1,1
+3787105,2022-05-27,2022,Shamrock Rovers,Shelbourne,7,0,2,0
+3787119,2022-05-27,2022,Bohemian FC,Drogheda United,6,3,1,1
+3787224,2022-05-27,2022,Derry City,Finn Harps,4,3,2,2
+3787110,2022-06-17,2022,Bohemian FC,Shelbourne,4,2,1,0
+3787111,2022-06-17,2022,Dundalk,Shamrock Rovers,2,1,1,0
+3787112,2022-06-17,2022,St. Patrick's Athletic,UCD,5,6,2,1
+3787226,2022-06-17,2022,Derry City,Drogheda United,10,2,1,1
+3787113,2022-06-18,2022,Sligo Rovers,Finn Harps,6,5,3,0
+3787114,2022-06-24,2022,Drogheda United,Sligo Rovers,1,1,0,0
+3787115,2022-06-24,2022,Shelbourne,Dundalk,4,0,0,0
+3787116,2022-06-24,2022,Finn Harps,St. Patrick's Athletic,3,7,2,2
+3787117,2022-06-24,2022,Shamrock Rovers,Bohemian FC,5,2,1,0
+3787227,2022-06-24,2022,UCD,Derry City,4,7,0,1
+3787107,2022-06-27,2022,St. Patrick's Athletic,Shamrock Rovers,5,4,1,2
+3787118,2022-07-01,2022,Dundalk,UCD,7,0,3,0
+3787137,2022-07-01,2022,St. Patrick's Athletic,Drogheda United,6,2,3,0
+3787151,2022-07-01,2022,Finn Harps,Shamrock Rovers,1,5,0,1
+3787228,2022-07-01,2022,Bohemian FC,Derry City,7,6,2,3
+3787150,2022-07-02,2022,Sligo Rovers,Shelbourne,4,4,3,1
+3787147,2022-07-07,2022,UCD,Bohemian FC,6,5,1,3
+3787148,2022-07-08,2022,Shelbourne,Finn Harps,7,3,3,1
+3787149,2022-07-08,2022,Drogheda United,Dundalk,5,2,1,0
+3787140,2022-07-15,2022,Drogheda United,Bohemian FC,5,5,0,1
+3787142,2022-07-15,2022,St. Patrick's Athletic,Dundalk,6,2,1,1
+3787143,2022-07-17,2022,Sligo Rovers,UCD,6,7,0,2
+3787230,2022-07-17,2022,Finn Harps,Derry City,1,3,1,2
+3787145,2022-07-22,2022,Dundalk,Finn Harps,6,3,3,0
+3787146,2022-07-22,2022,UCD,Shelbourne,2,3,0,2
+3787138,2022-07-23,2022,Shamrock Rovers,Drogheda United,2,3,1,1
+3787106,2022-08-01,2022,Drogheda United,UCD,5,3,1,1
+3787166,2022-08-05,2022,Finn Harps,Drogheda United,6,6,3,0
+3787221,2022-08-05,2022,Dundalk,Derry City,3,2,1,1
+3787168,2022-08-07,2022,Sligo Rovers,Bohemian FC,5,2,2,1
+3787169,2022-08-12,2022,Bohemian FC,Dundalk,0,3,0,1
+3787170,2022-08-12,2022,Drogheda United,Shelbourne,4,2,3,1
+3787172,2022-08-12,2022,UCD,Finn Harps,10,5,2,1
+3787220,2022-08-12,2022,Derry City,Shamrock Rovers,5,3,0,0
+3787171,2022-08-14,2022,St. Patrick's Athletic,Sligo Rovers,5,5,1,0
+3787173,2022-08-19,2022,Shelbourne,Bohemian FC,3,3,1,1
+3787174,2022-08-19,2022,UCD,St. Patrick's Athletic,2,6,1,2
+3787175,2022-08-19,2022,Finn Harps,Sligo Rovers,4,8,3,2
+3787212,2022-08-19,2022,Drogheda United,Derry City,4,5,1,1
+3787165,2022-08-21,2022,Shamrock Rovers,Dundalk,7,6,3,0
+3787109,2022-08-29,2022,Sligo Rovers,Dundalk,4,3,0,3
+3787144,2022-08-29,2022,Bohemian FC,St. Patrick's Athletic,5,4,1,3
+3787225,2022-08-29,2022,Shelbourne,Derry City,2,4,0,1
+3787153,2022-09-02,2022,St. Patrick's Athletic,Finn Harps,7,2,2,1
+3787163,2022-09-02,2022,Dundalk,Shelbourne,4,3,0,0
+3787164,2022-09-02,2022,Bohemian FC,Shamrock Rovers,3,2,1,0
+3787213,2022-09-02,2022,Derry City,UCD,8,4,3,0
+3787154,2022-09-03,2022,Sligo Rovers,Drogheda United,6,5,2,0
+3787155,2022-09-09,2022,Drogheda United,St. Patrick's Athletic,2,8,0,2
+3787156,2022-09-09,2022,Shelbourne,Sligo Rovers,1,3,0,2
+3787157,2022-09-09,2022,UCD,Dundalk,6,3,3,2
+3787214,2022-09-09,2022,Derry City,Bohemian FC,3,2,1,0
+3787158,2022-09-11,2022,Shamrock Rovers,Finn Harps,8,3,5,1
+3787222,2022-09-13,2022,Derry City,Sligo Rovers,5,0,1,0
+3787141,2022-09-22,2022,Shelbourne,Shamrock Rovers,1,0,0,0
+3787108,2022-09-24,2022,Finn Harps,Bohemian FC,3,4,0,2
+3787167,2022-09-26,2022,Shamrock Rovers,UCD,10,2,1,0
+3787159,2022-09-30,2022,Bohemian FC,UCD,8,1,1,0
+3787160,2022-09-30,2022,Dundalk,Drogheda United,2,1,2,0
+3787161,2022-09-30,2022,Finn Harps,Shelbourne,2,4,1,1
+3787215,2022-09-30,2022,St. Patrick's Athletic,Derry City,2,3,0,1
+3787162,2022-10-01,2022,Sligo Rovers,Shamrock Rovers,3,8,1,3
+3787152,2022-10-03,2022,Shelbourne,St. Patrick's Athletic,7,4,4,4
+3787176,2022-10-07,2022,Bohemian FC,Drogheda United,2,4,0,1
+3787177,2022-10-07,2022,Dundalk,St. Patrick's Athletic,3,2,1,2
+3787191,2022-10-07,2022,UCD,Sligo Rovers,2,7,0,2
+3787216,2022-10-07,2022,Derry City,Finn Harps,10,2,3,0
+3787192,2022-10-09,2022,Shamrock Rovers,Shelbourne,7,2,3,2
+3787195,2022-10-14,2022,St. Patrick's Athletic,Bohemian FC,6,4,3,1
+3787196,2022-10-14,2022,Finn Harps,Dundalk,2,4,1,2
+3787193,2022-10-16,2022,Drogheda United,Shamrock Rovers,5,5,1,1
+3787197,2022-10-21,2022,Bohemian FC,Finn Harps,4,5,2,2
+3787198,2022-10-21,2022,Dundalk,Sligo Rovers,5,3,3,3
+3787199,2022-10-21,2022,UCD,Drogheda United,4,2,2,1
+3787200,2022-10-21,2022,Shamrock Rovers,St. Patrick's Athletic,9,2,4,1
+3787218,2022-10-21,2022,Derry City,Shelbourne,3,2,1,1
+3787194,2022-10-24,2022,Shelbourne,UCD,4,1,1,1
+3787217,2022-10-24,2022,Sligo Rovers,Derry City,3,8,0,0
+3787178,2022-10-28,2022,Sligo Rovers,St. Patrick's Athletic,2,7,1,0
+3787188,2022-10-28,2022,Finn Harps,UCD,4,5,1,3
+3787189,2022-10-28,2022,Shelbourne,Drogheda United,9,1,6,0
+3787190,2022-10-28,2022,Dundalk,Bohemian FC,3,7,2,1
+3787219,2022-10-30,2022,Shamrock Rovers,Derry City,5,5,1,0
+3787179,2022-11-06,2022,Bohemian FC,Sligo Rovers,5,4,3,1
+3787180,2022-11-06,2022,Drogheda United,Finn Harps,7,0,2,0
+3787181,2022-11-06,2022,St. Patrick's Athletic,Shelbourne,4,7,4,0
+3787182,2022-11-06,2022,UCD,Shamrock Rovers,3,5,0,2
+3787231,2022-11-06,2022,Derry City,Dundalk,4,2,0,1
+4078936,2023-02-17,2023,St. Patrick's Athletic,Derry City,2,4,1,1
+4078937,2023-02-17,2023,Cork City,Bohemian FC,4,6,1,2
+4078938,2023-02-17,2023,Dundalk,UCD,3,3,1,1
+4078939,2023-02-17,2023,Shelbourne,Drogheda United,0,1,0,0
+4078940,2023-02-18,2023,Sligo Rovers,Shamrock Rovers,5,3,1,1
+4080212,2023-02-24,2023,Bohemian FC,Dundalk,4,2,2,1
+4080213,2023-02-24,2023,Derry City,Cork City,3,3,2,0
+4080214,2023-02-24,2023,Drogheda United,Shamrock Rovers,5,6,1,1
+4080215,2023-02-24,2023,St. Patrick's Athletic,Shelbourne,4,2,1,0
+4080216,2023-02-24,2023,UCD,Sligo Rovers,6,6,2,3
+4080189,2023-03-03,2023,Shamrock Rovers,Derry City,2,4,1,2
+4080203,2023-03-03,2023,Shelbourne,Bohemian FC,3,3,1,0
+4080204,2023-03-03,2023,Dundalk,St. Patrick's Athletic,8,2,5,0
+4080217,2023-03-03,2023,Cork City,UCD,10,2,4,0
+4080218,2023-03-03,2023,Drogheda United,Sligo Rovers,6,3,1,0
+4080190,2023-03-06,2023,Bohemian FC,Drogheda United,3,3,3,1
+4080191,2023-03-06,2023,Dundalk,Shelbourne,5,5,2,1
+4080192,2023-03-06,2023,Sligo Rovers,St. Patrick's Athletic,4,4,2,1
+4080193,2023-03-06,2023,UCD,Derry City,2,4,0,4
+4080194,2023-03-06,2023,Shamrock Rovers,Cork City,12,9,4,4
+4080195,2023-03-10,2023,Derry City,Dundalk,3,1,0,0
+4080196,2023-03-10,2023,Shelbourne,Shamrock Rovers,0,5,0,0
+4080197,2023-03-10,2023,St. Patrick's Athletic,Bohemian FC,2,6,0,2
+4080198,2023-03-10,2023,UCD,Drogheda United,2,3,0,1
+4080199,2023-03-11,2023,Sligo Rovers,Cork City,4,6,2,2
+4079637,2023-03-16,2023,Drogheda United,Dundalk,6,2,0,1
+4079634,2023-03-17,2023,Bohemian FC,UCD,9,3,2,1
+4079635,2023-03-17,2023,Cork City,Shelbourne,3,2,0,2
+4079636,2023-03-17,2023,Derry City,Sligo Rovers,2,3,1,1
+4079638,2023-03-17,2023,Shamrock Rovers,St. Patrick's Athletic,8,4,2,2
+4080200,2023-03-31,2023,Cork City,Drogheda United,4,3,1,1
+4080201,2023-03-31,2023,Dundalk,Shamrock Rovers,2,6,0,4
+4080202,2023-03-31,2023,Shelbourne,Derry City,4,5,0,1
+4080219,2023-03-31,2023,St. Patrick's Athletic,UCD,6,3,3,0
+4080220,2023-04-01,2023,Sligo Rovers,Bohemian FC,1,3,0,1
+4080221,2023-04-07,2023,Bohemian FC,Shamrock Rovers,6,4,0,2
+4080222,2023-04-07,2023,Derry City,Drogheda United,5,2,0,1
+4080223,2023-04-07,2023,Dundalk,Sligo Rovers,5,4,1,2
+4080224,2023-04-07,2023,St. Patrick's Athletic,Cork City,7,3,4,0
+4080225,2023-04-07,2023,UCD,Shelbourne,1,1,0,0
+4080226,2023-04-10,2023,Cork City,Dundalk,1,0,1,0
+4080227,2023-04-10,2023,Derry City,Bohemian FC,3,1,0,1
+4080228,2023-04-10,2023,Drogheda United,St. Patrick's Athletic,4,8,1,3
+4080244,2023-04-10,2023,Shelbourne,Sligo Rovers,3,5,2,1
+4080245,2023-04-10,2023,Shamrock Rovers,UCD,8,2,3,0
+4080246,2023-04-14,2023,Bohemian FC,St. Patrick's Athletic,10,5,2,3
+4080248,2023-04-14,2023,UCD,Cork City,2,1,1,0
+4080249,2023-04-14,2023,Shamrock Rovers,Shelbourne,4,4,2,2
+4080250,2023-04-15,2023,Sligo Rovers,Drogheda United,2,3,1,1
+4080247,2023-04-16,2023,Dundalk,Derry City,4,2,2,2
+4080251,2023-04-21,2023,Cork City,Derry City,5,5,1,3
+4080252,2023-04-21,2023,Drogheda United,Bohemian FC,7,4,0,2
+4080253,2023-04-21,2023,Shelbourne,Dundalk,3,5,1,1
+4080254,2023-04-21,2023,St. Patrick's Athletic,Shamrock Rovers,1,6,0,2
+4080255,2023-04-22,2023,Sligo Rovers,UCD,5,3,3,1
+4080229,2023-04-28,2023,UCD,Bohemian FC,1,5,1,1
+4080230,2023-04-28,2023,Shamrock Rovers,Sligo Rovers,3,4,2,1
+4080241,2023-04-28,2023,Shelbourne,Cork City,4,7,2,1
+4080242,2023-04-28,2023,Dundalk,Drogheda United,6,4,3,2
+4080243,2023-04-28,2023,Derry City,St. Patrick's Athletic,5,1,2,0
+4080231,2023-05-01,2023,Bohemian FC,Cork City,6,2,5,0
+4080232,2023-05-01,2023,Derry City,Shamrock Rovers,4,2,0,2
+4080233,2023-05-01,2023,Drogheda United,Shelbourne,3,3,1,1
+4080234,2023-05-01,2023,St. Patrick's Athletic,Sligo Rovers,0,1,0,1
+4080235,2023-05-01,2023,UCD,Dundalk,3,4,0,2
+4080236,2023-05-05,2023,Cork City,St. Patrick's Athletic,2,5,2,3
+4080237,2023-05-05,2023,Drogheda United,Derry City,4,2,0,1
+4080238,2023-05-05,2023,Shelbourne,UCD,4,4,1,0
+4080239,2023-05-05,2023,Shamrock Rovers,Bohemian FC,5,4,2,0
+4080240,2023-05-06,2023,Sligo Rovers,Dundalk,6,6,0,1
+4080256,2023-05-12,2023,Bohemian FC,Derry City,3,2,0,1
+4080258,2023-05-12,2023,UCD,Shamrock Rovers,1,7,0,3
+4080266,2023-05-12,2023,St. Patrick's Athletic,Drogheda United,7,3,3,0
+4080267,2023-05-12,2023,Dundalk,Cork City,8,3,2,1
+4080259,2023-05-13,2023,Sligo Rovers,Shelbourne,0,4,0,3
+4080260,2023-05-15,2023,Derry City,Dundalk,6,1,3,0
+4080261,2023-05-15,2023,Shamrock Rovers,St. Patrick's Athletic,7,3,3,2
+4080257,2023-05-19,2023,Shamrock Rovers,Drogheda United,9,3,1,2
+4080262,2023-05-19,2023,Cork City,Sligo Rovers,3,5,1,0
+4080263,2023-05-19,2023,Derry City,UCD,12,5,4,1
+4080264,2023-05-19,2023,Dundalk,Bohemian FC,3,6,2,2
+4080265,2023-05-19,2023,Shelbourne,St. Patrick's Athletic,1,3,0,1
+4080268,2023-05-26,2023,Bohemian FC,Shelbourne,1,2,0,0
+4080283,2023-05-26,2023,Cork City,Shamrock Rovers,1,1,1,0
+4080284,2023-05-26,2023,Drogheda United,UCD,8,3,3,1
+4080285,2023-05-26,2023,St. Patrick's Athletic,Dundalk,4,4,2,1
+4080286,2023-05-27,2023,Sligo Rovers,Derry City,2,3,1,0
+4080287,2023-06-02,2023,Bohemian FC,Sligo Rovers,7,1,2,0
+4080288,2023-06-02,2023,Derry City,Shelbourne,6,3,0,0
+4080289,2023-06-02,2023,Drogheda United,Cork City,2,4,0,1
+4080290,2023-06-02,2023,UCD,St. Patrick's Athletic,5,7,1,3
+4080291,2023-06-02,2023,Shamrock Rovers,Dundalk,8,2,2,0
+4080281,2023-06-05,2023,St. Patrick's Athletic,Derry City,8,1,4,1
+4080282,2023-06-05,2023,Sligo Rovers,Shamrock Rovers,1,8,0,3
+4080292,2023-06-05,2023,Cork City,Bohemian FC,5,6,2,1
+4080293,2023-06-05,2023,Dundalk,UCD,11,1,4,1
+4080294,2023-06-05,2023,Shelbourne,Drogheda United,5,3,3,2
+4080269,2023-06-09,2023,Cork City,Dundalk,2,3,1,2
+4080270,2023-06-09,2023,Derry City,Bohemian FC,3,0,0,0
+4080271,2023-06-09,2023,Drogheda United,St. Patrick's Athletic,7,4,2,1
+4080272,2023-06-09,2023,Shelbourne,Sligo Rovers,4,4,1,1
+4080273,2023-06-09,2023,Shamrock Rovers,UCD,8,0,4,0
+4079630,2023-06-23,2023,UCD,Sligo Rovers,3,2,2,1
+4079631,2023-06-23,2023,St. Patrick's Athletic,Shelbourne,3,3,1,0
+4079632,2023-06-23,2023,Drogheda United,Dundalk,3,4,1,2
+4079639,2023-06-23,2023,Bohemian FC,Shamrock Rovers,7,6,2,2
+4079640,2023-06-23,2023,Derry City,Cork City,4,0,2,0
+4080274,2023-06-26,2023,Dundalk,St. Patrick's Athletic,3,4,1,1
+4080275,2023-06-26,2023,Shamrock Rovers,Derry City,2,1,1,0
+4080276,2023-06-30,2023,Cork City,Drogheda United,1,1,1,1
+4080277,2023-06-30,2023,Dundalk,Shamrock Rovers,2,4,2,0
+4080278,2023-06-30,2023,Shelbourne,Derry City,4,5,1,1
+4080279,2023-06-30,2023,St. Patrick's Athletic,UCD,13,0,7,0
+4080280,2023-06-30,2023,Sligo Rovers,Bohemian FC,5,3,3,1
+4080295,2023-07-07,2023,Bohemian FC,Dundalk,5,3,3,2
+4080297,2023-07-07,2023,Derry City,Sligo Rovers,6,3,2,1
+4080298,2023-07-07,2023,Drogheda United,Shamrock Rovers,1,1,0,0
+4080299,2023-07-07,2023,St. Patrick's Athletic,Cork City,3,3,1,1
+4080300,2023-07-07,2023,UCD,Shelbourne,0,9,0,4
+4080301,2023-07-14,2023,Shelbourne,Bohemian FC,3,5,1,1
+4080302,2023-07-14,2023,UCD,Drogheda United,2,6,1,3
+4080303,2023-07-15,2023,Sligo Rovers,Cork City,9,1,3,0
+4080304,2023-07-28,2023,Bohemian FC,UCD,6,1,2,0
+4080305,2023-07-28,2023,Cork City,Shelbourne,1,3,0,2
+4080306,2023-07-28,2023,Drogheda United,Sligo Rovers,8,2,2,2
+4080307,2023-08-04,2023,Bohemian FC,Drogheda United,9,4,4,2
+4080321,2023-08-04,2023,Sligo Rovers,St. Patrick's Athletic,5,4,0,2
+4080296,2023-08-06,2023,Dundalk,Shelbourne,4,3,1,1
+4080320,2023-08-06,2023,Shamrock Rovers,Cork City,5,5,2,1
+4080322,2023-08-11,2023,Cork City,UCD,6,6,1,1
+4080324,2023-08-11,2023,Dundalk,Sligo Rovers,4,2,1,0
+4080325,2023-08-11,2023,Shelbourne,Shamrock Rovers,3,3,1,1
+4080326,2023-08-11,2023,St. Patrick's Athletic,Bohemian FC,2,4,0,0
+4080323,2023-08-13,2023,Derry City,Drogheda United,6,2,3,0
+4080318,2023-08-25,2023,Shamrock Rovers,Dundalk,3,4,1,0
+4080319,2023-08-25,2023,UCD,St. Patrick's Athletic,5,1,0,1
+4080327,2023-08-25,2023,Bohemian FC,Derry City,4,5,2,2
+4080328,2023-08-25,2023,Drogheda United,Cork City,5,5,3,1
+4080309,2023-08-26,2023,Sligo Rovers,Shelbourne,4,6,0,1
+4080310,2023-09-01,2023,Cork City,Sligo Rovers,7,3,3,0
+4080311,2023-09-01,2023,Drogheda United,UCD,4,3,3,0
+4080312,2023-09-01,2023,Dundalk,Derry City,8,4,1,3
+4080313,2023-09-01,2023,Shelbourne,St. Patrick's Athletic,8,4,2,1
+4080314,2023-09-01,2023,Shamrock Rovers,Bohemian FC,10,1,3,0
+4080308,2023-09-06,2023,UCD,Derry City,1,9,0,5
+4080316,2023-09-15,2023,Derry City,Shamrock Rovers,4,4,1,1
+4080330,2023-09-16,2023,Sligo Rovers,UCD,2,0,2,0
+4080342,2023-09-22,2023,Sligo Rovers,Derry City,5,2,1,0
+4080343,2023-09-22,2023,UCD,Shamrock Rovers,0,5,0,0
+4080344,2023-09-22,2023,St. Patrick's Athletic,Dundalk,4,2,3,1
+4080345,2023-09-22,2023,Shelbourne,Cork City,4,9,2,1
+4080346,2023-09-22,2023,Drogheda United,Bohemian FC,2,6,0,0
+4080315,2023-09-25,2023,Bohemian FC,Shelbourne,7,2,1,1
+4080317,2023-09-25,2023,Dundalk,Cork City,6,3,5,0
+4080329,2023-09-25,2023,St. Patrick's Athletic,Drogheda United,3,3,1,2
+4080337,2023-09-29,2023,Shamrock Rovers,Shelbourne,6,1,1,0
+4080338,2023-09-29,2023,Dundalk,Drogheda United,3,3,3,1
+4080339,2023-09-29,2023,Derry City,UCD,11,1,6,0
+4080340,2023-09-29,2023,Cork City,St. Patrick's Athletic,1,2,0,1
+4080341,2023-09-29,2023,Bohemian FC,Sligo Rovers,3,3,3,1
+4080334,2023-10-06,2023,Shelbourne,Dundalk,2,0,1,0
+4080335,2023-10-06,2023,Drogheda United,Derry City,3,5,0,0
+4080332,2023-10-12,2023,UCD,Bohemian FC,1,8,1,2
+4080331,2023-10-20,2023,Bohemian FC,St. Patrick's Athletic,5,5,0,2
+4080347,2023-10-20,2023,Derry City,Shelbourne,0,3,0,0
+4080358,2023-10-20,2023,Sligo Rovers,Dundalk,2,3,0,2
+4080359,2023-10-22,2023,Shamrock Rovers,Drogheda United,8,0,5,0
+4080360,2023-10-22,2023,UCD,Cork City,4,5,0,2
+4080333,2023-10-23,2023,St. Patrick's Athletic,Sligo Rovers,4,6,1,0
+4080354,2023-10-27,2023,St. Patrick's Athletic,Shamrock Rovers,2,7,0,2
+4080355,2023-10-27,2023,Shelbourne,UCD,5,3,3,2
+4080356,2023-10-27,2023,Dundalk,Bohemian FC,3,2,2,0
+4080357,2023-10-27,2023,Cork City,Derry City,2,3,0,1
+4080353,2023-10-28,2023,Sligo Rovers,Drogheda United,2,5,0,0
+4080336,2023-10-30,2023,Cork City,Shamrock Rovers,3,6,0,0
+4080348,2023-11-03,2023,Shamrock Rovers,Sligo Rovers,8,4,4,2
+4080349,2023-11-03,2023,UCD,Dundalk,2,10,1,5
+4080350,2023-11-03,2023,Drogheda United,Shelbourne,3,8,2,4
+4080351,2023-11-03,2023,Derry City,St. Patrick's Athletic,6,3,3,0
+4080352,2023-11-03,2023,Bohemian FC,Cork City,5,3,4,0
+4381678,2024-02-16,2024,Shamrock Rovers,Dundalk,1,2,1,1
+4381686,2024-02-16,2024,Bohemian FC,Sligo Rovers,4,3,2,2
+4381687,2024-02-16,2024,Galway United FC,St. Patrick's Athletic,1,3,0,1
+4381688,2024-02-16,2024,Waterford FC,Shelbourne,3,2,1,1
+4381787,2024-02-16,2024,Derry City,Drogheda United,4,4,2,1
+4381690,2024-02-23,2024,Drogheda United,Waterford FC,4,5,1,4
+4381691,2024-02-23,2024,Dundalk,Galway United FC,4,5,0,2
+4381692,2024-02-23,2024,Shelbourne,Shamrock Rovers,6,6,2,1
+4381693,2024-02-23,2024,St. Patrick's Athletic,Bohemian FC,5,4,0,1
+4381788,2024-02-24,2024,Sligo Rovers,Derry City,2,3,0,0
+4381695,2024-03-01,2024,Galway United FC,Waterford FC,7,3,2,1
+4381696,2024-03-01,2024,Sligo Rovers,Shelbourne,2,5,0,1
+4381789,2024-03-01,2024,Derry City,St. Patrick's Athletic,4,1,2,1
+4381657,2024-03-04,2024,Shelbourne,Galway United FC,2,1,1,0
+4381658,2024-03-04,2024,Waterford FC,St. Patrick's Athletic,9,6,3,1
+4381667,2024-03-04,2024,Dundalk,Sligo Rovers,4,9,0,5
+4381698,2024-03-04,2024,Drogheda United,Bohemian FC,4,2,2,1
+4381790,2024-03-04,2024,Shamrock Rovers,Derry City,4,5,2,2
+4381659,2024-03-08,2024,Bohemian FC,Shelbourne,2,5,0,2
+4381660,2024-03-08,2024,Galway United FC,Drogheda United,2,2,0,0
+4381661,2024-03-08,2024,St. Patrick's Athletic,Dundalk,6,1,1,0
+4381791,2024-03-08,2024,Derry City,Waterford FC,6,0,3,0
+4381662,2024-03-09,2024,Sligo Rovers,Shamrock Rovers,4,4,0,0
+4381663,2024-03-15,2024,Dundalk,Waterford FC,6,2,0,0
+4381664,2024-03-15,2024,Galway United FC,Shamrock Rovers,1,6,0,1
+4381665,2024-03-15,2024,St. Patrick's Athletic,Shelbourne,2,3,1,2
+4381792,2024-03-15,2024,Bohemian FC,Derry City,3,6,2,1
+4381666,2024-03-16,2024,Sligo Rovers,Drogheda United,4,6,3,1
+4381656,2024-03-29,2024,Drogheda United,St. Patrick's Athletic,4,1,0,0
+4381668,2024-03-29,2024,Shelbourne,Dundalk,4,3,2,1
+4381669,2024-03-29,2024,Waterford FC,Sligo Rovers,4,4,0,1
+4381670,2024-03-29,2024,Shamrock Rovers,Bohemian FC,8,2,3,1
+4381793,2024-03-29,2024,Derry City,Galway United FC,0,3,0,1
+4381671,2024-04-01,2024,Dundalk,Drogheda United,1,2,0,0
+4381672,2024-04-01,2024,Galway United FC,Bohemian FC,4,5,0,2
+4381673,2024-04-01,2024,St. Patrick's Athletic,Sligo Rovers,6,4,3,0
+4381674,2024-04-01,2024,Waterford FC,Shamrock Rovers,2,5,1,2
+4381794,2024-04-01,2024,Shelbourne,Derry City,1,2,0,0
+4381675,2024-04-05,2024,Bohemian FC,Waterford FC,4,3,0,1
+4381676,2024-04-05,2024,Drogheda United,Shelbourne,5,3,2,2
+4381677,2024-04-05,2024,St. Patrick's Athletic,Shamrock Rovers,2,5,2,1
+4381795,2024-04-05,2024,Derry City,Dundalk,5,2,4,1
+4381699,2024-04-12,2024,Dundalk,St. Patrick's Athletic,1,3,0,0
+4381714,2024-04-12,2024,Shamrock Rovers,Sligo Rovers,11,3,3,0
+4381715,2024-04-12,2024,Waterford FC,Galway United FC,3,3,0,0
+4381716,2024-04-12,2024,Shelbourne,Bohemian FC,5,4,1,2
+4381785,2024-04-12,2024,Drogheda United,Derry City,3,3,2,2
+4381694,2024-04-15,2024,Bohemian FC,Dundalk,4,0,1,0
+4381710,2024-04-19,2024,Sligo Rovers,Dundalk,4,3,1,1
+4381711,2024-04-19,2024,St. Patrick's Athletic,Waterford FC,3,2,1,1
+4381712,2024-04-19,2024,Galway United FC,Shelbourne,5,5,1,0
+4381713,2024-04-19,2024,Bohemian FC,Drogheda United,2,5,1,0
+4381797,2024-04-19,2024,Derry City,Shamrock Rovers,6,8,1,3
+4381700,2024-04-22,2024,Sligo Rovers,Galway United FC,3,5,0,0
+4381780,2024-04-22,2024,Shelbourne,Shamrock Rovers,5,1,0,0
+4381831,2024-04-22,2024,Derry City,St. Patrick's Athletic,5,5,3,1
+4381707,2024-04-26,2024,Shamrock Rovers,Galway United FC,3,2,1,1
+4381708,2024-04-26,2024,Shelbourne,St. Patrick's Athletic,6,2,1,0
+4381709,2024-04-26,2024,Drogheda United,Sligo Rovers,5,5,3,1
+4381717,2024-04-26,2024,Dundalk,Bohemian FC,7,2,2,0
+4381798,2024-04-26,2024,Waterford FC,Derry City,1,5,0,2
+4381697,2024-04-29,2024,Shamrock Rovers,Drogheda United,10,0,4,0
+4381703,2024-05-03,2024,St. Patrick's Athletic,Drogheda United,6,4,1,0
+4381704,2024-05-03,2024,Sligo Rovers,Waterford FC,3,5,0,1
+4381705,2024-05-03,2024,Dundalk,Shelbourne,5,1,0,0
+4381706,2024-05-03,2024,Bohemian FC,Shamrock Rovers,4,8,1,1
+4381799,2024-05-03,2024,Galway United FC,Derry City,1,1,0,0
+4381701,2024-05-06,2024,Drogheda United,Dundalk,4,5,2,1
+4381702,2024-05-06,2024,Bohemian FC,Galway United FC,4,6,0,1
+4381740,2024-05-06,2024,Sligo Rovers,St. Patrick's Athletic,4,5,1,0
+4381741,2024-05-06,2024,Shamrock Rovers,Waterford FC,7,3,1,3
+4381800,2024-05-06,2024,Derry City,Shelbourne,3,1,1,1
+4381736,2024-05-10,2024,Shamrock Rovers,St. Patrick's Athletic,10,4,2,2
+4381737,2024-05-10,2024,Waterford FC,Dundalk,5,2,4,1
+4381738,2024-05-10,2024,Shelbourne,Drogheda United,5,5,1,1
+4381739,2024-05-10,2024,Galway United FC,Sligo Rovers,3,1,0,0
+4381801,2024-05-10,2024,Derry City,Bohemian FC,4,3,1,0
+4381732,2024-05-17,2024,Sligo Rovers,Bohemian FC,2,4,0,3
+4381733,2024-05-17,2024,Shelbourne,Waterford FC,7,4,1,0
+4381734,2024-05-17,2024,Dundalk,Shamrock Rovers,2,1,1,0
+4381735,2024-05-17,2024,Drogheda United,Galway United FC,6,4,2,3
+4381802,2024-05-17,2024,St. Patrick's Athletic,Derry City,3,3,0,1
+4381781,2024-05-20,2024,St. Patrick's Athletic,Shelbourne,5,4,1,2
+4381832,2024-05-20,2024,Shamrock Rovers,Derry City,5,0,1,0
+4381718,2024-05-23,2024,Waterford FC,Drogheda United,6,2,4,2
+4381719,2024-05-24,2024,Shamrock Rovers,Shelbourne,3,3,0,2
+4381730,2024-05-24,2024,Galway United FC,Dundalk,3,0,2,0
+4381731,2024-05-24,2024,Bohemian FC,St. Patrick's Athletic,5,2,2,2
+4381803,2024-05-24,2024,Derry City,Sligo Rovers,8,3,2,2
+4381720,2024-05-31,2024,Drogheda United,Shamrock Rovers,3,3,0,2
+4381721,2024-05-31,2024,Shelbourne,Sligo Rovers,8,3,1,2
+4381722,2024-05-31,2024,St. Patrick's Athletic,Galway United FC,2,3,2,1
+4381723,2024-05-31,2024,Waterford FC,Bohemian FC,4,5,2,1
+4381804,2024-05-31,2024,Dundalk,Derry City,5,3,0,0
+4381726,2024-06-03,2024,Sligo Rovers,Drogheda United,4,3,2,1
+4381727,2024-06-03,2024,St. Patrick's Athletic,Dundalk,3,7,2,3
+4381805,2024-06-03,2024,Derry City,Waterford FC,5,5,3,0
+4381728,2024-06-07,2024,Drogheda United,St. Patrick's Athletic,2,3,0,0
+4381729,2024-06-07,2024,Shelbourne,Dundalk,1,0,1,0
+4381774,2024-06-07,2024,Waterford FC,Sligo Rovers,11,4,4,1
+4381806,2024-06-07,2024,Derry City,Galway United FC,8,0,2,0
+4381765,2024-06-13,2024,Dundalk,Sligo Rovers,3,0,1,0
+4381766,2024-06-13,2024,Galway United FC,Drogheda United,6,2,3,0
+4381767,2024-06-13,2024,St. Patrick's Athletic,Shamrock Rovers,5,3,2,1
+4381768,2024-06-13,2024,Waterford FC,Shelbourne,1,5,0,1
+4381828,2024-06-13,2024,Bohemian FC,Derry City,3,5,1,2
+4381769,2024-06-28,2024,Dundalk,Waterford FC,6,4,0,2
+4381770,2024-06-28,2024,Shelbourne,Galway United FC,3,2,2,0
+4381771,2024-06-28,2024,Sligo Rovers,Shamrock Rovers,7,3,2,0
+4381772,2024-06-28,2024,St. Patrick's Athletic,Bohemian FC,7,1,0,0
+4381829,2024-06-28,2024,Derry City,Drogheda United,7,2,5,1
+4381763,2024-07-04,2024,Galway United FC,Bohemian FC,7,1,1,1
+4381773,2024-07-04,2024,Drogheda United,Shelbourne,5,3,1,1
+4381775,2024-07-04,2024,Waterford FC,St. Patrick's Athletic,3,2,1,0
+4381776,2024-07-04,2024,Shamrock Rovers,Dundalk,5,2,1,0
+4381830,2024-07-04,2024,Sligo Rovers,Derry City,3,6,2,1
+4381777,2024-07-12,2024,Bohemian FC,Sligo Rovers,10,2,0,2
+4381778,2024-07-12,2024,Dundalk,Drogheda United,5,5,4,2
+4381779,2024-07-12,2024,Galway United FC,Waterford FC,2,3,1,0
+4381782,2024-07-26,2024,Bohemian FC,Dundalk,7,2,1,1
+4381783,2024-07-26,2024,Drogheda United,Waterford FC,4,2,2,0
+4381753,2024-07-27,2024,Sligo Rovers,Galway United FC,3,4,2,0
+4381743,2024-08-02,2024,Drogheda United,Bohemian FC,5,6,2,2
+4381744,2024-08-02,2024,Dundalk,Galway United FC,1,4,0,2
+4381746,2024-08-02,2024,Waterford FC,Shamrock Rovers,3,7,1,2
+4381745,2024-08-04,2024,St. Patrick's Athletic,Sligo Rovers,5,3,3,2
+4381833,2024-08-05,2024,Shelbourne,Derry City,1,3,0,0
+4381747,2024-08-09,2024,Bohemian FC,Waterford FC,6,4,2,3
+4381834,2024-08-09,2024,Derry City,Dundalk,6,3,1,1
+4381750,2024-08-10,2024,Sligo Rovers,Shelbourne,5,4,2,1
+4381748,2024-08-11,2024,Galway United FC,St. Patrick's Athletic,4,2,1,1
+4381749,2024-08-11,2024,Shamrock Rovers,Drogheda United,3,4,1,1
+4381742,2024-08-23,2024,Shelbourne,Bohemian FC,4,5,1,1
+4381751,2024-08-23,2024,Drogheda United,Sligo Rovers,14,2,7,0
+4381835,2024-08-23,2024,Waterford FC,Derry City,1,1,0,1
+4381754,2024-08-25,2024,Shamrock Rovers,Galway United FC,6,2,1,1
+4381756,2024-08-30,2024,Dundalk,Shelbourne,3,2,0,1
+4381863,2024-08-30,2024,Galway United FC,Derry City,2,2,1,0
+4381758,2024-08-31,2024,Sligo Rovers,Waterford FC,11,1,2,0
+4381755,2024-09-01,2024,Bohemian FC,Shamrock Rovers,3,7,2,1
+4381757,2024-09-01,2024,St. Patrick's Athletic,Drogheda United,11,4,4,1
+4381752,2024-09-05,2024,Dundalk,St. Patrick's Athletic,4,6,1,2
+4381724,2024-09-06,2024,Bohemian FC,Shelbourne,4,1,1,1
+4381761,2024-09-13,2024,Waterford FC,Dundalk,6,6,2,1
+4381762,2024-09-13,2024,Shamrock Rovers,Sligo Rovers,9,0,4,0
+4381725,2024-09-16,2024,Galway United FC,Shamrock Rovers,4,3,1,2
+4381784,2024-09-20,2024,Bohemian FC,Drogheda United,5,1,0,1
+4381808,2024-09-20,2024,St. Patrick's Athletic,Waterford FC,7,6,3,0
+4381818,2024-09-20,2024,Galway United FC,Shelbourne,5,5,1,0
+4381856,2024-09-20,2024,Derry City,Shamrock Rovers,3,4,1,1
+4381809,2024-09-21,2024,Sligo Rovers,Dundalk,6,5,2,1
+4381759,2024-09-23,2024,Drogheda United,Galway United FC,1,1,0,0
+4381764,2024-09-23,2024,Shamrock Rovers,Bohemian FC,6,1,1,0
+4381810,2024-09-27,2024,Dundalk,Bohemian FC,5,3,0,2
+4381811,2024-09-27,2024,Shelbourne,Sligo Rovers,3,4,0,0
+4381812,2024-09-27,2024,Waterford FC,Galway United FC,6,5,1,2
+4381813,2024-09-27,2024,Shamrock Rovers,St. Patrick's Athletic,4,6,0,3
+4381857,2024-09-27,2024,Drogheda United,Derry City,3,4,2,1
+4381760,2024-09-30,2024,Shelbourne,St. Patrick's Athletic,5,7,2,3
+4381815,2024-10-04,2024,Galway United FC,Dundalk,2,3,1,1
+4381817,2024-10-06,2024,Shamrock Rovers,Shelbourne,3,4,2,0
+4381816,2024-10-11,2024,Waterford FC,Drogheda United,5,2,0,0
+4381855,2024-10-11,2024,Derry City,Bohemian FC,5,5,1,1
+4381814,2024-10-14,2024,Bohemian FC,St. Patrick's Athletic,8,6,1,3
+4381858,2024-10-14,2024,Derry City,Sligo Rovers,4,1,1,1
+4381807,2024-10-18,2024,Drogheda United,Shamrock Rovers,2,5,0,1
+4381819,2024-10-18,2024,Shelbourne,Waterford FC,6,3,3,1
+4381820,2024-10-18,2024,St. Patrick's Athletic,Galway United FC,4,3,2,1
+4381859,2024-10-18,2024,Dundalk,Derry City,3,6,0,2
+4381821,2024-10-19,2024,Sligo Rovers,Bohemian FC,3,4,0,2
+4381823,2024-10-25,2024,Galway United FC,Sligo Rovers,6,4,2,2
+4381824,2024-10-25,2024,Shelbourne,Drogheda United,3,3,2,1
+4381825,2024-10-25,2024,Waterford FC,Bohemian FC,4,4,1,1
+4381860,2024-10-25,2024,St. Patrick's Athletic,Derry City,5,5,1,0
+4381822,2024-10-27,2024,Dundalk,Shamrock Rovers,1,2,0,1
+4381786,2024-11-01,2024,Sligo Rovers,St. Patrick's Athletic,4,10,0,2
+4381796,2024-11-01,2024,Shamrock Rovers,Waterford FC,4,3,2,1
+4381826,2024-11-01,2024,Bohemian FC,Galway United FC,3,3,1,1
+4381827,2024-11-01,2024,Drogheda United,Dundalk,1,5,0,0
+4381861,2024-11-01,2024,Derry City,Shelbourne,3,6,0,1
+4691310,2025-02-14,2025,Cork City,Galway United FC,3,4,2,2
+4691311,2025-02-14,2025,St. Patrick's Athletic,Drogheda United,5,0,0,0
+4691312,2025-02-14,2025,Shelbourne,Derry City,5,5,3,1
+4690784,2025-02-15,2025,Sligo Rovers,Waterford FC,12,4,2,3
+4690785,2025-02-16,2025,Bohemian FC,Shamrock Rovers,4,4,1,0
+4690786,2025-02-21,2025,Drogheda United,Sligo Rovers,8,1,3,0
+4690787,2025-02-21,2025,Galway United FC,St. Patrick's Athletic,5,8,2,1
+4690788,2025-02-21,2025,Waterford FC,Shelbourne,1,4,0,1
+4690906,2025-02-21,2025,Derry City,Bohemian FC,3,1,1,0
+4690757,2025-02-28,2025,St. Patrick's Athletic,Sligo Rovers,9,5,4,3
+4690765,2025-02-28,2025,Shelbourne,Shamrock Rovers,3,4,1,1
+4690790,2025-02-28,2025,Cork City,Bohemian FC,3,4,2,1
+4690791,2025-02-28,2025,Drogheda United,Galway United FC,2,3,1,1
+4690905,2025-02-28,2025,Derry City,Waterford FC,7,5,1,2
+4690758,2025-03-03,2025,Bohemian FC,Drogheda United,2,4,0,1
+4690759,2025-03-03,2025,Galway United FC,Shelbourne,5,4,1,1
+4690760,2025-03-03,2025,Sligo Rovers,Shamrock Rovers,4,3,2,1
+4690761,2025-03-03,2025,Waterford FC,Cork City,5,2,2,1
+4690904,2025-03-03,2025,St. Patrick's Athletic,Derry City,4,0,2,0
+4690756,2025-03-07,2025,Shamrock Rovers,St. Patrick's Athletic,3,1,1,0
+4690762,2025-03-07,2025,Cork City,Sligo Rovers,5,2,1,1
+4690763,2025-03-07,2025,Shelbourne,Drogheda United,2,4,0,1
+4690764,2025-03-07,2025,Waterford FC,Bohemian FC,7,3,0,3
+4690903,2025-03-07,2025,Derry City,Galway United FC,5,2,1,1
+4690766,2025-03-14,2025,Drogheda United,Shamrock Rovers,2,6,1,2
+4690767,2025-03-14,2025,Galway United FC,Waterford FC,4,2,1,0
+4690768,2025-03-14,2025,Shelbourne,Cork City,6,4,1,1
+4690769,2025-03-14,2025,St. Patrick's Athletic,Bohemian FC,4,5,3,0
+4690902,2025-03-15,2025,Sligo Rovers,Derry City,3,2,0,1
+4690770,2025-03-28,2025,Bohemian FC,Galway United FC,4,3,0,2
+4690771,2025-03-28,2025,Cork City,Drogheda United,3,8,1,1
+4690772,2025-03-28,2025,Waterford FC,St. Patrick's Athletic,4,5,1,2
+4690773,2025-03-28,2025,Sligo Rovers,Shelbourne,2,6,1,2
+4690935,2025-03-28,2025,Shamrock Rovers,Derry City,3,1,0,0
+4690811,2025-04-04,2025,Drogheda United,Waterford FC,3,3,2,0
+4690812,2025-04-04,2025,Galway United FC,Shamrock Rovers,2,2,0,1
+4690813,2025-04-04,2025,St. Patrick's Athletic,Shelbourne,4,5,0,0
+4690819,2025-04-04,2025,Bohemian FC,Sligo Rovers,13,4,4,2
+4690934,2025-04-04,2025,Derry City,Cork City,7,2,2,1
+4690814,2025-04-11,2025,Cork City,St. Patrick's Athletic,4,5,0,2
+4690815,2025-04-11,2025,Shelbourne,Bohemian FC,4,1,1,0
+4690816,2025-04-11,2025,Shamrock Rovers,Waterford FC,6,1,2,0
+4690933,2025-04-11,2025,Derry City,Drogheda United,4,4,1,3
+4690817,2025-04-12,2025,Sligo Rovers,Galway United FC,2,7,1,2
+4690789,2025-04-14,2025,Shamrock Rovers,Cork City,11,4,4,1
+4690810,2025-04-18,2025,Drogheda United,Shelbourne,3,7,2,2
+4690818,2025-04-18,2025,Bohemian FC,Cork City,5,6,1,0
+4690820,2025-04-18,2025,St. Patrick's Athletic,Shamrock Rovers,4,5,2,2
+4690821,2025-04-18,2025,Waterford FC,Sligo Rovers,2,11,0,4
+4690932,2025-04-18,2025,Galway United FC,Derry City,5,7,2,3
+4690822,2025-04-21,2025,Cork City,Waterford FC,3,2,2,1
+4690823,2025-04-21,2025,Drogheda United,St. Patrick's Athletic,3,1,0,0
+4690824,2025-04-21,2025,Shamrock Rovers,Bohemian FC,3,5,2,3
+4690825,2025-04-21,2025,Shelbourne,Galway United FC,9,4,2,2
+4690931,2025-04-22,2025,Derry City,Sligo Rovers,7,2,3,0
+4690801,2025-04-25,2025,Shamrock Rovers,Shelbourne,6,3,2,2
+4690826,2025-04-25,2025,Bohemian FC,St. Patrick's Athletic,7,2,2,1
+4690827,2025-04-25,2025,Galway United FC,Drogheda United,4,5,2,1
+4690930,2025-04-25,2025,Waterford FC,Derry City,5,5,2,1
+4690793,2025-04-26,2025,Sligo Rovers,Cork City,3,1,1,1
+4690794,2025-05-02,2025,Bohemian FC,Waterford FC,3,2,1,2
+4690795,2025-05-02,2025,Cork City,Shamrock Rovers,3,8,1,1
+4690796,2025-05-02,2025,Sligo Rovers,Drogheda United,3,6,2,2
+4690797,2025-05-02,2025,St. Patrick's Athletic,Galway United FC,3,7,2,0
+4690929,2025-05-02,2025,Derry City,Shelbourne,5,2,2,0
+4690792,2025-05-05,2025,Shelbourne,Waterford FC,3,2,0,1
+4690798,2025-05-05,2025,Drogheda United,Cork City,4,2,3,2
+4690799,2025-05-05,2025,Galway United FC,Bohemian FC,10,8,1,2
+4690800,2025-05-05,2025,Shamrock Rovers,Sligo Rovers,7,3,2,0
+4690928,2025-05-05,2025,Derry City,St. Patrick's Athletic,3,5,1,0
+4690802,2025-05-09,2025,Shelbourne,St. Patrick's Athletic,3,6,2,1
+4690803,2025-05-09,2025,Waterford FC,Galway United FC,5,3,1,0
+4690804,2025-05-09,2025,Shamrock Rovers,Drogheda United,7,0,3,0
+4690927,2025-05-09,2025,Cork City,Derry City,4,4,1,2
+4690805,2025-05-10,2025,Sligo Rovers,Bohemian FC,2,8,0,1
+4690806,2025-05-16,2025,Bohemian FC,Shelbourne,7,2,1,0
+4690807,2025-05-16,2025,Galway United FC,Sligo Rovers,4,4,0,1
+4690808,2025-05-16,2025,St. Patrick's Athletic,Cork City,6,3,3,2
+4690809,2025-05-16,2025,Waterford FC,Shamrock Rovers,1,5,1,3
+4690926,2025-05-16,2025,Drogheda United,Derry City,2,3,1,1
+4690844,2025-05-19,2025,Shelbourne,Drogheda United,2,3,0,0
+4690858,2025-05-19,2025,Shamrock Rovers,St. Patrick's Athletic,10,7,4,0
+4690854,2025-05-23,2025,St. Patrick's Athletic,Waterford FC,2,5,2,2
+4690855,2025-05-23,2025,Shelbourne,Sligo Rovers,6,4,3,2
+4690856,2025-05-23,2025,Galway United FC,Cork City,3,1,2,1
+4690857,2025-05-23,2025,Drogheda United,Bohemian FC,4,5,1,0
+4690925,2025-05-23,2025,Derry City,Shamrock Rovers,4,6,1,2
+4690850,2025-05-30,2025,Sligo Rovers,St. Patrick's Athletic,2,5,0,1
+4690851,2025-05-30,2025,Shamrock Rovers,Galway United FC,4,1,0,0
+4690852,2025-05-30,2025,Waterford FC,Drogheda United,6,6,2,2
+4690853,2025-05-30,2025,Cork City,Shelbourne,4,1,1,1
+4690924,2025-05-30,2025,Bohemian FC,Derry City,2,1,1,0
+4690847,2025-06-13,2025,St. Patrick's Athletic,Drogheda United,3,2,0,0
+4690848,2025-06-13,2025,Shelbourne,Shamrock Rovers,0,7,1,2
+4690849,2025-06-13,2025,Cork City,Bohemian FC,1,8,0,2
+4690913,2025-06-13,2025,Derry City,Galway United FC,3,1,1,1
+4690846,2025-06-14,2025,Sligo Rovers,Waterford FC,3,4,1,0
+4690828,2025-06-16,2025,St. Patrick's Athletic,Shelbourne,6,1,0,1
+4690845,2025-06-16,2025,Drogheda United,Shamrock Rovers,3,7,1,2
+4690840,2025-06-20,2025,Shamrock Rovers,Cork City,8,3,4,1
+4690841,2025-06-20,2025,Waterford FC,Bohemian FC,7,5,2,1
+4690842,2025-06-20,2025,Galway United FC,St. Patrick's Athletic,6,11,3,1
+4690843,2025-06-20,2025,Drogheda United,Sligo Rovers,3,4,1,0
+4690914,2025-06-20,2025,Shelbourne,Derry City,2,2,0,1
+4690836,2025-06-23,2025,Waterford FC,Shelbourne,3,6,2,2
+4690837,2025-06-23,2025,Sligo Rovers,Galway United FC,6,8,2,1
+4690838,2025-06-23,2025,Cork City,Drogheda United,6,2,1,1
+4690839,2025-06-23,2025,Bohemian FC,Shamrock Rovers,6,2,2,0
+4690915,2025-06-23,2025,St. Patrick's Athletic,Derry City,6,1,0,1
+4690832,2025-06-27,2025,Shamrock Rovers,Waterford FC,7,4,1,0
+4690833,2025-06-27,2025,Galway United FC,Shelbourne,4,5,1,1
+4690834,2025-06-27,2025,Cork City,St. Patrick's Athletic,4,2,0,0
+4690835,2025-06-27,2025,Bohemian FC,Sligo Rovers,10,4,1,1
+4690916,2025-06-27,2025,Derry City,Drogheda United,7,1,3,0
+4690829,2025-07-04,2025,St. Patrick's Athletic,Bohemian FC,5,2,0,0
+4690830,2025-07-04,2025,Shelbourne,Cork City,5,2,3,1
+4690831,2025-07-04,2025,Drogheda United,Galway United FC,1,1,1,0
+4690917,2025-07-04,2025,Derry City,Waterford FC,11,3,7,2
+4690859,2025-07-05,2025,Sligo Rovers,Shamrock Rovers,2,8,2,2
+4690860,2025-07-11,2025,Bohemian FC,Galway United FC,5,5,3,0
+4690861,2025-07-11,2025,Waterford FC,Cork City,2,4,2,0
+4690918,2025-07-12,2025,Sligo Rovers,Derry City,6,4,2,0
+4690862,2025-07-25,2025,Cork City,Sligo Rovers,8,8,2,3
+4690863,2025-07-25,2025,Galway United FC,Waterford FC,7,6,2,4
+4690919,2025-07-25,2025,Derry City,Bohemian FC,9,2,1,1
+4690883,2025-08-01,2025,Cork City,Galway United FC,1,3,1,0
+4690891,2025-08-01,2025,Bohemian FC,Drogheda United,5,2,0,1
+4690885,2025-08-02,2025,Sligo Rovers,Shelbourne,0,3,0,2
+4690884,2025-08-03,2025,Waterford FC,St. Patrick's Athletic,0,5,0,2
+4690920,2025-08-03,2025,Shamrock Rovers,Derry City,3,3,2,0
+4690886,2025-08-08,2025,Drogheda United,Waterford FC,2,3,0,0
+4690921,2025-08-08,2025,Derry City,Cork City,2,1,0,0
+4690888,2025-08-09,2025,Shelbourne,Bohemian FC,8,5,2,2
+4690887,2025-08-10,2025,Galway United FC,Shamrock Rovers,4,0,0,0
+4690889,2025-08-10,2025,St. Patrick's Athletic,Sligo Rovers,13,2,3,0
+4690882,2025-08-22,2025,Drogheda United,St. Patrick's Athletic,2,5,0,1
+4690890,2025-08-22,2025,Bohemian FC,Cork City,13,1,3,0
+4690892,2025-08-22,2025,Waterford FC,Sligo Rovers,2,7,1,2
+4690922,2025-08-22,2025,Galway United FC,Derry City,4,6,1,2
+4690894,2025-08-29,2025,Cork City,Waterford FC,6,8,2,0
+4690923,2025-08-29,2025,Derry City,St. Patrick's Athletic,6,4,2,2
+4690897,2025-08-30,2025,Sligo Rovers,Bohemian FC,3,3,0,0
+4690896,2025-08-31,2025,Shamrock Rovers,Drogheda United,7,4,2,1
+4690895,2025-09-07,2025,Shelbourne,Galway United FC,5,3,1,0
+4690963,2025-09-12,2025,Bohemian FC,Derry City,10,7,3,4
+4690866,2025-09-19,2025,Bohemian FC,Waterford FC,3,3,2,1
+4690867,2025-09-19,2025,Cork City,Shamrock Rovers,3,6,1,1
+4690868,2025-09-19,2025,St. Patrick's Athletic,Galway United FC,5,2,1,1
+4690869,2025-09-19,2025,Sligo Rovers,Drogheda United,6,3,1,1
+4690955,2025-09-19,2025,Derry City,Shelbourne,1,3,1,1
+4690865,2025-09-22,2025,Waterford FC,Shamrock Rovers,2,5,1,2
+4690873,2025-09-22,2025,St. Patrick's Athletic,Cork City,9,2,4,0
+4690898,2025-09-22,2025,Drogheda United,Shelbourne,2,6,2,1
+4690899,2025-09-22,2025,Galway United FC,Sligo Rovers,3,4,0,1
+4690870,2025-09-26,2025,Galway United FC,Cork City,4,2,2,1
+4690871,2025-09-26,2025,Shelbourne,Waterford FC,5,5,2,1
+4690872,2025-09-26,2025,Shamrock Rovers,Bohemian FC,6,6,2,1
+4690956,2025-09-26,2025,Drogheda United,Derry City,9,8,1,1
+4690864,2025-09-27,2025,Sligo Rovers,St. Patrick's Athletic,4,2,1,0
+4690876,2025-10-05,2025,Waterford FC,Drogheda United,5,6,2,0
+4690957,2025-10-05,2025,Derry City,Sligo Rovers,7,2,1,0
+4690893,2025-10-10,2025,Shamrock Rovers,Shelbourne,3,3,0,1
+4690875,2025-10-13,2025,Cork City,Shelbourne,4,4,1,2
+4690878,2025-10-17,2025,Drogheda United,Cork City,4,1,1,0
+4690879,2025-10-17,2025,Galway United FC,Bohemian FC,4,2,2,0
+4690880,2025-10-17,2025,Shelbourne,Sligo Rovers,9,3,3,1
+4690881,2025-10-17,2025,St. Patrick's Athletic,Shamrock Rovers,3,4,1,0
+4690958,2025-10-17,2025,Waterford FC,Derry City,6,2,1,2
+4690874,2025-10-20,2025,Bohemian FC,St. Patrick's Athletic,5,3,0,0
+4690900,2025-10-24,2025,Galway United FC,Drogheda United,5,5,1,1
+4690911,2025-10-24,2025,St. Patrick's Athletic,Waterford FC,10,5,1,1
+4690910,2025-10-25,2025,Sligo Rovers,Cork City,6,4,1,1
+4690901,2025-10-26,2025,Bohemian FC,Shelbourne,4,7,2,3
+4690959,2025-10-26,2025,Derry City,Shamrock Rovers,5,4,2,1
+4690877,2025-10-29,2025,Shamrock Rovers,Galway United FC,2,1,1,0
+4690907,2025-11-01,2025,Shelbourne,St. Patrick's Athletic,2,3,0,0
+4690908,2025-11-01,2025,Shamrock Rovers,Sligo Rovers,5,4,1,2
+4690909,2025-11-01,2025,Drogheda United,Bohemian FC,2,8,1,4
+4690912,2025-11-01,2025,Waterford FC,Galway United FC,2,5,1,1
+4690960,2025-11-01,2025,Cork City,Derry City,1,5,0,1

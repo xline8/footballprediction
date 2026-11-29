@@ -1,0 +1,688 @@
+match_id,date,season,home,away,sot_h,sot_a,goals_h,goals_a
+3970512,2022-08-05,2022/2023,Cape Town City FC,Mamelodi Sundowns FC,3,4,0,2
+3970525,2022-08-06,2022/2023,Maritzburg United,Sekhukhune United,5,3,1,1
+3970526,2022-08-06,2022/2023,Royal AM,Kaizer Chiefs,4,7,1,0
+3970527,2022-08-06,2022/2023,Orlando Pirates,Swallows FC,6,2,1,0
+3970528,2022-08-06,2022/2023,Lamontville Golden Arrows,Richards Bay,2,3,0,2
+3970529,2022-08-06,2022/2023,Marumo Gallants,Stellenbosch FC,3,2,0,0
+3970523,2022-08-07,2022/2023,SuperSport United,Chippa United,4,2,1,1
+3970524,2022-08-07,2022/2023,TS Galaxy,AmaZulu FC,2,2,0,0
+3970520,2022-08-09,2022/2023,Kaizer Chiefs,Maritzburg United,5,1,3,0
+3970521,2022-08-09,2022/2023,Swallows FC,Cape Town City FC,4,6,3,2
+3970522,2022-08-09,2022/2023,Richards Bay,Marumo Gallants,4,1,0,0
+3970515,2022-08-10,2022/2023,Mamelodi Sundowns FC,TS Galaxy,4,3,0,1
+3970516,2022-08-10,2022/2023,Stellenbosch FC,Orlando Pirates,2,2,1,1
+3970517,2022-08-10,2022/2023,Chippa United,Royal AM,3,3,1,3
+3970518,2022-08-10,2022/2023,Sekhukhune United,Lamontville Golden Arrows,4,6,1,0
+3970519,2022-08-10,2022/2023,AmaZulu FC,SuperSport United,3,4,2,1
+3970514,2022-08-12,2022/2023,Maritzburg United,Swallows FC,1,2,0,0
+3970513,2022-08-13,2022/2023,Mamelodi Sundowns FC,Kaizer Chiefs,4,3,4,0
+3970530,2022-08-13,2022/2023,Marumo Gallants,Lamontville Golden Arrows,5,3,1,1
+3970541,2022-08-13,2022/2023,Stellenbosch FC,Royal AM,2,3,3,1
+3970542,2022-08-13,2022/2023,Richards Bay,Sekhukhune United,1,5,1,0
+3970543,2022-08-13,2022/2023,AmaZulu FC,Cape Town City FC,4,5,2,1
+3970544,2022-08-14,2022/2023,Orlando Pirates,Chippa United,1,2,0,1
+3970545,2022-08-14,2022/2023,TS Galaxy,SuperSport United,7,5,2,0
+3970587,2022-08-16,2022/2023,Cape Town City FC,Maritzburg United,0,0,0,0
+3970593,2022-08-17,2022/2023,Royal AM,Orlando Pirates,1,2,0,1
+3970546,2022-08-19,2022/2023,Swallows FC,AmaZulu FC,5,5,2,3
+3970531,2022-08-20,2022/2023,Maritzburg United,Chippa United,5,1,2,1
+3970539,2022-08-20,2022/2023,Kaizer Chiefs,Richards Bay,3,1,1,0
+3970540,2022-08-20,2022/2023,Cape Town City FC,Stellenbosch FC,7,7,1,1
+3970547,2022-08-20,2022/2023,Lamontville Golden Arrows,TS Galaxy,4,1,0,0
+3970548,2022-08-20,2022/2023,Sekhukhune United,Mamelodi Sundowns FC,3,5,1,1
+3970532,2022-08-21,2022/2023,Royal AM,Marumo Gallants,7,6,2,2
+3970533,2022-08-21,2022/2023,SuperSport United,Orlando Pirates,0,2,0,0
+3970534,2022-08-23,2022/2023,Cape Town City FC,Kaizer Chiefs,4,4,2,0
+3970535,2022-08-23,2022/2023,Swallows FC,Sekhukhune United,5,2,2,1
+3970536,2022-08-24,2022/2023,Mamelodi Sundowns FC,Stellenbosch FC,6,2,3,0
+3970537,2022-08-24,2022/2023,AmaZulu FC,Lamontville Golden Arrows,2,3,0,1
+3970538,2022-08-24,2022/2023,Chippa United,TS Galaxy,2,1,0,0
+3970564,2022-08-24,2022/2023,Orlando Pirates,Marumo Gallants,3,2,1,0
+3970565,2022-08-24,2022/2023,Royal AM,Maritzburg United,6,1,1,0
+3970563,2022-09-02,2022/2023,SuperSport United,Mamelodi Sundowns FC,6,7,2,1
+3970558,2022-09-03,2022/2023,TS Galaxy,Cape Town City FC,4,3,0,1
+3970559,2022-09-03,2022/2023,Sekhukhune United,Royal AM,3,5,1,2
+3970560,2022-09-03,2022/2023,Kaizer Chiefs,AmaZulu FC,2,1,0,0
+3970561,2022-09-03,2022/2023,Stellenbosch FC,Richards Bay,5,6,1,2
+3970562,2022-09-03,2022/2023,Lamontville Golden Arrows,Chippa United,4,8,3,2
+3970556,2022-09-04,2022/2023,Maritzburg United,Orlando Pirates,3,2,1,0
+3970557,2022-09-04,2022/2023,Marumo Gallants,Swallows FC,3,2,1,1
+3970552,2022-09-06,2022/2023,Cape Town City FC,Sekhukhune United,2,4,0,0
+3970567,2022-09-06,2022/2023,Royal AM,Richards Bay,7,3,0,1
+3970596,2022-09-07,2022/2023,Chippa United,Mamelodi Sundowns FC,1,7,0,1
+3970555,2022-09-09,2022/2023,Maritzburg United,SuperSport United,5,3,1,2
+3970550,2022-09-10,2022/2023,Mamelodi Sundowns FC,Lamontville Golden Arrows,1,4,2,1
+3970551,2022-09-10,2022/2023,Orlando Pirates,TS Galaxy,2,1,2,0
+3970553,2022-09-10,2022/2023,Swallows FC,Stellenbosch FC,0,3,1,2
+3970554,2022-09-10,2022/2023,AmaZulu FC,Chippa United,6,4,1,2
+3970566,2022-09-11,2022/2023,Marumo Gallants,Kaizer Chiefs,1,3,1,1
+3970588,2022-09-17,2022/2023,Lamontville Golden Arrows,Swallows FC,6,3,4,0
+3970589,2022-09-17,2022/2023,Chippa United,Marumo Gallants,2,3,1,0
+3970591,2022-09-17,2022/2023,Sekhukhune United,Stellenbosch FC,5,4,1,1
+3970592,2022-09-17,2022/2023,Kaizer Chiefs,SuperSport United,4,4,2,1
+3970590,2022-09-18,2022/2023,Mamelodi Sundowns FC,AmaZulu FC,4,4,1,0
+3970594,2022-09-18,2022/2023,Richards Bay,TS Galaxy,2,0,0,0
+3970595,2022-10-04,2022/2023,Sekhukhune United,Orlando Pirates,6,3,2,0
+3970597,2022-10-04,2022/2023,Lamontville Golden Arrows,Cape Town City FC,8,3,1,1
+3970598,2022-10-04,2022/2023,Stellenbosch FC,Durban City,6,1,3,0
+3970599,2022-10-04,2022/2023,Siwelele,Royal AM,8,3,3,1
+3970600,2022-10-04,2022/2023,TS Galaxy,Marumo Gallants,1,2,0,1
+3970601,2022-10-05,2022/2023,AmaZulu FC,Richards Bay,3,5,0,1
+3970602,2022-10-05,2022/2023,Swallows FC,Kaizer Chiefs,1,3,1,2
+3970586,2022-10-07,2022/2023,SuperSport United,Sekhukhune United,6,4,3,1
+3970571,2022-10-08,2022/2023,TS Galaxy,Swallows FC,3,2,0,0
+3970584,2022-10-08,2022/2023,Orlando Pirates,Richards Bay,5,0,0,0
+3970570,2022-10-09,2022/2023,Stellenbosch FC,Kaizer Chiefs,1,9,1,3
+3970573,2022-10-14,2022/2023,Lamontville Golden Arrows,Stellenbosch FC,6,5,1,1
+3970574,2022-10-14,2022/2023,Orlando Pirates,AmaZulu FC,9,2,1,1
+3970575,2022-10-15,2022/2023,Richards Bay,Durban City,1,3,0,0
+3970576,2022-10-15,2022/2023,Kaizer Chiefs,Chippa United,5,2,1,2
+3970581,2022-10-18,2022/2023,Chippa United,Sekhukhune United,1,3,1,0
+3970582,2022-10-18,2022/2023,Lamontville Golden Arrows,Orlando Pirates,4,6,0,2
+3970583,2022-10-18,2022/2023,Stellenbosch FC,SuperSport United,2,5,0,2
+3970603,2022-10-19,2022/2023,AmaZulu FC,Durban City,3,5,1,1
+3970632,2022-10-19,2022/2023,Swallows FC,Royal AM,4,3,2,0
+3970633,2022-10-19,2022/2023,Richards Bay,Cape Town City FC,1,10,1,0
+3970634,2022-10-19,2022/2023,Mamelodi Sundowns FC,Marumo Gallants,2,2,1,0
+3970646,2022-10-19,2022/2023,Kaizer Chiefs,TS Galaxy,5,4,2,2
+3970568,2022-10-25,2022/2023,Royal AM,Lamontville Golden Arrows,4,6,3,1
+3970569,2022-10-25,2022/2023,Durban City,Mamelodi Sundowns FC,1,7,0,5
+3970572,2022-10-25,2022/2023,Cape Town City FC,Chippa United,5,1,2,1
+3970585,2022-10-26,2022/2023,Marumo Gallants,AmaZulu FC,7,0,0,0
+3970631,2022-10-28,2022/2023,Durban City,Lamontville Golden Arrows,3,2,0,2
+3970627,2022-10-29,2022/2023,Royal AM,Mamelodi Sundowns FC,3,4,0,3
+3970629,2022-10-29,2022/2023,Marumo Gallants,Cape Town City FC,6,5,2,1
+3970630,2022-10-29,2022/2023,Orlando Pirates,Kaizer Chiefs,2,5,0,1
+3970628,2022-10-30,2022/2023,AmaZulu FC,Stellenbosch FC,2,1,1,0
+3970635,2022-10-30,2022/2023,Chippa United,Richards Bay,6,5,3,3
+3970636,2022-10-30,2022/2023,TS Galaxy,Sekhukhune United,5,4,1,1
+3970637,2022-10-30,2022/2023,SuperSport United,Swallows FC,4,3,1,1
+3970639,2022-12-30,2022/2023,Mamelodi Sundowns FC,Orlando Pirates,9,4,2,0
+3970640,2022-12-30,2022/2023,Cape Town City FC,Royal AM,8,2,2,1
+3970641,2022-12-30,2022/2023,Stellenbosch FC,Chippa United,5,1,1,1
+3970644,2022-12-30,2022/2023,SuperSport United,Marumo Gallants,3,1,1,0
+3970645,2022-12-30,2022/2023,Durban City,TS Galaxy,1,6,1,2
+3970638,2022-12-31,2022/2023,Sekhukhune United,AmaZulu FC,3,2,0,0
+3970642,2022-12-31,2022/2023,Richards Bay,Swallows FC,4,3,1,0
+3970643,2022-12-31,2022/2023,Lamontville Golden Arrows,Kaizer Chiefs,4,5,0,2
+3970577,2023-01-03,2022/2023,Cape Town City FC,SuperSport United,1,5,0,1
+3970578,2023-01-03,2022/2023,Sekhukhune United,Marumo Gallants,5,4,3,2
+3970579,2023-01-03,2022/2023,Royal AM,TS Galaxy,2,3,0,0
+3970580,2023-01-03,2022/2023,Mamelodi Sundowns FC,Swallows FC,7,1,2,0
+3970625,2023-01-06,2022/2023,Richards Bay,Mamelodi Sundowns FC,3,9,0,2
+3970626,2023-01-06,2022/2023,Swallows FC,Chippa United,5,2,2,0
+3970610,2023-01-07,2022/2023,Kaizer Chiefs,Sekhukhune United,5,4,0,1
+3970611,2023-01-07,2022/2023,Cape Town City FC,Orlando Pirates,2,6,2,1
+3970612,2023-01-07,2022/2023,Marumo Gallants,Durban City,4,6,0,1
+3970624,2023-01-07,2022/2023,Lamontville Golden Arrows,SuperSport United,5,2,2,1
+3970608,2023-01-08,2022/2023,TS Galaxy,Stellenbosch FC,1,4,0,0
+3970609,2023-01-08,2022/2023,Royal AM,AmaZulu FC,5,2,2,0
+3970678,2023-01-10,2022/2023,Mamelodi Sundowns FC,Chippa United,3,6,2,1
+3970679,2023-01-11,2022/2023,Stellenbosch FC,Marumo Gallants,5,6,1,1
+3970607,2023-01-13,2022/2023,AmaZulu FC,Kaizer Chiefs,5,2,4,0
+3970605,2023-01-14,2022/2023,Orlando Pirates,Lamontville Golden Arrows,4,2,3,1
+3970606,2023-01-14,2022/2023,Marumo Gallants,Richards Bay,5,5,0,2
+3970613,2023-01-14,2022/2023,Chippa United,Cape Town City FC,3,5,1,1
+3970614,2023-01-14,2022/2023,Stellenbosch FC,Sekhukhune United,3,2,0,1
+3970622,2023-01-15,2022/2023,Durban City,Royal AM,4,4,3,1
+3970623,2023-01-15,2022/2023,Swallows FC,TS Galaxy,1,1,0,0
+3970615,2023-01-16,2022/2023,Mamelodi Sundowns FC,Siwelele,3,1,1,0
+3970618,2023-01-20,2022/2023,Cape Town City FC,TS Galaxy,5,3,1,0
+3970621,2023-01-20,2022/2023,Sekhukhune United,Swallows FC,4,4,1,0
+3970616,2023-01-21,2022/2023,Kaizer Chiefs,Mamelodi Sundowns FC,0,1,0,1
+3970617,2023-01-21,2022/2023,AmaZulu FC,Marumo Gallants,8,1,1,1
+3970619,2023-01-21,2022/2023,Royal AM,Chippa United,3,5,1,1
+3970620,2023-01-21,2022/2023,Lamontville Golden Arrows,Durban City,4,2,0,1
+3970604,2023-01-22,2022/2023,Orlando Pirates,Stellenbosch FC,9,1,4,1
+3970657,2023-01-22,2022/2023,Siwelele,Richards Bay,2,3,1,1
+3970666,2023-01-24,2022/2023,TS Galaxy,Mamelodi Sundowns FC,1,4,1,2
+3970665,2023-01-25,2022/2023,Lamontville Golden Arrows,Marumo Gallants,7,7,3,2
+3970656,2023-01-27,2022/2023,Stellenbosch FC,Cape Town City FC,7,4,3,2
+3970653,2023-01-28,2022/2023,Marumo Gallants,Orlando Pirates,3,5,0,2
+3970654,2023-01-28,2022/2023,Swallows FC,SuperSport United,2,2,0,0
+3970655,2023-01-28,2022/2023,Mamelodi Sundowns FC,Sekhukhune United,7,4,2,0
+3970649,2023-01-29,2022/2023,TS Galaxy,Lamontville Golden Arrows,8,3,4,0
+3970650,2023-01-29,2022/2023,Kaizer Chiefs,Royal AM,9,1,2,0
+3970651,2023-01-29,2022/2023,Chippa United,Durban City,4,4,1,0
+3970652,2023-01-29,2022/2023,Richards Bay,AmaZulu FC,3,4,1,1
+3970648,2023-02-03,2022/2023,Durban City,AmaZulu FC,2,3,1,1
+3970675,2023-02-03,2022/2023,Swallows FC,Richards Bay,3,0,1,0
+3970647,2023-02-04,2022/2023,Chippa United,Stellenbosch FC,1,7,1,2
+3970658,2023-02-04,2022/2023,Lamontville Golden Arrows,Royal AM,5,5,1,2
+3970672,2023-02-04,2022/2023,Orlando Pirates,Mamelodi Sundowns FC,1,4,0,1
+3970673,2023-02-04,2022/2023,SuperSport United,Cape Town City FC,1,1,2,0
+3970674,2023-02-04,2022/2023,Marumo Gallants,Sekhukhune United,9,0,2,0
+3970676,2023-02-05,2022/2023,TS Galaxy,Kaizer Chiefs,1,2,0,0
+3970677,2023-02-17,2022/2023,Orlando Pirates,Durban City,3,2,2,1
+3970671,2023-02-18,2022/2023,Royal AM,SuperSport United,1,3,1,1
+3970681,2023-02-18,2022/2023,Sekhukhune United,Richards Bay,5,2,2,0
+3970682,2023-02-18,2022/2023,AmaZulu FC,TS Galaxy,2,3,1,2
+3970670,2023-02-19,2022/2023,Cape Town City FC,Swallows FC,2,2,2,0
+3970680,2023-02-19,2022/2023,Kaizer Chiefs,Lamontville Golden Arrows,4,6,2,3
+3970659,2023-02-24,2022/2023,SuperSport United,Durban City,5,6,2,0
+3970660,2023-02-25,2022/2023,Kaizer Chiefs,Orlando Pirates,2,2,1,0
+3970661,2023-02-25,2022/2023,Richards Bay,Stellenbosch FC,4,5,1,2
+3970662,2023-02-25,2022/2023,Sekhukhune United,Cape Town City FC,3,5,0,1
+3970663,2023-02-25,2022/2023,AmaZulu FC,Royal AM,6,1,1,1
+3970664,2023-02-26,2022/2023,Chippa United,Swallows FC,2,3,1,2
+3970667,2023-03-03,2022/2023,Swallows FC,Orlando Pirates,1,4,1,4
+3970668,2023-03-04,2022/2023,Richards Bay,Kaizer Chiefs,0,6,0,1
+3970683,2023-03-04,2022/2023,Royal AM,Sekhukhune United,5,5,2,0
+3970699,2023-03-04,2022/2023,Durban City,Cape Town City FC,3,6,1,2
+3970669,2023-03-05,2022/2023,Marumo Gallants,TS Galaxy,2,0,0,0
+3970684,2023-03-05,2022/2023,Stellenbosch FC,Mamelodi Sundowns FC,7,5,1,1
+3970700,2023-03-05,2022/2023,Chippa United,AmaZulu FC,0,3,0,2
+3970701,2023-03-05,2022/2023,SuperSport United,Lamontville Golden Arrows,4,2,2,1
+3970703,2023-03-14,2022/2023,Mamelodi Sundowns FC,Royal AM,6,1,5,1
+3970709,2023-03-14,2022/2023,Cape Town City FC,Marumo Gallants,6,5,2,2
+3970702,2023-03-17,2022/2023,Swallows FC,Lamontville Golden Arrows,3,1,0,1
+3970705,2023-03-17,2022/2023,Stellenbosch FC,AmaZulu FC,6,1,2,0
+3970704,2023-03-18,2022/2023,Orlando Pirates,SuperSport United,4,2,1,0
+3970706,2023-03-18,2022/2023,Sekhukhune United,Chippa United,5,1,1,1
+3970707,2023-03-18,2022/2023,Durban City,Kaizer Chiefs,3,3,2,3
+3970708,2023-03-19,2022/2023,TS Galaxy,Richards Bay,6,4,4,0
+3970686,2023-04-01,2022/2023,Kaizer Chiefs,Stellenbosch FC,5,4,2,1
+3970687,2023-04-01,2022/2023,AmaZulu FC,Swallows FC,2,3,0,1
+3970698,2023-04-01,2022/2023,Richards Bay,Orlando Pirates,2,5,0,2
+3970710,2023-04-01,2022/2023,Chippa United,Siwelele,1,4,1,1
+3970688,2023-04-02,2022/2023,Lamontville Golden Arrows,Sekhukhune United,3,2,0,0
+3970689,2023-04-02,2022/2023,TS Galaxy,Durban City,5,4,1,2
+3970685,2023-04-04,2022/2023,Mamelodi Sundowns FC,Cape Town City FC,3,3,0,0
+3970697,2023-04-05,2022/2023,Marumo Gallants,Royal AM,7,4,3,1
+3970690,2023-04-07,2022/2023,SuperSport United,TS Galaxy,7,0,2,0
+3970691,2023-04-08,2022/2023,Richards Bay,Lamontville Golden Arrows,3,4,0,1
+3970692,2023-04-08,2022/2023,Sekhukhune United,Durban City,10,3,1,0
+3970693,2023-04-08,2022/2023,Kaizer Chiefs,Marumo Gallants,5,6,1,1
+3970711,2023-04-08,2022/2023,Chippa United,Orlando Pirates,3,3,0,2
+3970694,2023-04-09,2022/2023,Royal AM,Stellenbosch FC,7,4,3,1
+3970695,2023-04-09,2022/2023,Swallows FC,Mamelodi Sundowns FC,1,3,0,0
+3970696,2023-04-09,2022/2023,Cape Town City FC,AmaZulu FC,6,5,2,2
+3970726,2023-04-12,2022/2023,Marumo Gallants,Chippa United,5,2,3,1
+3970730,2023-04-12,2022/2023,Lamontville Golden Arrows,Mamelodi Sundowns FC,2,10,1,1
+3970731,2023-04-18,2022/2023,Marumo Gallants,SuperSport United,2,0,0,0
+3970720,2023-04-21,2022/2023,Durban City,Richards Bay,6,2,1,1
+3970727,2023-04-22,2022/2023,TS Galaxy,Royal AM,4,3,1,1
+3970728,2023-04-22,2022/2023,Stellenbosch FC,Swallows FC,7,3,3,0
+3970729,2023-04-22,2022/2023,Orlando Pirates,Cape Town City FC,7,2,2,1
+3970724,2023-04-23,2022/2023,SuperSport United,AmaZulu FC,5,2,2,1
+3970725,2023-04-23,2022/2023,Sekhukhune United,Kaizer Chiefs,3,2,1,0
+3970732,2023-04-25,2022/2023,Mamelodi Sundowns FC,Richards Bay,3,6,1,0
+3970722,2023-04-27,2022/2023,Swallows FC,Maritzburg United,4,1,1,0
+3970723,2023-04-27,2022/2023,Chippa United,Kaizer Chiefs,2,4,0,1
+3970721,2023-04-29,2022/2023,Stellenbosch FC,Lamontville Golden Arrows,12,2,5,2
+3970747,2023-04-29,2022/2023,AmaZulu FC,Sekhukhune United,5,1,2,0
+3970748,2023-04-29,2022/2023,Royal AM,Cape Town City FC,3,7,1,2
+3970749,2023-04-30,2022/2023,TS Galaxy,Orlando Pirates,4,5,1,2
+3970751,2023-05-01,2022/2023,Kaizer Chiefs,Swallows FC,7,6,1,2
+3970750,2023-05-02,2022/2023,SuperSport United,Stellenbosch FC,0,2,0,0
+3970752,2023-05-03,2022/2023,Cape Town City FC,Lamontville Golden Arrows,4,1,0,0
+3970753,2023-05-03,2022/2023,AmaZulu FC,Mamelodi Sundowns FC,5,4,2,2
+3970754,2023-05-03,2022/2023,Orlando Pirates,Royal AM,4,3,1,1
+3970755,2023-05-03,2022/2023,Sekhukhune United,TS Galaxy,1,5,1,1
+3970756,2023-05-03,2022/2023,Maritzburg United,Marumo Gallants,4,4,2,2
+3970757,2023-05-03,2022/2023,Richards Bay,Chippa United,5,5,2,3
+3970746,2023-05-06,2022/2023,Marumo Gallants,Mamelodi Sundowns FC,2,7,0,2
+3970733,2023-05-13,2022/2023,Maritzburg United,Stellenbosch FC,3,1,1,0
+3970734,2023-05-13,2022/2023,Royal AM,Swallows FC,3,3,0,1
+3970735,2023-05-13,2022/2023,TS Galaxy,Chippa United,7,3,4,0
+3970736,2023-05-13,2022/2023,Orlando Pirates,Sekhukhune United,5,2,1,1
+3970737,2023-05-13,2022/2023,SuperSport United,Kaizer Chiefs,4,1,1,0
+3970745,2023-05-13,2022/2023,Cape Town City FC,Richards Bay,4,1,2,0
+3970758,2023-05-13,2022/2023,Lamontville Golden Arrows,AmaZulu FC,4,3,1,0
+3970739,2023-05-16,2022/2023,Mamelodi Sundowns FC,Maritzburg United,2,5,1,1
+3970738,2023-05-20,2022/2023,Chippa United,Lamontville Golden Arrows,2,0,0,0
+3970740,2023-05-20,2022/2023,AmaZulu FC,Orlando Pirates,3,11,0,4
+3970741,2023-05-20,2022/2023,Kaizer Chiefs,Cape Town City FC,1,4,0,1
+3970742,2023-05-20,2022/2023,Sekhukhune United,SuperSport United,1,4,1,0
+3970743,2023-05-20,2022/2023,Swallows FC,Marumo Gallants,4,3,2,0
+3970744,2023-05-20,2022/2023,Richards Bay,Royal AM,0,0,0,0
+3970759,2023-05-20,2022/2023,Stellenbosch FC,TS Galaxy,7,4,2,1
+4249489,2023-08-04,2023/2024,Sekhukhune United,Mamelodi Sundowns FC,2,5,1,2
+4249490,2023-08-05,2023/2024,Lamontville Golden Arrows,Swallows FC,8,4,1,1
+4249491,2023-08-05,2023/2024,Royal AM,AmaZulu FC,3,2,0,0
+4249492,2023-08-05,2023/2024,Stellenbosch FC,Orlando Pirates,3,3,1,0
+4249493,2023-08-05,2023/2024,SuperSport United,Richards Bay,3,0,2,0
+4249494,2023-08-06,2023/2024,Kaizer Chiefs,Chippa United,3,4,0,0
+4249495,2023-08-06,2023/2024,TS Galaxy,Cape Town Spurs,6,2,1,0
+4249496,2023-08-06,2023/2024,Cape Town City FC,Polokwane City,6,0,1,0
+4249525,2023-08-08,2023/2024,Orlando Pirates,Royal AM,8,3,4,2
+4249537,2023-08-08,2023/2024,Richards Bay,Lamontville Golden Arrows,4,5,1,2
+4249520,2023-08-09,2023/2024,Cape Town Spurs,Sekhukhune United,1,4,0,2
+4249521,2023-08-09,2023/2024,Polokwane City,Stellenbosch FC,4,4,1,0
+4249522,2023-08-09,2023/2024,Chippa United,TS Galaxy,2,3,0,0
+4249523,2023-08-09,2023/2024,AmaZulu FC,SuperSport United,2,4,0,0
+4249524,2023-08-09,2023/2024,Mamelodi Sundowns FC,Kaizer Chiefs,8,1,2,1
+4249526,2023-08-09,2023/2024,Swallows FC,Cape Town City FC,4,4,0,1
+4249534,2023-08-15,2023/2024,Mamelodi Sundowns FC,Lamontville Golden Arrows,9,2,4,0
+4249536,2023-08-15,2023/2024,Chippa United,Orlando Pirates,2,4,1,1
+4249532,2023-08-16,2023/2024,Sekhukhune United,Swallows FC,1,3,1,2
+4249519,2023-08-18,2023/2024,Royal AM,Stellenbosch FC,2,6,1,3
+4249527,2023-08-18,2023/2024,SuperSport United,Cape Town City FC,5,4,1,0
+4249513,2023-08-19,2023/2024,Chippa United,Mamelodi Sundowns FC,3,4,0,2
+4249528,2023-08-19,2023/2024,Polokwane City,Cape Town Spurs,5,5,3,1
+4249535,2023-08-19,2023/2024,AmaZulu FC,Richards Bay,2,2,0,0
+4249533,2023-08-20,2023/2024,TS Galaxy,Kaizer Chiefs,6,2,1,0
+4249517,2023-08-23,2023/2024,Richards Bay,Mamelodi Sundowns FC,3,3,0,1
+4249529,2023-08-23,2023/2024,Cape Town City FC,Sekhukhune United,2,2,0,1
+4249531,2023-08-25,2023/2024,Cape Town Spurs,Chippa United,6,3,0,1
+4249505,2023-08-26,2023/2024,Stellenbosch FC,SuperSport United,5,8,1,2
+4249518,2023-08-26,2023/2024,Kaizer Chiefs,AmaZulu FC,4,4,3,0
+4249530,2023-08-26,2023/2024,Lamontville Golden Arrows,Polokwane City,4,6,3,2
+4249516,2023-08-27,2023/2024,Royal AM,TS Galaxy,1,1,1,0
+4249501,2023-08-29,2023/2024,Orlando Pirates,Cape Town City FC,6,2,2,0
+4249503,2023-08-29,2023/2024,SuperSport United,Lamontville Golden Arrows,3,5,0,3
+4249498,2023-08-30,2023/2024,Chippa United,Royal AM,5,7,2,3
+4249499,2023-08-30,2023/2024,Stellenbosch FC,Kaizer Chiefs,5,2,0,2
+4249500,2023-08-30,2023/2024,Polokwane City,Mamelodi Sundowns FC,1,6,0,2
+4249502,2023-08-30,2023/2024,Richards Bay,Sekhukhune United,7,2,1,1
+4249506,2023-08-30,2023/2024,Swallows FC,Cape Town Spurs,4,2,3,1
+4249507,2023-08-30,2023/2024,AmaZulu FC,TS Galaxy,5,2,1,0
+4249515,2023-09-15,2023/2024,Swallows FC,Richards Bay,0,5,0,1
+4249511,2023-09-16,2023/2024,Kaizer Chiefs,Royal AM,2,2,0,0
+4249514,2023-09-16,2023/2024,Lamontville Golden Arrows,Stellenbosch FC,4,2,0,0
+4249508,2023-09-17,2023/2024,AmaZulu FC,Cape Town City FC,6,3,3,2
+4249497,2023-09-19,2023/2024,Cape Town Spurs,Lamontville Golden Arrows,2,4,1,2
+4249573,2023-09-19,2023/2024,Stellenbosch FC,Swallows FC,3,2,0,2
+4249586,2023-09-19,2023/2024,Richards Bay,Chippa United,2,6,1,2
+4249569,2023-09-20,2023/2024,SuperSport United,Kaizer Chiefs,3,1,1,0
+4249570,2023-09-20,2023/2024,Royal AM,Sekhukhune United,1,1,0,1
+4249571,2023-09-20,2023/2024,TS Galaxy,Cape Town City FC,2,4,0,0
+4249572,2023-09-20,2023/2024,Orlando Pirates,Mamelodi Sundowns FC,1,4,0,1
+4249568,2023-09-25,2023/2024,Polokwane City,AmaZulu FC,1,5,0,0
+4249585,2023-09-26,2023/2024,Chippa United,SuperSport United,7,1,1,0
+4249564,2023-09-27,2023/2024,Kaizer Chiefs,Sekhukhune United,6,3,2,1
+4249574,2023-09-27,2023/2024,Mamelodi Sundowns FC,Stellenbosch FC,5,2,3,1
+4249567,2023-09-29,2023/2024,Swallows FC,AmaZulu FC,5,2,2,1
+4249565,2023-09-30,2023/2024,Polokwane City,Royal AM,4,1,1,0
+4249566,2023-09-30,2023/2024,Cape Town City FC,Cape Town Spurs,8,2,3,1
+4249575,2023-10-01,2023/2024,TS Galaxy,Richards Bay,1,4,1,1
+4249582,2023-10-03,2023/2024,Kaizer Chiefs,Cape Town City FC,5,4,0,1
+4249577,2023-10-04,2023/2024,Cape Town Spurs,SuperSport United,3,6,1,2
+4249579,2023-10-04,2023/2024,Stellenbosch FC,TS Galaxy,9,0,3,0
+4249580,2023-10-04,2023/2024,Richards Bay,Polokwane City,6,2,0,1
+4249581,2023-10-04,2023/2024,Swallows FC,Chippa United,1,3,0,0
+4249576,2023-10-05,2023/2024,Sekhukhune United,Lamontville Golden Arrows,3,2,0,1
+4249509,2023-10-08,2023/2024,Sekhukhune United,Polokwane City,2,1,0,0
+4249578,2023-10-24,2023/2024,AmaZulu FC,Orlando Pirates,1,1,0,0
+4249544,2023-10-26,2023/2024,Siwelele,Royal AM,6,3,3,1
+4249563,2023-10-27,2023/2024,Orlando Pirates,Polokwane City,5,3,1,1
+4249548,2023-10-28,2023/2024,Lamontville Golden Arrows,Kaizer Chiefs,4,6,2,1
+4249561,2023-10-28,2023/2024,Chippa United,AmaZulu FC,3,1,1,1
+4249545,2023-10-29,2023/2024,TS Galaxy,Sekhukhune United,6,1,2,0
+4249547,2023-10-29,2023/2024,Richards Bay,Cape Town City FC,5,7,1,3
+4249510,2023-11-01,2023/2024,Cape Town Spurs,Orlando Pirates,5,4,2,1
+4249512,2023-11-01,2023/2024,TS Galaxy,Siwelele,7,4,2,3
+4249540,2023-11-07,2023/2024,Stellenbosch FC,Richards Bay,5,3,2,1
+4249541,2023-11-07,2023/2024,Royal AM,Lamontville Golden Arrows,3,2,1,0
+4249542,2023-11-07,2023/2024,Orlando Pirates,Sekhukhune United,4,1,1,0
+4249543,2023-11-07,2023/2024,Cape Town City FC,Chippa United,4,2,2,1
+4249549,2023-11-08,2023/2024,Kaizer Chiefs,Cape Town Spurs,6,4,3,2
+4249550,2023-11-08,2023/2024,Polokwane City,SuperSport United,3,5,1,1
+4249560,2023-11-08,2023/2024,Swallows FC,TS Galaxy,4,1,1,0
+4249559,2023-11-10,2023/2024,Cape Town City FC,Royal AM,4,3,2,0
+4249556,2023-11-11,2023/2024,Chippa United,Stellenbosch FC,3,5,0,0
+4249557,2023-11-11,2023/2024,Polokwane City,Swallows FC,2,4,0,0
+4249558,2023-11-11,2023/2024,Kaizer Chiefs,Orlando Pirates,1,4,0,1
+4249552,2023-11-12,2023/2024,Sekhukhune United,Siwelele,7,5,2,1
+4249554,2023-11-12,2023/2024,Richards Bay,Cape Town Spurs,4,2,1,0
+4249555,2023-11-12,2023/2024,Lamontville Golden Arrows,AmaZulu FC,4,5,1,3
+4249538,2023-11-25,2023/2024,Richards Bay,Orlando Pirates,4,1,0,0
+4249551,2023-11-25,2023/2024,AmaZulu FC,Stellenbosch FC,4,4,0,1
+4249628,2023-11-25,2023/2024,Cape Town Spurs,Royal AM,2,4,1,2
+4249612,2023-11-26,2023/2024,Lamontville Golden Arrows,Cape Town City FC,0,3,0,1
+4249613,2023-11-26,2023/2024,TS Galaxy,Polokwane City,6,4,3,0
+4249614,2023-11-26,2023/2024,Swallows FC,Kaizer Chiefs,1,4,0,1
+4249562,2023-11-28,2023/2024,Cape Town Spurs,Stellenbosch FC,3,5,0,3
+4249615,2023-11-29,2023/2024,Siwelele,Mamelodi Sundowns FC,4,2,0,2
+4249504,2023-12-05,2023/2024,Orlando Pirates,Swallows FC,2,0,2,0
+4249539,2023-12-06,2023/2024,AmaZulu FC,Mamelodi Sundowns FC,1,6,0,1
+4249616,2023-12-06,2023/2024,Sekhukhune United,Chippa United,9,3,2,0
+4249611,2023-12-08,2023/2024,Stellenbosch FC,Cape Town City FC,2,1,1,0
+4249610,2023-12-09,2023/2024,Polokwane City,Kaizer Chiefs,4,3,0,1
+4249617,2023-12-09,2023/2024,Chippa United,Lamontville Golden Arrows,6,2,2,0
+4249627,2023-12-09,2023/2024,Orlando Pirates,TS Galaxy,3,2,1,0
+4249626,2023-12-10,2023/2024,Royal AM,Richards Bay,4,4,3,2
+4249618,2023-12-13,2023/2024,Mamelodi Sundowns FC,Cape Town Spurs,8,0,3,0
+4249619,2023-12-13,2023/2024,AmaZulu FC,Sekhukhune United,2,0,1,0
+4249609,2023-12-15,2023/2024,Swallows FC,Siwelele,3,3,1,2
+4249584,2023-12-17,2023/2024,Lamontville Golden Arrows,Orlando Pirates,1,4,1,2
+4249624,2023-12-22,2023/2024,AmaZulu FC,Cape Town Spurs,4,5,1,1
+4249608,2023-12-23,2023/2024,SuperSport United,Orlando Pirates,5,2,3,1
+4249620,2023-12-23,2023/2024,Kaizer Chiefs,Richards Bay,1,2,1,0
+4249621,2023-12-23,2023/2024,Royal AM,Swallows FC,0,1,0,0
+4249622,2023-12-23,2023/2024,Lamontville Golden Arrows,TS Galaxy,1,3,0,2
+4249623,2023-12-23,2023/2024,Chippa United,Polokwane City,4,5,1,2
+4249607,2023-12-24,2023/2024,Cape Town City FC,Mamelodi Sundowns FC,1,1,0,0
+4249593,2023-12-29,2023/2024,Orlando Pirates,Stellenbosch FC,4,6,2,3
+4249594,2023-12-29,2023/2024,AmaZulu FC,Royal AM,4,3,3,0
+4249588,2023-12-30,2023/2024,Sekhukhune United,Kaizer Chiefs,5,4,1,1
+4249589,2023-12-30,2023/2024,Mamelodi Sundowns FC,Polokwane City,2,1,0,0
+4249591,2023-12-30,2023/2024,TS Galaxy,Chippa United,4,2,2,0
+4249592,2023-12-30,2023/2024,Richards Bay,SuperSport United,8,9,3,1
+4249590,2023-12-31,2023/2024,Cape Town Spurs,Cape Town City FC,2,8,0,2
+4249601,2024-02-16,2023/2024,SuperSport United,Stellenbosch FC,1,2,1,1
+4249587,2024-02-17,2023/2024,Cape Town Spurs,AmaZulu FC,5,3,3,1
+4249599,2024-02-17,2023/2024,Swallows FC,Polokwane City,1,5,0,1
+4249600,2024-02-17,2023/2024,Chippa United,Cape Town City FC,5,5,1,1
+4249629,2024-02-17,2023/2024,Sekhukhune United,Richards Bay,4,6,3,1
+4249630,2024-02-17,2023/2024,Mamelodi Sundowns FC,Orlando Pirates,1,5,1,1
+4249631,2024-02-18,2023/2024,Royal AM,Kaizer Chiefs,1,4,0,0
+4249632,2024-02-18,2023/2024,TS Galaxy,Lamontville Golden Arrows,4,3,3,1
+4249653,2024-02-27,2023/2024,Mamelodi Sundowns FC,AmaZulu FC,6,1,3,0
+4249634,2024-02-28,2023/2024,Lamontville Golden Arrows,Sekhukhune United,2,3,0,1
+4249636,2024-02-28,2023/2024,Cape Town City FC,SuperSport United,4,3,1,1
+4249633,2024-03-01,2023/2024,Stellenbosch FC,Chippa United,3,4,1,1
+4249635,2024-03-02,2023/2024,Polokwane City,Orlando Pirates,2,3,0,1
+4249652,2024-03-02,2023/2024,Kaizer Chiefs,Swallows FC,3,3,0,0
+4249655,2024-03-02,2023/2024,Richards Bay,Royal AM,4,4,1,2
+4249654,2024-03-03,2023/2024,Cape Town Spurs,TS Galaxy,3,3,2,0
+4249656,2024-03-05,2023/2024,AmaZulu FC,Swallows FC,3,2,1,1
+4249657,2024-03-05,2023/2024,Cape Town City FC,Stellenbosch FC,4,4,0,1
+4249658,2024-03-05,2023/2024,Kaizer Chiefs,Lamontville Golden Arrows,2,4,1,0
+4249659,2024-03-06,2023/2024,Chippa United,Richards Bay,4,2,3,0
+4249660,2024-03-06,2023/2024,Orlando Pirates,Cape Town Spurs,6,1,1,1
+4249661,2024-03-06,2023/2024,Sekhukhune United,Royal AM,6,0,1,0
+4249637,2024-03-09,2023/2024,SuperSport United,AmaZulu FC,2,2,1,1
+4249638,2024-03-09,2023/2024,Swallows FC,Sekhukhune United,2,8,1,4
+4249639,2024-03-09,2023/2024,Richards Bay,TS Galaxy,4,2,0,0
+4249649,2024-03-09,2023/2024,Stellenbosch FC,Cape Town Spurs,3,4,1,1
+4249650,2024-03-09,2023/2024,Mamelodi Sundowns FC,Chippa United,6,2,2,0
+4249651,2024-03-09,2023/2024,Orlando Pirates,Kaizer Chiefs,6,3,3,2
+4249640,2024-03-10,2023/2024,Polokwane City,Lamontville Golden Arrows,5,4,0,1
+4249641,2024-03-10,2023/2024,Royal AM,Cape Town City FC,3,1,2,0
+4249647,2024-03-12,2023/2024,Mamelodi Sundowns FC,Siwelele,3,1,1,1
+4249642,2024-03-30,2023/2024,Cape Town City FC,Kaizer Chiefs,3,2,0,0
+4249643,2024-03-30,2023/2024,Polokwane City,Chippa United,4,0,1,0
+4249644,2024-03-30,2023/2024,Stellenbosch FC,Royal AM,3,1,3,0
+4249645,2024-03-30,2023/2024,TS Galaxy,AmaZulu FC,2,3,2,0
+4249646,2024-03-30,2023/2024,Sekhukhune United,Orlando Pirates,3,8,2,1
+4249664,2024-03-30,2023/2024,Lamontville Golden Arrows,Richards Bay,2,2,2,1
+4249648,2024-03-31,2023/2024,Cape Town Spurs,Swallows FC,2,4,0,1
+4249678,2024-04-02,2023/2024,AmaZulu FC,Polokwane City,3,3,0,0
+4249679,2024-04-02,2023/2024,Kaizer Chiefs,Stellenbosch FC,5,3,0,1
+4249680,2024-04-02,2023/2024,Sekhukhune United,Cape Town City FC,3,3,2,2
+4249683,2024-04-02,2023/2024,Mamelodi Sundowns FC,Richards Bay,3,1,1,0
+4249677,2024-04-03,2023/2024,TS Galaxy,Royal AM,5,4,3,0
+4249681,2024-04-03,2023/2024,Chippa United,Cape Town Spurs,0,0,2,0
+4249682,2024-04-03,2023/2024,Lamontville Golden Arrows,Siwelele,4,3,2,2
+4249684,2024-04-03,2023/2024,Swallows FC,Orlando Pirates,2,3,1,1
+4249666,2024-04-06,2023/2024,Chippa United,Kaizer Chiefs,3,3,2,0
+4249667,2024-04-06,2023/2024,Richards Bay,Swallows FC,5,3,1,0
+4249668,2024-04-06,2023/2024,Orlando Pirates,Lamontville Golden Arrows,12,5,7,1
+4249669,2024-04-06,2023/2024,Siwelele,TS Galaxy,3,1,0,1
+4249676,2024-04-06,2023/2024,Stellenbosch FC,Sekhukhune United,2,0,0,0
+4249671,2024-04-07,2023/2024,Royal AM,Polokwane City,5,4,3,2
+4249672,2024-04-07,2023/2024,Cape Town City FC,AmaZulu FC,4,3,0,1
+4249670,2024-04-09,2023/2024,Cape Town Spurs,Mamelodi Sundowns FC,1,3,0,1
+4249675,2024-04-15,2023/2024,Swallows FC,Mamelodi Sundowns FC,5,6,2,2
+4249625,2024-04-17,2023/2024,Sekhukhune United,Stellenbosch FC,4,5,1,1
+4249662,2024-04-17,2023/2024,SuperSport United,Polokwane City,1,3,1,1
+4249665,2024-04-20,2023/2024,Orlando Pirates,AmaZulu FC,5,3,1,0
+4249673,2024-04-20,2023/2024,Lamontville Golden Arrows,Royal AM,0,1,1,1
+4249685,2024-04-20,2023/2024,Sekhukhune United,Cape Town Spurs,4,1,1,0
+4249702,2024-04-20,2023/2024,Siwelele,Chippa United,7,2,0,2
+4249674,2024-04-21,2023/2024,Richards Bay,Kaizer Chiefs,2,7,1,0
+4249700,2024-04-21,2023/2024,TS Galaxy,Stellenbosch FC,2,7,1,2
+4249701,2024-04-21,2023/2024,Polokwane City,Cape Town City FC,4,2,2,2
+4249699,2024-04-23,2023/2024,Mamelodi Sundowns FC,Sekhukhune United,4,6,2,1
+4249693,2024-04-26,2023/2024,TS Galaxy,Swallows FC,4,4,2,1
+4249695,2024-04-26,2023/2024,Cape Town Spurs,Richards Bay,6,1,1,0
+4249696,2024-04-27,2023/2024,Kaizer Chiefs,SuperSport United,3,4,2,1
+4249697,2024-04-27,2023/2024,AmaZulu FC,Chippa United,6,4,2,1
+4249698,2024-04-27,2023/2024,Stellenbosch FC,Polokwane City,9,5,5,0
+4249692,2024-04-28,2023/2024,Cape Town City FC,Lamontville Golden Arrows,6,1,1,1
+4249694,2024-04-28,2023/2024,Royal AM,Orlando Pirates,3,8,0,4
+4249553,2024-04-29,2023/2024,Mamelodi Sundowns FC,TS Galaxy,4,1,3,0
+4249689,2024-04-30,2023/2024,Richards Bay,AmaZulu FC,5,2,2,1
+4249691,2024-04-30,2023/2024,Cape Town Spurs,Polokwane City,3,1,0,1
+4249686,2024-05-01,2023/2024,Royal AM,Siwelele,1,1,0,1
+4249687,2024-05-01,2023/2024,Chippa United,Swallows FC,6,3,1,2
+4249688,2024-05-01,2023/2024,Cape Town City FC,Orlando Pirates,4,4,0,2
+4249705,2024-05-01,2023/2024,Stellenbosch FC,Lamontville Golden Arrows,7,1,3,0
+4249690,2024-05-02,2023/2024,Kaizer Chiefs,Mamelodi Sundowns FC,2,9,1,5
+4249703,2024-05-03,2023/2024,Sekhukhune United,TS Galaxy,2,1,0,0
+4249596,2024-05-07,2023/2024,Cape Town City FC,Swallows FC,9,1,2,0
+4249597,2024-05-07,2023/2024,Kaizer Chiefs,TS Galaxy,6,3,2,2
+4249602,2024-05-07,2023/2024,Royal AM,Cape Town Spurs,2,4,0,1
+4249606,2024-05-07,2023/2024,Siwelele,Sekhukhune United,5,3,1,1
+4249598,2024-05-08,2023/2024,Stellenbosch FC,AmaZulu FC,4,0,0,0
+4249603,2024-05-08,2023/2024,Polokwane City,Richards Bay,3,2,0,0
+4249604,2024-05-08,2023/2024,Orlando Pirates,Chippa United,5,3,2,0
+4249605,2024-05-08,2023/2024,Lamontville Golden Arrows,Mamelodi Sundowns FC,2,7,0,0
+4249706,2024-05-10,2023/2024,Siwelele,Cape Town Spurs,8,4,0,0
+4249707,2024-05-11,2023/2024,Polokwane City,Sekhukhune United,1,2,0,0
+4249708,2024-05-11,2023/2024,Swallows FC,Stellenbosch FC,2,4,2,0
+4249710,2024-05-11,2023/2024,Mamelodi Sundowns FC,Royal AM,2,2,1,0
+4249711,2024-05-11,2023/2024,Orlando Pirates,Richards Bay,4,3,0,1
+4249709,2024-05-12,2023/2024,AmaZulu FC,Kaizer Chiefs,3,5,1,1
+4249712,2024-05-12,2023/2024,Cape Town City FC,TS Galaxy,4,3,1,1
+4249713,2024-05-12,2023/2024,Lamontville Golden Arrows,Chippa United,3,2,1,1
+4249583,2024-05-14,2023/2024,Royal AM,Mamelodi Sundowns FC,0,9,0,2
+4249704,2024-05-18,2023/2024,TS Galaxy,Orlando Pirates,2,4,1,0
+4249714,2024-05-18,2023/2024,Cape Town City FC,Richards Bay,4,5,3,1
+4249715,2024-05-18,2023/2024,Lamontville Golden Arrows,Cape Town Spurs,2,1,1,1
+4249716,2024-05-18,2023/2024,Kaizer Chiefs,Polokwane City,3,3,0,0
+4249717,2024-05-18,2023/2024,Royal AM,Chippa United,3,1,0,0
+4249718,2024-05-18,2023/2024,Sekhukhune United,AmaZulu FC,2,4,0,1
+4249719,2024-05-18,2023/2024,Stellenbosch FC,Mamelodi Sundowns FC,2,4,0,1
+4249720,2024-05-18,2023/2024,Siwelele,Swallows FC,3,4,2,0
+4249663,2024-05-21,2023/2024,TS Galaxy,Mamelodi Sundowns FC,6,3,1,1
+4249721,2024-05-25,2023/2024,AmaZulu FC,Lamontville Golden Arrows,2,5,1,3
+4249722,2024-05-25,2023/2024,Cape Town Spurs,Kaizer Chiefs,6,3,2,0
+4249723,2024-05-25,2023/2024,Chippa United,Sekhukhune United,3,6,0,1
+4249724,2024-05-25,2023/2024,Mamelodi Sundowns FC,Cape Town City FC,2,1,0,1
+4249725,2024-05-25,2023/2024,Orlando Pirates,SuperSport United,4,1,1,1
+4249726,2024-05-25,2023/2024,Polokwane City,TS Galaxy,6,1,1,0
+4249727,2024-05-25,2023/2024,Richards Bay,Stellenbosch FC,5,7,2,1
+4249728,2024-05-25,2023/2024,Swallows FC,Royal AM,2,3,1,2
+4584474,2024-09-14,2024/2025,Marumo Gallants,Kaizer Chiefs,1,7,1,2
+4584475,2024-09-14,2024/2025,Polokwane City,AmaZulu FC,5,2,2,1
+4584477,2024-09-15,2024/2025,Richards Bay,TS Galaxy,2,3,1,0
+4584471,2024-09-17,2024/2025,Mamelodi Sundowns FC,Siwelele,6,3,2,0
+4584473,2024-09-18,2024/2025,Orlando Pirates,Chippa United,7,3,2,1
+4584476,2024-09-18,2024/2025,Sekhukhune United,Magesi FC,5,0,1,0
+4584478,2024-09-18,2024/2025,Stellenbosch FC,Lamontville Golden Arrows,4,2,0,2
+4607732,2024-09-21,2024/2025,Chippa United,Richards Bay,1,4,1,0
+4607734,2024-09-21,2024/2025,Magesi FC,Polokwane City,3,4,0,2
+4607735,2024-09-21,2024/2025,Lamontville Golden Arrows,Marumo Gallants,2,4,2,0
+4607728,2024-09-24,2024/2025,Mamelodi Sundowns FC,Marumo Gallants,9,6,4,1
+4607729,2024-09-24,2024/2025,Orlando Pirates,Polokwane City,5,0,3,0
+4607722,2024-09-25,2024/2025,Stellenbosch FC,Cape Town City FC,8,3,3,0
+4607723,2024-09-25,2024/2025,Sekhukhune United,Chippa United,6,4,1,1
+4607724,2024-09-25,2024/2025,AmaZulu FC,Kaizer Chiefs,3,7,1,3
+4607725,2024-09-25,2024/2025,Siwelele,TS Galaxy,1,0,1,0
+4607726,2024-09-25,2024/2025,Lamontville Golden Arrows,Magesi FC,1,1,0,1
+4607705,2024-09-28,2024/2025,Kaizer Chiefs,Mamelodi Sundowns FC,6,4,1,2
+4607717,2024-09-28,2024/2025,Marumo Gallants,AmaZulu FC,5,1,1,0
+4607718,2024-09-28,2024/2025,Cape Town City FC,Siwelele,3,1,1,0
+4607720,2024-09-28,2024/2025,Sekhukhune United,Lamontville Golden Arrows,6,4,2,0
+4607714,2024-09-29,2024/2025,Polokwane City,Stellenbosch FC,2,7,1,1
+4607715,2024-09-29,2024/2025,Chippa United,TS Galaxy,4,3,2,1
+4607716,2024-09-29,2024/2025,Richards Bay,Orlando Pirates,1,6,0,1
+4607782,2024-10-22,2024/2025,Orlando Pirates,SuperSport United,3,5,2,0
+4607781,2024-10-23,2024/2025,Chippa United,Stellenbosch FC,1,7,0,2
+4607713,2024-10-25,2024/2025,Orlando Pirates,AmaZulu FC,4,2,2,1
+4607709,2024-10-26,2024/2025,Chippa United,Lamontville Golden Arrows,7,4,2,0
+4607710,2024-10-26,2024/2025,SuperSport United,Kaizer Chiefs,2,3,1,0
+4607711,2024-10-26,2024/2025,Marumo Gallants,TS Galaxy,2,3,1,1
+4607712,2024-10-26,2024/2025,Richards Bay,Stellenbosch FC,2,3,0,0
+4607706,2024-10-27,2024/2025,Cape Town City FC,Magesi FC,3,0,0,0
+4607707,2024-10-27,2024/2025,Polokwane City,Mamelodi Sundowns FC,3,0,1,0
+4607738,2024-10-29,2024/2025,AmaZulu FC,Chippa United,3,2,2,0
+4607739,2024-10-29,2024/2025,Sekhukhune United,Richards Bay,6,2,2,0
+4607740,2024-10-29,2024/2025,TS Galaxy,Orlando Pirates,1,4,0,2
+4607741,2024-10-30,2024/2025,Lamontville Golden Arrows,Siwelele,2,2,0,0
+4607742,2024-10-30,2024/2025,Magesi FC,Kaizer Chiefs,2,9,2,2
+4607743,2024-10-30,2024/2025,Mamelodi Sundowns FC,Cape Town City FC,3,1,3,0
+4607745,2024-10-31,2024/2025,Stellenbosch FC,Marumo Gallants,2,4,1,0
+4607806,2024-11-05,2024/2025,Orlando Pirates,Richards Bay,10,1,1,0
+4607800,2024-11-06,2024/2025,Stellenbosch FC,TS Galaxy,1,3,1,1
+4607809,2024-11-06,2024/2025,Mamelodi Sundowns FC,Polokwane City,5,2,2,0
+4607762,2024-11-26,2024/2025,Sekhukhune United,TS Galaxy,4,5,1,3
+4607763,2024-11-26,2024/2025,Chippa United,Siwelele,3,5,0,0
+4607757,2024-11-27,2024/2025,Kaizer Chiefs,Richards Bay,5,3,2,1
+4607758,2024-11-27,2024/2025,Cape Town City FC,Polokwane City,6,0,1,0
+4607764,2024-11-29,2024/2025,Siwelele,Marumo Gallants,3,4,0,1
+4607746,2024-11-30,2024/2025,Richards Bay,AmaZulu FC,2,4,1,3
+4607766,2024-11-30,2024/2025,Chippa United,Magesi FC,6,5,2,0
+4607768,2024-11-30,2024/2025,Mamelodi Sundowns FC,Sekhukhune United,4,3,3,0
+4607759,2024-12-01,2024/2025,Lamontville Golden Arrows,Cape Town City FC,3,5,3,2
+4607765,2024-12-01,2024/2025,Orlando Pirates,Stellenbosch FC,4,3,0,1
+4607767,2024-12-01,2024/2025,Polokwane City,TS Galaxy,3,4,1,1
+4607753,2024-12-06,2024/2025,Richards Bay,SuperSport United,2,2,0,1
+4607750,2024-12-07,2024/2025,TS Galaxy,AmaZulu FC,2,5,1,0
+4607751,2024-12-07,2024/2025,Sekhukhune United,Cape Town City FC,4,3,1,0
+4607752,2024-12-07,2024/2025,Marumo Gallants,Magesi FC,5,1,3,1
+4607748,2024-12-08,2024/2025,Polokwane City,Kaizer Chiefs,3,2,2,0
+4607794,2024-12-14,2024/2025,Siwelele,Magesi FC,8,3,1,0
+4607795,2024-12-14,2024/2025,Chippa United,Cape Town City FC,0,2,0,1
+4607796,2024-12-14,2024/2025,Lamontville Golden Arrows,Richards Bay,0,6,0,1
+4607792,2024-12-15,2024/2025,Polokwane City,Marumo Gallants,3,2,1,0
+4607791,2024-12-16,2024/2025,TS Galaxy,Kaizer Chiefs,1,1,1,1
+4607793,2024-12-18,2024/2025,Stellenbosch FC,Mamelodi Sundowns FC,4,4,0,1
+4607747,2024-12-24,2024/2025,AmaZulu FC,Mamelodi Sundowns FC,0,3,0,1
+4607867,2024-12-24,2024/2025,Orlando Pirates,Marumo Gallants,12,5,8,1
+4607787,2024-12-28,2024/2025,SuperSport United,Stellenbosch FC,3,1,1,1
+4607788,2024-12-28,2024/2025,Sekhukhune United,Marumo Gallants,3,1,1,0
+4607789,2024-12-28,2024/2025,Lamontville Golden Arrows,Polokwane City,3,6,0,0
+4607790,2024-12-28,2024/2025,Richards Bay,Mamelodi Sundowns FC,3,2,0,2
+4607771,2024-12-29,2024/2025,Magesi FC,Orlando Pirates,2,7,0,1
+4607783,2024-12-29,2024/2025,Kaizer Chiefs,Chippa United,6,2,1,0
+4607784,2024-12-29,2024/2025,Cape Town City FC,AmaZulu FC,5,4,0,1
+4607777,2025-01-04,2024/2025,Marumo Gallants,Richards Bay,1,3,0,0
+4607779,2025-01-04,2024/2025,TS Galaxy,Magesi FC,5,1,0,0
+4607780,2025-01-04,2024/2025,AmaZulu FC,Lamontville Golden Arrows,4,5,0,0
+4607775,2025-01-05,2024/2025,Cape Town City FC,Kaizer Chiefs,2,3,1,0
+4607776,2025-01-05,2024/2025,Polokwane City,Sekhukhune United,4,2,1,1
+4607730,2025-01-08,2024/2025,AmaZulu FC,Sekhukhune United,3,5,0,2
+4607731,2025-01-08,2024/2025,Kaizer Chiefs,Stellenbosch FC,2,3,2,1
+4607736,2025-01-08,2024/2025,Cape Town City FC,Orlando Pirates,4,4,1,0
+4607773,2025-01-11,2024/2025,Magesi FC,AmaZulu FC,0,3,0,1
+4607798,2025-01-11,2024/2025,Marumo Gallants,Cape Town City FC,3,2,1,0
+4607801,2025-01-12,2024/2025,Kaizer Chiefs,Lamontville Golden Arrows,1,4,0,1
+4607802,2025-01-12,2024/2025,Siwelele,Sekhukhune United,4,3,0,3
+4607834,2025-01-17,2024/2025,Cape Town City FC,Richards Bay,3,3,2,1
+4607835,2025-01-17,2024/2025,Siwelele,Polokwane City,2,6,0,1
+4607831,2025-01-18,2024/2025,Chippa United,Marumo Gallants,6,3,2,2
+4607833,2025-01-18,2024/2025,Lamontville Golden Arrows,TS Galaxy,7,5,1,1
+4607830,2025-01-19,2024/2025,Kaizer Chiefs,Sekhukhune United,7,2,1,0
+4607832,2025-01-22,2024/2025,Magesi FC,Mamelodi Sundowns FC,3,3,1,2
+4607829,2025-01-23,2024/2025,AmaZulu FC,Stellenbosch FC,2,11,0,5
+4607828,2025-01-31,2024/2025,Richards Bay,Magesi FC,3,1,0,0
+4607823,2025-02-01,2024/2025,AmaZulu FC,Siwelele,2,3,2,1
+4607824,2025-02-01,2024/2025,Polokwane City,Chippa United,2,1,1,0
+4607826,2025-02-01,2024/2025,Orlando Pirates,Kaizer Chiefs,6,2,1,0
+4607827,2025-02-01,2024/2025,Stellenbosch FC,Sekhukhune United,8,2,1,1
+4607821,2025-02-02,2024/2025,Mamelodi Sundowns FC,Lamontville Golden Arrows,7,1,4,0
+4607822,2025-02-02,2024/2025,TS Galaxy,Cape Town City FC,7,5,2,0
+4607804,2025-02-04,2024/2025,Kaizer Chiefs,AmaZulu FC,6,2,2,2
+4607818,2025-02-04,2024/2025,Richards Bay,Marumo Gallants,5,2,2,1
+4607813,2025-02-05,2024/2025,TS Galaxy,Polokwane City,4,3,0,0
+4607814,2025-02-05,2024/2025,SuperSport United,Mamelodi Sundowns FC,3,7,0,3
+4607815,2025-02-05,2024/2025,Sekhukhune United,Orlando Pirates,7,6,1,2
+4607816,2025-02-05,2024/2025,Cape Town City FC,Lamontville Golden Arrows,2,1,1,1
+4607819,2025-02-05,2024/2025,Magesi FC,Chippa United,4,5,1,4
+4607811,2025-02-07,2024/2025,Stellenbosch FC,Kaizer Chiefs,1,3,0,1
+4607812,2025-02-07,2024/2025,AmaZulu FC,Marumo Gallants,7,2,2,0
+4607772,2025-02-08,2024/2025,Mamelodi Sundowns FC,Orlando Pirates,9,1,4,1
+4607774,2025-02-08,2024/2025,Richards Bay,Polokwane City,4,2,2,0
+4607808,2025-02-08,2024/2025,TS Galaxy,Chippa United,7,5,1,0
+4607810,2025-02-08,2024/2025,Magesi FC,Cape Town City FC,7,0,2,0
+4607805,2025-02-09,2024/2025,Sekhukhune United,SuperSport United,3,7,1,1
+4607721,2025-02-11,2024/2025,TS Galaxy,Mamelodi Sundowns FC,2,4,1,0
+4607837,2025-02-18,2024/2025,Kaizer Chiefs,SuperSport United,5,6,1,4
+4607838,2025-02-18,2024/2025,Cape Town City FC,Chippa United,5,4,0,2
+4607849,2025-02-18,2024/2025,TS Galaxy,Stellenbosch FC,6,5,2,3
+4607851,2025-02-18,2024/2025,Polokwane City,Magesi FC,0,5,0,1
+4607846,2025-02-19,2024/2025,Marumo Gallants,Mamelodi Sundowns FC,3,9,1,3
+4607847,2025-02-19,2024/2025,Sekhukhune United,AmaZulu FC,9,5,4,2
+4607844,2025-02-21,2024/2025,Stellenbosch FC,Richards Bay,5,4,1,1
+4607840,2025-02-22,2024/2025,AmaZulu FC,Magesi FC,6,1,3,0
+4607841,2025-02-22,2024/2025,Mamelodi Sundowns FC,TS Galaxy,7,1,4,1
+4607842,2025-02-22,2024/2025,Orlando Pirates,Cape Town City FC,9,2,2,1
+4607843,2025-02-22,2024/2025,Chippa United,Sekhukhune United,4,2,0,1
+4607839,2025-02-23,2024/2025,Marumo Gallants,Polokwane City,0,5,0,0
+4607883,2025-02-25,2024/2025,Stellenbosch FC,Magesi FC,3,2,2,1
+4607884,2025-02-26,2024/2025,Sekhukhune United,Mamelodi Sundowns FC,3,9,2,4
+4607866,2025-02-28,2024/2025,Stellenbosch FC,Polokwane City,5,3,1,1
+4607761,2025-03-01,2024/2025,Marumo Gallants,Orlando Pirates,3,3,2,0
+4607862,2025-03-01,2024/2025,Richards Bay,Chippa United,6,3,0,0
+4607863,2025-03-01,2024/2025,TS Galaxy,Lamontville Golden Arrows,3,2,2,0
+4607864,2025-03-01,2024/2025,Mamelodi Sundowns FC,Kaizer Chiefs,3,2,1,0
+4607865,2025-03-01,2024/2025,Magesi FC,SuperSport United,2,5,1,0
+4607860,2025-03-02,2024/2025,AmaZulu FC,Cape Town City FC,3,2,2,0
+4607858,2025-03-04,2024/2025,Marumo Gallants,Stellenbosch FC,2,5,0,1
+4607859,2025-03-04,2024/2025,Kaizer Chiefs,Magesi FC,4,1,1,0
+4607852,2025-03-05,2024/2025,Siwelele,AmaZulu FC,3,1,0,0
+4607853,2025-03-05,2024/2025,Richards Bay,Sekhukhune United,2,2,2,1
+4607855,2025-03-05,2024/2025,Chippa United,Orlando Pirates,2,8,0,1
+4607856,2025-03-05,2024/2025,Cape Town City FC,TS Galaxy,4,3,1,1
+4607857,2025-03-05,2024/2025,Lamontville Golden Arrows,Mamelodi Sundowns FC,1,6,1,1
+4607886,2025-03-11,2024/2025,Mamelodi Sundowns FC,AmaZulu FC,6,0,2,0
+4607898,2025-03-11,2024/2025,TS Galaxy,Siwelele,5,5,3,1
+4607899,2025-03-11,2024/2025,Stellenbosch FC,Orlando Pirates,1,3,0,0
+4607901,2025-03-11,2024/2025,Magesi FC,Richards Bay,4,2,1,0
+4607895,2025-03-12,2024/2025,Marumo Gallants,Sekhukhune United,3,2,1,2
+4607896,2025-03-12,2024/2025,Polokwane City,Lamontville Golden Arrows,5,3,0,1
+4607897,2025-03-12,2024/2025,Kaizer Chiefs,Cape Town City FC,3,3,0,0
+4607894,2025-03-14,2024/2025,AmaZulu FC,TS Galaxy,6,5,1,2
+4607889,2025-03-15,2024/2025,Chippa United,Polokwane City,1,2,2,0
+4607890,2025-03-15,2024/2025,Magesi FC,Lamontville Golden Arrows,2,0,1,0
+4607892,2025-03-15,2024/2025,Cape Town City FC,Marumo Gallants,3,1,0,1
+4607887,2025-03-16,2024/2025,Sekhukhune United,Stellenbosch FC,4,6,1,2
+4607888,2025-03-16,2024/2025,Richards Bay,Kaizer Chiefs,4,6,2,0
+4607891,2025-03-16,2024/2025,Orlando Pirates,Mamelodi Sundowns FC,6,1,2,1
+4607756,2025-03-29,2024/2025,Magesi FC,Stellenbosch FC,2,3,1,0
+4607870,2025-03-29,2024/2025,Chippa United,AmaZulu FC,4,6,2,1
+4607881,2025-03-29,2024/2025,Lamontville Golden Arrows,Kaizer Chiefs,2,4,2,1
+4607879,2025-03-30,2024/2025,TS Galaxy,Marumo Gallants,2,5,1,2
+4607880,2025-03-30,2024/2025,Siwelele,Cape Town City FC,2,2,0,0
+4607882,2025-03-30,2024/2025,Polokwane City,Richards Bay,3,3,3,1
+4607878,2025-04-04,2024/2025,AmaZulu FC,Richards Bay,3,2,1,0
+4607872,2025-04-05,2024/2025,Polokwane City,Orlando Pirates,1,4,0,1
+4607875,2025-04-05,2024/2025,Marumo Gallants,Siwelele,4,4,1,1
+4607876,2025-04-05,2024/2025,Lamontville Golden Arrows,Chippa United,2,1,0,0
+4607877,2025-04-05,2024/2025,Kaizer Chiefs,TS Galaxy,5,3,1,1
+4607871,2025-04-06,2024/2025,Cape Town City FC,Sekhukhune United,2,3,1,2
+4607907,2025-04-15,2024/2025,Stellenbosch FC,AmaZulu FC,4,2,1,0
+4607902,2025-04-18,2024/2025,Richards Bay,Cape Town City FC,4,2,1,0
+4607904,2025-04-19,2024/2025,Chippa United,Kaizer Chiefs,1,3,0,0
+4607905,2025-04-19,2024/2025,Marumo Gallants,Lamontville Golden Arrows,3,2,1,1
+4607906,2025-04-19,2024/2025,Sekhukhune United,Polokwane City,6,3,2,0
+4607908,2025-04-20,2024/2025,Magesi FC,TS Galaxy,7,3,2,1
+4607927,2025-04-26,2024/2025,Lamontville Golden Arrows,AmaZulu FC,1,3,0,1
+4607930,2025-04-26,2024/2025,Polokwane City,Siwelele,4,4,1,1
+4607931,2025-04-26,2024/2025,Kaizer Chiefs,Marumo Gallants,3,6,1,2
+4607926,2025-04-27,2024/2025,TS Galaxy,Sekhukhune United,4,7,1,1
+4607797,2025-04-30,2024/2025,Orlando Pirates,Sekhukhune United,4,3,0,1
+4607928,2025-04-30,2024/2025,Stellenbosch FC,Chippa United,1,3,1,0
+4607929,2025-04-30,2024/2025,Mamelodi Sundowns FC,Richards Bay,9,0,3,0
+4607925,2025-05-02,2024/2025,AmaZulu FC,Polokwane City,2,5,1,1
+4607909,2025-05-03,2024/2025,SuperSport United,Chippa United,3,1,2,0
+4607918,2025-05-03,2024/2025,Cape Town City FC,Mamelodi Sundowns FC,1,5,0,2
+4607920,2025-05-03,2024/2025,Lamontville Golden Arrows,Stellenbosch FC,3,6,0,3
+4607921,2025-05-03,2024/2025,Magesi FC,Sekhukhune United,2,4,1,1
+4607923,2025-05-03,2024/2025,Kaizer Chiefs,Orlando Pirates,2,5,1,2
+4607919,2025-05-04,2024/2025,TS Galaxy,Richards Bay,1,1,0,1
+4607848,2025-05-06,2024/2025,Lamontville Golden Arrows,Orlando Pirates,4,3,1,2
+4607749,2025-05-07,2024/2025,Mamelodi Sundowns FC,Chippa United,6,2,3,0
+4607874,2025-05-11,2024/2025,Mamelodi Sundowns FC,Stellenbosch FC,5,5,3,0
+4607755,2025-05-13,2024/2025,Orlando Pirates,Lamontville Golden Arrows,5,0,3,0
+4607937,2025-05-14,2024/2025,Chippa United,Mamelodi Sundowns FC,2,6,0,3
+4607910,2025-05-17,2024/2025,Marumo Gallants,Chippa United,6,3,1,1
+4607911,2025-05-17,2024/2025,Stellenbosch FC,SuperSport United,3,6,2,1
+4607912,2025-05-17,2024/2025,Sekhukhune United,Kaizer Chiefs,6,4,1,1
+4607914,2025-05-17,2024/2025,Richards Bay,Lamontville Golden Arrows,2,1,0,0
+4607915,2025-05-17,2024/2025,Polokwane City,Cape Town City FC,3,3,0,2
+4607916,2025-05-17,2024/2025,Orlando Pirates,TS Galaxy,5,3,1,1
+4607917,2025-05-18,2024/2025,Mamelodi Sundowns FC,Magesi FC,4,1,2,0
+4607922,2025-05-20,2024/2025,SuperSport United,Orlando Pirates,3,5,0,1
+4607935,2025-05-24,2024/2025,AmaZulu FC,Orlando Pirates,3,3,1,1
+4607936,2025-05-24,2024/2025,Cape Town City FC,Stellenbosch FC,4,5,0,0
+4607938,2025-05-24,2024/2025,Lamontville Golden Arrows,Sekhukhune United,5,2,3,2
+4607939,2025-05-24,2024/2025,Kaizer Chiefs,Polokwane City,2,2,0,0
+4607940,2025-05-24,2024/2025,Magesi FC,Marumo Gallants,4,5,1,1
+4607941,2025-05-24,2024/2025,SuperSport United,Richards Bay,2,3,0,2
+4607933,2025-05-28,2024/2025,Orlando Pirates,Magesi FC,4,1,1,1
+4607868,2025-05-29,2024/2025,Siwelele,Lamontville Golden Arrows,3,2,1,1

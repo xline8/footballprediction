@@ -1,0 +1,165 @@
+match_id,date,season,home,away,sot_h,sot_a,goals_h,goals_a
+4657553,2024-11-01,2024/2025,Olympic Club de Safi,Salmi,5,0,1,0
+4657563,2024-11-02,2024/2025,Raja Casablanca,CODM Meknes,5,5,0,0
+4657564,2024-11-02,2024/2025,RSB Berkane,MAT Tetouan,11,3,2,1
+4657565,2024-11-02,2024/2025,Chabab Mohammedia,Union Touarga Sport,1,6,0,3
+4657566,2024-11-02,2024/2025,Difaa El Jadida,Hassania Agadir,5,1,2,0
+4657567,2024-11-03,2024/2025,FAR Rabat,Renaissance Club Zemamra,5,1,1,0
+4657568,2024-11-03,2024/2025,FUS Rabat,Wydad Casablanca,6,6,0,1
+4657569,2024-11-03,2024/2025,Ittihad Tanger,MAS Fes,2,4,1,1
+4657596,2024-11-08,2024/2025,Salmi,FUS Rabat,3,7,1,1
+4657597,2024-11-08,2024/2025,CODM Meknes,Difaa El Jadida,6,3,3,0
+4657598,2024-11-09,2024/2025,Renaissance Club Zemamra,Olympic Club de Safi,3,2,2,1
+4657599,2024-11-09,2024/2025,MAS Fes,FAR Rabat,2,4,1,0
+4657600,2024-11-09,2024/2025,MAT Tetouan,Raja Casablanca,3,7,0,0
+4657603,2024-11-09,2024/2025,Wydad Casablanca,Ittihad Tanger,8,3,2,2
+4657601,2024-11-10,2024/2025,Hassania Agadir,Chabab Mohammedia,5,2,2,1
+4657602,2024-11-10,2024/2025,Union Touarga Sport,RSB Berkane,1,6,0,1
+4676767,2024-11-22,2024/2025,Raja Casablanca,Wydad Casablanca,1,3,1,1
+4676768,2024-11-22,2024/2025,FAR Rabat,Union Touarga Sport,4,8,1,1
+4676769,2024-11-22,2024/2025,Olympic Club de Safi,CODM Meknes,7,1,3,0
+4676770,2024-11-23,2024/2025,Ittihad Tanger,MAT Tetouan,4,3,1,2
+4676771,2024-11-23,2024/2025,RSB Berkane,Hassania Agadir,2,2,2,1
+4676772,2024-11-24,2024/2025,Renaissance Club Zemamra,Salmi,5,2,0,0
+4676773,2024-11-24,2024/2025,Chabab Mohammedia,Difaa El Jadida,3,5,1,4
+4676774,2024-11-25,2024/2025,FUS Rabat,MAS Fes,7,3,1,1
+4676775,2024-11-29,2024/2025,Union Touarga Sport,Ittihad Tanger,4,5,3,1
+4676776,2024-11-29,2024/2025,Wydad Casablanca,Olympic Club de Safi,5,1,1,0
+4676777,2024-11-30,2024/2025,Salmi,FAR Rabat,0,3,0,3
+4676778,2024-11-30,2024/2025,CODM Meknes,Chabab Mohammedia,5,5,1,1
+4676779,2024-11-30,2024/2025,MAT Tetouan,FUS Rabat,0,8,0,2
+4676780,2024-12-01,2024/2025,Hassania Agadir,Raja Casablanca,5,7,1,3
+4676781,2024-12-01,2024/2025,Difaa El Jadida,RSB Berkane,2,3,1,1
+4676782,2024-12-01,2024/2025,MAS Fes,Renaissance Club Zemamra,3,5,0,1
+4683861,2024-12-06,2024/2025,FUS Rabat,Difaa El Jadida,5,6,3,3
+4683872,2024-12-07,2024/2025,Olympic Club de Safi,Hassania Agadir,5,0,0,0
+4683869,2024-12-08,2024/2025,Ittihad Tanger,Chabab Mohammedia,4,2,1,1
+4683870,2024-12-08,2024/2025,Salmi,MAS Fes,0,2,0,2
+4683871,2024-12-08,2024/2025,Renaissance Club Zemamra,MAT Tetouan,8,2,2,0
+4683865,2024-12-13,2024/2025,Hassania Agadir,FUS Rabat,1,2,0,1
+4683862,2024-12-14,2024/2025,Union Touarga Sport,Renaissance Club Zemamra,5,1,0,0
+4683863,2024-12-14,2024/2025,Wydad Casablanca,Salmi,7,7,3,0
+4683864,2024-12-14,2024/2025,CODM Meknes,Ittihad Tanger,8,5,1,0
+4683849,2024-12-15,2024/2025,MAS Fes,Olympic Club de Safi,2,4,0,1
+4683866,2024-12-19,2024/2025,Raja Casablanca,Union Touarga Sport,3,5,2,1
+4683867,2024-12-19,2024/2025,FAR Rabat,Wydad Casablanca,4,8,2,2
+4683868,2024-12-19,2024/2025,RSB Berkane,CODM Meknes,5,0,3,0
+4683850,2024-12-23,2024/2025,FUS Rabat,CODM Meknes,9,2,5,1
+4683851,2024-12-23,2024/2025,Renaissance Club Zemamra,Wydad Casablanca,1,5,0,0
+4683860,2024-12-25,2024/2025,Chabab Mohammedia,RSB Berkane,1,8,0,2
+4696105,2024-12-28,2024/2025,Ittihad Tanger,Hassania Agadir,4,2,1,0
+4696106,2024-12-28,2024/2025,Renaissance Club Zemamra,CODM Meknes,5,2,3,2
+4696107,2024-12-28,2024/2025,FUS Rabat,Union Touarga Sport,6,3,2,0
+4696108,2024-12-28,2024/2025,Wydad Casablanca,MAS Fes,5,6,1,4
+4696109,2024-12-29,2024/2025,Salmi,Difaa El Jadida,5,1,2,0
+4696110,2024-12-29,2024/2025,Olympic Club de Safi,MAT Tetouan,3,0,1,0
+4696112,2024-12-29,2024/2025,RSB Berkane,Raja Casablanca,3,0,2,0
+4700424,2025-01-03,2024/2025,Chabab Mohammedia,FUS Rabat,0,5,0,2
+4700425,2025-01-04,2024/2025,Hassania Agadir,Salmi,7,4,3,1
+4700426,2025-01-04,2024/2025,MAT Tetouan,Wydad Casablanca,4,6,1,2
+4700427,2025-01-05,2024/2025,Union Touarga Sport,MAS Fes,1,3,0,3
+4700428,2025-01-05,2024/2025,Difaa El Jadida,Renaissance Club Zemamra,3,5,0,3
+4706009,2025-01-11,2024/2025,Salmi,CODM Meknes,2,4,1,1
+4706010,2025-01-11,2024/2025,Olympic Club de Safi,Chabab Mohammedia,7,2,2,1
+4706014,2025-01-12,2024/2025,Renaissance Club Zemamra,Hassania Agadir,2,3,2,0
+4706015,2025-01-12,2024/2025,MAS Fes,MAT Tetouan,4,4,2,1
+4706016,2025-01-12,2024/2025,Wydad Casablanca,Union Touarga Sport,4,2,2,1
+4711215,2025-01-17,2024/2025,CODM Meknes,MAT Tetouan,5,3,1,0
+4711216,2025-01-18,2024/2025,Ittihad Tanger,FUS Rabat,3,3,1,0
+4711217,2025-01-18,2024/2025,Chabab Mohammedia,Renaissance Club Zemamra,2,8,0,1
+4711218,2025-01-18,2024/2025,Union Touarga Sport,Salmi,5,3,3,1
+4711219,2025-01-19,2024/2025,Hassania Agadir,MAS Fes,3,0,2,2
+4711220,2025-01-19,2024/2025,Difaa El Jadida,Wydad Casablanca,1,2,0,2
+4700429,2025-01-23,2024/2025,Raja Casablanca,Ittihad Tanger,1,4,1,1
+4700430,2025-01-23,2024/2025,RSB Berkane,Olympic Club de Safi,5,3,2,2
+4700431,2025-01-23,2024/2025,CODM Meknes,FAR Rabat,9,4,2,2
+4706011,2025-01-26,2024/2025,FAR Rabat,Difaa El Jadida,3,0,1,0
+4706012,2025-01-26,2024/2025,FUS Rabat,Raja Casablanca,3,2,2,1
+4706013,2025-01-26,2024/2025,Ittihad Tanger,RSB Berkane,5,3,1,3
+4711221,2025-01-30,2024/2025,Raja Casablanca,Olympic Club de Safi,3,2,1,1
+4711222,2025-01-30,2024/2025,RSB Berkane,FAR Rabat,5,3,2,0
+4725049,2025-02-07,2024/2025,MAT Tetouan,Union Touarga Sport,9,4,1,1
+4725050,2025-02-07,2024/2025,Salmi,Chabab Mohammedia,4,3,1,1
+4725051,2025-02-08,2024/2025,MAS Fes,CODM Meknes,1,0,1,3
+4725052,2025-02-08,2024/2025,FAR Rabat,Ittihad Tanger,3,6,3,2
+4725053,2025-02-08,2024/2025,Olympic Club de Safi,Difaa El Jadida,0,2,0,0
+4725054,2025-02-09,2024/2025,Renaissance Club Zemamra,Raja Casablanca,4,6,1,2
+4725055,2025-02-09,2024/2025,FUS Rabat,RSB Berkane,2,2,0,1
+4725056,2025-02-09,2024/2025,Wydad Casablanca,Hassania Agadir,6,1,2,0
+4725057,2025-02-14,2024/2025,Hassania Agadir,MAT Tetouan,4,3,1,1
+4725058,2025-02-14,2024/2025,CODM Meknes,Union Touarga Sport,3,2,0,0
+4725059,2025-02-15,2024/2025,Ittihad Tanger,Olympic Club de Safi,4,2,4,2
+4725060,2025-02-15,2024/2025,FUS Rabat,FAR Rabat,3,4,2,1
+4725061,2025-02-15,2024/2025,Raja Casablanca,Salmi,5,4,2,0
+4725062,2025-02-16,2024/2025,Difaa El Jadida,MAS Fes,4,5,1,1
+4725063,2025-02-16,2024/2025,Chabab Mohammedia,Wydad Casablanca,3,12,1,5
+4725064,2025-02-16,2024/2025,RSB Berkane,Renaissance Club Zemamra,4,2,1,0
+4736263,2025-02-21,2024/2025,Salmi,RSB Berkane,3,4,0,4
+4736264,2025-02-21,2024/2025,MAS Fes,Chabab Mohammedia,3,3,1,0
+4736265,2025-02-22,2024/2025,Wydad Casablanca,CODM Meknes,2,2,0,0
+4736267,2025-02-22,2024/2025,Olympic Club de Safi,FUS Rabat,1,0,0,0
+4736268,2025-02-23,2024/2025,Renaissance Club Zemamra,Ittihad Tanger,5,2,2,0
+4736269,2025-02-23,2024/2025,FAR Rabat,Raja Casablanca,3,3,0,0
+4736270,2025-02-23,2024/2025,Union Touarga Sport,Hassania Agadir,4,3,2,1
+4736271,2025-02-27,2024/2025,Ittihad Tanger,Salmi,1,1,1,0
+4736272,2025-02-27,2024/2025,Chabab Mohammedia,MAT Tetouan,4,10,0,2
+4736273,2025-02-27,2024/2025,CODM Meknes,Hassania Agadir,2,1,1,0
+4736274,2025-02-27,2024/2025,Difaa El Jadida,Union Touarga Sport,2,6,1,0
+4736275,2025-02-28,2024/2025,FUS Rabat,Renaissance Club Zemamra,5,7,3,0
+4736276,2025-02-28,2024/2025,Raja Casablanca,MAS Fès,2,3,0,0
+4736277,2025-02-28,2024/2025,Olympic Club de Safi,FAR Rabat,1,1,1,1
+4736278,2025-02-28,2024/2025,RSB Berkane,Wydad Casablanca,1,1,0,0
+4743221,2025-03-07,2024/2025,Salmi,Olympic Club de Safi,3,4,0,1
+4743222,2025-03-07,2024/2025,Union Touarga Sport,Chabab Mohammedia,3,1,2,1
+4743223,2025-03-08,2024/2025,MAS Fes,Ittihad Tanger,2,1,1,1
+4743224,2025-03-08,2024/2025,Renaissance Club Zemamra,FAR Rabat,4,6,1,2
+4743225,2025-03-09,2024/2025,MAT Tetouan,RSB Berkane,1,6,0,2
+4743226,2025-03-09,2024/2025,Wydad Casablanca,FUS Rabat,8,1,2,2
+4743227,2025-03-10,2024/2025,CODM Meknès,Raja Casablanca,3,5,1,2
+4743228,2025-03-10,2024/2025,Hassania Agadir,Difaa El Jadida,3,4,1,1
+4743229,2025-03-14,2024/2025,FAR Rabat,MAS Fes,9,5,3,1
+4743230,2025-03-14,2024/2025,Olympic Club de Safi,Renaissance Club Zemamra,8,3,2,0
+4743231,2025-03-15,2024/2025,RSB Berkane,Union Touarga Sport,3,3,1,1
+4743232,2025-03-15,2024/2025,FUS Rabat,Salmi,5,3,4,2
+4743233,2025-03-15,2024/2025,Ittihad Tanger,Wydad Casablanca,5,5,1,1
+4743234,2025-03-16,2024/2025,Chabab Mohammedia,Hassania Agadir,0,5,0,4
+4743235,2025-03-16,2024/2025,Difaa El Jadida,CODM Meknes,5,4,2,1
+4743236,2025-03-16,2024/2025,Raja Casablanca,MAT Tetouan,4,3,1,1
+4769235,2025-04-11,2024/2025,CODM Meknes,Olympic Club de Safi,9,3,1,0
+4769236,2025-04-11,2024/2025,Salmi,Renaissance Club Zemamra,2,6,0,1
+4769237,2025-04-12,2024/2025,MAS Fes,FUS Rabat,0,1,1,0
+4769238,2025-04-12,2024/2025,Difaa El Jadida,Chabab Mohammedia,3,3,1,0
+4769239,2025-04-12,2024/2025,Wydad Casablanca,Raja Casablanca,4,4,1,1
+4769240,2025-04-13,2024/2025,Hassania Agadir,RS Berkane,4,2,2,0
+4769241,2025-04-13,2024/2025,Union Touarga Sport,FAR Rabat,1,4,0,1
+4769242,2025-04-14,2024/2025,MAT Tetouan,Ittihad Tanger,3,6,2,1
+4774369,2025-04-23,2024/2025,Olympic Club de Safi,Wydad Casablanca,4,2,1,1
+4774370,2025-04-23,2024/2025,Chabab Mohammedia,CODM Meknes,4,2,1,2
+4774371,2025-04-23,2024/2025,Renaissance Club Zemamra,MAS Fes,2,1,1,1
+4774372,2025-04-23,2024/2025,FUS Rabat,MAT Tetouan,6,3,2,2
+4774373,2025-04-23,2024/2025,Ittihad Tanger,Union Touarga Sport,1,1,0,1
+4774376,2025-05-01,2024/2025,RS Berkane,Difaâ El Jadida,2,2,1,1
+4779154,2025-05-03,2024/2025,Wydad Casablanca,FAR Rabat,3,5,2,1
+4779155,2025-05-04,2024/2025,Union Touarga Sport,Raja Casablanca,4,1,0,0
+4779156,2025-05-04,2024/2025,Chabab Mohammedia,Ittihad Tanger,4,4,1,2
+4779157,2025-05-04,2024/2025,Hassania Agadir,Olympic Club de Safi,4,6,2,3
+4779158,2025-05-04,2024/2025,MAT Tetouan,Renaissance Club Zemamra,2,2,3,0
+4779159,2025-05-04,2024/2025,MAS Fes,Salmi,3,1,2,0
+4779160,2025-05-04,2024/2025,Difaa El Jadida,FUS Rabat,1,6,0,5
+4779161,2025-05-04,2024/2025,CODM Meknès,RS Berkane,2,5,0,4
+4783311,2025-05-07,2024/2025,RS Berkane,Chabab Mohammedia,3,3,1,0
+4783312,2025-05-08,2024/2025,Salmi,Wydad Casablanca,2,5,0,2
+4783313,2025-05-08,2024/2025,Olympic Club de Safi,MAS Fes,5,3,2,2
+4783314,2025-05-08,2024/2025,Raja Casablanca,Difaâ El Jadida,5,5,3,2
+4783315,2025-05-08,2024/2025,Ittihad Tanger,CODM Meknes,6,0,2,0
+4783316,2025-05-08,2024/2025,FUS Rabat,Hassania Agadir,4,3,2,1
+4783317,2025-05-08,2024/2025,Renaissance Club Zemamra,Union Touarga Sport,6,4,3,0
+4783318,2025-05-08,2024/2025,FAR Rabat,MAT Tetouan,5,3,2,1
+4785122,2025-05-11,2024/2025,Difaa El Jadida,Ittihad Tanger,3,2,2,1
+4785123,2025-05-11,2024/2025,MAT Tetouan,Salmi,2,7,0,3
+4785125,2025-05-11,2024/2025,Union Touarga Sport,Olympic Club de Safi,3,6,0,2
+4785126,2025-05-11,2024/2025,MAS Fès,RS Berkane,3,4,1,3
+4785127,2025-05-11,2024/2025,Hassania Agadir,FAR Rabat,3,6,0,3
+4785128,2025-05-11,2024/2025,Wydad Casablanca,Renaissance Club Zemamra,2,2,2,0
+4785129,2025-05-11,2024/2025,CODM Meknes,FUS Rabat,1,4,0,3
+4785124,2025-05-12,2024/2025,Chabab Mohammedia,Raja Casablanca,4,11,0,6
