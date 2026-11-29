@@ -66,3 +66,4 @@
 - 2026-11-29 23:32 WIB — Q3 dev replay wave finished: 1 PASS survivor
   (MA-BotolaPro), 1 replicated FAIL (HU-NBI), and 11 FAIL-blocked. No
   sealed-window data was read. No push attempted.
+- 2026-11-29 23:36 WIB — MA-BotolaPro sealed read STOP: required persisted baseline predictions, virgin result, and rebuilt sealed input were missing; no scoring script, dev dry-run, or sealed row read.
