@@ -1,7 +1,6 @@
 # S-QASD Q3 verdict
 
-**FAIL — replication/input gate blocked.** The persisted dev prediction CSV is
-present, but the raw dev match input needed to construct the frozen gap is
-absent. No beta fit or sealed read was made.
-
-P6 worst-fold: not computable without the frozen gap replay.
+**FAIL — replication-blocked.** The persisted GZ artifact has 28 rows for a
+different scoring window, while the rebuilt split-authority dev input has 36
+scored rows. Exact baseline replication therefore failed before beta fitting.
+No sealed data was read. P6 worst-fold: not computable.

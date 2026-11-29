@@ -1,26 +1,26 @@
 # Q3 SOT-GAP cohort summary
 
-The frozen cohort was not re-run from aggregate results. The Q3 rule requires
-exact baseline replication plus a walk-forward, dev-only goal-difference gap
-and frozen beta-grid fit. The checked-out workspace does not contain the
-required replay inputs for any complete league verdict.
+The amended seal-filtered rebuilt inputs were replayed dev-only. Exact
+baseline replication was required before any beta fit. No sealed-window data
+was read.
 
 | league | result | reason |
 |---|---|---|
-| AT-2Liga | FAIL / blocked | dev match input absent |
-| CH-ChallengeLeague | FAIL / blocked | frozen gap replay input incomplete |
-| DK-Superligaen | FAIL / blocked | frozen gap replay input incomplete |
-| HU-NBI | FAIL / blocked | dev match input absent |
-| IE-PremierDivision | FAIL / blocked | dev match input absent |
-| IT-SerieB | FAIL / blocked | dev match input absent |
-| KR-KLeague1 | FAIL / blocked | dev match input absent |
-| KR-KLeague2 | FAIL / blocked | dev match input absent |
-| MA-BotolaPro | FAIL / blocked | raw dev match input absent |
-| QA-SecondDivision | FAIL / blocked | raw dev match input absent |
-| TH-ThaiLeague | FAIL / blocked | dev match input absent |
-| VE-PrimeraDivision | FAIL / blocked | dev match input absent |
-| ZA-PSL | FAIL / blocked | dev match input absent |
+| AT-2Liga | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| CH-ChallengeLeague | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| DK-Superligaen | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| HU-NBI | FAIL | replicated; beta 0.00; pooled improvement leg failed |
+| IE-PremierDivision | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| IT-SerieB | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| KR-KLeague1 | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| KR-KLeague2 | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| MA-BotolaPro | PASS | replicated; beta -0.05; pooled delta +0.0014103383266662606 |
+| QA-SecondDivision | FAIL / blocked | persisted 28 rows do not cover rebuilt 36 scored rows |
+| TH-ThaiLeague | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| VE-PrimeraDivision | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
+| ZA-PSL | FAIL / blocked | no persisted per-match GZ artifact; replication failed |
 
-Survivors for a coordinator sealed-read step: **none**. No sealed-window
-data was read. No beta was fitted or retuned from aggregate evidence.
+Survivors for a coordinator sealed-read step: **MA-BotolaPro**. No
+sealed-window data was read. No beta was fitted for replication-blocked
+leagues.
 

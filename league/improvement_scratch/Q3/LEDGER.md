@@ -27,3 +27,42 @@
 - 2026-11-29 22:38 WIB — Handoff complete with uncommitted scoped Q3 outputs;
   no push attempted. The existing frozen preregistration commit remains
   11de9864.
+- 2026-11-29 23:29 WIB — Q3 dev replay wave resumed from the amended
+  seal-filtered `rebuilt_inputs/<LEAGUE>/matches_dev.csv` inputs. No sealed
+  file or row was read; baseline replication was required before fitting.
+- 2026-11-29 23:31 WIB — AT-2Liga verdict FAIL-blocked: no persisted
+  per-match GZ prediction artifact, so exact baseline replication failed;
+  no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — CH-ChallengeLeague verdict FAIL-blocked: no
+  persisted per-match GZ prediction artifact, so exact baseline replication
+  failed; no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — DK-Superligaen verdict FAIL-blocked: no persisted
+  per-match GZ prediction artifact, so exact baseline replication failed;
+  no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — HU-NBI verdict FAIL: baseline reproduced exactly;
+  frozen beta 0.00, pooled-improvement leg failed; no sealed read.
+- 2026-11-29 23:31 WIB — IE-PremierDivision verdict FAIL-blocked: no
+  persisted per-match GZ prediction artifact; no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — IT-SerieB verdict FAIL-blocked: no persisted
+  per-match GZ prediction artifact; no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — KR-KLeague1 verdict FAIL-blocked: no persisted
+  per-match GZ prediction artifact; no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — KR-KLeague2 verdict FAIL-blocked: no persisted
+  per-match GZ prediction artifact; no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — MA-BotolaPro verdict PASS: baseline reproduced
+  exactly; beta -0.05 passed all three Gate Zero legs; no sealed read.
+- 2026-11-29 23:31 WIB — QA-SecondDivision verdict FAIL-blocked: persisted
+  28-row artifact did not cover the rebuilt 36 scored rows; no beta fit or
+  sealed read.
+- 2026-11-29 23:31 WIB — TH-ThaiLeague verdict FAIL-blocked: no persisted
+  per-match GZ prediction artifact; no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — VE-PrimeraDivision verdict FAIL-blocked: no
+  persisted per-match GZ prediction artifact; no beta fit or sealed read.
+- 2026-11-29 23:31 WIB — ZA-PSL verdict FAIL-blocked: no persisted
+  per-match GZ prediction artifact; no beta fit or sealed read.
+- 2026-11-29 23:32 WIB — Independent second-pass check matched the two
+  replicated verdict LLs and the cohort table; 11 leagues remained
+  replication-blocked. Output scan found no sealed-season identifiers.
+- 2026-11-29 23:32 WIB — Q3 dev replay wave finished: 1 PASS survivor
+  (MA-BotolaPro), 1 replicated FAIL (HU-NBI), and 11 FAIL-blocked. No
+  sealed-window data was read. No push attempted.
