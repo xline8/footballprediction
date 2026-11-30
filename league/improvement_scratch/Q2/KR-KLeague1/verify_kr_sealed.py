@@ -376,7 +376,16 @@ def main():
     if sealed["verdict"] != expected:
         fail("verdict %s != legs-derived %s" % (sealed["verdict"], expected))
 
-    # design-seal scan: no sealed match_id in any Q2 output except this read's own artefacts
+    # design-seal scan: no sealed match_id in any Q2 output except this read's own artefacts.
+    # NOTE (2026-11-30 ~10:40 WIB, coordinator fix): the first run of this
+    # scan used raw substring matching and FALSE-POSITIVED on float digits
+    # — "4708364" inside CN's ea value 2.375143470836444 and "4708333"
+    # inside SE's actual_rate 0.4708333333333333. Neither file holds a KR
+    # match_id (both ids absent from cn_matches.csv / se2_matches.csv).
+    # The scan now requires a non-digit boundary on both sides, which a
+    # genuine match_id occurrence (quoted JSON string, CSV field) always
+    # has and a float-embedded digit run never does. No numbers were
+    # touched; only the scan predicate changed.
     sealed_ids = {r["mid"] for r in rows if r["season"] == SEALED_SEASON}
     own = {"matches_sealed_2025.csv", "MANIFEST_SEALED.md", "sealed_kr_results.json",
            "sealed_kr_predictions.json", "VERDICT_SEALED.md", "PREREG_SEALED.md",
@@ -390,7 +399,7 @@ def main():
         except OSError:
             continue
         for mid in sealed_ids:
-            if mid in text:
+            if re.search(r"(?<![0-9])" + re.escape(mid) + r"(?![0-9])", text):
                 hits.append((str(path.relative_to(ROOT)), mid))
                 break
     if hits:
