@@ -81,9 +81,58 @@ def season_api(label: str) -> str:
     return f"{start}/20{end}"
 
 
+PAGE_BASE = "https://www.fotmob.com"
+PAGE_HEADERS = {"Accept": "text/html,application/xhtml+xml",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                              "AppleWebKit/537.36 (KHTML, like Gecko) "
+                              "Chrome/131.0.0.0 Safari/537.36"}
+_NEXT_DATA_RE = re.compile(
+    r'<script[^>]*id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+
+
+def _page_props(client: httpx.Client, url: str, params: dict | None,
+                path: str) -> dict:
+    """Fetch a public FotMob page and return its __NEXT_DATA__ pageProps.
+
+    Since 2026-12-02 the /api/data endpoints require a signed x-mas
+    header and answer 401 to unsigned requests. The public pages carry
+    the same payload shape in pageProps (leagues: details/fixtures/
+    allAvailableSeasons; match: header/content), so the page is the
+    provider until an official route exists.
+    """
+    response = client.get(url, params=params, headers=PAGE_HEADERS)
+    if response.status_code in (401, 403, 429):
+        raise RuntimeError(f"provider stopped: HTTP {response.status_code}")
+    response.raise_for_status()
+    match = _NEXT_DATA_RE.search(response.text)
+    if not match:
+        raise ValueError(f"unexpected {path} payload: no __NEXT_DATA__")
+    props = (json.loads(match.group(1)).get("props") or {}).get("pageProps")
+    if not isinstance(props, dict):
+        raise ValueError(f"unexpected {path} payload")
+    return props
+
+
 def get(client: httpx.Client, path: str, params: dict, delay: float) -> dict:
     if delay:
         time.sleep(delay)
+    if path == "leagues":
+        page_params = {}
+        if params.get("season"):
+            page_params["season"] = params["season"]
+        payload = _page_props(
+            client, f"{PAGE_BASE}/leagues/{int(params['id'])}/overview",
+            page_params or None, path)
+        if "fixtures" not in payload or "details" not in payload:
+            raise ValueError(f"unexpected {path} payload")
+        return payload
+    if path == "matchDetails":
+        payload = _page_props(
+            client, f"{PAGE_BASE}/match/{int(params['matchId'])}",
+            None, path)
+        if "header" not in payload or "content" not in payload:
+            raise ValueError(f"unexpected {path} payload")
+        return payload
     response = client.get(f"{API}/{path}", params=params)
     if response.status_code in (401, 403, 429):
         raise RuntimeError(f"provider stopped: HTTP {response.status_code}")
