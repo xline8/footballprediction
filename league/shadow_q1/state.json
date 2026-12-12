@@ -1,17 +1,17 @@
 {
   "from_date": "2026-11-30",
-  "n_scoped_total": 1143,
-  "n_settled": 93,
+  "n_scoped_total": 1172,
+  "n_settled": 101,
   "join_mismatches": 0,
   "stats": {
-    "hit_rate": 0.5483870967741935,
-    "mean_p_ship": 0.5914952684971242,
-    "calibration_gap_ship": -0.04310817172293069,
-    "mean_log_loss_ship": 0.7084498404922571,
-    "mean_p_adj": 0.6614952684971243,
-    "calibration_gap_adj": -0.11310817172293075,
-    "mean_log_loss_adj": 0.7352738015574233,
-    "se_adj_gap": 0.05160423097451012
+    "hit_rate": 0.5544554455445545,
+    "mean_p_ship": 0.590755423345786,
+    "calibration_gap_ship": -0.03629997780123151,
+    "mean_log_loss_ship": 0.7038099918569956,
+    "mean_p_adj": 0.6607554233457861,
+    "calibration_gap_adj": -0.10629997780123157,
+    "mean_log_loss_adj": 0.7282828342699991,
+    "se_adj_gap": 0.049455911403771174
   },
   "gate": {
     "status": "PENDING",
