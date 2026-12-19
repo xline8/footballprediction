@@ -179,6 +179,10 @@ and contains the exact state files the pipeline reads:
 | Fitted parameters | `ta/corner_params.json`, `v2_config.json` |
 | League programme | `league/*/data/*.csv`, `league/*/predictions/ledger.jsonl`, `settled_keys.json`, latest daily predictions, grading ledgers |
 
+The names, locations, and column sets of the prediction products
+above are declared in one place, `paths.PRODUCTS`; producers and
+consumers refer to products by name through that contract.
+
 Large files are stored with Git LFS, so install it before cloning.
 To move the state forward, run `python football.py update` and
 `python football.py predict`; the weekly refit

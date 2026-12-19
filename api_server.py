@@ -36,6 +36,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+import paths
 from football_etl import MatchCache, TOP5
 from data_loader import get_loader
 from model_state import ModelState
@@ -47,8 +48,9 @@ MAX_PREDICTIONS_AGE_HOURS = 48.0
 
 # Identity columns read directly by the endpoint; probability columns
 # may legitimately be empty (represented as null in the response), so they are not required.
-PREDICTION_REQUIRED_COLUMNS = {"div", "date", "home", "away"}
-CORNER_REQUIRED_COLUMNS = {"div", "date", "home", "away"}
+PREDICTION_REQUIRED_COLUMNS = set(
+    paths.product("predictions").required_columns)
+CORNER_REQUIRED_COLUMNS = set(paths.product("corners").required_columns)
 
 # /api/status uses a shared MatchCache with a TTL: full construction
 # takes ~2 seconds (pickle ~105 MB), so a fresh instance per call
@@ -152,16 +154,16 @@ def _load_csv_product(path: str, product: str,
 
 def load_predictions() -> List[Dict]:
     """Load predictions from CSV."""
-    pred_file = os.path.join(BASE_DIR, "predictions_upcoming.csv")
+    pred_file = paths.product_path("predictions", BASE_DIR)
     return _load_csv_product(pred_file, "prediction",
                              PREDICTION_REQUIRED_COLUMNS)
 
 
 def load_corner_predictions() -> List[Dict]:
     """Load corner predictions from CSV (prefer upcoming file)."""
-    corner_file = os.path.join(BASE_DIR, "predictions_corners_upcoming.csv")
+    corner_file = paths.product_path("corners", BASE_DIR)
     if not os.path.exists(corner_file):
-        corner_file = os.path.join(BASE_DIR, "predictions_corners.csv")
+        corner_file = paths.product_path("corners_legacy", BASE_DIR)
     return _load_csv_product(corner_file, "corner prediction",
                              CORNER_REQUIRED_COLUMNS)
 
@@ -169,7 +171,7 @@ def load_corner_predictions() -> List[Dict]:
 def _manifest_summary():
     """Summary of logs/run_manifest.json for /api/status; None if the
     manifest does not exist yet (old run), 'unreadable' if it is corrupt."""
-    path = os.path.join(BASE_DIR, "logs", "run_manifest.json")
+    path = paths.product_path("run_manifest", BASE_DIR)
     if not os.path.exists(path):
         return None
     try:
@@ -232,6 +234,7 @@ async def get_pipeline_status():
     # MatchCache via the shared TTL (_fresh_cache): fresh without
     # paying the ~2-second construction on every call.
     fresh = _fresh_cache()
+    pred_path = paths.product_path('predictions', BASE_DIR)
     status = {
         'timestamp': datetime.now().isoformat(),
         'data': {
@@ -240,15 +243,15 @@ async def get_pipeline_status():
         },
         'models': {},
         'predictions': {
-            'exists': os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')),
-            'file_size_kb': round(os.path.getsize(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) / 1024, 2)
-            if os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) else 0,
+            'exists': os.path.exists(pred_path),
+            'file_size_kb': round(os.path.getsize(pred_path) / 1024, 2)
+            if os.path.exists(pred_path) else 0,
             # A12-4: the prediction file age must be visible — the endpoint
             # serves the file as-is, so after a failed/partial run,
             # staleness is the only signal that what is served is
             # not the product of the latest run.
-            'age_hours': round((time.time() - _product_generated_epoch(os.path.join(BASE_DIR, 'predictions_upcoming.csv'))) / 3600, 2)
-            if os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) else None
+            'age_hours': round((time.time() - _product_generated_epoch(pred_path)) / 3600, 2)
+            if os.path.exists(pred_path) else None
         },
         'cache': {'status_ttl_s': _STATUS_TTL}
     }
@@ -261,7 +264,7 @@ async def get_pipeline_status():
     if manifest is not None:
         status['manifest'] = manifest
 
-    lfp = os.path.join(BASE_DIR, 'last_full_pipeline.json')
+    lfp = paths.product_path('last_full_pipeline', BASE_DIR)
     if os.path.exists(lfp):
         try:
             with open(lfp, 'r') as f:

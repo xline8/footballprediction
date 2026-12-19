@@ -17,7 +17,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-PREDICTIONS = os.path.join(ROOT, "predictions_upcoming.csv")
+sys.path.insert(0, ROOT)
+
+import paths
+
+PREDICTIONS = paths.product_path("predictions", ROOT)
 
 
 def run_script(label, script, *args):
@@ -34,7 +38,8 @@ def update_data():
 
 
 def predict():
-    if not os.path.exists(os.path.join(ROOT, "all_matches_clean.csv")):
+    if not os.path.exists(os.path.join(
+            ROOT, os.path.basename(paths.DATA_CLEAN))):
         print("Training data not found on this computer yet.")
         answer = input("Download and prepare data now? (y/n) ").strip().lower()
         if answer != "y":
@@ -47,12 +52,8 @@ def predict():
     return show_results()
 
 
-MARKET_FILES = {
-    "corners": "predictions_corners_upcoming.csv",
-    "sot": "predictions_sot_upcoming.csv",
-    "cards": "predictions_cards_upcoming.csv",
-    "goals_halves": "predictions_goals_halves_upcoming.csv",
-}
+MARKET_FILES = {name: paths.product_filename(name) for name in (
+    "corners", "sot", "cards", "goals_halves")}
 
 
 def _key(row):
@@ -191,7 +192,8 @@ def show_results(path=None):
         for line in format_fixture(row, markets):
             print(line)
     if len(rows) > 30:
-        print(f"... and {len(rows) - 30} more in predictions_upcoming.csv")
+        print(f"... and {len(rows) - 30} more in "
+              f"{paths.product_filename('predictions')}")
     return True
 
 

@@ -34,10 +34,7 @@ import os
 from collections import defaultdict
 from datetime import date, datetime, timezone
 
-try:
-    from paths import BASE
-except Exception:
-    BASE = os.path.join(os.path.expanduser("~"), "football-data")
+from paths import BASE, product_path
 
 import model_sot as _msot  # shared _atomic_text_write
 from football_etl import normalize_name
@@ -73,7 +70,7 @@ def _load_upcoming():
                              "home": home, "away": away})
     return upcoming
 
-OUT = os.path.join(BASE, "predictions_corners_1h_upcoming.csv")
+OUT = product_path("corners_1h")
 INDEX = os.path.join(BASE, "data_enrichment", "fotmob_full_index.csv")
 LABELS_CACHE = os.path.join(BASE, "data_enrichment", "labels_1h_corners.csv")
 FIX_MAP = _msot.FIX_MAP  # div -> fixture dump slug (same source)

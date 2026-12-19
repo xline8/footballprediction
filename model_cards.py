@@ -52,14 +52,9 @@ import tempfile
 from collections import defaultdict
 from datetime import date, datetime, timezone
 
-# Directories from paths (single source of truth), the same pattern
-# as model_sot.py / model_corners_v3.py.
-try:
-    from paths import BASE, DATA_CLEAN as DATA
-except Exception:
-    BASE = os.path.join(os.path.expanduser("~"), "football-data")
-    DATA = os.path.join(BASE, "all_matches_clean.csv")
-UPCOMING_OUT = os.path.join(BASE, "predictions_cards_upcoming.csv")
+from paths import BASE, DATA_CLEAN as DATA, product_path
+
+UPCOMING_OUT = product_path("cards")
 FIX_MAP = {"E0": "EPL", "SP1": "La_liga", "D1": "Bundesliga",
            "I1": "Serie_A", "F1": "Ligue_1"}
 TOP5 = tuple(FIX_MAP)

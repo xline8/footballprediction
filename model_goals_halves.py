@@ -55,17 +55,12 @@ import csv
 import sys
 import math
 
-# Directories from paths (single source of truth), the same pattern
-# as model_sot_halves_share.py.
-try:
-    from paths import BASE
-except Exception:
-    BASE = os.path.join(os.path.expanduser("~"), "football-data")
+from paths import product_path
 
 from model_sot import _atomic_text_write
 
-GOALS_IN = os.path.join(BASE, "predictions_upcoming.csv")
-HALVES_OUT = os.path.join(BASE, "predictions_goals_halves_upcoming.csv")
+GOALS_IN = product_path("predictions")
+HALVES_OUT = product_path("goals_halves")
 
 SHARE_1H_HOME = 0.4419   # first-half share of home goals, frozen (halves study 1)
 SHARE_1H_AWAY = 0.4440   # first-half share of away goals, frozen (halves study 1)

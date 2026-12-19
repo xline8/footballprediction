@@ -20,6 +20,9 @@ from datetime import datetime, timedelta, timezone
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 
+import paths
+from paths import product_filename, product_path
+
 
 def _today():
     """Run reference date: UTC, the same as fixture dates across the
@@ -54,18 +57,10 @@ def _prod(name, ok, error=None):
 # One canonical file if the step really produces one artefact. Aggregate
 # steps (e.g. cups/recommendations/archive) are deliberately None because they have
 # several outputs or do not publish a single file product.
-PRODUCT_FILES = {
-    "predictions": "predictions_upcoming.csv",
-    "corners": "predictions_corners_upcoming.csv",
-    "sot": "predictions_sot_upcoming.csv",
-    "sot_halves": "predictions_sot_halves_upcoming.csv",
-    "cards": "predictions_cards_upcoming.csv",
-    "corners_1h": "predictions_corners_1h_upcoming.csv",
-    "corner_halves": "predictions_corners_halves_upcoming.csv",
-    "goals_halves": "predictions_goals_halves_upcoming.csv",
-    "ta_sync": "ta/results.csv",
-    "ta_model": "ta/model_markets.csv",
-}
+PRODUCT_FILES = {name: product_filename(name) for name in (
+    "predictions", "corners", "sot", "sot_halves", "cards",
+    "corners_1h", "corner_halves", "goals_halves", "ta_sync",
+    "ta_model")}
 
 
 def _manifest_product(name, state):
@@ -105,11 +100,9 @@ def _write_run_manifest(run_finished_at=None):
         "products": [_manifest_product(name, state)
                      for name, state in PRODUCT_STATUS.items()],
     }
-    logs = os.path.join(BASE, "logs")
-    os.makedirs(logs, exist_ok=True)
-    for filename in ("run_manifest.json",
-                     f"run_manifest_{_today().isoformat()}.json"):
-        path = os.path.join(logs, filename)
+    os.makedirs(os.path.join(BASE, "logs"), exist_ok=True)
+    for path in (paths.run_manifest_path(base=BASE),
+                 paths.run_manifest_path(_today(), BASE)):
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
@@ -128,10 +121,8 @@ def _write_run_status(run_failed):
         "products": PRODUCT_STATUS,
     }
     try:
-        logs = os.path.join(BASE, "logs")
-        os.makedirs(logs, exist_ok=True)
-        path = os.path.join(logs,
-                            f"run_status_{_today().isoformat()}.json")
+        os.makedirs(os.path.join(BASE, "logs"), exist_ok=True)
+        path = paths.run_status_path(_today(), BASE)
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=1)
@@ -204,13 +195,9 @@ def _run_py(script, *args):
 
 # Prediction files archived daily (write-once) as the pre-kickoff
 # snapshot that later calibration grading reads.
-ARCHIVE_FILES = ["predictions_upcoming.csv",
-                 "predictions_corners_upcoming.csv",
-                 "predictions_cups_upcoming.csv",
-                 "predictions_corners_cups.csv",
-                 "predictions_sot_upcoming.csv",
-                 "predictions_cards_upcoming.csv",
-                 "predictions_corners_1h_upcoming.csv"]
+ARCHIVE_FILES = [product_filename(name) for name in (
+    "predictions", "corners", "cups", "corners_cups", "sot", "cards",
+    "corners_1h")]
 
 
 def _has_data_rows(path):
@@ -396,8 +383,8 @@ def main():
                     return 0
                 with open(p, encoding="utf-8") as f:
                     return max(0, sum(1 for _ in f) - 1)
-            if _nrows("predictions_upcoming.csv") > 0 and \
-                    _nrows("predictions_corners_upcoming.csv") == 0:
+            if _nrows(product_filename("predictions")) > 0 and \
+                    _nrows(product_filename("corners")) == 0:
                 failed = True
                 _ok = False
                 print("[3/15] FAILED corner predictions: empty corner "
@@ -406,7 +393,7 @@ def main():
                 # Freshness: the script can exit rc=0 WITHOUT writing
                 # (corner_params.json missing / no fixtures) so a
                 # stale file keeps passing. A mirror of the orchestrator check.
-                _cf = os.path.join(BASE, "predictions_corners_upcoming.csv")
+                _cf = product_path("corners", BASE)
                 if os.path.exists(_cf) and \
                         os.path.getmtime(_cf) < _t_corner - 5:
                     failed = True
@@ -439,7 +426,7 @@ def main():
             # rc=0 without rewriting = a stale file passes silently
             # (a mirror of the corner freshness check in [3/15], but here
             # only a warning).
-            _sf = os.path.join(BASE, "predictions_sot_upcoming.csv")
+            _sf = product_path("sot", BASE)
             if not os.path.exists(_sf) or \
                     os.path.getmtime(_sf) < _t_sot - 5:
                 _ok, _err = False, "file not rewritten by this run"
@@ -467,7 +454,7 @@ def main():
             print(f"[5/15] WARNING sot halves split: rc={r.returncode} "
                   f"(pipeline continues; run not marked failed)")
         else:
-            _shf = os.path.join(BASE, "predictions_sot_halves_upcoming.csv")
+            _shf = product_path("sot_halves", BASE)
             if not os.path.exists(_shf) or \
                     os.path.getmtime(_shf) < _t_soth - 5:
                 _ok, _err = False, "file not rewritten by this run"
@@ -493,7 +480,7 @@ def main():
             print(f"[6/15] WARNING cards predictions: rc={r.returncode} "
                   f"(pipeline continues; run not marked failed)")
         else:
-            _kf = os.path.join(BASE, "predictions_cards_upcoming.csv")
+            _kf = product_path("cards", BASE)
             if not os.path.exists(_kf) or \
                     os.path.getmtime(_kf) < _t_cards - 5:
                 _ok, _err = False, "file not rewritten by this run"
@@ -521,7 +508,7 @@ def main():
             print(f"[7/15] WARNING 1h-corner predictions: rc={r.returncode} "
                   f"(pipeline continues; run not marked failed)")
         else:
-            _hf = os.path.join(BASE, "predictions_corners_1h_upcoming.csv")
+            _hf = product_path("corners_1h", BASE)
             if not os.path.exists(_hf) or \
                     os.path.getmtime(_hf) < _t_c1h - 5:
                 _ok, _err = False, "file not rewritten by this run"
@@ -550,7 +537,7 @@ def main():
             print(f"[8/15] WARNING corner halves: rc={r.returncode} "
                   f"(pipeline continues; run not marked failed)")
         else:
-            _chf = os.path.join(BASE, "predictions_corners_halves_upcoming.csv")
+            _chf = product_path("corner_halves", BASE)
             if not os.path.exists(_chf) or \
                     os.path.getmtime(_chf) < _t_ch - 5:
                 _ok, _err = False, "file not rewritten by this run"
@@ -585,7 +572,7 @@ def main():
             print(f"[9/15] WARNING goal halves: rc={r.returncode} "
                   f"(pipeline continues; run not marked failed)")
         else:
-            _ghf = os.path.join(BASE, "predictions_goals_halves_upcoming.csv")
+            _ghf = product_path("goals_halves", BASE)
             if not os.path.exists(_ghf) or \
                     os.path.getmtime(_ghf) < _t_gh - 5:
                 _prod("goals_halves", False,

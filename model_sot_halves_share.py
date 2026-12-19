@@ -40,17 +40,12 @@ import os
 import csv
 import sys
 
-# Directories from paths (single source of truth), the same pattern
-# as model_sot.py.
-try:
-    from paths import BASE
-except Exception:
-    BASE = os.path.join(os.path.expanduser("~"), "football-data")
+from paths import product_path
 
 from model_sot import _atomic_text_write, nb_over
 
-SOT_IN = os.path.join(BASE, "predictions_sot_upcoming.csv")
-HALVES_OUT = os.path.join(BASE, "predictions_sot_halves_upcoming.csv")
+SOT_IN = product_path("sot")
+HALVES_OUT = product_path("sot_halves")
 
 SHARE_1H = 0.4563   # frozen first-half share (6.888 matches, 2019/20-2022/23, v9)
 R_1H = 86.39        # frozen first-half NB size (method of moments, v9)

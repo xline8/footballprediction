@@ -17,7 +17,7 @@ from datetime import datetime, date
 from typing import Optional, Tuple, Dict
 from collections import defaultdict
 
-from paths import MODEL_CACHE, BASE as PROJ_BASE, XGRAW
+from paths import DATA_CLEAN, MODEL_CACHE, product_path
 
 CACHE_DIR = MODEL_CACHE
 MAX_TRAIN = 4000
@@ -34,8 +34,9 @@ RHO_GRID = (0.0, -0.05, -0.10, -0.15)
 # verify that each path really resolves to the file that is
 # consumed, not merely a similarly named one.
 _FP_FILES = (
-    ("all_matches_clean.csv", os.path.join(PROJ_BASE, "all_matches_clean.csv")),
-    ("xg_matches.csv", os.path.join(XGRAW, "xg_matches.csv")),
+    (os.path.basename(DATA_CLEAN), DATA_CLEAN),
+    (os.path.basename(product_path("xg_matches")),
+     product_path("xg_matches")),
 )
 _fp_memo: Dict[str, Tuple[Tuple[int, int], str]] = {}
 

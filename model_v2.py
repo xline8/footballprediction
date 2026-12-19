@@ -13,16 +13,16 @@ from datetime import datetime
 
 # Canonical convention for probabilities & blending (see football_etl).
 from football_etl import pois, tau, norm3, norm2, blend3, blend2, normalize_name
-from paths import BASE
+from paths import CONFIG, DATA_CLEAN, product_path
 
 # DC fit mode: "goals" (goals only) | "blend" (0.5*goals + 0.5*xG).
 # Overridable via env FOOTBALL_DC_FIT_MODE. Default "blend": gate
 # go-live passed and this mode has been in production since 2026-10-28.
 DC_FIT_MODE = os.environ.get("FOOTBALL_DC_FIT_MODE", "blend")
 
-DATA = os.path.join(BASE, "all_matches_clean.csv")
-CFG = os.path.join(BASE, "v2_config.json")
-OUT = os.path.join(BASE, "predictions_v2.csv")
+DATA = DATA_CLEAN
+CFG = CONFIG
+OUT = product_path("predictions_v2")
 TOP5 = ["E0", "D1", "I1", "SP1", "F1"]
 VAL_SEASONS = {"2019/20", "2020/21"}
 TEST_SEASONS = {"2021/22", "2022/23", "2023/24", "2024/25", "2025/26"}

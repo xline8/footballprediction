@@ -28,18 +28,11 @@ from datetime import datetime
 
 from product_stamp import stamp_product
 
-# Directories from paths (single source of truth), the same pattern
-# as download.py: a hard-coded ~/football-data only matches
-# the project location thanks to the deployment symlink (round 9 audit).
-try:
-    from paths import BASE, DATA_CLEAN as DATA, TA_DIR
-    PARAMS_OUT = os.path.join(TA_DIR, "corner_params.json")
-except Exception:
-    BASE = os.path.join(os.path.expanduser("~"), "football-data")
-    DATA = os.path.join(BASE, "all_matches_clean.csv")
-    PARAMS_OUT = os.path.join(BASE, "ta", "corner_params.json")
-OUT = os.path.join(BASE, "predictions_corners_shots.csv")
-UPCOMING_OUT = os.path.join(BASE, "predictions_corners_upcoming.csv")
+from paths import BASE, DATA_CLEAN as DATA, product_path
+
+PARAMS_OUT = product_path("corner_params")
+OUT = product_path("corners_shots")
+UPCOMING_OUT = product_path("corners")
 FIX_MAP = {"E0": "EPL", "SP1": "La_liga", "D1": "Bundesliga",
            "I1": "Serie_A", "F1": "Ligue_1"}
 

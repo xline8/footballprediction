@@ -47,8 +47,7 @@ def _cup_fixture_ids(days):
     """
     try:
         import csv
-        fpath = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                             "ta", "fixtures.csv")
+        fpath = paths.product_path("ta_fixtures", BASE_DIR)
         lo, hi = min(days), max(days)
         ids = []
         with open(fpath, encoding="utf-8", newline="") as f:
@@ -218,10 +217,10 @@ class PipelineOrchestrator:
             if results.get('error'):
                 rec["error"] = results['error']
                 rec["error_step"] = results.get('error_step')
-            tmp = os.path.join(BASE_DIR, "last_full_pipeline.json.tmp")
+            tmp = paths.product_path("last_full_pipeline", BASE_DIR) + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(rec, f)
-            os.replace(tmp, os.path.join(BASE_DIR, "last_full_pipeline.json"))
+            os.replace(tmp, paths.product_path("last_full_pipeline", BASE_DIR))
         except Exception:
             pass
 
@@ -598,7 +597,8 @@ class PipelineOrchestrator:
 
         # Check essential files directly
         data_files = {}
-        required_files = ['all_matches_clean.csv', 'all_matches.csv']
+        required_files = [os.path.basename(paths.DATA_CLEAN),
+                          os.path.basename(paths.DATA_RAW)]
         for f in required_files:
             path = os.path.join(BASE_DIR, f)
             data_files[f] = {
@@ -622,7 +622,8 @@ class PipelineOrchestrator:
         warnings = []
         now_ts = time.time()
         age_days = lambda p: (now_ts - os.path.getmtime(p)) / 86400.0 if os.path.exists(p) else None
-        match_age = age_days(os.path.join(BASE_DIR, "all_matches_clean.csv"))
+        match_age = age_days(os.path.join(
+            BASE_DIR, os.path.basename(paths.DATA_CLEAN)))
         if match_age is not None and match_age > 7:
             warnings.append(f"all_matches_clean.csv is {match_age:.1f} days old (>7)")
         if match_age is None:
@@ -655,7 +656,7 @@ class PipelineOrchestrator:
     def step_build_xg(self) -> dict:
         """Build xg_raw/xg_matches.csv from the versioned Understat dumps (local)."""
         log("\n[Step xg] Building xg_matches.csv from the Understat dumps...")
-        xg_out = os.path.join(paths.XGRAW, "xg_matches.csv")
+        xg_out = paths.product_path("xg_matches")
         snap = None
         try:
             from data_enrichment.build_xg_matches import build as build_xg
@@ -842,7 +843,7 @@ class PipelineOrchestrator:
                 return {'status': 'failed', 'error': f'rc={result.returncode}',
                         'stderr': (result.stderr or '')[-300:]}
 
-            corner_file = os.path.join(BASE_DIR, "predictions_corners_upcoming.csv")
+            corner_file = paths.product_path("corners", BASE_DIR)
             if os.path.exists(corner_file):
                 if os.path.getmtime(corner_file) < started - 5:
                     log("  X Corner predictions file is stale "
@@ -854,8 +855,7 @@ class PipelineOrchestrator:
                 if not rows:
                     # A fresh but EMPTY file even though league predictions exist =
                     # a silent failure (it passed as success in the old version).
-                    pred_file = os.path.join(
-                        BASE_DIR, "predictions_upcoming.csv")
+                    pred_file = paths.product_path("predictions", BASE_DIR)
                     n_pred = 0
                     if os.path.exists(pred_file):
                         with open(pred_file, 'r') as f:
@@ -877,8 +877,7 @@ class PipelineOrchestrator:
                 # If league predictions exist, this is a silent failure that can
                 # green --run-all without any corner predictions at
                 # all — fail it, do not skip.
-                pred_file = os.path.join(
-                    BASE_DIR, "predictions_upcoming.csv")
+                pred_file = paths.product_path("predictions", BASE_DIR)
                 n_pred = 0
                 if os.path.exists(pred_file):
                     import csv
@@ -906,7 +905,7 @@ class PipelineOrchestrator:
         log("\n[Step 4/6] Integrating odds...")
         results = {'sources': {}, 'games_updated': 0, 'errors': {}}
 
-        pred_file = os.path.join(BASE_DIR, "predictions_upcoming.csv")
+        pred_file = paths.product_path("predictions", BASE_DIR)
         if not os.path.exists(pred_file):
             log("  ! No predictions file found", "WARN")
             return {'status': 'skip', 'reason': 'no_predictions',
@@ -945,7 +944,7 @@ class PipelineOrchestrator:
         log("\n[Step 6/6] Running validation...")
         results = {'validations': {}, 'issues': []}
 
-        pred_file = os.path.join(BASE_DIR, "predictions_upcoming.csv")
+        pred_file = paths.product_path("predictions", BASE_DIR)
         if os.path.exists(pred_file):
             try:
                 with open(pred_file, 'r') as f:
@@ -1174,7 +1173,7 @@ class PipelineOrchestrator:
             else:
                 status['models'][div] = {'initialized': False}
 
-        pred_file = os.path.join(BASE_DIR, "predictions_upcoming.csv")
+        pred_file = paths.product_path("predictions", BASE_DIR)
         status['predictions'] = {
             'exists': os.path.exists(pred_file),
             'size_kb': round(os.path.getsize(pred_file) / 1024, 2) if os.path.exists(pred_file) else 0

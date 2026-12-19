@@ -42,20 +42,15 @@ import os
 import csv
 import sys
 
-# Directories from paths (single source of truth), the same pattern
-# as model_sot_halves_share.py.
-try:
-    from paths import BASE
-except Exception:
-    BASE = os.path.join(os.path.expanduser("~"), "football-data")
+from paths import product_path
 
 from football_etl import normalize_name
 from model_sot import _atomic_text_write
 from model_corners_v3 import pmf_k, k_of
 
-FT_IN = os.path.join(BASE, "predictions_corners_upcoming.csv")
-H1_IN = os.path.join(BASE, "predictions_corners_1h_upcoming.csv")
-HALVES_OUT = os.path.join(BASE, "predictions_corners_halves_upcoming.csv")
+FT_IN = product_path("corners")
+H1_IN = product_path("corners_1h")
+HALVES_OUT = product_path("corner_halves")
 
 FLOOR_2H = 1.0                 # safeguard floor for the second-half expectation
 LINES_1H = [3.5, 4.5, 5.5]     # ladder from the 1H model file (reused)
