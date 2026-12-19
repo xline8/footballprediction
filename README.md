@@ -69,14 +69,13 @@ The top-five pipeline runs daily: refresh fixtures and results, refit, score upc
 | **Halves** | First-half goals and corners from frozen league shares of the full-time expectation. |
 | **Cups** | EFL Cup and DFB Pokal ties priced with cross-division rating offsets. |
 
-Fixtures, results, and shot data come from FotMob; historical results and xG from football-data.co.uk and Understat dumps rebuilt by the data scripts.
+Fixtures, results, shot data, and current xG come from FotMob. The historical archive underneath the training data was built from football-data.co.uk results and Understat xG dumps, retained as-is; new seasons merge in from FotMob in the same schema.
 
 ```mermaid
 flowchart TD
     subgraph Sources["Data sources"]
-        FM[FotMob<br/>fixtures, results, shot data]
-        FD[football-data.co.uk<br/>historical results]
-        US[Understat<br/>historical xG]
+        FM[FotMob<br/>fixtures, results, shot data, current xG]
+        US[Historical archive<br/>football-data.co.uk results,<br/>Understat xG dumps]
     end
 
     subgraph State["Committed state snapshot"]
@@ -107,7 +106,6 @@ flowchart TD
     GRADE[Grading<br/>settled matches scored<br/>against promised probabilities]
 
     FM --> TRAIN
-    FD --> TRAIN
     US --> XG
     TRAIN --> DC
     XG --> DC
