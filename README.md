@@ -81,11 +81,13 @@ Fixtures, results, and shot data come from FotMob; historical results and xG fro
 | :--- | :--- |
 | **Python** | 3.12 |
 | **Dependencies** | `requirements.txt`; API server extras in `pyproject.toml` |
-| **Data** | Downloaded and built by the setup scripts; raw dumps are not in the repo |
+| **Git LFS** | Required: the data snapshot ships through LFS |
+| **Data** | State snapshot as of 19 December 2026 is in the repo; setup scripts refresh it |
 
 ### Install
 
 ```sh
+git lfs install
 git clone https://github.com/xline8/footballprediction.git
 cd footballprediction
 python -m venv .venv
@@ -98,8 +100,30 @@ python -m venv .venv
 .venv/bin/python football.py demo     # bundled sample, no download needed
 .venv/bin/python football.py update   # download and prepare data
 .venv/bin/python football.py predict  # run the daily pipeline
-.venv/bin/python football.py results  # show upcoming fixtures
+.venv/bin/python football.py results  # show upcoming fixtures, all markets
 ```
+
+### Data snapshot
+
+A fresh clone starts from the same model state as the machine that
+produced it, not from zero. The snapshot is dated **19 December 2026**
+and contains the exact state files the pipeline reads:
+
+| State | Files |
+| :--- | :--- |
+| Training data | `all_matches_clean.csv`, `xg_raw/xg_matches.csv` |
+| Current predictions | `predictions_*_upcoming.csv` (goals, corners, shots on target, cards, goals by half) |
+| Grading state | `ledger/new_market_grades.jsonl`, `ledger/new_market_summary.json` |
+| Fitted parameters | `ta/corner_params.json`, `v2_config.json` |
+| League programme | `league/*/data/*.csv`, `league/*/predictions/ledger.jsonl`, `settled_keys.json`, latest daily predictions, grading ledgers |
+
+Large files are stored with Git LFS, so install it before cloning.
+To move the state forward, run `python football.py update` and
+`python football.py predict`; the weekly refit
+(`weekly_refit.sh`) refits the models on the refreshed data. The
+snapshot then drifts from this branch until a new one is committed,
+which is expected: the branch is a dated starting point, not a live
+mirror.
 
 ---
 
