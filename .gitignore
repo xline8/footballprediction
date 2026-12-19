@@ -85,3 +85,15 @@ data_enrichment/**/*checkpoint*.json
 data_enrichment/sot_backfill/gap_raw/
 data_enrichment/*_resume_*.log
 .wtest2
+
+# League programme generated data stays local; engine and configs are tracked.
+league/*/analysis/
+league/*/reports/
+league/*/prereg/
+league/*/predictions/
+league/*/data/*.csv
+league/*/engine/**/results_*.json
+league/*/engine/**/results_*.csv
+xg_raw/
+raw/
+*.log

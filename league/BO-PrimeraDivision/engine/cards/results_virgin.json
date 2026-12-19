@@ -1,8 +1,0 @@
-{
-  "verdict": "FAIL",
-  "shipped_arm": null,
-  "legs": {
-    "dev_gate": false,
-    "virgin_read": false
-  }
-}
