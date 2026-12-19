@@ -2459,6 +2459,107 @@ def test_shadow_goal_halves_wiring():
     assert "[9/15] SKIPPED goal halves" in out, out
 
 
+def test_daily_run_step_order_on_success():
+    # The daily run is one ordered chain: fixtures -> predictions ->
+    # statistical markets -> cups -> results sync/grading -> TA build ->
+    # archive -> new-market grading. Pin the observable call order so a
+    # refactor cannot silently reorder consumers before producers.
+    sh, calls, restore = _shadow_env("success")
+    try:
+        code, _out = _run_shadow(sh)
+    finally:
+        restore()
+    assert code is None, code
+    assert calls == [
+        "pred",
+        "py:model_corners_v3.py",
+        "py:model_sot.py",
+        "py:model_sot_halves_share.py",
+        "py:model_cards.py",
+        "py:model_corners_1h.py",
+        "py:model_corners_halves.py",
+        "py:model_goals_halves.py",
+        "py:ta_scrape.py",
+        "ta_grade",
+        "ta_build",
+        "archive",
+        "py:grade_new_markets.py",
+    ], calls
+
+
+def test_daily_run_failure_policy_critical_vs_noncritical():
+    # Failure policy: a non-critical market step (SOT) failing records a
+    # FAILED product but does not fail the run; a critical step
+    # (corners) failing fails the run, and later steps still run.
+    class _R:
+        stdout = "ok"
+        stderr = ""
+
+        def __init__(self, rc):
+            self.returncode = rc
+
+    for script, want_code in (("model_sot.py", None),
+                              ("model_corners_v3.py", 1)):
+        sh, calls, restore = _shadow_env("success")
+        try:
+            def fake_run_py(s, *args, _fail=script):
+                calls.append(f"py:{s}")
+                return _R(1 if s == _fail else 0)
+
+            sh._run_py = fake_run_py
+            code, _out = _run_shadow(sh)
+        finally:
+            restore()
+        assert code == want_code, (script, code)
+        product = "sot" if script == "model_sot.py" else "corners"
+        assert sh.PRODUCT_STATUS[product]["status"] == "FAILED"
+        assert "archive" in calls, calls
+        assert "py:grade_new_markets.py" in calls, calls
+
+
+def test_full_pipeline_step_order_on_success():
+    # The full (weekly refit) run is one ordered chain with dependency
+    # gates; pin the observable step order and the completed status.
+    import tempfile
+
+    orch, po = _stub_orchestrator({})
+    order = []
+    names = ["step_refresh_training_data", "step_check_data",
+             "step_build_xg", "step_fit_models", "step_score_upcoming",
+             "step_score_corners", "step_integrate_odds",
+             "scrape_live_odds", "step_ta_model", "step_predict_cups",
+             "step_validation"]
+    for nm in names:
+        setattr(orch, nm,
+                (lambda nm: lambda: order.append(nm)
+                 or {"status": "success"})(nm))
+    with tempfile.TemporaryDirectory() as td:
+        old = po.BASE_DIR
+        po.BASE_DIR = td
+        try:
+            res = orch.run_full_pipeline()
+        finally:
+            po.BASE_DIR = old
+    assert order == names, order
+    assert res["status"] == "completed", res
+    assert "failed_steps" not in res, res
+
+
+def test_incremental_run_step_order():
+    # The incremental mode scrapes odds, scores, then builds TA markets.
+    orch, _po = _stub_orchestrator({})
+    order = []
+    for nm in ("scrape_live_odds", "step_score_upcoming",
+               "step_ta_model"):
+        setattr(orch, nm,
+                (lambda nm: lambda: order.append(nm)
+                 or {"status": "success"})(nm))
+    res = orch.run_incremental()
+    assert order == ["scrape_live_odds", "step_score_upcoming",
+                     "step_ta_model"], order
+    assert res["status"] == "completed", res
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items())
            if k.startswith("test_") and callable(v)]
