@@ -14,12 +14,8 @@ echo === 3. TA Model ===
 python ta_model.py --run
 if errorlevel 1 goto error
 
-echo === 4. Best Picks ===
-python best_picks.py
-if errorlevel 1 goto error
-
-echo === 5. Validation ===
-python -c "import csv; bp=list(csv.DictReader(open('best_picks.csv'))); bpd=[r for r in bp if not r.get('ev_model')]; print(f'Best picks: {len(bp)} rows, {len(bpd)} without ev_model'); assert len(bp)>0; print('✅ All outputs generated successfully')"
+echo === 4. Validation ===
+python -c "import csv; bp=list(csv.DictReader(open('predictions_upcoming.csv'))); bpd=[r for r in bp if not r.get('ph_dc')]; print(f'Predictions: {len(bp)} rows, {len(bpd)} without ph_dc'); assert len(bp)>0; print('✅ All outputs generated successfully')"
 if errorlevel 1 goto error
 
 echo === Pipeline test complete ===

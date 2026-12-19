@@ -5,10 +5,10 @@ Mengambil baris fitur dari features.build_feature_rows (Elo, form, rolling gol/x
 hari istirahat). Melatih multinomial logistic regression (softmax) dengan L2 dan
 mengevaluasinya walk-forward (expansion window) melawan baseline prior konstan.
 
-Komponen produksi, bukan lagi eksperimental: kolom T3 dari model ini
-ditulis ke predictions_upcoming.csv oleh predict_upcoming_refactored dan
-menjadi tiga dari sembilan fitur stack meta di make_picks_live._fit_meta
-(baris tanpa T3 dilewati jalur meta). Melatih hanya pada match yang
+Production component, no longer experimental: this model's T3 columns
+are written to predictions_upcoming.csv by predict_upcoming_refactored
+as an additional published 1X2 probability view. It trains only on
+matches that
 tanggalnya < bulan uji, dan imputasi/standarisasi juga hanya dari
 train — jadi tidak ada yang bocor dari masa depan.
 

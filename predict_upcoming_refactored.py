@@ -66,8 +66,8 @@ def generate_predictions(force_refit: bool = False, output_file: str = None) -> 
 
     print(f"  Loaded {len(fixtures)} fixtures, {len(odds)} odds entries")
 
-    # --- T3 (fitur): kolomnya disajikan di predictions_upcoming.csv dan
-    # wajib bagi stack meta di make_picks_live. Kegagalannya dulu ditelan
+    # --- T3 features: published in predictions_upcoming.csv.
+    # Kegagalannya dulu ditelan
     # diam-diam sehingga status tetap 'success' (audit GPT 2026-10-31, H):
     # sekarang status T3 dilaporkan eksplisit ke pemanggil.
     t3_map = {}

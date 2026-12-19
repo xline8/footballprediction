@@ -61,7 +61,7 @@ LEAGUES = {
 TODAY = datetime.now().date().isoformat()
 
 # Nama liga di TipsterArea per divisi (string persis seperti di
-# ta/results.csv dan score_ledger.TA_LEAGUE).
+# ta/results.csv).
 TA_LEAGUES = {
     "E0": "England - Premier League",
     "SP1": "Spain - Primera Division",
@@ -161,18 +161,42 @@ def _numbers_for(dt_str):
     }
 
 
+# Club-name variants outside normalize_name's reach: normalized
+# Understat name -> canonical TipsterArea form, derived from an
+# empirical join of the two sources (same club, different spelling).
+# Inlined from the removed ledger grader, its only other user.
+_TA_ALIAS = {
+    "cologne": "koln",
+    "rasenballsport leipzig": "rb leipzig",
+    "nottingham forest": "nottingham",
+    "internazionale": "inter milan",
+    "alaves": "deportivo alaves",
+    "athletic": "athletic bilbao",
+    "olympique lyonnais": "lyonnais",
+    "stade rennais": "rennais",
+    "hamburger sv": "hamburger",
+    "vfb stuttgart": "stuttgart",
+}
+
+
+def _ta_key_name(name):
+    """Key name for matching TipsterArea results (normalize + alias)."""
+    from football_etl import normalize_name
+    n = normalize_name(name)
+    return _TA_ALIAS.get(n, n)
+
+
 def _build_name_map(entries):
     """Peta berlapis nama TA -> title file fixture, dari title yang ada.
 
     Tiga lapis fungsi kunci, diterapkan simetris ke title dan ke nama
-    TA: (1) norm_team, (2) lipatan kanonis TA score_ledger
-    (_ta_key_name — memang dibangun untuk mempertemukan ejaan
-    Understat dengan TipsterArea), (3) ta_model.norm. Kunci yang
+    TA: (1) norm_team, (2) lipatan kanonis TA (_ta_key_name di bawah —
+    memang dibangun untuk mempertemukan ejaan Understat dengan
+    TipsterArea), (3) ta_model.norm. Kunci yang
     dihasilkan dua title berbeda dalam satu lapis dibuang dari lapis
     itu (ambigu = tidak pasti = jangan ditebak).
     """
     from data_enrichment.utils import norm_team
-    from score_ledger import _ta_key_name
     import ta_model
 
     titles = sorted({e["h"]["title"] for e in entries}

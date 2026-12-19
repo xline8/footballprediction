@@ -24,7 +24,6 @@ from model_state import ModelState, save_model_state
 
 CUP_LEAGUES = ("England - EFL Cup", "Germany - Cup Germany")
 
-RECORDS = os.path.join(BASE_DIR, "records_cache.jsonl")
 XG_SLUGS = ("EPL", "La_liga", "Bundesliga", "Serie_A", "Ligue_1")
 # Refresh data latih hanya musim berjalan (2627). Override via env bila perlu.
 REFRESH_SEASON = os.environ.get("FOOTBALL_REFRESH_SEASON", "2627")
@@ -69,48 +68,6 @@ def _cup_fixture_ids(days):
 def log(msg: str, level: str = "INFO"):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     print(f"[{ts}] [{level}] {msg}")
-
-
-def _ledger_counts(base_dir: str) -> dict:
-    """Return effective ledger counts using grades.jsonl as source of truth.
-
-    Counting is per pick ROW, so total == pending + graded holds
-    even when a pick_id is duplicated or missing (round 17,
-    L-A3): a row counts as graded when its pick_id has a grades
-    row, and id-less rows count as pending. Unparseable lines are
-    skipped (L-A4) — this is a reporting function; one corrupt
-    line must not take down pipeline status the way the strict
-    first version did.
-    """
-    def _rows(path):
-        out = []
-        if not os.path.exists(path):
-            return out
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                if not line.strip():
-                    continue
-                try:
-                    row = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(row, dict):
-                    out.append(row)
-        return out
-
-    picks = _rows(os.path.join(base_dir, "ledger", "picks.jsonl"))
-    pick_ids = {p.get("pick_id") for p in picks if p.get("pick_id")}
-    graded_ids = set()
-    for g in _rows(os.path.join(base_dir, "ledger", "grades.jsonl")):
-        gid = g.get("pick_id")
-        if gid in pick_ids:
-            graded_ids.add(gid)
-    graded = sum(1 for p in picks if p.get("pick_id") in graded_ids)
-    return {
-        "total": len(picks),
-        "pending": len(picks) - graded,
-        "graded": graded,
-    }
 
 
 class PipelineOrchestrator:
@@ -162,7 +119,6 @@ class PipelineOrchestrator:
             ("ta_scrape", self.scrape_live_odds, ()),
             ("ta_model", self.step_ta_model, ()),
             ("cups", self.step_predict_cups, ("refresh",)),
-            ("picks", self.step_generate_picks, ("scoring", "cups")),
             ("validation", self.step_validation, ()),
         ]
         current = None
@@ -357,57 +313,6 @@ class PipelineOrchestrator:
             log(f"  OK season {slug}: {len(fresh)} matches -> "
                 f"{os.path.basename(p)}", "INFO")
         return ok
-
-    def _records_fingerprint(self) -> str:
-        st = self._clean_stats(paths.DATA_CLEAN)
-        try:
-            size = os.path.getsize(paths.DATA_CLEAN)
-        except OSError:
-            size = -1
-        # Ukuran file ikut: perubahan isi yang tidak mengubah jumlah
-        # baris / tanggal maks / hitungan musim (mis. skor terkoreksi)
-        # sebelumnya tidak terlihat fingerprint sama sekali
-        # (audit ronde 7).
-        return f"{st['total']}|{st['max_date']}|{st['cur_season']}|{size}"
-
-    def _rebuild_records_if_changed(self) -> bool:
-        """Rebuild records_cache bila data latih berubah (stamp data)."""
-        meta_path = os.path.splitext(RECORDS)[0] + ".meta.json"
-        fp = self._records_fingerprint()
-        stored = None
-        if os.path.exists(meta_path):
-            try:
-                with open(meta_path, encoding="utf-8") as f:
-                    stored = json.load(f).get("data_fingerprint")
-            except Exception:
-                stored = None
-        if stored == fp:
-            log("  records_cache segar (data tak berubah)", "INFO")
-            return False
-        log("  data latih berubah -> rebuild records_cache ...", "INFO")
-        from backtest_picks import cache_records
-        from model_v2 import DC_FIT_MODE
-        cache_records(RECORDS)
-        # Skema meta SATU: cache_records menulis {dc_fit_mode, data_stamp}
-        # (dibaca make_picks_live._records_stale); fingerprint langkah ini
-        # DITAMBAHKAN ke dict yang sama, bukan menimpanya. Menimpa seperti
-        # sebelumnya menghapus data_stamp, sehingga langkah
-        # make_picks_live harian selalu menganggap records basi dan
-        # membangunnya ulang sekali lagi
-        # setiap minggu aktif (audit ronde 6, M2).
-        meta = {}
-        if os.path.exists(meta_path):
-            try:
-                with open(meta_path, encoding="utf-8") as f:
-                    meta = json.load(f)
-            except Exception:
-                meta = {}
-        meta["dc_fit_mode"] = DC_FIT_MODE
-        meta["data_fingerprint"] = fp
-        with open(meta_path, "w", encoding="utf-8") as f:
-            json.dump(meta, f)
-        log("  records_cache direbuild (stamp data baru)", "INFO")
-        return True
 
     def _rotate_clean_backups(self, clean_path):
         """Simpan 3 backup file bersih terbaru. Tanpa ini setiap refit
@@ -657,7 +562,7 @@ class PipelineOrchestrator:
 
         self._discard_run_backups(transient_baks, ts)
         self._rotate_clean_backups(clean_path)
-        # Kerja pasca-commit (reload loader + rebuild records) dulu
+        # Kerja pasca-commit (reload loader) dulu
         # tanpa guard: exception di sana lolos dari langkah ini
         # SETELAH data baru ter-commit dan backup transien dibuang,
         # jadi run tercatat gagal lewat jalur error_step dengan data
@@ -672,22 +577,12 @@ class PipelineOrchestrator:
         except Exception as e:
             post_issues.append(f"reload loader gagal: {e!r}")
             traceback.print_exc()
-        rebuilt = False
         if not post_issues:
             log(f"  OK all_matches_clean.csv: {before['total']}->{after['total']} baris "
                 f"(musim {REFRESH_SEASON}: {before['cur_season']}->{after['cur_season']})",
                 "INFO")
             log(f"      max date: {before['max_date']} -> {after['max_date']}", "INFO")
 
-            # _rebuild_records_if_changed no-op sendiri bila fingerprint
-            # sama, jadi panggil selalu: gerbang lama (musim naik / tanggal
-            # berubah) melewatkan perubahan isi yang kini ditangkap
-            # fingerprint (audit ronde 7).
-            try:
-                rebuilt = self._rebuild_records_if_changed()
-            except Exception as e:
-                post_issues.append(f"rebuild records gagal: {e!r}")
-                traceback.print_exc()
         if post_issues:
             log(f"  X refresh ter-commit tapi pasca-langkah gagal: "
                 f"{post_issues}", "ERROR")
@@ -695,7 +590,7 @@ class PipelineOrchestrator:
                     "before": before, "after": after, "committed": True}
 
         return {"status": "success", "download": dl, "prepare": p, "clean": c,
-                "before": before, "after": after, "records_rebuilt": rebuilt}
+                "before": before, "after": after}
 
     def step_check_data(self) -> dict:
         """Validasi semua data input tersedia."""
@@ -1045,70 +940,6 @@ class PipelineOrchestrator:
         log(f"  OK Odds integrated from {len(results['sources'])} sources", "INFO")
         return results
 
-    def step_generate_picks(self) -> dict:
-        """Generate betting picks from predictions and odds.
-
-        Uses existing make_picks.py script for pick generation.
-        Appends new picks to ledger/picks.jsonl.
-        """
-        log("\n[Step 5/6] Generating picks...")
-
-        try:
-            import make_picks
-            make_picks.main()
-
-            # Generate unified best_picks.csv (corner probs + DC + ta_model)
-            import best_picks
-            best_picks.main()
-
-            # Rutekan pick piala (best_picks ber-label kompetisi) ke ledger
-            # dgn competition=EFL Cup/DFB Pokal — biar grading per-kompetisi.
-            try:
-                import market_orchestration
-                n_cup = market_orchestration.sync_cup_picks_to_ledger()
-                if n_cup:
-                    log(f"  OK cup picks -> ledger: {n_cup} baru", "INFO")
-            except Exception as e:
-                log(f"  ! cup-ledger sync failed: {e!r}", "WARN")
-            bp_file = os.path.join(BASE_DIR, "best_picks.csv")
-            import csv as _csv
-            n_bp = 0
-            if os.path.exists(bp_file):
-                with open(bp_file, 'r') as f:
-                    n_bp = sum(1 for _ in _csv.DictReader(f))
-            # Count market distribution
-            market_counts = {}
-            with open(bp_file, 'r') as f:
-                for row in _csv.DictReader(f):
-                    m = row.get('market', '')
-                    market_counts[m] = market_counts.get(m, 0) + 1
-            log(f"  OK best_picks.csv: {n_bp} top picks ({market_counts})", "INFO")
-            self.stats['best_picks'] = n_bp
-
-            # Count picks from ledger
-            picks_file = os.path.join(BASE_DIR, "ledger", "picks.jsonl")
-            if os.path.exists(picks_file):
-                counts = _ledger_counts(BASE_DIR)
-                log(f"  OK Ledger: {counts['total']} total picks "
-                    f"({counts['pending']} pending, {counts['graded']} graded)", "INFO")
-                self.stats['picks_generated'] = counts['pending']
-                return {
-                    'status': 'success',
-                    'n_total_picks': counts['total'],
-                    'n_pending': counts['pending'],
-                    'n_graded': counts['graded']
-                }
-            else:
-                log("  ! No picks file found", "WARN")
-                return {'status': 'no_picks', 'n_picks': 0}
-        except ImportError as e:
-            log(f"  ! make_picks not available: {e}", "WARN")
-            return {'status': 'skip', 'reason': 'module_not_found'}
-        except Exception as e:
-            log(f"  X Pick generation failed: {str(e)}", "ERROR")
-            traceback.print_exc()
-            return {'status': 'failed', 'error': str(e)}
-
     def step_validation(self) -> dict:
         """Validate pipeline outputs."""
         log("\n[Step 6/6] Running validation...")
@@ -1134,37 +965,6 @@ class PipelineOrchestrator:
             except Exception as e:
                 log(f"  X Prediction validation failed: {str(e)}", "ERROR")
                 results['issues'].append(f"Prediction validation error: {str(e)}")
-
-        # Validate best_picks.csv
-        bp_file = os.path.join(BASE_DIR, "best_picks.csv")
-        if os.path.exists(bp_file):
-            try:
-                with open(bp_file, 'r') as f:
-                    bp_rows = list(csv.DictReader(f))
-                corner = sum(1 for r in bp_rows if r.get('market') == 'Corners')
-                dc = sum(1 for r in bp_rows if r.get('market') in ('1X2', 'DC'))
-                ta = sum(1 for r in bp_rows if r.get('source') == 'ta_model')
-                results['validations']['best_picks'] = {
-                    'total': len(bp_rows),
-                    'corner': corner,
-                    'dixon_coles': dc,
-                    'ta_model': ta
-                }
-                log(f"  OK best_picks.csv: {len(bp_rows)} total ({corner} corner, {dc} DC, {ta} ta_model)", "INFO")
-            except Exception as e:
-                log(f"  X best_picks validation failed: {str(e)}", "ERROR")
-                results['issues'].append(f"best_picks validation error: {str(e)}")
-
-        picks_file = os.path.join(BASE_DIR, "ledger", "picks.jsonl")
-        if os.path.exists(picks_file):
-            try:
-                counts = _ledger_counts(BASE_DIR)
-                results['validations']['ledger'] = counts
-                log(f"  OK Ledger: {counts['total']} total picks "
-                    f"({counts['pending']} pending, {counts['graded']} graded)", "INFO")
-            except Exception as e:
-                log(f"  X Ledger validation failed: {str(e)}", "ERROR")
-                results['issues'].append(f"Ledger validation error: {str(e)}")
 
         model_info = {div: ModelState(div) for div in TOP5}
         loaded_models = [div for div in TOP5 if state_load(model_info[div])]
@@ -1219,8 +1019,8 @@ class PipelineOrchestrator:
         Membaca ta/fixtures.csv + ta/odds_1x2_snapshots.csv (mengambil hasil
         scrape pasar piala) dan menulis predictions_cups_upcoming.csv /
         predictions_corners_cups.csv. Tanpa fixture piala di window -> file
-        header-only (bukan gagal), jadi best_picks tidak pernah membaca baris
-        sisa dari babak piala lalu.
+        header-only (bukan gagal), jadi konsumen tidak pernah membaca
+        baris sisa dari babak piala lalu.
         """
         log("\n[Step cups] Predicting cup fixtures...")
         try:
@@ -1234,8 +1034,8 @@ class PipelineOrchestrator:
                 # predict_cups melaporkan gagal (fixture piala ada
                 # tapi nol yang terpetakan ke model liga) — status itu
                 # dulu dibuang di sini dan langkah selalu 'success',
-                # jadi gerbang cups->picks di jalur --run-all tak
-                # pernah bisa trip untuk mode kegagalan ini; rantai
+                # jadi gerbang cups di jalur --run-all tak pernah
+                # bisa trip untuk mode kegagalan ini; rantai
                 # harian sudah memeriksanya dengan benar (ronde 8).
                 log(f"  X Cup predictions GAGAL: fixture ada, "
                     f"0 terpetakan (n_fixtures={rc.get('n_fixtures')})",
@@ -1265,8 +1065,6 @@ class PipelineOrchestrator:
             results['odds_scrape'] = self.scrape_live_odds()
             results['scoring'] = self.step_score_upcoming()
             results['ta_model'] = self.step_ta_model()
-            results['picks'] = self.step_generate_picks()
-            results['grading'] = self.grade_completed_picks()
             results['status'] = 'completed'
         except Exception as e:
             results['status'] = 'failed'
@@ -1339,41 +1137,6 @@ class PipelineOrchestrator:
             log(f"  X Scrape failed: {str(e)}", "ERROR")
             return {'status': 'failed', 'error': str(e)}
 
-    def grade_completed_picks(self) -> dict:
-        """Grade picks from ledger/picks.jsonl via score_ledger.py.
-
-        score_ledger.py membaca ledger/picks.jsonl (format ledger nyata) dan
-        menulis grades.jsonl + ledger_summary.json — pengganti grade_picks.py
-        yang membaca picks.csv/odds_timeseries.csv yang tidak pernah dibuat.
-        """
-        try:
-            picks_file = os.path.join(BASE_DIR, "ledger", "picks.jsonl")
-            if not os.path.exists(picks_file):
-                log("  ! ledger/picks.jsonl belum ada — skip grading", "WARN")
-                return {'status': 'skip', 'reason': 'no_picks'}
-            import subprocess
-            result = subprocess.run(
-                [sys.executable, os.path.join(BASE_DIR, "score_ledger.py")],
-                capture_output=True, text=True, timeout=120
-            )
-            if result.returncode != 0:
-                msg = (result.stderr or result.stdout or "").strip()
-                log(f"  X Grading failed: {msg}", "ERROR")
-                return {'status': 'failed', 'error': msg or 'rc!=0'}
-            grades_file = os.path.join(BASE_DIR, "ledger", "grades.jsonl")
-            graded = 0
-            if os.path.exists(grades_file):
-                with open(grades_file, encoding="utf-8") as f:
-                    graded = sum(1 for l in f if l.strip())
-            log(f"  OK Graded picks: {graded} total", "INFO")
-            return {'status': 'success', 'graded_count': graded}
-        except ImportError:
-            log("  ! score_ledger not available", "WARN")
-            return {'status': 'skip', 'reason': 'module_not_found'}
-        except Exception as e:
-            log(f"  X Grading failed: {str(e)}", "ERROR")
-            return {'status': 'failed', 'error': str(e)}
-
     def get_pipeline_status(self) -> dict:
         """Get current status of all pipeline components."""
         status = {
@@ -1381,7 +1144,6 @@ class PipelineOrchestrator:
             'data': {},
             'models': {},
             'predictions': {},
-            'picks': {},
             'cache': {}
         }
 
@@ -1416,16 +1178,6 @@ class PipelineOrchestrator:
         status['predictions'] = {
             'exists': os.path.exists(pred_file),
             'size_kb': round(os.path.getsize(pred_file) / 1024, 2) if os.path.exists(pred_file) else 0
-        }
-
-        picks_file = os.path.join(BASE_DIR, "ledger", "picks.jsonl")
-        counts = _ledger_counts(BASE_DIR)
-        status['picks'] = {
-            'picks_file': os.path.exists(picks_file),
-            'graded_file': os.path.exists(os.path.join(BASE_DIR, "ledger", "grades.jsonl")),
-            'picks_count': counts['total'],
-            'pending_count': counts['pending'],
-            'graded_count': counts['graded']
         }
 
         status['cache'] = self._get_cache_info()

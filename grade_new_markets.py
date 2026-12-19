@@ -38,7 +38,7 @@ belum dimainkan), unmatched (laga sudah lewat tapi aktual belum
 ketemu — dinilai ulang otomatis pada run berikutnya karena seluruh
 store dihitung ulang dari arsip setiap run).
 
-Dijalankan sebagai langkah non-kritis [22/22] di run_daily_shadow.py,
+Dijalankan sebagai langkah non-kritis terakhir di run_daily_shadow.py,
 atau standalone: .venv/bin/python grade_new_markets.py
 """
 
@@ -60,7 +60,19 @@ LEDGER_DIR = os.path.join(HERE, "ledger")
 GRADES_OUT = os.path.join(LEDGER_DIR, "new_market_grades.jsonl")
 SUMMARY_OUT = os.path.join(LEDGER_DIR, "new_market_summary.json")
 
-from grade_recommendations import settle_ou  # noqa: E402
+def settle_ou(total, line, side):
+    """Settle an over/under prediction against the actual total.
+
+    Whole-number lines can push when the total equals the line.
+    Inlined from the removed recommendation grader so prediction
+    calibration keeps working without the betting layer.
+    """
+    ln = float(line)
+    if total > ln:
+        return "hit" if side == "Over" else "lose"
+    if total < ln:
+        return "hit" if side == "Under" else "lose"
+    return "push"
 
 PRODUCTS = {
     "sot": "predictions_sot_upcoming.csv",

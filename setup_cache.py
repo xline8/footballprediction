@@ -263,7 +263,7 @@ def main():
 
     print("\nNext steps:")
     print("  1. Run: python pipeline_orchestrator.py --run-all")
-    print("  2. Check: tail -f ledger/picks.jsonl")
+    print("  2. Check: head predictions_upcoming.csv")
 
 
 if __name__ == "__main__":

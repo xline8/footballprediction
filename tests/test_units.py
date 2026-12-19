@@ -13,43 +13,15 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from backtest_picks import _fair_probs
-from grade_recommendations import (settle_1x2, settle_btts, settle_corner,
-                                   settle_dc, settle_ou, settle_slip_unit)
+from grade_new_markets import settle_ou
 from model_v2 import DC
 from predict_cups import p_adv
-from score_ledger import settle as ledger_settle, _result_label
-from slip_recommender import _search
 from ta_model import fair_odds
 
 TOL = 1e-6
 
 
 # ------------------------------------------------------------ de-vig (Shin)
-
-def test_fair_probs_mult_sums_to_one():
-    p = _fair_probs((1.72, 4.37, 4.89), "mult")
-    assert abs(sum(p) - 1.0) < 1e-9
-    assert all(0.0 < x < 1.0 for x in p)
-
-
-def test_fair_probs_shin_golden():
-    # Book from a real market_compare row (Frosinone vs Lecce, 2026-10-29).
-    p = _fair_probs((1.72, 4.37, 4.89), "shin")
-    assert abs(sum(p) - 1.0) < 1e-9
-    assert abs(p[0] - 0.57560) < 1e-4
-    assert abs(p[1] - 0.22432) < 1e-4
-    assert abs(p[2] - 0.20008) < 1e-4
-
-
-def test_shin_moves_prob_from_longshot_to_favourite():
-    # Shin's method, unlike proportional de-vigging, shifts probability
-    # mass from longshots toward the favourite.
-    o = (1.72, 4.37, 4.89)
-    mult = _fair_probs(o, "mult")
-    shin = _fair_probs(o, "shin")
-    assert shin[0] > mult[0]
-    assert shin[2] < mult[2]
 
 
 # ------------------------------------------------------------ Dixon-Coles
@@ -96,42 +68,6 @@ def test_p_adv_symmetric_tie_is_fifty_fifty():
     assert abs(adv_a - 0.5) < 1e-9
 
 
-# ------------------------------------------------------------ slip search
-
-def _leg(match, date, o, pm):
-    return {"match": match, "date": date, "home": match, "away": "x",
-            "comp": "", "market": "DC", "line": "", "sel": "1X",
-            "o": o, "pm": pm}
-
-
-def test_slip_search_picks_highest_joint_in_band():
-    by_match = {
-        "A": [_leg("A", "2026-10-29", 1.30, 0.80),
-              _leg("A", "2026-10-29", 2.60, 0.45)],
-        "B": [_leg("B", "2026-10-29", 1.50, 0.70),
-              _leg("B", "2026-10-29", 1.45, 0.72)],
-        "C": [_leg("C", "2026-10-29", 1.90, 0.55)],
-    }
-    best_in, _ = _search(by_match, 2, 4, 1.85, 2.15, 2.0)
-    assert best_in is not None
-    tot, jp, ev, legs = best_in
-    # A@1.30 x B@1.45 = 1.885, joint 0.576 beats A@1.30 x B@1.50 (0.56).
-    assert abs(tot - 1.885) < 1e-9
-    assert abs(jp - 0.576) < 1e-9
-    assert len({l["match"] for l in legs}) == len(legs)  # one leg per match
-
-
-def test_slip_search_fallback_is_nearest_to_target():
-    by_match = {
-        "A": [_leg("A", "2026-10-29", 1.10, 0.90)],
-        "B": [_leg("B", "2026-10-29", 1.10, 0.90)],
-    }
-    best_in, best_near = _search(by_match, 2, 4, 1.85, 2.15, 2.0)
-    assert best_in is None  # 1.21 cannot reach the band
-    assert best_near is not None
-    assert abs(best_near[0] - 1.21) < 1e-9
-
-
 # ------------------------------------------------------------ ta fair odds
 
 def test_fair_odds_with_push():
@@ -140,28 +76,7 @@ def test_fair_odds_with_push():
     assert fair_odds(0.0, 0.5) == 999.0
 
 
-# ------------------------------------------------------------ settlement (grade)
-
-def test_settle_1x2_win_draw_lose():
-    assert settle_1x2(2, 1, "1") == "hit"     # home win
-    assert settle_1x2(2, 1, "X") == "lose"
-    assert settle_1x2(2, 1, "2") == "lose"
-    assert settle_1x2(1, 1, "X") == "hit"     # draw
-    assert settle_1x2(1, 1, "1") == "lose"
-    assert settle_1x2(1, 1, "2") == "lose"
-    assert settle_1x2(1, 2, "2") == "hit"     # away win
-    assert settle_1x2(1, 2, "1") == "lose"
-
-
-def test_settle_dc_three_sides():
-    assert settle_dc(2, 1, "1X") == "hit"
-    assert settle_dc(2, 1, "12") == "hit"
-    assert settle_dc(2, 1, "X2") == "lose"
-    assert settle_dc(1, 1, "1X") == "hit"     # draw: 1X & X2 hit
-    assert settle_dc(1, 1, "X2") == "hit"
-    assert settle_dc(1, 1, "12") == "lose"
-    assert settle_dc(0, 2, "X2") == "hit"
-    assert settle_dc(0, 2, "1X") == "lose"
+# ------------------------------------------------- prediction grading
 
 
 def test_settle_ou_with_push_on_round_line():
@@ -172,83 +87,6 @@ def test_settle_ou_with_push_on_round_line():
     assert settle_ou(3, 3.0, "Over") == "push"
     assert settle_ou(3, 3.0, "Under") == "push"
     assert settle_ou(4, 3.0, "Over") == "hit"
-
-
-def test_settle_btts_yes_no():
-    assert settle_btts(2, 1, "Yes") == "hit"
-    assert settle_btts(2, 1, "No") == "lose"
-    assert settle_btts(1, 0, "No") == "hit"
-    assert settle_btts(1, 0, "Yes") == "lose"
-    assert settle_btts(0, 0, "No") == "hit"
-
-
-def test_settle_corner_over_under_push():
-    assert settle_corner(11, 10.5, "Over") == "hit"
-    assert settle_corner(9, 10.5, "Under") == "hit"
-    assert settle_corner(10, 10.0, "Over") == "push"
-    assert settle_corner(10, 10.0, "Under") == "push"
-
-
-def test_settle_slip_unit_all_hit_is_hit():
-    assert settle_slip_unit(["hit", "hit", "hit"]) == "hit"
-
-
-def test_settle_slip_unit_one_lose_is_lose():
-    assert settle_slip_unit(["hit", "lose", "hit"]) == "lose"
-
-
-def test_settle_slip_unit_push_dropped_rest_hit():
-    assert settle_slip_unit(["hit", "push", "hit"]) == "hit"
-
-
-def test_settle_slip_unit_all_push_is_push():
-    assert settle_slip_unit(["push", "push"]) == "push"
-
-
-def test_settle_slip_unit_any_pending_is_pending():
-    assert settle_slip_unit(["hit", "pending", "push"]) == "pending"
-
-
-def test_settle_slip_unit_ungradeable_excluded():
-    assert settle_slip_unit(["hit", "ungradeable", "hit"]) == "hit"
-
-
-def test_cup_90min_draw_settles_as_ft():
-    # Piala: seri 90 menit -> home 1X2 lose, DC X2 hit (aturan 90 menit).
-    assert settle_1x2(1, 1, "1") == "lose"
-    assert settle_dc(1, 1, "X2") == "hit"
-
-
-# ------------------------------------------- score_ledger settle (impor
-# modul ini aman sejak refactor main(): tidak ada eksekusi saat impor)
-
-def test_ledger_settle_1x2_and_foreign_side():
-    ret, won, push = ledger_settle("1X2", "H", 2, 1, 2.25)
-    assert won and not push and abs(ret - 2.25) < TOL
-    ret, won, push = ledger_settle("1X2", "A", 2, 1, 2.25)
-    assert not won and ret == 0.0
-    try:
-        ledger_settle("1X2", "1", 2, 1, 2.0)
-        raise AssertionError("side asing harus raise ValueError")
-    except ValueError:
-        pass
-
-
-def test_ledger_settle_ou_quarter_lines_split():
-    ret, _, _ = ledger_settle("OU", "Over", 1, 1, 2.0, line="2.25")
-    assert abs(ret - 0.5) < TOL  # total 2: setengah kalah
-    ret, _, _ = ledger_settle("OU", "Over", 2, 1, 2.0, line="2.75")
-    assert abs(ret - 1.5) < TOL  # total 3: setengah menang
-    ret, _, push = ledger_settle("OU", "Over", 1, 1, 1.9, line="2.0")
-    assert push and ret == 1.0
-
-
-def test_ledger_result_label_halves():
-    assert _result_label(2.0, 2.0, False) == "win"
-    assert _result_label(0.0, 2.0, False) == "loss"
-    assert _result_label(1.5, 2.0, False) == "half_win"
-    assert _result_label(0.5, 2.0, False) == "half_loss"
-    assert _result_label(1.0, 2.0, True) == "push"
 
 
 # ------------------------------------------------- audit ronde 7
@@ -283,77 +121,6 @@ def test_clean_stats_counts_per_division():
     assert st["div_counts"] == {"E0": 2, "D1": 1}
 
 
-def test_records_meta_write_merges_existing_keys():
-    import json
-    import tempfile
-
-    from backtest_picks import _write_records_meta
-    with tempfile.TemporaryDirectory() as td:
-        out = os.path.join(td, "records_cache.jsonl")
-        meta_path = os.path.join(td, "records_cache.meta.json")
-        with open(meta_path, "w", encoding="utf-8") as f:
-            json.dump({"data_fingerprint": "65899|2026-10-26|1816|1"}, f)
-        _write_records_meta(out, "999:42")
-        with open(meta_path, encoding="utf-8") as f:
-            meta = json.load(f)
-    assert meta["data_fingerprint"] == "65899|2026-10-26|1816|1"
-    assert meta["data_stamp"] == "999:42"
-    assert meta["dc_fit_mode"]
-
-
-def test_records_meta_write_stamps_schema():
-    import json
-    import tempfile
-
-    from backtest_picks import RECORDS_SCHEMA, _write_records_meta
-    with tempfile.TemporaryDirectory() as td:
-        out = os.path.join(td, "records_cache.jsonl")
-        _write_records_meta(out, "1:1")
-        with open(os.path.join(td, "records_cache.meta.json"),
-                  encoding="utf-8") as f:
-            meta = json.load(f)
-    assert meta["records_schema"] == RECORDS_SCHEMA == 2
-
-
-def test_meta_walkforward_fills_later_months_only():
-    from backtest_picks import _add_meta_walkforward
-
-    def rec(date, yi):
-        return {"div": "E0", "date": date, "yi": yi,
-                "ph_dc": 0.45, "pd_dc": 0.28, "pa_dc": 0.27,
-                "ph_t3": 0.44, "pd_t3": 0.29, "pa_t3": 0.27,
-                "o": [2.2, 3.4, 3.6]}
-
-    recs = ([rec("2024-01-0%d" % (i + 1), i % 3) for i in range(6)]
-            + [rec("2024-02-0%d" % (i + 1), (i + 1) % 3) for i in range(6)]
-            + [rec("2024-03-0%d" % (i + 1), (i + 2) % 3) for i in range(6)])
-    filled = _add_meta_walkforward(recs, min_train=5)
-    # Bulan pertama tidak punya riwayat latih: tidak terisi. Dua bulan
-    # berikutnya terisi penuh dan probabilitasnya ternormalisasi.
-    assert filled == 12
-    assert all("ph_meta" not in r for r in recs[:6])
-    for r in recs[6:]:
-        s = r["ph_meta"] + r["pd_meta"] + r["pa_meta"]
-        assert abs(s - 1.0) < 1e-6
-        assert all(0.0 < r[k] < 1.0 for k in
-                   ("ph_meta", "pd_meta", "pa_meta"))
-
-
-def test_select_safest_priced_negative_ev_beats_unpriced():
-    from best_picks import _select_safest
-    priced = {"prob": 0.5, "tier": "fallback", "ev": None,
-              "ev_model": -0.30, "tag": "priced"}
-    unpriced = {"prob": 0.5, "tier": "fallback", "ev": None,
-                "ev_model": None, "tag": "unpriced"}
-    # Seri probabilitas: kandidat terharga (EV negatif nyata) menang
-    # atas kandidat tanpa harga — None bukan 0.
-    assert _select_safest([], [unpriced, priced])["tag"] == "priced"
-    # Probabilitas tetap raja di atas semua tie-break.
-    likelier = {"prob": 0.6, "tier": "fallback", "ev": None,
-                "ev_model": None, "tag": "likelier"}
-    assert _select_safest([], [priced, likelier])["tag"] == "likelier"
-
-
 def _stub_orchestrator(statuses):
     from collections import defaultdict
 
@@ -365,7 +132,7 @@ def _stub_orchestrator(statuses):
              "step_build_xg", "step_fit_models", "step_score_upcoming",
              "step_score_corners", "step_integrate_odds",
              "scrape_live_odds", "step_ta_model", "step_predict_cups",
-             "step_generate_picks", "step_validation"]
+             "step_validation"]
     for nm in names:
         st = statuses.get(nm, {"status": "success"})
         setattr(orch, nm, (lambda st: lambda: dict(st))(st))
@@ -391,7 +158,6 @@ def test_pipeline_gates_dependents_on_failed_refresh():
     assert res["status"] == "failed"
     assert res["xg"]["status"] == "skipped"
     assert res["scoring"]["status"] == "skipped"
-    assert res["picks"]["status"] == "skipped"
     assert res["ta_model"]["status"] == "success"  # TA independen
     assert rec["status"] == "failed" and rec["failed_steps"] == ["refresh"]
 
@@ -415,27 +181,7 @@ def test_pipeline_gates_scoring_on_partial_xg_only():
     # sempat menggantungkannya ke scoring berdasar premis yang salah;
     # audit ronde 17 mengembalikannya.)
     assert res["corner_model"]["status"] == "success"
-    assert res["picks"]["status"] == "skipped"       # rantai skip menular
     assert res["status"] == "failed"                  # partial = gagal
-
-
-def test_calibration_overall_unique_dedupes_selections():
-    from grade_recommendations import _build_summary
-
-    def leg(product, market, sel, p, status="hit"):
-        return {"status": status, "level": "leg", "product": product,
-                "market": market, "selection": sel, "p_model": p,
-                "date": "2026-10-29", "home": "fiorentina",
-                "away": "atalanta", "line": "", "reason": ""}
-
-    store = {
-        "a": leg("single", "DC", "X2", 0.6845),
-        "b": leg("slip2", "DC", "X2", 0.6845),   # seleksi sama, produk lain
-        "c": leg("pick_teraman", "OU", "Over", 0.8088),
-    }
-    s = _build_summary(store)
-    assert s["overall"]["n"] == 3
-    assert s["overall_unique"]["n"] == 2
 
 
 def test_pipeline_soft_partial_model_and_odds():
@@ -455,10 +201,9 @@ def test_pipeline_soft_partial_model_and_odds():
         with open(os.path.join(td, "last_full_pipeline.json"),
                   encoding="utf-8") as f:
             rec = json.load(f)
-    # Partial lunak: scoring/picks tetap jalan, run tidak gagal,
+    # Partial lunak: scoring tetap jalan, run tidak gagal,
     # tapi partial-nya tercatat di hasil dan di file status.
     assert res["scoring"]["status"] == "success"
-    assert res["picks"]["status"] == "success"
     assert res["status"] == "completed"
     assert sorted(res["partial_steps"]) == ["model", "odds"]
     assert rec["failed_steps"] == []
@@ -516,37 +261,6 @@ def test_cups_step_honors_inner_failed_status():
             sys.modules["predict_cups"] = old
 
 
-def test_match_game_id_exact_names_two_day_window_unique_only():
-    import tempfile
-
-    import market_orchestration as mo
-
-    hdr = "game_id,home,away,date,league\n"
-    with tempfile.TemporaryDirectory() as td:
-        old = mo.TA
-        mo.TA = td
-        try:
-            with open(os.path.join(td, "fixtures.csv"), "w",
-                      encoding="utf-8") as f:
-                f.write(hdr + "111,Lorient,Brest,2026-11-02,"
-                              "France - Ligue 1\n")
-            # ±1 hari: perilaku lama.
-            assert mo._match_game_id("Lorient", "Brest",
-                                     "2026-11-01") == "111"
-            # ±2 hari, nama eksak kedua sisi, kandidat unik: terjodohkan.
-            assert mo._match_game_id("Lorient", "Brest",
-                                     "2026-10-31") == "111"
-            # Kandidat kedua dalam ±2 hari -> ambigu -> tidak menebak.
-            with open(os.path.join(td, "fixtures.csv"), "a",
-                      encoding="utf-8") as f:
-                f.write("112,Lorient,Brest,2026-10-29,"
-                        "France - Ligue 1\n")
-            assert mo._match_game_id("Lorient", "Brest",
-                                     "2026-10-31") is None
-        finally:
-            mo.TA = old
-
-
 def test_download_out_is_paths_raw_dir():
     import download
     import paths
@@ -590,7 +304,6 @@ def _refresh_env(td):
                         "refresh_fixtures": rf})
 
     orch = po.PipelineOrchestrator.__new__(po.PipelineOrchestrator)
-    orch._rebuild_records_if_changed = lambda: False
 
     def restore():
         for k, v in saved.items():
@@ -841,37 +554,6 @@ def test_ta_parse_keeps_raw_status():
     assert (games[0]["score_h"], games[0]["score_a"]) == ("2", "1")
 
 
-def test_score_ledger_ta_league_results_fill():
-    # Hasil liga TipsterArea dimuat untuk mengisi kekosongan dump
-    # Understat (audit GPT, F): hanya liga TOP5 dan hanya status FT.
-    import tempfile
-
-    import score_ledger
-
-    with tempfile.TemporaryDirectory() as td:
-        os.makedirs(os.path.join(td, "ta"))
-        with open(os.path.join(td, "ta", "results.csv"), "w",
-                  encoding="utf-8") as f:
-            f.write("game_id,date,league,home,away,score_h,score_a,"
-                    "status,source_url,updated_at\n")
-            f.write("1,2026-10-29,Italy - Serie A,Fiorentina,Atalanta,"
-                    "2,2,FT,http://x,2026-10-30\n")
-            f.write("2,2026-10-29,Italy - Serie B,Modena,Bari,"
-                    "1,0,FT,http://x,2026-10-30\n")
-            f.write("3,2026-10-29,England - Premier League,Arsenal,"
-                    "Chelsea,,,NS,http://x,2026-10-30\n")
-        old = score_ledger.PROJ
-        score_ledger.PROJ = td
-        try:
-            out = score_ledger._load_ta_league_results()
-        finally:
-            score_ledger.PROJ = old
-    from football_etl import normalize_name
-    key = ("I1", "2026-10-29", normalize_name("Fiorentina"),
-           normalize_name("Atalanta"))
-    assert out == {key: (2, 2)}, out
-
-
 def test_shadow_fixture_age_thresholds():
     # Umur fixture dinilai dari file liga paling basi (audit GPT, G).
     import tempfile
@@ -977,45 +659,6 @@ def test_calibrate_keeps_converged_result():
     assert fell_back is False
     ph, pd, pa = tm.outcomes(m)
     assert max(abs(ph - 0.50), abs(pd - 0.27), abs(pa - 0.23)) < 0.005
-
-
-def test_ta_picks_ranked_by_shrunk_probability():
-    # B12-4: peringkat pick ta_model memakai p_shrunk (campuran
-    # p_model/p_market menurut SHRINK ta_model), bukan p_model mentah.
-    import csv
-    import tempfile
-
-    import best_picks as bp
-
-    with tempfile.TemporaryDirectory() as td:
-        os.makedirs(os.path.join(td, "ta"))
-        with open(os.path.join(td, "ta", "best_bets.csv"), "w",
-                  newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=[
-                "bet_id", "created_at", "game_id", "kickoff_utc",
-                "league", "home", "away", "market", "line", "selection",
-                "bookmaker", "price", "p_model", "p_market", "ev",
-                "tier", "status", "score", "result", "profit",
-                "graded_at"])
-            w.writeheader()
-            w.writerow({
-                "bet_id": "t1", "created_at": "", "game_id": "1",
-                "kickoff_utc": "2099-01-01T20:00:00+00:00",
-                "league": "Spain - La Liga", "home": "Barcelona",
-                "away": "Alaves", "market": "BTS", "line": "",
-                "selection": "Yes", "bookmaker": "x", "price": "2.85",
-                "p_model": "0.90", "p_market": "0.50", "ev": "0.30",
-                "tier": "aman", "status": "OPEN", "score": "",
-                "result": "", "profit": "", "graded_at": ""})
-        old_proj, old_anchor = bp.PROJ, bp.ANCHOR
-        bp.PROJ, bp.ANCHOR = td, "2000-01-01"
-        try:
-            picks = bp._load_ta_picks()
-        finally:
-            bp.PROJ, bp.ANCHOR = old_proj, old_anchor
-    assert len(picks) == 1, picks
-    # SHRINK = 0.5: 0.5*0.90 + 0.5*0.50 = 0.70, bukan 0.90 mentah.
-    assert picks[0]["prob"] == 0.70, picks[0]
 
 
 def test_refresh_returns_per_league_source():
@@ -1457,158 +1100,6 @@ def test_save_date_page_persists_status_raw():
     assert fix[0]["status_raw"] == "AET", fix
 
 
-def test_slip_search_matches_brute_force():
-    # B12-2: fase pita branch-and-bound harus mengembalikan optimum
-    # menyeluruh yang sama dengan enumerasi brute force (bukan
-    # kandidat awalan ruang seperti DFS lama yang terpotong).
-    import itertools
-    import random
-
-    from slip_recommender import _search
-
-    rng = random.Random(20261031)
-    for _trial in range(6):
-        by_match = {}
-        for mi in range(6):
-            legs = []
-            for _k in range(3):
-                o = round(rng.uniform(1.2, 2.6), 2)
-                pm = round(rng.uniform(0.35, 0.85), 3)
-                legs.append(_leg(f"M{mi}", "2026-10-31", o, pm))
-            by_match[f"M{mi}"] = legs
-        best_in, _ = _search(by_match, 2, 4, 1.85, 2.15, 2.0)
-        pools = list(by_match.values())
-        brute = None
-        for r in range(2, 5):
-            for combo in itertools.combinations(range(len(pools)), r):
-                for legs in itertools.product(*[pools[i] for i in combo]):
-                    tot = jp = 1.0
-                    for l in legs:
-                        tot *= l["o"]
-                        jp *= l["pm"]
-                    if 1.85 <= tot <= 2.15 and (brute is None or jp > brute):
-                        brute = jp
-        if brute is None:
-            assert best_in is None
-        else:
-            assert best_in is not None
-            assert abs(best_in[1] - brute) < 1e-9, (best_in[1], brute)
-
-
-def test_slip_csv_carries_search_truncated():
-    # B12-2: flag kualitas pencarian persisten sebagai kolom produk.
-    import csv
-    import tempfile
-
-    import slip_recommender as sr
-
-    best = (2.0, 0.5, 0.0, [_leg("A", "2026-10-31", 2.0, 0.5)])
-    with tempfile.TemporaryDirectory() as td:
-        p = os.path.join(td, "slip.csv")
-        sr._write_slip(p, sr.SLIP_COLS, best, True,
-                       extra={"search_truncated": "true"})
-        with open(p, newline="", encoding="utf-8") as f:
-            rows = list(csv.DictReader(f))
-    assert rows and rows[0]["search_truncated"] == "true", rows
-
-
-def test_slip10_legs_all_high_probability():
-    # Keputusan user 2026-11-01: slip10 hanya boleh berisi leg
-    # berprobabilitas model >= 0.65; pita odds 9-11 dicapai dengan
-    # memperbanyak laga (maks 8), bukan leg lempar-koin. Fixture:
-    # 8 laga berisi leg DC 1X p=0.80 @1.45 (6 leg -> 9.29, in-band)
-    # plus dua umpan yang HARUS ditolak lantai baru: p=0.50 @4.50
-    # (di bawah lantai lama 0.35 pun joint-nya menggoda) dan p=0.60.
-    import csv
-    import tempfile
-
-    import slip_recommender as sr
-
-    day = "2026-11-01"
-    mc_cols = ["date", "home", "away", "competition", "market", "line",
-               "selection", "o_1xbet", "p_implied", "game_id"]
-    pr_cols = ["date", "home", "away", "p_dc_1x"]
-    with tempfile.TemporaryDirectory() as td:
-        mc = os.path.join(td, "market_compare.csv")
-        pr = os.path.join(td, "predictions_upcoming.csv")
-        pc = os.path.join(td, "predictions_cups_upcoming.csv")
-        out = os.path.join(td, "recommended_slip10.csv")
-        with open(mc, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=mc_cols)
-            w.writeheader()
-            for i in range(1, 9):
-                w.writerow({"date": day, "home": f"home{i}",
-                            "away": f"away{i}", "market": "DC",
-                            "selection": "1X", "o_1xbet": "1.45"})
-            w.writerow({"date": day, "home": "coinflip", "away": "trap",
-                        "market": "DC", "selection": "1X",
-                        "o_1xbet": "4.50"})
-            w.writerow({"date": day, "home": "almost", "away": "there",
-                        "market": "DC", "selection": "1X",
-                        "o_1xbet": "1.60"})
-        with open(pr, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=pr_cols)
-            w.writeheader()
-            for i in range(1, 9):
-                w.writerow({"date": day, "home": f"home{i}",
-                            "away": f"away{i}", "p_dc_1x": "0.80"})
-            w.writerow({"date": day, "home": "coinflip", "away": "trap",
-                        "p_dc_1x": "0.50"})
-            w.writerow({"date": day, "home": "almost", "away": "there",
-                        "p_dc_1x": "0.60"})
-        with open(pc, "w", newline="", encoding="utf-8") as f:
-            csv.DictWriter(f, fieldnames=pr_cols).writeheader()
-        saved = (sr.MARKET_COMPARE, sr.PRED_LEAGUE, sr.PRED_CUP,
-                 sr.OUT_SLIP10)
-        sr.MARKET_COMPARE, sr.PRED_LEAGUE, sr.PRED_CUP, sr.OUT_SLIP10 = \
-            mc, pr, pc, out
-        try:
-            s = sr.recommend_slip10(day)
-        finally:
-            (sr.MARKET_COMPARE, sr.PRED_LEAGUE, sr.PRED_CUP,
-             sr.OUT_SLIP10) = saved
-        with open(out, newline="", encoding="utf-8") as f:
-            rows = list(csv.DictReader(f))
-    assert s["in_band"] and s["n_legs"] == 6, s
-    assert rows and all(float(r["p_model"]) >= 0.65 for r in rows), rows
-    homes = {r["home"] for r in rows}
-    assert "coinflip" not in homes and "almost" not in homes, rows
-    assert 9.0 <= float(rows[0]["slip_total_odds"]) <= 11.0, rows
-
-
-def _slip_fixture(td, day, specs):
-    """Tulis market_compare + prediksi sintetis berisi leg DC 1X.
-
-    specs: list (home, away, p_dc_1x, o_1xbet). Mengembalikan dict
-    path untuk di-monkeypatch ke modul slip_recommender."""
-    import csv
-
-    mc = os.path.join(td, "market_compare.csv")
-    pr = os.path.join(td, "predictions_upcoming.csv")
-    pc = os.path.join(td, "predictions_cups_upcoming.csv")
-    with open(mc, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["date", "home", "away",
-                                          "competition", "market", "line",
-                                          "selection", "o_1xbet",
-                                          "p_implied", "game_id"])
-        w.writeheader()
-        for home, away, _p, o in specs:
-            w.writerow({"date": day, "home": home, "away": away,
-                        "market": "DC", "selection": "1X",
-                        "o_1xbet": str(o)})
-    with open(pr, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["date", "home", "away",
-                                          "p_dc_1x"])
-        w.writeheader()
-        for home, away, p, _o in specs:
-            w.writerow({"date": day, "home": home, "away": away,
-                        "p_dc_1x": str(p)})
-    with open(pc, "w", newline="", encoding="utf-8") as f:
-        csv.DictWriter(f, fieldnames=["date", "home", "away",
-                                      "p_dc_1x"]).writeheader()
-    return {"MARKET_COMPARE": mc, "PRED_LEAGUE": pr, "PRED_CUP": pc}
-
-
 def _run_product(sr, fn, day, paths, out_attr):
     import csv
     import tempfile
@@ -1629,101 +1120,10 @@ def _run_product(sr, fn, day, paths, out_attr):
     return s, rows
 
 
-def test_slip2_legs_all_high_probability():
-    # Keputusan user 2026-11-01: slip2 memakai lantai yang sama
-    # (0.65). Fixture: 4 leg p=0.70 @1.20 (4 leg -> 2.0736 in-band,
-    # joint 0.2401) vs pasangan jebakan p=0.60 @1.45 (2 leg -> 2.1025
-    # in-band, joint 0.36) yang menang di lantai lama 0.50.
-    import tempfile
-
-    import slip_recommender as sr
-
-    day = "2026-11-01"
-    specs = [(f"high{i}", f"opp{i}", 0.70, 1.20) for i in range(4)]
-    specs += [("mid1", "opp5", 0.60, 1.45), ("mid2", "opp6", 0.60, 1.45)]
-    with tempfile.TemporaryDirectory() as td:
-        paths = _slip_fixture(td, day, specs)
-        s, rows = _run_product(sr, sr.recommend_slip2, day, paths,
-                               "OUT_SLIP")
-    assert s["in_band"] and s["n_legs"] == 4, s
-    assert rows and all(float(r["p_model"]) >= 0.65 for r in rows), rows
-    assert not {r["home"] for r in rows} & {"mid1", "mid2"}, rows
-
-
-def test_single_slip2_anchor_to_nearest_matchday():
-    # Keputusan user 2026-11-03: setiap laporan wajib membawa
-    # rekomendasi. Bila tanggal laporan tak punya laga, single dan
-    # slip2 berjangkar ke tanggal kandidat terdekat sesudahnya
-    # (hari pertandingan yang disajikan laporan), bukan kosong.
-    import tempfile
-
-    import slip_recommender as sr
-
-    day = "2026-11-01"       # tanggal laporan: tidak ada laga
-    matchday = "2026-11-04"  # hari pertandingan terdekat
-    specs = [(f"team{i}", f"opp{i}", 0.70, 1.45) for i in range(4)]
-    with tempfile.TemporaryDirectory() as td:
-        paths = _slip_fixture(td, matchday, specs)
-        s2, rows2 = _run_product(sr, sr.recommend_slip2, day, paths,
-                                 "OUT_SLIP")
-        s1, rows1 = _run_product(sr, sr.recommend_single, day, paths,
-                                 "OUT_SINGLE")
-    assert s2["anchor_date"] == matchday, s2
-    assert s2["in_band"] and s2["n_legs"] == 2, s2
-    assert rows2 and {r["date"] for r in rows2} == {matchday}, rows2
-    assert s1["anchor_date"] == matchday, s1
-    assert s1["n_legs"] == 1 and rows1[0]["date"] == matchday, (s1, rows1)
-
-
-def test_slip5_produced_from_high_probability_legs():
-    # Slip odds ±5 (2026-11-01): 6 leg p=0.80 @1.38 -> 5 leg = 5.005
-    # in-band (joint 0.3277). Jebakan p=0.55 @2.60: di lantai lama ia
-    # menang (jebakan + 2 leg = 4.95 in-band, joint 0.352); lantai
-    # 0.65 harus menolaknya.
-    import tempfile
-
-    import slip_recommender as sr
-
-    day = "2026-11-01"
-    specs = [(f"team{i}", f"opp{i}", 0.80, 1.38) for i in range(6)]
-    specs += [("coinflip", "trap", 0.55, 2.60)]
-    with tempfile.TemporaryDirectory() as td:
-        paths = _slip_fixture(td, day, specs)
-        s, rows = _run_product(sr, sr.recommend_slip5, day, paths,
-                               "OUT_SLIP5")
-    assert s["in_band"] and s["n_legs"] == 5, s
-    assert rows and all(float(r["p_model"]) >= 0.65 for r in rows), rows
-    assert "coinflip" not in {r["home"] for r in rows}, rows
-    assert 4.5 <= float(rows[0]["slip_total_odds"]) <= 5.5, rows
-
-
-def test_slip100_produced_from_high_probability_legs():
-    # Slip odds ±100 (2026-11-01): 14 leg p=0.78 @1.42 -> tepat 13 leg
-    # = 95.6 in-band (12 leg = 67.3 di bawah, 14 leg = 135.7 di atas;
-    # joint murni 0.0395). Jebakan p=0.64 @2.05: di lantai lama ia
-    # menang (jebakan + 11 leg = 97.1 in-band, joint 0.0415); lantai
-    # 0.65 harus menolaknya.
-    import tempfile
-
-    import slip_recommender as sr
-
-    day = "2026-11-01"
-    specs = [(f"team{i}", f"opp{i}", 0.78, 1.42) for i in range(14)]
-    specs += [("coinflip", "trap", 0.64, 2.05)]
-    with tempfile.TemporaryDirectory() as td:
-        paths = _slip_fixture(td, day, specs)
-        s, rows = _run_product(sr, sr.recommend_slip100, day, paths,
-                               "OUT_SLIP100")
-    assert s["in_band"] and s["n_legs"] == 13, s
-    assert rows and all(float(r["p_model"]) >= 0.65 for r in rows), rows
-    assert "coinflip" not in {r["home"] for r in rows}, rows
-    assert 90.0 <= float(rows[0]["slip_total_odds"]) <= 110.0, rows
-
-
 def test_ta_key_name_folds_alias_variants():
     # C12-1: ejaan Understat dan TipsterArea untuk klub yang sama
     # harus bertemu di kunci yang sama.
-    from score_ledger import _ta_key_name
+    from refresh_fixtures import _ta_key_name
 
     assert _ta_key_name("FC Cologne") == _ta_key_name("FC Koln")
     assert _ta_key_name("Internazionale") == _ta_key_name("Inter Milan")
@@ -1733,278 +1133,6 @@ def test_ta_key_name_folds_alias_variants():
         _ta_key_name("RB Leipzig")
     # Klub berbeda tidak boleh terlipat jadi satu.
     assert _ta_key_name("FC Cologne") != _ta_key_name("RB Leipzig")
-
-
-def test_by_teams_index_sorted_by_date():
-    # C12-4: indeks fallback laga tunda terurut tanggal menaik.
-    from score_ledger import _by_teams_index
-
-    keyed = {("E0", "2026-03-01", "a", "b"): (1, 0),
-             ("E0", "2026-01-15", "a", "b"): (2, 2),
-             ("E0", "2026-02-01", "a", "c"): (0, 1)}
-    idx = _by_teams_index(keyed)
-    assert idx[("E0", "a", "b")] == [("2026-01-15", (2, 2)),
-                                     ("2026-03-01", (1, 0))]
-
-
-def test_match_result_postponed_fallback():
-    # C12-4: leg laga tunda ketemu hasilnya di tanggal main baru —
-    # tanggal setelah pick yang PALING AWAL (bukan pertemuan putaran
-    # kedua), dan tidak pernah dari tanggal sebelum pick. Ronde 13:
-    # return kini menyertakan tanggal hasil yang cocok, dan
-    # pemindaian dibatasi 45 hari.
-    from grade_recommendations import _match_result, norm
-
-    idx = {
-        "2026-11-20": [(norm("Arsenal"), norm("Chelsea"), 3, 0,
-                        "England - Premier League")],
-        "2026-11-05": [(norm("Arsenal"), norm("Chelsea"), 2, 1,
-                        "England - Premier League")],
-        "2026-10-01": [(norm("Arsenal"), norm("Chelsea"), 9, 9,
-                        "England - Premier League")],
-    }
-    got = _match_result(idx, "2026-10-28", "Arsenal", "Chelsea", "")
-    assert got == (2, 1, "2026-11-05"), got
-    # Batas 45 hari: pertemuan 79 hari sesudah pick (putaran kedua)
-    # TIDAK boleh menilai leg yang laganya dibatalkan.
-    idx_far = {
-        "2027-01-15": [(norm("Arsenal"), norm("Chelsea"), 1, 0,
-                        "England - Premier League")],
-    }
-    assert _match_result(idx_far, "2026-10-28", "Arsenal",
-                         "Chelsea", "") is None
-    # Tepat di batas (45 hari) masih termasuk.
-    idx_edge = {
-        "2026-12-12": [(norm("Arsenal"), norm("Chelsea"), 4, 2,
-                        "England - Premier League")],
-    }
-    assert _match_result(idx_edge, "2026-10-28", "Arsenal",
-                         "Chelsea", "") == (4, 2, "2026-12-12")
-
-
-def test_sim_containment_and_match_result_foreign_trap():
-    # Ronde 15 (temuan saat verifikasi live): sim() memberi 0,88
-    # untuk pasangan tak berhubungan karena token "b" (tim cadangan)
-    # terkandung di nama lain — "augsburg" vs "wellington phoenix b".
-    # Grader lalu menilai leg Bundesliga dari laga Selandia Baru
-    # bertanggal sama (produk 0,774 >= ambang 0,75). Dua lapis fix:
-    # containment menuntut kedua token >= 5 huruf, dan _match_result
-    # menuntut sim per sisi >= 0,80.
-    from grade_recommendations import _match_result, norm
-    from ta_model import sim
-
-    assert sim(norm("augsburg"), norm("wellington phoenix b")) < 0.5
-    assert sim(norm("freiburg"), norm("auckland b")) < 0.5
-    # containment yang sah tetap bekerja
-    assert sim(norm("gladbach"), norm("monchengladbach")) >= 0.88
-    assert sim(norm("inter"), norm("internazionale")) >= 0.88
-
-    idx_trap = {"2026-10-31": [
-        (norm("wellington phoenix b"), norm("auckland b"), 3, 2,
-         "New Zealand - National League")]}
-    assert _match_result(idx_trap, "2026-10-31", "augsburg",
-                         "freiburg", "") is None
-    idx_true = {"2026-10-31": [
-        (norm("wellington phoenix b"), norm("auckland b"), 3, 2,
-         "New Zealand - National League"),
-        (norm("augsburg"), norm("freiburg"), 2, 1,
-         "Germany - Bundesliga")]}
-    assert _match_result(idx_true, "2026-10-31", "augsburg",
-                         "freiburg", "") == (2, 1, "2026-10-31")
-    # Lantai per sisi menambat secara independen: sim satu sisi
-    # 0,78 (produk 0,78 >= 0,75) tetap ditolak karena sisi itu
-    # di bawah 0,80 — pasangan timpang bukan laga yang sama.
-    assert 0.70 < sim(norm("city rangers"),
-                      norm("city wanderers")) < 0.80
-    idx_weak = {"2026-10-31": [
-        (norm("city wanderers"), norm("omega"), 2, 0, "X League")]}
-    assert _match_result(idx_weak, "2026-10-31", "city rangers",
-                         "omega", "") is None
-
-
-def test_postponed_lookup_bounded():
-    # Ronde 13: fallback laga tunda score_ledger memakai helper yang
-    # sama-sama dibatasi 45 hari dan mengambil tanggal paling awal
-    # setelah pick.
-    from score_ledger import _postponed_lookup
-
-    entries = [("2026-11-07", (2, 1)), ("2026-11-27", (0, 0)),
-               ("2027-02-15", (3, 3))]
-    assert _postponed_lookup(entries, "2026-10-28") == (2, 1)
-    # Semua kandidat di luar jendela -> None (bukan putaran kedua).
-    assert _postponed_lookup([("2027-02-15", (3, 3))],
-                             "2026-10-28") is None
-    # Tanggal pick sendiri dan sebelumnya tidak pernah dipakai.
-    assert _postponed_lookup([("2026-10-28", (9, 9)),
-                              ("2026-10-20", (8, 8))],
-                             "2026-10-28") is None
-    assert _postponed_lookup([], "2026-10-28") is None
-    assert _postponed_lookup(None, "2026-10-28") is None
-
-
-def test_missing_archive_dates():
-    # C12-3/ronde 13: perhitungan tanggal arsip hilang diekstrak murni
-    # dan nama folder non-tanggal disaring — satu folder asing tidak
-    # boleh mematikan peringatan secara diam-diam.
-    from datetime import date
-
-    from grade_recommendations import (_is_date_name,
-                                       _missing_archive_dates)
-
-    assert _is_date_name("2026-10-31")
-    assert not _is_date_name("notes")
-    assert not _is_date_name("2026-13-01")
-    assert _missing_archive_dates([], date(2026, 11, 2)) == []
-    assert _missing_archive_dates(
-        ["2026-10-29", "2026-10-31"], date(2026, 11, 2)) == ["2026-10-30"]
-    # Folder terakhir di masa depan tidak memperluas rentang lampau
-    # kemarin.
-    assert _missing_archive_dates(
-        ["2026-10-29", "2026-10-30"], date(2026, 10, 31)) == []
-
-
-def test_regrade_orphans_settles_store_only_rows():
-    # C15-1: leg/unit pending yang tidak ter-regenerasi arsip mana pun
-    # (arsip rusak/tergenerasi ulang) harus dinilai dari store sebelum
-    # prune sempat menghapusnya — kasus nyata: 13 leg 2026-10-30
-    # (Elversberg/Lille/Villarreal) yang laganya sudah FT.
-    import hashlib
-
-    import grade_recommendations as gr
-
-    def leg(product, home, away, market, line, sel, p, odds,
-            date="2026-10-30", tier=""):
-        g = {"date": date, "product": product, "level": "leg",
-             "home": home, "away": away, "competition": "",
-             "market": market, "line": line, "selection": sel,
-             "p_model": p, "odds": odds, "tier": tier,
-             "status": "pending", "score": "", "reason": "no_result_yet",
-             "graded_at": "2026-10-30T01:00:00+00:00", "result_date": ""}
-        return gr._key(g), g
-
-    store = {}
-    # 1: leg yatim, hasil ada (4-1, OU 2.5 Over -> hit)
-    k1, g1 = leg("slip2", "elversberg", "mainz 05", "OU", "2.5",
-                 "Over", 0.7422, 1.47)
-    store[k1] = g1
-    # 2: leg yatim, laga belum main -> tetap pending
-    k2, g2 = leg("single", "future fc", "later united", "OU", "2.5",
-                 "Over", 0.60, 1.90, date="2026-11-05")
-    store[k2] = g2
-    # 3: leg yang MASIH dihasilkan arsip (ada di seen) -> bukan urusan
-    # proses ulang store; dibiarkan pending di sini
-    k3, g3 = leg("slip2", "elversberg", "mainz 05", "DC", "",
-                 "12", 0.7817, 1.27)
-    store[k3] = g3
-    # 4: leg corner yatim (pick_teraman), aktual HC/AC sudah ada:
-    # total 11 vs Over 9.5 -> hit
-    k4, g4 = leg("pick_teraman", "corner fc", "wing united", "Corners",
-                 "9.5", "Over", 0.61, None)
-    store[k4] = g4
-    # 5: unit slip2 yatim dari dua leg yatim (satu hit, satu lose)
-    k5a, g5a = leg("slip2", "alpha", "beta", "OU", "2.5", "Over",
-                   0.70, 1.50)
-    k5b, g5b = leg("slip2", "gamma", "delta", "1X2", "", "1",
-                   0.60, 1.80)
-    store[k5a] = g5a
-    store[k5b] = g5b
-    sig = ";".join(sorted("|".join(map(str, gr._key(g)))
-                          for g in (g5a, g5b)))
-    unit = {"date": "2026-10-30", "product": "slip2", "level": "unit",
-            "home": "", "away": "", "competition": "", "market": "",
-            "line": "",
-            "selection": "unit:" + hashlib.md5(sig.encode()).hexdigest()[:12],
-            "p_model": 0.42, "odds": 2.70, "tier": "",
-            "status": "pending", "score": "", "reason": "legs_pending",
-            "graded_at": "2026-10-30T01:00:00+00:00"}
-    ku = gr._key(unit)
-    store[ku] = unit
-    # 6: unit yatim tanpa kecocokan hash -> tetap pending
-    unit6 = dict(unit)
-    unit6["selection"] = "unit:000000000000"
-    unit6["p_model"] = 0.50
-    k6 = gr._key(unit6)
-    store[k6] = unit6
-
-    res_idx = {"2026-10-30": [
-        (gr.norm("elversberg"), gr.norm("mainz 05"), 4, 1, "x"),
-        (gr.norm("alpha"), gr.norm("beta"), 3, 1, "x"),
-        (gr.norm("gamma"), gr.norm("delta"), 0, 2, "x"),
-    ]}
-    cor_idx = {("2026-10-30", gr.norm("corner fc"),
-                gr.norm("wing united")): 11}
-    now = "2026-10-31T02:00:00+00:00"
-    changed = gr._regrade_orphans(store, {k3}, res_idx, cor_idx, now)
-
-    assert store[k1]["status"] == "hit", store[k1]
-    assert store[k1]["score"] == "4-1"
-    assert store[k1]["result_date"] == "2026-10-30"
-    assert store[k2]["status"] == "pending"
-    assert store[k3]["status"] == "pending"  # seen: tidak disentuh
-    assert store[k4]["status"] == "hit" and store[k4]["score"] == "11"
-    assert store[k5a]["status"] == "hit"
-    assert store[k5b]["status"] == "lose"
-    assert store[ku]["status"] == "lose", store[ku]  # satu leg kalah
-    assert store[k6]["status"] == "pending"
-    assert changed == 5, changed  # k1, k4, k5a, k5b, unit
-
-
-def test_archive_unit_recovered_by_regrade():
-    # L4 audit-diri ronde 15: format sig unit ditulis di DUA fungsi
-    # (_grade_archive yang memproduksi, _regrade_orphans yang
-    # memulihkan) — tes ini menambat keduanya bersama: unit yang
-    # diproduksi jalur arsip harus bisa dipulihkan jalur store,
-    # kalau tidak pemulihan akan gagal senyap selamanya. Sekalian
-    # menambat jendela L1: satu leg jatuh di tanggal unit + 4 hari
-    # (ekspansi penuh S10_MAX_EXPAND_DAYS).
-    import csv
-    import shutil
-    import tempfile
-
-    import grade_recommendations as gr
-
-    td = tempfile.mkdtemp()
-    saved = gr.ARCHIVE
-    try:
-        arc = os.path.join(td, "archive", "2026-10-30")
-        os.makedirs(arc)
-        with open(os.path.join(arc, "recommended_slip10.csv"), "w",
-                  newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["date", "home", "away", "competition",
-                        "market", "line", "selection", "o_1xbet",
-                        "p_model", "slip_total_odds",
-                        "slip_joint_prob"])
-            w.writerow(["2026-10-30", "alpha", "beta", "", "OU",
-                        "2.5", "Over", 1.50, 0.70, 3.99, 0.2503])
-            w.writerow(["2026-10-31", "gamma", "delta", "", "DC",
-                        "", "1X", 1.40, 0.65, 3.99, 0.2503])
-            w.writerow(["2026-11-03", "epsilon", "zeta", "", "1X2",
-                        "", "1", 1.90, 0.55, 3.99, 0.2503])
-        gr.ARCHIVE = os.path.join(td, "archive")
-        store = {}
-        now = "2026-10-30T12:00:00+00:00"
-        # run 1: hasil belum ada -> leg + unit pending
-        gr._grade_archive("2026-10-30", store, {}, {}, now, set())
-        units = [g for g in store.values() if g["level"] == "unit"]
-        assert len(store) == 4 and len(units) == 1, store
-        assert all(g["status"] == "pending" for g in store.values())
-        # run 2: arsip "rusak" (seen kosong), hasil sudah ada ->
-        # proses ulang store memulihkan leg DAN unit produksi arsip
-        res_idx = {
-            "2026-10-30": [(gr.norm("alpha"), gr.norm("beta"),
-                            3, 1, "x")],
-            "2026-10-31": [(gr.norm("gamma"), gr.norm("delta"),
-                            1, 1, "x")],
-            "2026-11-03": [(gr.norm("epsilon"), gr.norm("zeta"),
-                            2, 0, "x")],
-        }
-        changed = gr._regrade_orphans(store, set(), res_idx, {}, now)
-        assert changed == 4, changed
-        assert all(g["status"] == "hit" for g in store.values()), store
-    finally:
-        gr.ARCHIVE = saved
-        shutil.rmtree(td, ignore_errors=True)
 
 
 def test_merge_bets_refreshes_open_rows_only():
@@ -2095,15 +1223,11 @@ def test_no_undefined_names_in_chain_modules():
     # suite di ronde 13 (mutasi H13-1 yang dibuat ulang terdeteksi
     # persis sebagai predict_upcoming:dtf saat audit ronde 14).
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    mods = ["run_daily_shadow.py", "ta_model.py", "best_picks.py",
-            "grade_recommendations.py", "score_ledger.py",
-            "slip_recommender.py", "model_corners_v3.py",
-            "predict_cups.py", "refresh_fixtures.py", "ta_scrape.py",
-            "market_orchestration.py", "make_picks_live.py",
-            "predict_upcoming_refactored.py",
-            # F8 ronde 15: modul langkah [16/16] sendiri tadinya
-            # terlewat dari daftar ini.
-            "resolve_and_monitor.py"]
+    mods = ["run_daily_shadow.py", "ta_model.py",
+            "model_corners_v3.py", "predict_cups.py",
+            "refresh_fixtures.py", "ta_scrape.py",
+            "predict_upcoming_refactored.py", "grade_new_markets.py",
+            "pipeline_orchestrator.py", "api_server.py"]
     for m in mods:
         bad = _undefined_names(os.path.join(root, m))
         assert not bad, (m, bad)
@@ -2133,90 +1257,6 @@ def test_undefined_names_helper_detects_orphans():
         shutil.rmtree(td, ignore_errors=True)
 
 
-def test_kickoff_started_predicate():
-    # B14-1: predikat jangkar datetime best_picks.
-    from datetime import datetime
-
-    from best_picks import _kickoff_started
-
-    now = datetime(2026, 10, 30, 20, 7)
-    assert _kickoff_started("2026-10-30", "20:05", now) is True
-    assert _kickoff_started("2026-10-30", "20:07", now) is True  # tepat kini
-    assert _kickoff_started("2026-10-30", "20:09", now) is False
-    assert _kickoff_started("2026-10-30", "", now) is False      # tanpa jam
-    assert _kickoff_started("2026-10-30", "xx", now) is False    # jam rusak
-    assert _kickoff_started("2026-10-31", "00:05", now) is False
-
-
-def test_best_picks_main_skips_started_matches():
-    # B14-1 integrasi: main() tidak menyajikan pick untuk laga yang
-    # sudah kickoff — baik di best_picks.csv (loader DC) maupun di
-    # best_picks_today.csv (jalur pindai); baris hari ini untuk laga
-    # itu kosong, kontrak satu baris per laga tetap terjaga.
-    import shutil
-    import tempfile
-    from datetime import datetime, timedelta, timezone
-
-    import best_picks as bp
-
-    now = datetime.now(timezone.utc)
-    today = now.date().isoformat()
-    # Jepit jam agar tak menyeberang tengah malam UTC (jendela lemah
-    # yang sama dengan tes loader TA ronde 13).
-    started = ("00:00" if now.hour < 3
-               else (now - timedelta(hours=2)).strftime("%H:%M"))
-    future = ("23:59" if now.hour >= 22
-              else (now + timedelta(hours=2)).strftime("%H:%M"))
-    hdr = ("div,date,time,home,away,lam_h,lam_a,ph_dc,pd_dc,pa_dc,"
-           "p_over_dc,p_over15_dc,p_over35_dc,p_btts,p_dc_1x,p_dc_x2,"
-           "p_dc_12,b365h,b365d,b365a\n")
-    row = ("E0,{d},{t},{h},Rival,1.5,1.0,0.70,0.20,0.10,0.60,0.85,"
-           "0.30,0.40,0.90,0.30,0.80,2.0,3.5,5.0\n")
-    td = tempfile.mkdtemp()
-    saved = (bp.PROJ, bp.OUT, bp.ANCHOR)
-    try:
-        bp.PROJ = td
-        bp.OUT = os.path.join(td, "best_picks.csv")
-        with open(os.path.join(td, "predictions_upcoming.csv"), "w") as f:
-            f.write(hdr)
-            f.write(row.format(d=today, t=started, h="Started FC"))
-            f.write(row.format(d=today, t=future, h="Future FC"))
-        # Baris corner untuk kedua laga (L-3 audit-diri): pick corner
-        # hanya dilindungi filter terpusat started_keys di main() —
-        # file corner tak punya kolom jam — jadi jalur itu harus ikut
-        # teruji, bukan hanya loader DC.
-        chdr = ("div,date,home,away,mu_shots_cs,r_cs,rec_line,rec_side,"
-                "recommendation,rec_prob,p_gt_6.5,p_gt_7.5,p_gt_8.5,"
-                "p_gt_9.5,p_gt_10.5,p_gt_11.5\n")
-        crow = ("E0,{d},{h},Rival,10.0,2.5,8.5,Over,x,0.70,0.90,0.80,"
-                "0.70,0.50,0.40,0.30\n")
-        with open(os.path.join(td, "predictions_corners_upcoming.csv"),
-                  "w") as f:
-            f.write(chdr)
-            f.write(crow.format(d=today, h="Started FC"))
-            f.write(crow.format(d=today, h="Future FC"))
-        argv = sys.argv
-        sys.argv = ["best_picks.py", "--date", today]
-        try:
-            bp.main()
-        finally:
-            sys.argv = argv
-        tops = bp._read_csv(os.path.join(td, "best_picks.csv"))
-        assert [r["home"] for r in tops] == ["Future FC"], tops
-        full = bp._read_csv(os.path.join(td, "best_picks_full.csv"))
-        assert all(r["home"] != "Started FC" for r in full), full
-        assert any(r["home"] == "Future FC" and r["market"] == "Corners"
-                   for r in full), full
-        today_rows = bp._read_csv(os.path.join(td, "best_picks_today.csv"))
-        assert len(today_rows) == 2, today_rows
-        by_home = {r["home"]: r for r in today_rows}
-        assert by_home["Started FC"]["market"] == "", by_home["Started FC"]
-        assert by_home["Future FC"]["market"] != "", by_home["Future FC"]
-    finally:
-        bp.PROJ, bp.OUT, bp.ANCHOR = saved
-        shutil.rmtree(td, ignore_errors=True)
-
-
 def test_archive_snapshots_write_once():
     # C14-1: arsip adalah snapshot pra-kickoff untuk grading; rerun
     # pasca-kickoff tidak boleh menimpanya (leg laga yang sudah main
@@ -2226,29 +1266,28 @@ def test_archive_snapshots_write_once():
     import tempfile
     from datetime import date
 
-    import market_orchestration as mo
+    import run_daily_shadow as mo
 
     td = tempfile.mkdtemp()
     try:
-        src = os.path.join(td, "src")
+        src = td
         arc = os.path.join(td, "archive")
-        os.makedirs(src)
         f1, f2 = mo.ARCHIVE_FILES[0], mo.ARCHIVE_FILES[1]
         with open(os.path.join(src, f1), "w") as f:
             f.write("h\nprematch\n")
         with open(os.path.join(src, f2), "w") as f:
             f.write("h\nv1\n")
-        saved = (mo.HERE, mo.ARCHIVE)
-        mo.HERE, mo.ARCHIVE = src, arc
+        saved = mo.BASE
+        mo.BASE = src
         try:
-            r1 = mo.archive_snapshots(target_date=date(2026, 10, 30))
+            r1 = mo._archive_snapshots(target_date=date(2026, 10, 30))
             assert sorted(r1["archived"]) == sorted([f1, f2]), r1
             # sumber berubah (output pasca-kickoff) + satu file hilang
             with open(os.path.join(src, f1), "w") as f:
                 f.write("h\npostkickoff\n")
             dest = os.path.join(arc, "2026-10-30")
             os.remove(os.path.join(dest, f2))
-            r2 = mo.archive_snapshots(target_date=date(2026, 10, 30))
+            r2 = mo._archive_snapshots(target_date=date(2026, 10, 30))
             assert r2["archived"] == [f2], r2      # hanya yang hilang
             assert r2["kept"] == [f1], r2
             with open(os.path.join(dest, f1)) as f:
@@ -2259,110 +1298,27 @@ def test_archive_snapshots_write_once():
                 f.write("h\n")
             with open(os.path.join(src, f2), "w") as f:
                 f.write("h\nv2\n")
-            r3 = mo.archive_snapshots(target_date=date(2026, 10, 30))
+            r3 = mo._archive_snapshots(target_date=date(2026, 10, 30))
             assert r3["archived"] == [f2], r3
             assert r3["kept"] == [f1], r3
             with open(os.path.join(dest, f2)) as f:
                 assert f.read() == "h\nv2\n"
         finally:
-            mo.HERE, mo.ARCHIVE = saved
+            mo.BASE = saved
     finally:
         shutil.rmtree(td, ignore_errors=True)
 
 
-def test_unit_recovery_fast_in_dense_window():
-    # A16-1: pencarian subset versi enumerasi-penuh menghabiskan
-    # 52,6 dtk untuk SATU unit tak-pulih di jendela 40 kandidat,
-    # dibayar setiap run. Jendela padat yang sama kini harus
-    # selesai jauh di bawah 2 dtk, unit yang bisa pulih tetap
-    # pulih (termasuk lewat jalur hash-murni saat angka unit
-    # tidak lengkap), dan unit tak-pulih tetap pending.
-    import hashlib as _hl
-    import time as _time
-
-    from grade_recommendations import _key, _regrade_orphans
-
-    def leg(i, status="pending"):
-        return {"date": "2026-10-30", "product": "slip10",
-                "level": "leg", "home": f"team{i}", "away": f"opp{i}",
-                "competition": "", "market": "OU", "line": "2.5",
-                "selection": "Over", "p_model": 0.35 + 0.005 * i,
-                "odds": 1.31 + 0.037 * i, "tier": "",
-                "status": status, "score": "", "reason": "no_result_yet",
-                "graded_at": "", "result_date": ""}
-
-    def unit_for(members, odds_mult=1.0, p_mult=1.0, blank_numbers=False):
-        sig = ";".join(sorted("|".join(map(str, _key(m))) for m in members))
-        o = p = 1.0
-        for m in members:
-            o *= m["odds"]
-            p *= m["p_model"]
-        return {"date": "2026-10-30", "product": "slip10",
-                "level": "unit", "home": "", "away": "",
-                "competition": "", "market": "", "line": "",
-                "selection": "unit:" + _hl.md5(sig.encode()).hexdigest()[:12],
-                "p_model": None if blank_numbers else round(p * p_mult, 4),
-                "odds": None if blank_numbers else round(o * odds_mult, 3),
-                "tier": "", "status": "pending", "score": "",
-                "reason": "legs_pending", "graded_at": ""}
-
-    store = {}
-    legs = [leg(i) for i in range(40)]
-    # unit pulih-1: leg 10..12, sudah final -> settle dari status leg
-    for i in (10, 11, 12):
-        legs[i]["status"] = "hit"
-    u1 = unit_for([legs[10], legs[11], legs[12]])
-    # unit pulih-2: angka unit kosong -> jalur hash murni
-    for i in (30, 31):
-        legs[i]["status"] = "lose"
-    u2 = unit_for([legs[30], legs[31]], blank_numbers=True)
-    # unit tak-pulih: sidik untuk leg yang tidak ada di store
-    # (angka unit masuk akal: total ±5,8, joint ±0,125)
-    ghost = []
-    for j in range(3):
-        g = leg(900 + j)
-        g["home"], g["away"] = f"ghost{j}", f"phantom{j}"
-        g["odds"], g["p_model"] = 1.80, 0.50
-        ghost.append(g)
-    u3 = unit_for(ghost)
-    # unit pulih-3 (drift antar-generasi, pola unit riil '518d'
-    # 2026-10-30): total unit dihitung dari odds leg ASLI, lalu
-    # odds leg di store digeser SEARAH +4%/+3% (produk +7,1% —
-    # pasar bergerak antar-run; pergeseran berlawanan arah akan
-    # saling meniadakan dan tetap di dalam pita) — di luar pita
-    # saringan 2%, jadi hanya fase eksak yang bisa memulihkannya.
-    # Kunci leg tidak memuat odds, sidik tetap sah.
-    for i in (20, 21):
-        legs[i]["status"] = "hit"
-    u4 = unit_for([legs[20], legs[21]])
-    legs[20]["odds"] = round(legs[20]["odds"] * 1.04, 3)
-    legs[21]["odds"] = round(legs[21]["odds"] * 1.03, 3)
-    for g in legs + [u1, u2, u3, u4]:
-        store[_key(g)] = g
-
-    t0 = _time.monotonic()
-    _regrade_orphans(store, set(), {}, {}, "2026-10-31T00:00:00+00:00")
-    elapsed = _time.monotonic() - t0
-    assert store[_key(u1)]["status"] == "hit", store[_key(u1)]
-    assert store[_key(u2)]["status"] == "lose", store[_key(u2)]
-    assert store[_key(u3)]["status"] == "pending", store[_key(u3)]
-    assert store[_key(u4)]["status"] == "hit", store[_key(u4)]
-    assert elapsed < 2.0, f"pemulihan unit lambat: {elapsed:.2f} dtk"
-
-
-def test_archive_skips_wrong_generation_and_blank_rows():
-    # Ronde 15. F5: "berdata" dinilai dari sel, bukan baris fisik —
-    # header + baris kosong BUKAN data, jadi tetap bisa di-repair.
-    # C15-2: file produk generasi tanggal lain tidak diarsipkan ke
-    # folder ini (arsip 2026-10-30 nyata memuat slip10 berisi leg
-    # 2026-10-31).
+def test_archive_blank_rows_are_repaired():
+    # "Has data" is judged by cells, not physical rows: a header
+    # plus blank rows is not data, so a header-only archived file
+    # can still be repaired by a source with real rows.
     import shutil
     import tempfile
     from datetime import date
 
-    import market_orchestration as mo
+    import run_daily_shadow as mo
 
-    # _has_data_rows langsung
     td0 = tempfile.mkdtemp()
     try:
         p = os.path.join(td0, "x.csv")
@@ -2383,104 +1339,24 @@ def test_archive_skips_wrong_generation_and_blank_rows():
 
     td = tempfile.mkdtemp()
     try:
-        src = os.path.join(td, "src")
-        arc = os.path.join(td, "archive")
-        os.makedirs(src)
-        dest = os.path.join(arc, "2026-10-30")
+        dest = os.path.join(td, "archive", "2026-10-30")
         os.makedirs(dest)
         f_pred = mo.ARCHIVE_FILES[0]  # predictions_upcoming.csv
-        # dest berisi header + baris kosong -> bukan data -> repair
         with open(os.path.join(dest, f_pred), "w") as f:
             f.write("h\n\n")
-        with open(os.path.join(src, f_pred), "w") as f:
+        with open(os.path.join(td, f_pred), "w") as f:
             f.write("h\nreal\n")
-        # slip10 generasi BESOK: semua leg 2026-10-31 -> dilewati
-        with open(os.path.join(src, "recommended_slip10.csv"), "w") as f:
-            f.write("date,home\n2026-10-31,besok fc\n")
-        # slip2 tanggal cocok -> diarsipkan
-        with open(os.path.join(src, "recommended_slip.csv"), "w") as f:
-            f.write("date,home\n2026-10-30,hari ini fc\n")
-        # best_picks_today bercampur tanggal lain -> dilewati
-        with open(os.path.join(src, "best_picks_today.csv"), "w") as f:
-            f.write("date,home\n2026-10-30,a\n2026-10-31,b\n")
-        saved = (mo.HERE, mo.ARCHIVE)
-        mo.HERE, mo.ARCHIVE = src, arc
+        saved = mo.BASE
+        mo.BASE = td
         try:
-            r = mo.archive_snapshots(target_date=date(2026, 10, 30))
+            r = mo._archive_snapshots(target_date=date(2026, 10, 30))
         finally:
-            mo.HERE, mo.ARCHIVE = saved
+            mo.BASE = saved
         assert f_pred in r["archived"], r
         with open(os.path.join(dest, f_pred)) as f:
             assert f.read() == "h\nreal\n"
-        assert "recommended_slip10.csv" in r["skipped"], r
-        assert not os.path.exists(
-            os.path.join(dest, "recommended_slip10.csv"))
-        assert "recommended_slip.csv" in r["archived"], r
-        assert "best_picks_today.csv" in r["skipped"], r
-        assert not os.path.exists(
-            os.path.join(dest, "best_picks_today.csv"))
-        # L5 audit-diri ronde 15: sisi TERIMA penjaga — slip10
-        # ekspansi yang sah (leg di tanggal folder + hari
-        # berikutnya) harus tetap diarsipkan.
-        with open(os.path.join(src, "recommended_slip10.csv"),
-                  "w") as f:
-            f.write("date,home\n2026-10-31,hari ini fc\n"
-                    "2026-11-01,besok fc\n")
-        saved = (mo.HERE, mo.ARCHIVE)
-        mo.HERE, mo.ARCHIVE = src, arc
-        try:
-            r2 = mo.archive_snapshots(target_date=date(2026, 10, 31))
-        finally:
-            mo.HERE, mo.ARCHIVE = saved
-        assert "recommended_slip10.csv" in r2["archived"], r2
-        assert os.path.exists(os.path.join(
-            arc, "2026-10-31", "recommended_slip10.csv"))
     finally:
         shutil.rmtree(td, ignore_errors=True)
-
-
-def test_ledger_counts_reconciles_and_tolerates_corruption():
-    # D-L1 ronde 17: _ledger_counts (PR #38) tidak punya tes sama
-    # sekali, dan versi pertamanya (a) meledak pada baris JSON
-    # rusak di jalur status tanpa try, (b) totalnya bisa tak sama
-    # dengan pending+graded bila pick_id hilang/duplikat (L-A3/A4).
-    import json as _json
-    import tempfile
-
-    from pipeline_orchestrator import _ledger_counts
-
-    def write(base, picks, grades):
-        led = os.path.join(base, "ledger")
-        os.makedirs(led, exist_ok=True)
-        with open(os.path.join(led, "picks.jsonl"), "w") as f:
-            for p in picks:
-                f.write(p if isinstance(p, str) else _json.dumps(p) + "\n")
-        with open(os.path.join(led, "grades.jsonl"), "w") as f:
-            for g in grades:
-                f.write(g if isinstance(g, str) else _json.dumps(g) + "\n")
-
-    with tempfile.TemporaryDirectory() as td:
-        # kasus normal + grade yatim diabaikan
-        write(td,
-              [{"pick_id": "a"}, {"pick_id": "b"}, {"pick_id": "c"}],
-              [{"pick_id": "a", "result": "win"},
-               {"pick_id": "z", "result": "win"}])
-        assert _ledger_counts(td) == {"total": 3, "pending": 2, "graded": 1}
-        # baris rusak di kedua file dilewati, bukan meledak
-        write(td,
-              [{"pick_id": "a"}, "{rusak\n", "[1,2]\n", {"pick_id": "b"}],
-              ["{juga rusak\n", {"pick_id": "a", "result": "loss"}])
-        assert _ledger_counts(td) == {"total": 2, "pending": 1, "graded": 1}
-        # duplikat + tanpa ID: rekonsiliasi per baris tetap persis
-        write(td,
-              [{"pick_id": "a"}, {"pick_id": "a"}, {"noid": 1}],
-              [{"pick_id": "a", "result": "win"}])
-        c = _ledger_counts(td)
-        assert c == {"total": 3, "pending": 1, "graded": 2}, c
-        assert c["total"] == c["pending"] + c["graded"]
-        # tanpa file sama sekali
-        assert _ledger_counts(os.path.join(td, "kosong")) == {
-            "total": 0, "pending": 0, "graded": 0}
 
 
 def test_corner_probs_freshness_gate():
@@ -2741,7 +1617,7 @@ def test_api_prediction_missing_columns_and_corner_floats():
     with tempfile.TemporaryDirectory() as td:
         api.BASE_DIR = td
         try:
-            # CSV prediksi TANPA kolom blend/b365/ph_dc sama sekali:
+            # CSV prediksi TANPA kolom blend/ph_dc sama sekali:
             # versi lama KeyError -> 500; kini semua None.
             with open(os.path.join(td, "predictions_upcoming.csv"),
                       "w", newline="") as f:
@@ -2751,7 +1627,7 @@ def test_api_prediction_missing_columns_and_corner_floats():
                 "D1", "2027-01-10", "alpha", "beta"))
             body = _json.loads(resp.body)
             assert body["ph_dc"] is None and body["pd_dc"] == 0.25, body
-            assert body["ph_bl"] is None and body["b365h"] is None, body
+            assert body["ph_bl"] is None and "b365h" not in body, body
             # corners: prob_over harus float, bukan string CSV
             with open(os.path.join(td, "predictions_corners_upcoming.csv"),
                       "w", newline="") as f:
@@ -2864,15 +1740,14 @@ def test_archive_helpers_tolerate_non_utf8():
     # tak-berdata / tanpa vonis, bukan meledak.
     import tempfile
 
-    import market_orchestration as mo
+    import run_daily_shadow as mo
 
     with tempfile.TemporaryDirectory() as td:
-        p = os.path.join(td, "recommended_slip.csv")
+        p = os.path.join(td, "predictions_upcoming.csv")
         with open(p, "wb") as f:
             f.write("date,home,away\r\n2026-10-30,Montréal,Real\r\n"
                     .encode("latin-1"))
         assert mo._has_data_rows(p) is False
-        assert mo._product_date_mismatch(p, "2026-10-31") is False
 
 
 def test_purge_bogus_spares_issued_and_settled_rows():
@@ -2986,68 +1861,6 @@ def test_build_end_to_end_sandbox():
         shutil.rmtree(td, ignore_errors=True)
 
 
-def test_best_picks_ta_loader_skips_started_matches():
-    # Ronde 13: loader TA best_picks berjangkar datetime penuh —
-    # bet laga yang sudah kickoff hari ini tidak boleh masuk
-    # peringkat (kasus Le Havre–PSG: tanggal sama, laga berjalan).
-    # Nilai peringkat (prob/EV) diambil dari model_markets TERKINI,
-    # bukan dari baris bet tersimpan: baris bet di bawah sengaja
-    # membawa p_model basi 0,99 — yang boleh lolos hanya nilai
-    # berjalan 0,60/0,50. Bet tanpa baris pasar berjalan jatuh ke
-    # nilai tersimpan (di sini EV tersimpan 0 -> tetap tersaring).
-    import csv
-    import tempfile
-    from datetime import datetime, timedelta, timezone
-
-    import best_picks as bp
-
-    now = datetime.now(timezone.utc)
-
-    def row(gid, kickoff, status="OPEN", ev="9.99"):
-        return {"game_id": gid, "status": status, "kickoff_utc": kickoff,
-                "league": "Spain - Primera Division", "home": "A",
-                "away": "B", "market": "OU", "line": "2.5",
-                "selection": "Over", "ev": ev, "p_model": "0.99",
-                "p_market": "0.01"}
-
-    def mrow(gid, pm="0.60", pmkt="0.50", ev="0.10"):
-        return {"game_id": gid, "market": "OU", "line": "2.5",
-                "selection": "Over", "p_model": pm, "p_market": pmkt,
-                "ev_shrunk": ev}
-
-    fmt = "%Y-%m-%dT%H:%M"
-    rows = [
-        row("1", (now - timedelta(hours=1)).strftime(fmt)),  # sudah mulai
-        row("2", (now + timedelta(hours=3)).strftime(fmt)),  # lolos
-        row("3", (now + timedelta(hours=5)).strftime(fmt), status="SETTLED"),
-        row("4", (now + timedelta(hours=6)).strftime(fmt), ev="0"),
-    ]
-    mrows = [mrow("1"), mrow("2"), mrow("3")]
-    with tempfile.TemporaryDirectory() as td:
-        os.makedirs(os.path.join(td, "ta"))
-        with open(os.path.join(td, "ta", "best_bets.csv"), "w",
-                  newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-            w.writeheader()
-            w.writerows(rows)
-        with open(os.path.join(td, "ta", "model_markets.csv"), "w",
-                  newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(mrows[0].keys()))
-            w.writeheader()
-            w.writerows(mrows)
-        old_proj, old_anchor = bp.PROJ, bp.ANCHOR
-        bp.PROJ = td
-        bp.ANCHOR = now.date().isoformat()
-        try:
-            picks = bp._load_ta_picks()
-        finally:
-            bp.PROJ, bp.ANCHOR = old_proj, old_anchor
-    assert len(picks) == 1, picks
-    assert picks[0]["source"] == "ta_model"
-    assert picks[0]["prob"] == 0.55, picks  # tersusut 0.5*0.60+0.5*0.50
-    assert picks[0]["ev"] == 0.10, picks    # EV berjalan, bukan 9,99 basi
-
-
 def test_prematch_kickoff_predicates():
     # D12-10/ronde 13: predikat filter prematch piala + corner liga
     # diekstrak dari loader supaya teruji unit (wilayah kode ini
@@ -3069,57 +1882,6 @@ def test_prematch_kickoff_predicates():
     assert _kickoff_in_future(datetime(2026, 10, 31, 20, 0), now) is True
     assert _kickoff_in_future(datetime(2026, 10, 31, 18, 0), now) is False
     assert _kickoff_in_future(datetime(2026, 10, 31, 19, 0), now) is False
-
-
-def test_slip_search_large_pool_matches_brute_force():
-    # Ronde 13 (MEDIUM celah tes): tes properti B12-2 yang lama memakai
-    # pool 6 laga — DFS lama pun mengembalikan optimum di pool sekecil
-    # itu, jadi tesnya tidak bisa gagal oleh cacat pemotongan aslinya.
-    # Tes ini memakai kelas ukuran slate yang mematahkan DFS lama
-    # (23 laga / 142 leg; slate riil 2026-10-31: 23 laga / 136 leg,
-    # DFS lama terpotong di 200 ribu node dengan joint 0,6061 vs
-    # optimum 0,6350) dan menambatkan: (1) optimum branch-and-bound ==
-    # enumerasi independen yang hanya memakai pruning legalitas pita,
-    # (2) pencarian selesai TIDAK terpotong dengan node jauh di bawah
-    # anggaran lama 200 ribu.
-    import random
-
-    from slip_recommender import _search
-
-    rng = random.Random(20261031)
-    by_match = {}
-    for mi in range(23):
-        legs = []
-        for _k in range(rng.randint(5, 7)):
-            o = round(rng.uniform(1.25, 3.10), 2)
-            pm = round(rng.uniform(0.45, 0.88), 3)
-            legs.append(_leg(f"M{mi}", "2026-10-31", o, pm))
-        by_match[f"M{mi}"] = legs
-
-    stats = {}
-    best_in, _near = _search(by_match, 2, 4, 1.85, 2.15, 2.0, stats)
-    assert best_in is not None
-    assert stats["truncated"] is False, stats
-    assert stats["nodes"] < 200_000, stats
-
-    keys = list(by_match)
-    ref = [None]
-
-    def rec(i, tot, jp, nlegs):
-        if tot > 2.15:
-            return
-        if nlegs >= 2 and tot >= 1.85:
-            if ref[0] is None or jp > ref[0]:
-                ref[0] = jp
-        if i == len(keys) or nlegs == 4:
-            return
-        rec(i + 1, tot, jp, nlegs)
-        for l in by_match[keys[i]]:
-            rec(i + 1, tot * l["o"], jp * l["pm"], nlegs + 1)
-
-    rec(0, 1.0, 1.0, 0)
-    assert ref[0] is not None
-    assert abs(best_in[1] - ref[0]) < 1e-9, (best_in[1], ref[0])
 
 
 def _shadow_env(pred_status):
@@ -3153,29 +1915,13 @@ def _shadow_env(pred_status):
          {"status": pred_status, "n_output_rows": 10})
     stub("predict_cups",
          main=lambda: {"n_gol": 0, "n_corner": 0, "status": "ok"})
-    stub("make_picks_live", main=lambda: calls.append("picks") or 0)
     stub("ta_model", grade=rec("ta_grade"),
          build=lambda: calls.append("ta_build") or 0)
-    stub("ta_scrape", sync_dates=lambda *a, **k: {"markets": 0})
-    stub("market_orchestration",
-         model_fixture_ids=lambda days: calls.append("mkt_ids") or [],
-         build_market_compare=lambda: calls.append("mkt_cmp") or
-         {"fixtures": 0, "rows": 0},
-         archive_snapshots=lambda: calls.append("archive") or
-         {"date": "2026-10-31", "archived": []},
-         sync_cup_picks_to_ledger=lambda: calls.append("cup_ledger") or 0)
-    stub("slip_recommender",
-         recommend=lambda: calls.append("recommend") or {
-             "single": {"pick": "x", "ev": 0},
-             "slip2": {"n_legs": 0, "total_odds": 0, "in_band": False},
-             "slip5": {"n_legs": 0, "total_odds": 0, "in_band": False},
-             "slip10": {"n_legs": 0, "total_odds": 0, "in_band": False},
-             "slip100": {"n_legs": 0, "total_odds": 0, "in_band": False}})
-    stub("grade_recommendations", main=lambda: calls.append("grade") or 0)
-    stub("resolve_and_monitor", main=rec("resolve"))
-
     orig_run_py = sh._run_py
     orig_age = sh._fixtures_age_h
+    orig_archive = sh._archive_snapshots
+    sh._archive_snapshots = lambda: calls.append("archive") or {
+        "date": "2026-10-31", "archived": [], "kept": [], "skipped": []}
 
     class _R:
         returncode = 0
@@ -3203,6 +1949,7 @@ def _shadow_env(pred_status):
     def restore():
         sh._run_py = orig_run_py
         sh._fixtures_age_h = orig_age
+        sh._archive_snapshots = orig_archive
         os.path.getmtime = orig_getmtime
         for name, mod in saved.items():
             if mod is None:
@@ -3231,42 +1978,41 @@ def test_shadow_gate_skips_consumers_when_predictions_fail():
     # Gerbang pred_ok (audit GPT B) tidak pernah punya tes integrasi:
     # sandbox PR #32 manual dan hilang. Prediksi gagal -> semua
     # konsumen prediksi dilewati, arsip tidak dibuat, run keluar 1;
-    # langkah independen prediksi (corner/piala/grading TA/rute
-    # piala/score_ledger/resolve) tetap jalan.
+    # langkah independen prediksi (corner/piala/sync TA/grading TA)
+    # tetap jalan.
     sh, calls, restore = _shadow_env("error")
     try:
         code, _out = _run_shadow(sh)
     finally:
         restore()
     assert code == 1, code
-    for skipped in ("picks", "py:best_picks.py", "mkt_ids", "mkt_cmp",
-                    "ta_build", "recommend", "archive"):
+    for skipped in ("ta_build", "archive"):
         assert skipped not in calls, (skipped, calls)
     for ran in ("py:model_corners_v3.py", "ta_grade", "py:ta_scrape.py",
-                "cup_ledger", "py:score_ledger.py", "resolve"):
+                "py:grade_new_markets.py"):
         assert ran in calls, (ran, calls)
 
 
 def test_shadow_gate_runs_all_consumers_on_success():
     # Jalur sukses: semua konsumen jalan, termasuk build ta_model
-    # harian (langkah baru ronde 13) SEBELUM best_picks.
+    # harian SEBELUM arsip snapshot.
     sh, calls, restore = _shadow_env("success")
     try:
         code, _out = _run_shadow(sh)
     finally:
         restore()
     assert code is None, code
-    for ran in ("pred", "picks", "mkt_cmp", "ta_build",
-                "py:best_picks.py", "recommend", "archive", "grade"):
+    for ran in ("pred", "ta_build", "archive",
+                "py:grade_new_markets.py"):
         assert ran in calls, (ran, calls)
-    assert calls.index("ta_build") < calls.index("py:best_picks.py"), calls
+    assert calls.index("ta_build") < calls.index("archive"), calls
 
 
 def test_shadow_ta_build_rc_failure_marks_run_failed():
     # A14-2: build() mengembalikan 1 (ta/fixtures.csv kosong) tanpa
     # menulis model_markets — shadow harus menandai run gagal, bukan
-    # mencetak selesai. Pipeline tetap lanjut (best_picks memakai
-    # file terakhir yang ada), sesuai desain langkahnya.
+    # mencetak selesai. Pipeline tetap lanjut ke arsip, sesuai
+    # desain langkahnya.
     sh, calls, restore = _shadow_env("success")
     try:
         sys.modules["ta_model"].build = lambda: 1
@@ -3274,8 +2020,8 @@ def test_shadow_ta_build_rc_failure_marks_run_failed():
     finally:
         restore()
     assert code == 1, code
-    assert "[16/23] FAILED ta_model build" in out, out
-    assert "py:best_picks.py" in calls, calls
+    assert "[13/15] FAILED ta_model build" in out, out
+    assert "archive" in calls, calls
 
 
 def test_shadow_product_status_stacked_failure():
@@ -3323,21 +2069,21 @@ def test_shadow_product_status_stacked_failure():
 
 
 def test_shadow_prints_archive_skipped():
-    # D16-4: cabang cetak file ter-skip di langkah [14/16] tidak
+    # D16-4: cabang cetak file ter-skip di langkah arsip tidak
     # dicakup tes mana pun (semua stub gerbang mengembalikan hasil
     # arsip tanpa "skipped"). Ganti stub arsip sesudah _shadow_env
     # dan asersi baris peringatannya muncul di output run.
     sh, calls, restore = _shadow_env("success")
     try:
-        sys.modules["market_orchestration"].archive_snapshots = (
+        sh._archive_snapshots = (
             lambda: {"date": "2026-10-31", "archived": [], "kept": [],
-                     "skipped": ["recommended_slip10.csv"]})
+                     "skipped": ["predictions_upcoming.csv"]})
         code, out = _run_shadow(sh)
     finally:
         restore()
     assert code is None, code
     assert "file dilewati (generasi tanggal lain)" in out, out
-    assert "recommended_slip10.csv" in out, out
+    assert "predictions_upcoming.csv" in out, out
 
 
 def test_shadow_fallback_flagged_when_refresh_raises_mid_loop():
@@ -3692,7 +2438,7 @@ def test_goals_halves_poisson_and_shares():
 
 
 def test_shadow_goal_halves_wiring():
-    # Langkah [9/23] goal halves adalah konsumen prediksi murni:
+    # Langkah [9/15] goal halves adalah konsumen prediksi murni:
     # jalan pada run sukses, dilewati (DILEWATI) saat prediksi liga
     # gagal — tidak boleh menulis pecahan dari lambda basi.
     sh, calls, restore = _shadow_env("success")
@@ -3710,7 +2456,7 @@ def test_shadow_goal_halves_wiring():
         restore()
     assert code == 1, code
     assert "py:model_goals_halves.py" not in calls, calls
-    assert "[9/23] DILEWATI goal halves" in out, out
+    assert "[9/15] DILEWATI goal halves" in out, out
 
 
 if __name__ == "__main__":

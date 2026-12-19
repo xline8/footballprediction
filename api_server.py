@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""api_server.py - REST API untuk pipeline prediksi sepakbola.
+"""api_server.py - REST API for the football prediction pipeline.
 
 Endpoints:
   GET /api/status      - Pipeline status
   GET /api/predictions - Upcoming match predictions
-  GET /api/picks       - Current picks
   GET /api/models      - Model status per league
-  GET /api/odds        - Current odds data
   GET /api/corners     - Corner predictions
+  GET /api/health      - Health check
+
+Prediction only: no betting picks or bookmaker odds are served.
+The *_bl probability fields are the model probabilities blended
+with market-implied probabilities (bookmaker odds are a model
+input there, blended upstream in predict_upcoming_refactored);
+the *_dc fields are the pure model probabilities.
 
 Usage:
   python api_server.py
@@ -31,7 +36,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from football_etl import MatchCache, load_fd_odds, TOP5
+from football_etl import MatchCache, TOP5
 from data_loader import get_loader
 from model_state import ModelState
 
@@ -82,21 +87,6 @@ class Prediction(BaseModel):
     p_dc_x2: Optional[float] = None
     p_dc_12: Optional[float] = None
     p_btts: Optional[float] = None
-    b365h: Optional[float] = None
-    b365d: Optional[float] = None
-    b365a: Optional[float] = None
-
-
-class Pick(BaseModel):
-    div: str
-    date: str
-    home: str
-    away: str
-    market: str
-    side: str
-    odds_open: float
-    edge: float
-    status: str
 
 
 class ModelStatus(BaseModel):
@@ -167,47 +157,6 @@ def load_predictions() -> List[Dict]:
                              PREDICTION_REQUIRED_COLUMNS)
 
 
-def load_picks(status: str = None) -> List[Dict]:
-    """Load picks from ledger.
-
-    Status efektif pick berasal dari ledger/grades.jsonl: baris
-    picks.jsonl tidak pernah di-status ulang (selamanya 'pending'),
-    jadi versi lama membuat ?status=win/loss selalu kosong. Bila pick
-    punya grade, statusnya = hasil grade (win/loss/push).
-    """
-    picks_file = os.path.join(BASE_DIR, "ledger", "picks.jsonl")
-    # Ledger append-only, bukan produk snapshot: mtime hanya bergerak
-    # saat pick baru terbit, jadi tidak digerbang umur. File hilang =
-    # belum ada pick.
-    if not os.path.exists(picks_file):
-        return []
-
-    with open(picks_file, 'r', encoding='utf-8') as f:
-        picks = [json.loads(line) for line in f if line.strip()]
-
-    grades = {}
-    grades_file = os.path.join(BASE_DIR, "ledger", "grades.jsonl")
-    if os.path.exists(grades_file):
-        with open(grades_file, 'r', encoding='utf-8') as f:
-            for line in f:
-                if line.strip():
-                    g = json.loads(line)
-                    grades[g["pick_id"]] = g
-
-    for p in picks:
-        g = grades.get(p.get("pick_id"))
-        if g:
-            p["status"] = g.get("result", p.get("status", "pending"))
-            p["ret_open"] = g.get("ret_open")
-        else:
-            p["status"] = "pending"
-
-    if status:
-        picks = [p for p in picks if p.get('status') == status]
-
-    return picks
-
-
 def load_corner_predictions() -> List[Dict]:
     """Load corner predictions from CSV (prefer upcoming file)."""
     corner_file = os.path.join(BASE_DIR, "predictions_corners_upcoming.csv")
@@ -275,45 +224,6 @@ def _sort_and_filter_upcoming(rows: List[Dict], day_key: str = "date") -> List[D
     return out
 
 
-def load_odds_data() -> List[Dict]:
-    """Load current odds from FD raw files."""
-    odds_data = []
-    # Tanggal fixture di seluruh pipeline adalah UTC; tanggal lokal
-    # proses bisa berbeda sehari (audit ronde 7).
-    today = datetime.now(timezone.utc).date()
-
-    for div in TOP5:
-        odds_map = load_fd_odds(div, "2627")
-        for key, vals in odds_map.items():
-            # key = (div, date_iso, home, away)
-            try:
-                dt = datetime.strptime(key[1], "%Y-%m-%d").date()
-            except (ValueError, TypeError):
-                continue
-            if dt < today:
-                continue  # hanya odds laga mendatang (variabel today
-                # versi lama dihitung tapi tidak pernah dipakai, sehingga
-                # endpoint mengembalikan satu musim penuh)
-
-            entry = {
-                'div': key[0],
-                'date': key[1],
-                'home': key[2],
-                'away': key[3],
-            }
-
-            if vals.get('b365'):
-                entry['b365'] = {'h': vals['b365'][0], 'd': vals['b365'][1], 'a': vals['b365'][2]}
-            if vals.get('avg'):
-                entry['avg'] = {'h': vals['avg'][0], 'd': vals['avg'][1], 'a': vals['avg'][2]}
-            if vals.get('ou'):
-                entry['over_under'] = {'over': vals['ou'][0], 'under': vals['ou'][1]}
-
-            odds_data.append(entry)
-
-    return odds_data
-
-
 # --- Endpoints ---
 
 @app.get("/api/status")
@@ -340,7 +250,6 @@ async def get_pipeline_status():
             'age_hours': round((time.time() - _product_generated_epoch(os.path.join(BASE_DIR, 'predictions_upcoming.csv'))) / 3600, 2)
             if os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) else None
         },
-        'picks': {},
         'cache': {'status_ttl_s': _STATUS_TTL}
     }
 
@@ -374,34 +283,6 @@ async def get_pipeline_status():
             'n_teams': len(state.get_known_teams()),
             'is_stale': state.is_stale(datetime.now().date())
         }
-
-    # Picks count
-    picks_file = os.path.join(BASE_DIR, 'ledger', 'picks.jsonl')
-    if os.path.exists(picks_file):
-        with open(picks_file, 'r') as f:
-            picks = [json.loads(line) for line in f if line.strip()]
-        # Jumlah ter-grade dibaca dari grades.jsonl (status di
-        # picks.jsonl sendiri tidak pernah berubah dari 'pending',
-        # jadi hitungan lama selalu graded=0). Hitung ID grade yang
-        # BENAR-BENAR ada di picks — menghitung baris mentah rusak
-        # diam-diam bila suatu saat ada grade yatim/duplikat.
-        pick_ids = {p["pick_id"] for p in picks}
-        graded = 0
-        grades_file = os.path.join(BASE_DIR, "ledger", "grades.jsonl")
-        if os.path.exists(grades_file):
-            seen = set()
-            with open(grades_file, 'r', encoding='utf-8') as f:
-                for line in f:
-                    if line.strip():
-                        gid = json.loads(line).get("pick_id")
-                        if gid in pick_ids:
-                            seen.add(gid)
-            graded = len(seen)
-        status['picks'] = {'total': len(picks),
-                           'pending': len(picks) - graded,
-                           'graded': graded}
-    else:
-        status['picks'] = {'total': 0, 'pending': 0, 'graded': 0}
 
     return JSONResponse(content=status)
 
@@ -451,9 +332,6 @@ async def get_predictions(
             'p_dc_x2': float(r['p_dc_x2']) if r.get('p_dc_x2') else None,
             'p_dc_12': float(r['p_dc_12']) if r.get('p_dc_12') else None,
             'p_btts': float(r['p_btts']) if r.get('p_btts') else None,
-            'b365h': float(r['b365h']) if r.get('b365h') else None,
-            'b365d': float(r['b365d']) if r.get('b365d') else None,
-            'b365a': float(r['b365a']) if r.get('b365a') else None,
         }
         predictions.append(pred)
 
@@ -484,49 +362,9 @@ async def get_prediction_for_match(
                 'ph_bl': float(r['ph_bl']) if r.get('ph_bl') else None,
                 'pd_bl': float(r['pd_bl']) if r.get('pd_bl') else None,
                 'pa_bl': float(r['pa_bl']) if r.get('pa_bl') else None,
-                'b365h': float(r['b365h']) if r.get('b365h') else None,
-                'b365d': float(r['b365d']) if r.get('b365d') else None,
-                'b365a': float(r['b365a']) if r.get('b365a') else None,
             })
 
     raise HTTPException(status_code=404, detail="Match not found")
-
-
-@app.get("/api/picks", response_model=List[Pick])
-async def get_picks(
-    status: str = "pending",
-    limit: int = 100
-):
-    """Get current picks.
-
-    Parameters:
-      - status: Filter by status (pending, win, loss, push)
-      - limit: Max results
-    """
-    picks = load_picks(status=status)
-    if status == "pending":
-        picks = _sort_and_filter_upcoming(picks)
-    else:
-        # Pick ter-grade menurut definisi bertanggal lampau — filter
-        # upcoming akan mengosongkan hasilnya. Tampilkan terbaru dulu.
-        picks.sort(key=lambda r: (r.get("date", ""), r.get("div", ""),
-                                  r.get("home", "")), reverse=True)
-
-    result = []
-    for p in picks[:limit]:
-        result.append({
-            'div': p['div'],
-            'date': p['date'],
-            'home': p['home'],
-            'away': p['away'],
-            'market': p['market'],
-            'side': p['side'],
-            'odds_open': float(p['odds_open']) if p.get('odds_open') else None,
-            'edge': float(p['edge']) if p.get('edge') else None,
-            'status': p.get('status', 'pending')
-        })
-
-    return JSONResponse(content=result)
 
 
 @app.get("/api/models")
@@ -572,19 +410,6 @@ async def get_model_teams(div: str):
         'n_teams': len(teams),
         'teams': teams
     })
-
-
-@app.get("/api/odds")
-async def get_odds(div: str = None):
-    """Get current odds data.
-
-    Parameters:
-      - div: Filter by division (optional)
-    """
-    odds = load_odds_data()
-    if div:
-        odds = [o for o in odds if o['div'] == div]
-    return JSONResponse(content=odds)
 
 
 def _f(v):

@@ -475,8 +475,8 @@ def _merge_bets(old, winners, fixtures, captured):
     harga/probabilitas/EV-nya dari kandidat hari ini (audit ronde 13):
     build dulu melewatkan bet_id yang sudah ada, jadi baris membeku
     dengan harga dan p_model saat pertama dibuat — termasuk baris
-    warisan build pra-perbaikan pagar kalibrasi — sementara best_picks
-    mengonsumsinya setiap hari. Yang dinilai grade() akhirnya adalah
+    warisan build pra-perbaikan pagar kalibrasi. Yang dinilai grade()
+    akhirnya adalah
     nilai pra-kickoff terakhir, konsisten dengan pandangan closing
     file ini. Bet yang sudah settle tidak pernah diubah: itu riwayat.
     Return (baris gabungan, n_baru, n_diperbarui).

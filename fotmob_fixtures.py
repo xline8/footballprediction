@@ -5,7 +5,7 @@ Latar: understat.com down sejak 31 Okt (403 challenge) dan belum pulih.
 FotMob terbuka dari mesin ini dan punya xG per tembakan (Opta). Kontrak
 output: list laga dgn schema identik dump Understat (id / isResult /
 h / a / goals / xG / datetime UTC), sehingga semua konsumen
-(football_etl.load_fixtures, score_ledger, build_xg_matches,
+(football_etl.load_fixtures, build_xg_matches,
 model_corners_v3, pipeline_orchestrator._refresh_understat_seasons)
 bekerja tanpa perubahan.
 
