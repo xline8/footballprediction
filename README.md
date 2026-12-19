@@ -71,6 +71,68 @@ The top-five pipeline runs daily: refresh fixtures and results, refit, score upc
 
 Fixtures, results, and shot data come from FotMob; historical results and xG from football-data.co.uk and Understat dumps rebuilt by the data scripts.
 
+```mermaid
+flowchart TD
+    subgraph Sources["Data sources"]
+        FM[FotMob<br/>fixtures, results, shot data]
+        FD[football-data.co.uk<br/>historical results]
+        US[Understat<br/>historical xG]
+    end
+
+    subgraph State["Committed state snapshot"]
+        TRAIN[(all_matches_clean.csv<br/>training data)]
+        XG[(xg_matches.csv)]
+        PARAMS[(fitted parameters<br/>corner params, ratings)]
+        LEDGER[(grading ledgers<br/>settled predictions)]
+    end
+
+    subgraph Top5["Top-five pipeline, daily"]
+        DC[Goals model<br/>Dixon-Coles, goals + xG blend]
+        FEAT[Feature model<br/>rolling form and shots]
+        META[Meta stack<br/>logistic blend]
+        CORN[Corners and corners by half]
+        SOT[Shots on target]
+        CARDS[Cards]
+        HALVES[Goals by half]
+    end
+
+    subgraph League["League programme, daily runner"]
+        RUNNER[Runner over gated leagues]
+        ENGINES[Per-league engines<br/>one model per league]
+    end
+
+    OUT[Prediction files<br/>probabilities per fixture]
+    API[API server<br/>JSON endpoints]
+    CLI[Menu CLI<br/>football.py]
+    GRADE[Grading<br/>settled matches scored<br/>against promised probabilities]
+
+    FM --> TRAIN
+    FD --> TRAIN
+    US --> XG
+    TRAIN --> DC
+    XG --> DC
+    TRAIN --> FEAT
+    PARAMS --> CORN
+    DC --> META
+    FEAT --> META
+    META --> OUT
+    CORN --> OUT
+    SOT --> OUT
+    CARDS --> OUT
+    HALVES --> OUT
+    TRAIN --> RUNNER
+    RUNNER --> ENGINES
+    ENGINES --> OUT
+    OUT --> API
+    OUT --> CLI
+    OUT --> GRADE
+    FM --> GRADE
+    GRADE --> LEDGER
+    LEDGER -.->|calibration evidence<br/>for the next refit| PARAMS
+```
+
+The loop at the bottom is the point of the committed snapshot: graded outcomes feed the next refit, so a clone continues from the measured state instead of starting over.
+
 ---
 
 ## 🚀 Getting Started
