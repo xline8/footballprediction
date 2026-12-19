@@ -74,38 +74,40 @@ Fixtures, results, shot data, and current xG come from FotMob. The historical ar
 ```mermaid
 flowchart TD
     subgraph Sources["Data sources"]
-        FM[FotMob<br/>fixtures, results, shot data, current xG]
-        US[Historical archive<br/>football-data.co.uk results,<br/>Understat xG dumps]
+        FM[FotMob<br/>fixtures, results,<br/>shot data, xG]
+        US[Historical archive<br/>football-data.co.uk<br/>Understat xG]
     end
 
     subgraph State["Committed state snapshot"]
-        TRAIN[(all_matches_clean.csv<br/>training data)]
+        TRAIN[(Training data<br/>all_matches_clean.csv)]
         XG[(xg_matches.csv)]
-        PARAMS[(fitted parameters<br/>corner params, ratings)]
-        LEDGER[(grading ledgers<br/>settled predictions)]
+        PARAMS[(Fitted parameters)]
+        LEDGER[(Grading ledgers)]
     end
 
     subgraph Top5["Top-five pipeline, daily"]
-        DC[Goals model<br/>Dixon-Coles, goals + xG blend]
-        FEAT[Feature model<br/>rolling form and shots]
-        META[Meta stack<br/>logistic blend]
-        CORN[Corners and corners by half]
+        DC[Goals model<br/>Dixon-Coles blend]
+        FEAT[Feature model]
+        META[Meta stack]
+        CORN[Corners<br/>and by half]
         SOT[Shots on target]
         CARDS[Cards]
         HALVES[Goals by half]
     end
 
     subgraph League["League programme, daily runner"]
-        RUNNER[Runner over gated leagues]
-        ENGINES[Per-league engines<br/>one model per league]
+        RUNNER[League runner]
+        ENGINES[Per-league engines]
     end
 
-    OUT[Prediction files<br/>probabilities per fixture]
-    API[API server<br/>JSON endpoints]
-    CLI[Menu CLI<br/>football.py]
-    GRADE[Grading<br/>settled matches scored<br/>against promised probabilities]
+    OUT[Prediction files]
+    API[API server]
+    CLI[Menu CLI]
+    GRADE[Grading]
 
     FM --> TRAIN
+    FM --> XG
+    US --> TRAIN
     US --> XG
     TRAIN --> DC
     XG --> DC
@@ -126,7 +128,7 @@ flowchart TD
     OUT --> GRADE
     FM --> GRADE
     GRADE --> LEDGER
-    LEDGER -.->|calibration evidence<br/>for the next refit| PARAMS
+    LEDGER -.->|calibration| PARAMS
 ```
 
 The loop at the bottom is the point of the committed snapshot: graded outcomes feed the next refit, so a clone continues from the measured state instead of starting over.
