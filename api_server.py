@@ -256,7 +256,7 @@ async def get_pipeline_status():
         'cache': {'status_ttl_s': _STATUS_TTL}
     }
 
-    # Trace of the last --run-all run (written by pipeline_orchestrator):
+    # Trace of the last --run-all run (written by run_daily_shadow.py --run-all):
     # weekly refit success is readable here. is_stale per model
     # cannot show that — the daily fit rewrites updated_at
     # every day (round 7 audit).

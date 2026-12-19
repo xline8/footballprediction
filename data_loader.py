@@ -264,7 +264,7 @@ class MatchLoader:
 
     def reload_data(self, force: bool = True):
         """Reload the matches cache after the training data is refreshed (see
-        pipeline_orchestrator.step_refresh_training_data)."""
+        run_daily_shadow.PipelineOrchestrator.step_refresh_training_data)."""
         self.cache = MatchCache(force_reload=force)
         self._fixtures_cache.clear()
         self._odds_cache.clear()

@@ -20,5 +20,5 @@ else
     PYTHON=python
 fi
 echo "[weekly_refit] $(date -Iseconds) start (python=$PYTHON)"
-"$PYTHON" pipeline_orchestrator.py --run-all
+"$PYTHON" run_daily_shadow.py --run-all
 echo "[weekly_refit] $(date -Iseconds) done"

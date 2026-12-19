@@ -215,8 +215,8 @@ For scripts and automation:
 
 ```sh
 .venv/bin/python setup_cache.py
-.venv/bin/python pipeline_orchestrator.py --run-all
-.venv/bin/python run_daily_shadow.py
+.venv/bin/python run_daily_shadow.py            # daily prediction run
+.venv/bin/python run_daily_shadow.py --run-all  # weekly refit (full run)
 .venv/bin/python api_server.py        # predictions API on port 8000
 ```
 
@@ -261,8 +261,7 @@ footballprediction/
 ├── model_corners_v3.py    # Corner model
 ├── model_sot.py           # Shots-on-target model
 ├── model_cards.py         # Cards model
-├── pipeline_orchestrator.py
-├── run_daily_shadow.py    # Daily prediction pipeline
+├── run_daily_shadow.py    # Daily run and weekly refit (--run-all)
 ├── api_server.py          # FastAPI predictions service
 ├── fotmob_fixtures.py     # Fixtures, results, xG from FotMob
 ├── data_enrichment/       # Warehouse pullers and curated label datasets

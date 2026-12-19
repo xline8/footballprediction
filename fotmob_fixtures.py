@@ -6,7 +6,7 @@ FotMob is reachable from this machine and has per-shot xG (Opta). Output contrac
 a list of matches with a schema identical to the Understat dump (id / isResult /
 h / a / goals / xG / datetime UTC), so all consumers
 (football_etl.load_fixtures, build_xg_matches,
-model_corners_v3, pipeline_orchestrator._refresh_understat_seasons)
+model_corners_v3, run_daily_shadow.PipelineOrchestrator._refresh_understat_seasons)
 work without changes.
 
 Endpoint:

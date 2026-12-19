@@ -94,7 +94,7 @@ def test_settle_ou_with_push_on_round_line():
 def test_cur_season_label_is_month_aware():
     from datetime import date as _date
 
-    from pipeline_orchestrator import PipelineOrchestrator
+    from run_daily_shadow import PipelineOrchestrator
     f = PipelineOrchestrator._cur_season_label
     assert f(_date(2026, 10, 30)) == "2026/27"
     assert f(_date(2027, 1, 15)) == "2026/27"   # old version: "2027/28"
@@ -105,7 +105,7 @@ def test_cur_season_label_is_month_aware():
 def test_clean_stats_counts_per_division():
     import tempfile
 
-    from pipeline_orchestrator import PipelineOrchestrator
+    from run_daily_shadow import PipelineOrchestrator
     rows = [
         "Div,Season,Date,HomeTeam,AwayTeam",
         "E0,2026/27,2026-10-01,A,B",
@@ -124,8 +124,8 @@ def test_clean_stats_counts_per_division():
 def _stub_orchestrator(statuses):
     from collections import defaultdict
 
-    import pipeline_orchestrator as po
-    orch = po.PipelineOrchestrator.__new__(po.PipelineOrchestrator)
+    import run_daily_shadow as rds
+    orch = rds.PipelineOrchestrator.__new__(rds.PipelineOrchestrator)
     orch.stats = defaultdict(int)
     orch.verbose = False
     names = ["step_refresh_training_data", "step_check_data",
@@ -136,21 +136,21 @@ def _stub_orchestrator(statuses):
     for nm in names:
         st = statuses.get(nm, {"status": "success"})
         setattr(orch, nm, (lambda st: lambda: dict(st))(st))
-    return orch, po
+    return orch, rds
 
 
 def test_pipeline_gates_dependents_on_failed_refresh():
     import tempfile
 
-    orch, po = _stub_orchestrator(
+    orch, rds = _stub_orchestrator(
         {"step_refresh_training_data": {"status": "failed"}})
     with tempfile.TemporaryDirectory() as td:
-        old = po.BASE_DIR
-        po.BASE_DIR = td
+        old = rds.BASE
+        rds.BASE = td
         try:
             res = orch.run_full_pipeline()
         finally:
-            po.BASE_DIR = old
+            rds.BASE = old
         with open(os.path.join(td, "last_full_pipeline.json"),
                   encoding="utf-8") as f:
             import json
@@ -163,16 +163,16 @@ def test_pipeline_gates_dependents_on_failed_refresh():
 
 
 def test_pipeline_gates_scoring_on_partial_xg_only():
-    orch, po = _stub_orchestrator(
+    orch, rds = _stub_orchestrator(
         {"step_build_xg": {"status": "partial"}})
     import tempfile
     with tempfile.TemporaryDirectory() as td:
-        old = po.BASE_DIR
-        po.BASE_DIR = td
+        old = rds.BASE
+        rds.BASE = td
         try:
             res = orch.run_full_pipeline()
         finally:
-            po.BASE_DIR = old
+            rds.BASE = old
     assert res["scoring"]["status"] == "skipped"
     assert res["model"]["status"] == "success"       # fitting does not need the xg step
     # The corner model does NOT consume league scoring output — its inputs are
@@ -188,16 +188,16 @@ def test_pipeline_soft_partial_model_and_odds():
     import json
     import tempfile
 
-    orch, po = _stub_orchestrator(
+    orch, rds = _stub_orchestrator(
         {"step_fit_models": {"status": "partial"},
          "step_integrate_odds": {"status": "partial"}})
     with tempfile.TemporaryDirectory() as td:
-        old = po.BASE_DIR
-        po.BASE_DIR = td
+        old = rds.BASE
+        rds.BASE = td
         try:
             res = orch.run_full_pipeline()
         finally:
-            po.BASE_DIR = old
+            rds.BASE = old
         with open(os.path.join(td, "last_full_pipeline.json"),
                   encoding="utf-8") as f:
             rec = json.load(f)
@@ -214,19 +214,19 @@ def test_pipeline_exception_step_is_named():
     import json
     import tempfile
 
-    orch, po = _stub_orchestrator({})
+    orch, rds = _stub_orchestrator({})
 
     def boom():
         raise RuntimeError("data missing")
 
     orch.step_check_data = boom
     with tempfile.TemporaryDirectory() as td:
-        old = po.BASE_DIR
-        po.BASE_DIR = td
+        old = rds.BASE
+        rds.BASE = td
         try:
             res = orch.run_full_pipeline()
         finally:
-            po.BASE_DIR = old
+            rds.BASE = old
         with open(os.path.join(td, "last_full_pipeline.json"),
                   encoding="utf-8") as f:
             rec = json.load(f)
@@ -239,7 +239,7 @@ def test_pipeline_exception_step_is_named():
 def test_cups_step_honors_inner_failed_status():
     import types
 
-    import pipeline_orchestrator as po
+    import run_daily_shadow as rds
 
     fake = types.ModuleType("predict_cups")
     fake.main = lambda: {"status": "failed", "n_gol": 0, "n_corner": 0,
@@ -247,7 +247,7 @@ def test_cups_step_honors_inner_failed_status():
     old = sys.modules.get("predict_cups")
     sys.modules["predict_cups"] = fake
     try:
-        orch = po.PipelineOrchestrator.__new__(po.PipelineOrchestrator)
+        orch = rds.PipelineOrchestrator.__new__(rds.PipelineOrchestrator)
         r = orch.step_predict_cups()
         assert r["status"] == "failed" and r["n_fixtures"] == 3
         fake.main = lambda: {"status": "success", "n_gol": 2,
@@ -274,7 +274,7 @@ def _refresh_env(td):
     without touching real data."""
     import types
 
-    import pipeline_orchestrator as po
+    import run_daily_shadow as rds
     import paths
 
     raw_dir = os.path.join(td, "raw")
@@ -303,7 +303,7 @@ def _refresh_env(td):
     sys.modules.update({"download": dl, "prepare": pp, "clean": cc,
                         "refresh_fixtures": rf})
 
-    orch = po.PipelineOrchestrator.__new__(po.PipelineOrchestrator)
+    orch = rds.PipelineOrchestrator.__new__(rds.PipelineOrchestrator)
 
     def restore():
         for k, v in saved.items():
@@ -366,8 +366,8 @@ def test_refresh_post_commit_failure_is_a_step_result():
                 with open(os.path.join(paths.RAW_DIR, nm), "w",
                           encoding="utf-8") as f:
                     f.write("RAW-OLD")
-            import pipeline_orchestrator as po
-            for slug in po.XG_SLUGS:
+            import run_daily_shadow as rds
+            for slug in rds.XG_SLUGS:
                 with open(os.path.join(paths.XGRAW, f"{slug}_2026.json"),
                           "w", encoding="utf-8") as f:
                     f.write("[1, 2]")
@@ -395,7 +395,7 @@ def test_fit_models_rollup_zero_divisions_fails():
     import types
     from collections import defaultdict
 
-    import pipeline_orchestrator as po
+    import run_daily_shadow as rds
 
     class FakeState:
         def __init__(self, div):
@@ -404,17 +404,17 @@ def test_fit_models_rollup_zero_divisions_fails():
         def load(self):
             return True
 
-    old_state = po.ModelState
-    po.ModelState = FakeState
+    old_state = rds.ModelState
+    rds.ModelState = FakeState
     try:
-        orch = po.PipelineOrchestrator.__new__(po.PipelineOrchestrator)
+        orch = rds.PipelineOrchestrator.__new__(rds.PipelineOrchestrator)
         orch.loader = types.SimpleNamespace(
             get_matches_by_div=lambda div: [])
         orch.stats = defaultdict(int)
         r = orch.step_fit_models()
         assert r["status"] == "failed"
     finally:
-        po.ModelState = old_state
+        rds.ModelState = old_state
 
 
 def test_load_fixtures_drops_results_and_started_matches():
@@ -509,8 +509,8 @@ def test_refresh_clean_violations_block_commit():
             with open(os.path.join(paths.RAW_DIR, "E0_2627.csv"), "w",
                       encoding="utf-8") as f:
                 f.write("RAW-OLD")
-            import pipeline_orchestrator as po
-            for slug in po.XG_SLUGS:
+            import run_daily_shadow as rds
+            for slug in rds.XG_SLUGS:
                 with open(os.path.join(paths.XGRAW, f"{slug}_2026.json"),
                           "w", encoding="utf-8") as f:
                     f.write("[1, 2]")
@@ -1227,7 +1227,7 @@ def test_no_undefined_names_in_chain_modules():
             "model_corners_v3.py", "predict_cups.py",
             "refresh_fixtures.py", "ta_scrape.py",
             "predict_upcoming_refactored.py", "grade_new_markets.py",
-            "pipeline_orchestrator.py", "api_server.py"]
+            "api_server.py"]
     for m in mods:
         bad = _undefined_names(os.path.join(root, m))
         assert not bad, (m, bad)
@@ -1489,22 +1489,22 @@ def test_model_state_future_fit_refits_integration():
 
 def test_ta_model_step_warns_when_corners_not_refreshed():
     # Round 17 (M-1 continued): the corner freshness warning in the
-    # orchestrator step_ta_model. ta_model is fully stubbed so the test
+    # full-run step_ta_model. ta_model is fully stubbed so the test
     # does not touch real data; the log is captured via monkeypatch.
     import types
 
-    import pipeline_orchestrator as po
+    import run_daily_shadow as rds
 
     stub = types.ModuleType("ta_model")
     stub.build = lambda: 0
     stub.grade = lambda: None
     old_mod = sys.modules.get("ta_model")
-    old_log = po.log
+    old_log = rds.log
     msgs = []
-    po.log = lambda msg, level="INFO": msgs.append((level, msg))
+    rds.log = lambda msg, level="INFO": msgs.append((level, msg))
     sys.modules["ta_model"] = stub
     try:
-        orch = po.PipelineOrchestrator.__new__(po.PipelineOrchestrator)
+        orch = rds.PipelineOrchestrator.__new__(rds.PipelineOrchestrator)
         orch._run_results = {"corner_model": {"status": "skipped"}}
         assert orch.step_ta_model()["status"] == "success"
         assert any("NOT updated" in m for _, m in msgs), msgs
@@ -1517,7 +1517,7 @@ def test_ta_model_step_warns_when_corners_not_refreshed():
         assert orch.step_ta_model()["status"] == "success"
         assert not any("NOT updated" in m for _, m in msgs), msgs
     finally:
-        po.log = old_log
+        rds.log = old_log
         if old_mod is None:
             sys.modules.pop("ta_model", None)
         else:
@@ -2522,7 +2522,7 @@ def test_full_pipeline_step_order_on_success():
     # gates; pin the observable step order and the completed status.
     import tempfile
 
-    orch, po = _stub_orchestrator({})
+    orch, rds = _stub_orchestrator({})
     order = []
     names = ["step_refresh_training_data", "step_check_data",
              "step_build_xg", "step_fit_models", "step_score_upcoming",
@@ -2534,12 +2534,12 @@ def test_full_pipeline_step_order_on_success():
                 (lambda nm: lambda: order.append(nm)
                  or {"status": "success"})(nm))
     with tempfile.TemporaryDirectory() as td:
-        old = po.BASE_DIR
-        po.BASE_DIR = td
+        old = rds.BASE
+        rds.BASE = td
         try:
             res = orch.run_full_pipeline()
         finally:
-            po.BASE_DIR = old
+            rds.BASE = old
     assert order == names, order
     assert res["status"] == "completed", res
     assert "failed_steps" not in res, res
@@ -2547,7 +2547,7 @@ def test_full_pipeline_step_order_on_success():
 
 def test_incremental_run_step_order():
     # The incremental mode scrapes odds, scores, then builds TA markets.
-    orch, _po = _stub_orchestrator({})
+    orch, _rds = _stub_orchestrator({})
     order = []
     for nm in ("scrape_live_odds", "step_score_upcoming",
                "step_ta_model"):
@@ -2558,6 +2558,27 @@ def test_incremental_run_step_order():
     assert order == ["scrape_live_odds", "step_score_upcoming",
                      "step_ta_model"], order
     assert res["status"] == "completed", res
+
+
+def test_daily_run_dispatch_daily_vs_full():
+    # One interface: main() with no arguments is the daily chain;
+    # main(["--run-all"]) and the other full-run flags go to the
+    # full-run CLI. argv=None must never read the process arguments.
+    import run_daily_shadow as rds
+
+    calls = []
+    old_daily, old_full = rds.run_daily, rds.full_main
+    rds.run_daily = lambda: calls.append("daily")
+    rds.full_main = lambda argv: calls.append(("full", argv))
+    try:
+        rds.main()
+        rds.main([])
+        rds.main(["--run-all"])
+        rds.main(["--status"])
+    finally:
+        rds.run_daily, rds.full_main = old_daily, old_full
+    assert calls == ["daily", "daily", ("full", ["--run-all"]),
+                     ("full", ["--status"])], calls
 
 
 if __name__ == "__main__":

@@ -85,7 +85,7 @@ def fetch_fotmob(slug):
 
 
 def fetch_season(slug, out_src=None):
-    """Whole-season dump chain for pipeline_orchestrator (refit):
+    """Whole-season dump chain for the refit (run_daily_shadow.py --run-all):
     FotMob -> Understat. TA is not a season source (schedule only, without
     results/xG) so it does not enter this chain. out_src (a 1-element list)
     is filled with the successful source name if given."""

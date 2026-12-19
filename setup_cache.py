@@ -262,7 +262,7 @@ def main():
             print(f"  {name}: {info.get('size_mb', 0)} MB")
 
     print("\nNext steps:")
-    print("  1. Run: python pipeline_orchestrator.py --run-all")
+    print("  1. Run: python run_daily_shadow.py --run-all")
     print("  2. Check: head predictions_upcoming.csv")
 
 

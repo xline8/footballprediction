@@ -452,8 +452,8 @@ def _load_corner_probs():
         # the log. The DC/OU/BTTS markets are built from ta_model's own
         # matrix and must not fail along with this auxiliary
         # input. Placing it here reaches both chains
-        # (the daily chain calls build() directly, not via the
-        # orchestrator) because both end at this function.
+        # (the daily chain and the full refit chain both end at
+        # this function).
         print(f"  ! stale corner file ({age_h:.0f} hours > "
               f"{CORNER_MAX_AGE_H:.0f} hours) -- corner markets skipped")
         return out

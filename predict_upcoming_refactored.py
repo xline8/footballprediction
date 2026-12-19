@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """predict_upcoming_refactored.py — Refactored upcoming prediction using cached data.
 
-Can be called by pipeline_orchestrator.py.
+Can be called by run_daily_shadow.py (both chains).
 Uses:
 - MatchCache to load historical matches (pickle, ~10x faster)
 - ModelState to reuse team ratings (avoid a full refit every time)

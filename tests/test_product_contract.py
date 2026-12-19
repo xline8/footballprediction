@@ -13,7 +13,6 @@ import paths
 ROOT = paths.BASE
 MIGRATED_MODULES = (
     "run_daily_shadow.py",
-    "pipeline_orchestrator.py",
     "api_server.py",
     "football.py",
     "model_cards.py",
