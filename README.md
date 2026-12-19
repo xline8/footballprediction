@@ -262,10 +262,12 @@ footballprediction/
 ├── model_sot.py           # Shots-on-target model
 ├── model_cards.py         # Cards model
 ├── run_daily_shadow.py    # Daily run and weekly refit (--run-all)
+├── paths.py               # Product contract: names, locations, columns
 ├── api_server.py          # FastAPI predictions service
 ├── fotmob_fixtures.py     # Fixtures, results, xG from FotMob
 ├── data_enrichment/       # Warehouse pullers and curated label datasets
 ├── league/                # Per-league engines, runner, gate library
+│   └── shared/            # Frozen models shared across leagues
 ├── demo/                  # Bundled sample prediction
 ├── docs/                  # Experiment records that shipped
 ├── tests/                 # Unit tests
@@ -279,11 +281,12 @@ footballprediction/
 ## 🧪 Testing
 
 ```sh
-.venv/bin/python tests/test_units.py
+.venv/bin/python -m pytest tests/ -q
+.venv/bin/python league/gate_lib/tests/run_tests.py
 .venv/bin/python demo/demo_predict.py
 ```
 
-72 unit tests cover model math, pipeline contracts, and data handling. The demo fits the production goals model on the bundled sample and prints one fixture, which doubles as a behaviour check after refactors.
+94 tests cover model math, the product contract, the daily-run step order, shared league models, and data handling, plus the gate library suite. The demo fits the production goals model on the bundled sample and prints one fixture, which doubles as a behaviour check after refactors.
 
 ---
 
