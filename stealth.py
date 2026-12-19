@@ -1,9 +1,9 @@
-"""stealth.py — lapisan anti-bot bersama: rotasi User-Agent, jitter acak,
-dan dukungan proxy dari lingkungan. Dipakai oleh download.py,
-refresh_fixtures.py, dan ta_scrape.py.
+"""stealth.py — shared anti-bot layer: User-Agent rotation, random jitter,
+and proxy support from the environment. Used by download.py,
+refresh_fixtures.py, and ta_scrape.py.
 
-Prinsip: satu sumber kebenaran untuk header HTTP dan tidur antar-request,
-supaya semua scraper punya jejak yang sopan dan tidak seragam.
+Principle: a single source of truth for HTTP headers and sleeping between requests,
+so every scraper has a polite, non-uniform footprint.
 """
 
 from __future__ import annotations
@@ -35,12 +35,12 @@ BASE_HEADERS = {
 
 
 def ua() -> str:
-    """Satu User-Agent acak dari kolam."""
+    """One random User-Agent from the pool."""
     return random.choice(UA_POOL)
 
 
 def headers(extra: Optional[dict] = None, referer: Optional[str] = None) -> dict:
-    """Header dasar + UA rotasi + tambahan opsional."""
+    """Base headers + rotating UA + optional extras."""
     h = dict(BASE_HEADERS)
     h["User-Agent"] = ua()
     if referer:
@@ -51,17 +51,17 @@ def headers(extra: Optional[dict] = None, referer: Optional[str] = None) -> dict
 
 
 def jitter(lo: float = 1.2, hi: float = 3.0) -> None:
-    """Tidur acak antar-request (sopan, pola tidak seragam). lo<=0 => no-op."""
+    """Random sleep between requests (polite, non-uniform pattern). lo<=0 => no-op."""
     if lo > 0:
         time.sleep(random.uniform(lo, hi))
 
 
 def proxy_url() -> Optional[str]:
-    """String URL proxy untuk httpx (http://user:pass@host:port), dari
-    STEALTH_PROXY/HTTPS_PROXY/HTTP_PROXY. None bila tak ada.
+    """Proxy URL string for httpx (http://user:pass@host:port), from
+    STEALTH_PROXY/HTTPS_PROXY/HTTP_PROXY. None if there is none.
 
-    httpx >= 0.27 menerima string tunggal untuk param `proxy`; dict
-    {scheme: url} memicu `'dict' object has no attribute 'url'`.
+    httpx >= 0.27 accepts a single string for the `proxy` parameter; a dict
+    {scheme: url} triggers `'dict' object has no attribute 'url'`.
     """
     for key in ("STEALTH_PROXY", "HTTPS_PROXY", "HTTP_PROXY"):
         v = os.environ.get(key)
@@ -89,12 +89,12 @@ def _retry_delay(headers: Optional[object], attempt: int) -> float:
 def urlopen_with_retry(url: str, tries: int = 4, timeout: int = 40,
                        extra_headers: Optional[dict] = None,
                        referer: Optional[str] = None) -> tuple[bytes, object]:
-    """GET urllib dgn rotasi UA, jitter, dan retry sadar-status.
+    """urllib GET with UA rotation, jitter, and status-aware retry.
 
-    - 429 / 5xx -> retry + exponential backoff; hormati `Retry-After`.
-    - 403 / 404 / 4xx lain -> hard-stop (tidak di-retry).
-    - Gangguan jaringan/reset -> retry hingga `tries`.
-    Return (bytes, headers-respon). Proxy env dipakai otomatis urllib.
+    - 429 / 5xx -> retry + exponential backoff; honour `Retry-After`.
+    - 403 / 404 / other 4xx -> hard-stop (not retried).
+    - Network/reset disruption -> retry up to `tries`.
+    Return (bytes, response headers). The proxy env is used automatically by urllib.
     """
     import ssl
     import urllib.error
@@ -116,7 +116,7 @@ def urlopen_with_retry(url: str, tries: int = 4, timeout: int = 40,
         except urllib.error.HTTPError as e:
             code = e.code
             if code not in RETRYABLE:
-                raise  # 403/404/dll permanen
+                raise  # 403/404/etc. are permanent
             delay = _retry_delay(getattr(e, "headers", None), i)
             if delay > 0:
                 time.sleep(delay)
@@ -131,7 +131,7 @@ def urlopen_with_retry(url: str, tries: int = 4, timeout: int = 40,
 def _selfcheck() -> None:
     """Self-check: rotasi, header, jitter singkat, proxy env."""
     seen = {ua() for _ in range(200)}
-    assert len(seen) >= 2, f"UA tidak berotasi: {seen}"
+    assert len(seen) >= 2, f"UA does not rotate: {seen}"
     h = headers(referer="https://example.com/")
     assert h["User-Agent"] in UA_POOL
     assert h["Referer"] == "https://example.com/"

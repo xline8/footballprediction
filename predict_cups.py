@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""predict_cups.py — prediksi piala (EFL Cup + DFB Pokal), termasuk corner.
+"""predict_cups.py — cup prediction (EFL Cup + DFB Pokal), including corners.
 
-Sumber data: scrape tipsterarea (ta/fixtures.csv, ta/odds_1x2_snapshots.csv)
-— TANPA API-Football. Hasil piala TIDAK masuk data latih model liga dan
-baris piala TIDAK dicampur ke predictions_upcoming.csv (liga murni).
+Data source: the tipsterarea scrape (ta/fixtures.csv, ta/odds_1x2_snapshots.csv)
+— WITHOUT API-Football. Cup results do NOT enter the league model training data and
+cup rows are NOT mixed into predictions_upcoming.csv (pure league).
 
-Aturan:
-  - Hanya laga antar-tim yang terpetakan ke data liga (E0/E1/E2/E3,
-    D1/D2) yang diprediksi; lainnya dicatat skipped.
-  - Model gol: model_v2.DC di-fit per divisi dari all_matches_clean.csv.
-    Laga lintas divisi: lambda home memakai attack home dari fit divisi tim
-    kandang vs defense away dari fit divisi tim tandang, sebaliknya untuk
-    away. Total lambda di-anchor: default ke rata-rata total gol kedua
-    divisi; untuk piala, di-blend dengan laju gol piala terukur dari
-    ta/results.csv (bobot ramp linear n/100, penuh bila n FT >= 100). Rasio lambda
-    home:away dipertahankan. Ini adalah
-    penyederhanaan yang disadari: kalibrasi lintas divisi tidak dimodelkan
-    (grading terpisah akan menunjukkan kualitasnya).
-  - Corner: rolling shots 5 laga liga terakhir per tim (divisi asal) +
-    base-rate liga divisi tim kandang. Jika salah satu tim punya < 3 laga
-    liga terakhir dgn data shots, corner dilewati (gol tetap jalan).
+Rules:
+  - Only matches between teams mapped to league data (E0/E1/E2/E3,
+    D1/D2) are predicted; the rest are recorded as skipped.
+  - Goals model: model_v2.DC fitted per division from all_matches_clean.csv.
+    Cross-division matches: the home lambda uses the home attack from the home
+    team's division fit vs the away defence from the away team's division fit, and vice versa for
+    away. The total lambda is anchored: by default to the average total goals of the two
+    divisions; for cups, blended with the measured cup goal rate from
+    ta/results.csv (linear ramp weight n/100, full when n FT >= 100). The home:away lambda
+    ratio is preserved. This is a
+    deliberate simplification: cross-division calibration is not modelled
+    (separate grading will show its quality).
+  - Corners: rolling shots from the last 5 league matches per team (home division) +
+    the league base-rate of the home team's division. If either team has < 3 recent
+    league matches with shots data, corners are skipped (goals still run).
 
 Output:
-  predictions_cups_upcoming.csv      — prediksi gol/1X2/DC/O-U/BTTS
-  predictions_corners_cups.csv       — prediksi corner
+  predictions_cups_upcoming.csv      — goals/1X2/DC/O-U/BTTS predictions
+  predictions_corners_cups.csv       — corner predictions
 """
 import os
 import sys
@@ -43,7 +43,7 @@ from features import _load_xg_map
 CUP_LEAGUES = {"England - EFL Cup": "EFL Cup", "Germany - Cup Germany": "DFB Pokal"}
 DIVS = ("E0", "E1", "E2", "E3", "D1", "D2")
 DIV_ORDER = {"E0": 0, "E1": 1, "E2": 2, "E3": 3, "D1": 0, "D2": 1}
-# Alias nama cup -> nama liga (normalize_name), untuk penyimpangan ejaan.
+# Cup name -> league name aliases (normalize_name), for spelling deviations.
 CUP_ALIAS = {
     "dynamo dresden": "dresden",
     "borussia m gladbach": "monchengladbach",
@@ -65,11 +65,11 @@ MAX_TRAIN = 4000
 LINES = (6.5, 7.5, 8.5, 9.5, 10.5, 11.5)
 CORNER_BAND = (8.5, 9.5, 10.5)
 
-# Konfigurasi anchor total gol piala (P3). Total lambda laga di-anchor ke
-# perpaduan total rating (rata-rata total gol kedua divisi) dengan laju gol
-# piala terukur dari ta/results.csv. Ketika n FT >= MIN_N_FULL, pakai laju
-# piala penuh; di bawahnya blend 50/50. Rasio lambda home:away tidak berubah
-# (kedua lambda diskalakan oleh faktor yang sama).
+# Cup total-goals anchor configuration (P3). The match total lambda is anchored to
+# a blend of the rating total (the average total goals of the two divisions) with the measured cup
+# goal rate from ta/results.csv. When n FT >= MIN_N_FULL, use the full cup
+# rate; below that blend 50/50. The home:away lambda ratio does not change
+# (both lambdas are scaled by the same factor).
 CUP_CONF = {"min_n_full": 100}
 
 
@@ -89,7 +89,7 @@ def _norm(x):
     return normalize_name(a if a else x)
 
 
-# --- pemuatan all_matches (semua divisi yang dibutuhkan) ---
+# --- loading all_matches (all divisions needed) ---
 def _load_matches():
     matches = []
     xg_map = _load_xg_map()
@@ -121,7 +121,7 @@ def _load_matches():
 
 
 def _team_div_map(matches):
-    """tim (normalized) -> divisi asal (divisi terbaru, preferensi tier tinggi)."""
+    """team (normalised) -> home division (latest division, high-tier preference)."""
     best = {}
     for m in matches:
         key = (m["home"], m["div"])
@@ -155,10 +155,10 @@ _cup_rate_cache = None
 
 
 def _cup_goal_rate():
-    """Laju gol piala terukur per kompetisi dari ta/results.csv.
+    """Measured cup goal rate per competition from ta/results.csv.
 
-    Return {comp: (avg_total_goals, n_ft)} untuk kompetisi yang punya
-    hasil FT. Di-cache per run.
+    Return {comp: (avg_total_goals, n_ft)} for competitions that have
+    FT results. Cached per run.
     """
     global _cup_rate_cache
     if _cup_rate_cache is None:
@@ -178,7 +178,7 @@ def _cup_goal_rate():
     return _cup_rate_cache
 
 
-# --- model gol per divisi (cache per run) ---
+# --- per-division goals model (cached per run) ---
 _model_cache = {}
 _avg_cache = {}
 
@@ -196,18 +196,18 @@ def _get_model(matches, div, cutoff):
 
 
 def cross_lambdas(matches, dh, da, home, away, cutoff, cup_comp=None):
-    """lambda lintas divisi, diskalakan ke anchor total gol.
+    """Cross-division lambdas, scaled to the total-goals anchor.
 
-    Anchor default = rata-rata total gol dua divisi. Jika cup_comp diberikan
-    (piala), anchor di-blend dengan laju gol piala terukur (lihat CUP_CONF).
-    Rasio lambda home:away dipertahankan (kedua lambda diskalakan oleh
-    faktor s yang sama).
+    Default anchor = the average total goals of the two divisions. If cup_comp is given
+    (a cup), the anchor is blended with the measured cup goal rate (see CUP_CONF).
+    The home:away lambda ratio is preserved (both lambdas are scaled by the
+    same factor s).
     """
     mh = _get_model(matches, dh, cutoff)
     ma = _get_model(matches, da, cutoff)
-    # rho hasil fit kedua divisi ikut dikembalikan: pemanggil dulu
-    # membuangnya dan menghitung probabilitas dengan DC() baru
-    # (rho default -0.07) apa pun hasil fit per divisinya.
+    # the fitted rho of both divisions is returned too: the caller used to
+    # discard it and compute probabilities with a fresh DC()
+    # (default rho -0.07) whatever the per-division fit produced.
     rho = (mh.rho + ma.rho) / 2.0
     avg_h = _avg_cache[dh]
     avg_a = _avg_cache[da]
@@ -219,9 +219,9 @@ def cross_lambdas(matches, dh, da, home, away, cutoff, cup_comp=None):
     if cup_comp:
         rate, n = _cup_goal_rate().get(cup_comp, (None, 0))
         if rate is not None:
-            # Bobot ramp linear w = n/min_n_full (penuh di n >= 100).
-            # Versi lama punya cliff di n=100: w melompat 0.5 -> 1.0
-            # dalam semalam dan menggeser semua lambda kompetisi itu.
+            # Linear ramp weight w = n/min_n_full (full at n >= 100).
+            # The old version had a cliff at n=100: w jumped 0.5 -> 1.0
+            # overnight and shifted all lambdas for that competition.
             w = min(1.0, n / CUP_CONF["min_n_full"])
             target = w * rate + (1.0 - w) * rating_total
     if tot <= 0:
@@ -231,10 +231,10 @@ def cross_lambdas(matches, dh, da, home, away, cutoff, cup_comp=None):
     return lh_raw * s, la_raw * s, rho
 
 
-# --- corner (kode setara model_corners_v3, dibaca dari all_matches) ---
+# --- corners (code equivalent to model_corners_v3, read from all_matches) ---
 def _rolling_shots(matches, team, cutoff):
-    """5 laga liga terakhir tim sebelum cutoff, dari sudut pandang tim itu:
-    daftar (shots_tim_ini, shots_lawan). Laga tanpa data shots dilewati."""
+    """The team's last 5 league matches before the cutoff, from that team's viewpoint:
+    a list of (this_team_shots, opponent_shots). Matches without shots data are skipped."""
     out = []
     for m in reversed(matches):
         if m["date"] >= cutoff:
@@ -254,8 +254,8 @@ def _rolling_shots(matches, team, cutoff):
 
 
 def _stats_window(matches, div, cutoff):
-    """Base-rate corner divisi (HC/AC) + L (rata-rata shots per tim per laga),
-    setara stats_window model_corners_v3."""
+    """Division corner base-rate (HC/AC) + L (average shots per team per match),
+    equivalent to model_corners_v3 stats_window."""
     gh = ga = gsum = nry = dmu = 0.0
     ws = wsum_shots = 0.0
     for m in matches:
@@ -271,8 +271,8 @@ def _stats_window(matches, div, cutoff):
         if m["hs"] is not None and m["as"] is not None:
             ws += w * (m["hs"] + m["as"])
             wsum_shots += 2 * w
-    # Sama seperti model_corners_v3: dmu adalah total corner terbobot
-    # final, bukan akumulasi jumlah kumulatif berjalan (order-dependent).
+    # The same as model_corners_v3: dmu is the final weighted corner total,
+    # not an accumulation of a running cumulative sum (order-dependent).
     dmu = gh + ga
     if gsum <= 0 or dmu <= 0:
         return 5.0, 5.0, 10.0, 1.18, 12.0
@@ -287,9 +287,9 @@ REL_LO, REL_HI = 0.6, 1.7
 
 
 def _rel_factor(shots, idx, L):
-    """Faktor relatif satu arah (setara rel_factors model_corners_v3):
-    idx 0 = shots yang dibuat tim itu, idx 1 = shots yang dibiarkan,
-    dinormalisasi ke L = rata-rata shots per tim per laga di divisi acuan."""
+    """One-direction relative factor (equivalent to model_corners_v3 rel_factors):
+    idx 0 = shots created by that team, idx 1 = shots allowed,
+    normalised to L = average shots per team per match in the reference division."""
     if not shots or L is None or L <= 0:
         return 1.0
     vals = [x[idx] for x in shots if x[0] is not None and x[1] is not None]
@@ -300,8 +300,8 @@ def _rel_factor(shots, idx, L):
 
 
 def corner_mu(matches, home, away, dh, da, cutoff):
-    """mu corner laga (setara mu_cs model_corners_v3): base-rate divisi kandang
-    dikalikan faktor relatif shots kedua tim; L dari data divisi kandang."""
+    """Match corner mu (equivalent to model_corners_v3 mu_cs): the home division base-rate
+    multiplied by both teams' relative shots factors; L from the home division data."""
     bh, ba, bmu, r_base, L = _stats_window(matches, dh, cutoff)
     shots_h = _rolling_shots(matches, home, cutoff)
     shots_a = _rolling_shots(matches, away, cutoff)
@@ -331,11 +331,11 @@ _r_star_cache = None
 
 
 def _corner_r_star():
-    """Dispersi corner dari corner_params.json (kunci 'r').
+    """Corner dispersion from corner_params.json (key 'r').
 
-    Dulu main() memakai konstanta 1.1868 yang ter-hardcode — nilai
-    params saat konstanta itu ditulis — sehingga refit params tidak
-    pernah mengubah probabilitas corner piala.
+    main() used to use a hard-coded 1.1868 constant — the params value
+    when that constant was written — so a params refit never
+    changed the cup corner probabilities.
     """
     global _r_star_cache
     if _r_star_cache is None:
@@ -377,15 +377,15 @@ def p_gt_frame(mu, r, ln):
 
 
 def p_adv(ph, pd, pa, lh, la, rho=None):
-    """Probabilitas lolos (advance) tie SATU leg dari probs 90 menit.
+    """Advance probability for a SINGLE-leg tie from the 90-minute probs.
 
-    - ph/pd/pa = probabilitas 90 menit saat ini (kandang/seri/tandang).
-    - q_h = peluang kandang lolos bila 90 menit seri:
-        λ_ET = λ × 30/90, distribusi DC/Poisson sama; bila ET seri, adu
-        penalti berbobot kekuatan q_pens_h = ph/(ph+pa) (fallback 0.5).
+    - ph/pd/pa = the current 90-minute probabilities (home/draw/away).
+    - q_h = the chance the home side advances if 90 minutes are drawn:
+        λ_ET = λ × 30/90, the same DC/Poisson distribution; if ET is drawn, a
+        strength-weighted penalty shootout q_pens_h = ph/(ph+pa) (fallback 0.5).
     - p_adv_h = ph + pd·q_h ; p_adv_a = pa + pd·(1−q_h).
-    Hanya bermakna untuk format satu leg (EFL Cup & DFB Pokal kini begitu);
-    format dua leg/replay -> kolom dikosongkan, bukan dipaksakan.
+    Only meaningful for a single-leg format (EFL Cup & DFB Pokal are now that);
+    a two-leg/replay format -> the columns are emptied, not forced.
     """
     if lh <= 0 or la <= 0:
         return None, None
@@ -401,14 +401,14 @@ def p_adv(ph, pd, pa, lh, la, rho=None):
 
 
 def _fixture_still_open(d, t, now_utc):
-    """True bila fixture NS belum kickoff pada now_utc (naif UTC).
+    """True if an NS fixture has not kicked off at now_utc (naive UTC).
 
-    Jam TA diperlakukan sebagai UTC, konsisten dengan disiplin
-    kickoff ta_model. Jam kosong/rusak mempertahankan perilaku
-    tanggal-saja (fixture dipertahankan). Predikat ini diekstrak dari
-    main (audit ronde 12, D12-10) di ronde 13 supaya teruji unit —
-    logika filter prematch sudah menghasilkan temuan di dua ronde
-    audit berurutan tanpa satu pun tes.
+    TA times are treated as UTC, consistent with the ta_model kickoff
+    discipline. An empty/corrupt time preserves the date-only
+    behaviour (the fixture is kept). This predicate was extracted from
+    main (round 12 audit, D12-10) in round 13 so it is unit-testable —
+    the prematch filter logic had already produced findings in two consecutive
+    audit rounds without a single test.
     """
     t = (t or "").strip()
     if not t:
@@ -423,15 +423,15 @@ def _fixture_still_open(d, t, now_utc):
 def main():
     matches = _load_matches()
     teamdiv = _team_div_map(matches)
-    # Tanggal fixture TA adalah tanggal UTC: pakai tanggal UTC seperti
-    # football_etl.load_fixtures di jalur liga. Tanggal lokal (WIB)
-    # membuang laga malam-UTC dari set prediksi pada run pagi sesudah
-    # tengah malam lokal, dan membuat jendela form bergeser setengah
-    # hari dari basis tanggal fixture (audit ronde 6).
+    # TA fixture dates are UTC dates: use the UTC date as in
+    # football_etl.load_fixtures on the league path. The local date (WIB)
+    # dropped UTC-evening matches from the prediction set on a morning run after
+    # local midnight, and shifted the form window by half a
+    # day from the fixture date basis (round 6 audit).
     today = datetime.now(timezone.utc).date()
     now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
 
-    # muat fixtures piala
+    # load cup fixtures
     fixtures = []
     with open(FIX, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
@@ -441,9 +441,9 @@ def main():
             d = datetime.strptime(r["date"], "%Y-%m-%d").date()
             if d < today:
                 continue
-            # D12-10: status NS saja tidak cukup pada rerun siang —
-            # laga yang kickoff-nya sudah lewat (status belum sempat
-            # berubah di fixtures.csv) tidak boleh diprediksi lagi.
+            # D12-10: NS status alone is not enough on an afternoon rerun —
+            # a match whose kickoff has already passed (status not yet
+            # changed in fixtures.csv) must not be predicted again.
             if not _fixture_still_open(d, r.get("time"), now_utc):
                 continue
             fixtures.append({
@@ -454,10 +454,10 @@ def main():
             })
     fixtures.sort(key=lambda x: (x["date"], x["home"]))
 
-    # odds 1X2 TERBARU per game_id — file bersifat append-only dan
-    # versi lama mengambil baris PERTAMA per game (snapshot tertua).
-    # Perbandingan memakai waktu parsed: string mentah salah urutan
-    # lintas offset (28 laga memilih baris basi — audit ronde 3).
+    # the LATEST 1X2 odds per game_id — the file is append-only and
+    # the old version took the FIRST row per game (the oldest snapshot).
+    # The comparison uses parsed times: raw strings sort wrongly
+    # across offsets (28 matches chose a stale row — round 3 audit).
     def _capdt(s):
         try:
             return datetime.strptime(s or "", "%Y-%m-%dT%H:%M:%S%z")
@@ -480,16 +480,16 @@ def main():
         ad = teamdiv.get(_norm(fx["away"]))
         if hd is None or ad is None:
             skipped.append((fx["comp"], fx["date"].isoformat(), fx["home"], fx["away"],
-                            f"tim tidak terpetakan ke liga ({fx['home']}->{hd}, {fx['away']}->{ad})"))
+                            f"team not mapped to a league ({fx['home']}->{hd}, {fx['away']}->{ad})"))
             continue
 
-        # gol
+        # goals
         try:
             lh, la, rho = cross_lambdas(matches, hd, ad, _norm(fx["home"]), _norm(fx["away"]),
                                         today, fx["comp"])
         except Exception as e:
             skipped.append((fx["comp"], fx["date"].isoformat(), fx["home"], fx["away"],
-                            f"model gagal: {e}"))
+                            f"model failed: {e}"))
             continue
         m = DC()
         m.rho = rho
@@ -525,7 +525,7 @@ def main():
         shots_a = _rolling_shots(matches, _norm(fx["away"]), today)
         if len(shots_h) < 3 or len(shots_a) < 3:
             skipped.append((fx["comp"], fx["date"].isoformat(), fx["home"], fx["away"],
-                            "data corner kurang (<3 laga liga terakhir)"))
+                            "insufficient corner data (<3 recent league matches)"))
             continue
         mu = corner_mu(matches, _norm(fx["home"]), _norm(fx["away"]), hd, ad, today)
         r_star = _corner_r_star()
@@ -555,14 +555,14 @@ def main():
     write(OUT_GOL, gol_rows, GOL_COLS)
     write(OUT_CORNER, corner_rows, CORNER_COLS)
 
-    print(f"prediksi gol piala: {len(gol_rows)} -> {OUT_GOL}")
-    print(f"prediksi corner piala: {len(corner_rows)} -> {OUT_CORNER}")
+    print(f"cup goals predictions: {len(gol_rows)} -> {OUT_GOL}")
+    print(f"cup corner predictions: {len(corner_rows)} -> {OUT_CORNER}")
     print(f"skipped: {len(skipped)}")
     for s in skipped:
         print("   -", s[0], s[1], f"{s[2]} v {s[3]}", "|", s[4])
-    # Status jujur untuk rantai harian: fixture piala ADA tapi nol
-    # prediksi gol = anomali (semua tie gagal dipetakan), bukan hari
-    # tanpa piala. Hari tanpa fixture piala tetap 'success'.
+    # Honest status for the daily chain: cup fixtures EXIST but zero
+    # goals predictions = an anomaly (all ties failed to map), not a day
+    # without cups. A day without cup fixtures stays 'success'.
     status = "failed" if (fixtures and not gol_rows) else "success"
     return {"n_gol": len(gol_rows), "n_corner": len(corner_rows),
             "skipped": skipped, "n_fixtures": len(fixtures),

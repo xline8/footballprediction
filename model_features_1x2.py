@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""model_features_1x2.py — model 1X2 berbasis fitur, numpy-only, anti-leakage.
+"""model_features_1x2.py — feature-based 1X2 model, numpy-only, anti-leakage.
 
-Mengambil baris fitur dari features.build_feature_rows (Elo, form, rolling gol/xG,
-hari istirahat). Melatih multinomial logistic regression (softmax) dengan L2 dan
-mengevaluasinya walk-forward (expansion window) melawan baseline prior konstan.
+Takes feature rows from features.build_feature_rows (Elo, form, rolling goals/xG,
+rest days). Trains a multinomial logistic regression (softmax) with L2 and
+evaluates it walk-forward (expanding window) against a constant prior baseline.
 
 Production component, no longer experimental: this model's T3 columns
 are written to predictions_upcoming.csv by predict_upcoming_refactored
 as an additional published 1X2 probability view. It trains only on
 matches that
-tanggalnya < bulan uji, dan imputasi/standarisasi juga hanya dari
-train — jadi tidak ada yang bocor dari masa depan.
+date is < the test month, and imputation/standardisation also come only from
+train — so nothing leaks from the future.
 
-Jalankan:  python model_features_1x2.py [--seasons 2024/25] [--selftest]
+Run:  python model_features_1x2.py [--seasons 2024/25] [--selftest]
 """
 
 import sys
@@ -36,7 +36,7 @@ FEATURES = [
 
 
 def _rows_to_arrays(rows):
-    """Ubah baris fitur -> (X mentah, y, dates, div). None -> NaN."""
+    """Convert feature rows -> (raw X, y, dates, div). None -> NaN."""
     n = len(rows)
     X = np.full((n, len(FEATURES)), np.nan, dtype=np.float64)
     y = np.empty(n, dtype=np.int64)
@@ -52,8 +52,8 @@ def _rows_to_arrays(rows):
 
 
 def _fit_params(Xtr, ytr, l2=1e-3, epochs=120, lr0=0.5):
-    """Fit multinomial logistic regression. Mengembalikan par. not model."""
-    # imputasi + standarisasi HANYA dari train
+    """Fit multinomial logistic regression. Returns par. not model."""
+    # imputation + standardisation ONLY from train
     med = np.nanmedian(Xtr, axis=0)
     med = np.where(np.isnan(med), 0.0, med)
     Xtr = np.where(np.isnan(Xtr), med, Xtr)
@@ -83,7 +83,7 @@ def _fit_params(Xtr, ytr, l2=1e-3, epochs=120, lr0=0.5):
 
 
 def _softmax_scores(X, med, mu, sd, W):
-    """Terapkan model (med,mu,sd,W) pada baris baru; imputasi ts standarisasi dari train."""
+    """Apply the model (med,mu,sd,W) to new rows; imputation and standardisation from train."""
     X = np.where(np.isnan(X), med, X)
     X = (X - mu) / sd
     X = np.column_stack([np.ones(X.shape[0]), X])
@@ -100,10 +100,10 @@ def _fit_multinomial(Xtr, ytr, Xte, l2=1e-3, epochs=120, lr0=0.5):
 
 
 class FitModel:
-    """Predictor siap-pakai, dilatih pada seluruh riwayat (untuk prediksi live).
+    """Ready-to-use predictor, trained on the full history (for live prediction).
 
-    Tidak ada kebocoran dalam penggunaan produksi: seluruh data hingga hari ini
-    adalah masa lalu. Evaluasi yang membuktikan sinyal tetap memakai walk-forward.
+    There is no leakage in production use: all data up to today
+    is the past. The evaluation that proves the signal still uses walk-forward.
     """
 
     def __init__(self, Xtr, ytr, l2=1e-3, epochs=120, lr0=0.5):
@@ -114,7 +114,7 @@ class FitModel:
         return _softmax_scores(Xte, self.med, self.mu, self.sd, self.W)
 
     def predict_vector(self, vec: dict) -> tuple:
-        """vec: dict {nama_fitur: nilai} -> (ph, pd, pa)."""
+        """vec: dict {feature_name: value} -> (ph, pd, pa)."""
         row = np.full((1, len(FEATURES)), np.nan)
         for j, f in enumerate(FEATURES):
             v = vec.get(f)
@@ -136,7 +136,7 @@ def evaluate(seasons=None):
         X, y, dates = X[keep], y[keep], [dates[i] for i in keep]
         rows = [rows[i] for i in keep]
 
-    # bulan uji (terurut)
+    # test months (sorted)
     months = sorted({_month_key(d) for d in dates})
 
     pairs_model, pairs_prior = [], []
@@ -147,9 +147,9 @@ def evaluate(seasons=None):
             continue
         Xtr, ytr = X[train_mask], y[train_mask]
         Xte, yte = X[test_mask], y[test_mask]
-        # Baseline prior dihitung dari baris LATIH bulan itu saja.
-        # Versi lama memakai proporsi kelas seluruh data termasuk
-        # bulan uji — baseline-nya mengintip masa depan (audit r3).
+        # The prior baseline is computed from that month's TRAIN rows only.
+        # The old version used class proportions from all data including
+        # the test month — its baseline peeked into the future (audit r3).
         prior = np.bincount(ytr, minlength=3).astype(float)
         prior /= prior.sum()
         p_model = _fit_multinomial(Xtr, ytr, Xte)
@@ -164,7 +164,7 @@ def evaluate(seasons=None):
 
 
 def selftest():
-    """Sintetis: dua cluster terpisah -> LR harus belajar, loss turun."""
+    """Synthetic: two separated clusters -> LR must learn, loss goes down."""
     rng = np.random.default_rng(0)
     Xtr = np.vstack([rng.normal(-2, 0.5, (200, 3)),
                      rng.normal(0, 0.5, (200, 3)),
@@ -176,8 +176,8 @@ def selftest():
     yte = np.repeat([0, 1, 2], 50)
     p = _fit_multinomial(Xtr, ytr, Xte)
     acc = float((p.argmax(axis=1) == yte).mean())
-    assert acc > 0.8, f"selftest acc {acc} terlalu rendah"
-    print(f"  ok selftest: akurasi sintetis {acc:.3f} (diharapkan >0.8)")
+    assert acc > 0.8, f"selftest acc {acc} too low"
+    print(f"  ok selftest: synthetic accuracy {acc:.3f} (expected >0.8)")
 
 
 def main():
@@ -186,8 +186,8 @@ def main():
         i = sys.argv.index("--seasons")
         seasons = set(sys.argv[i + 1].split(","))
     em, ep = evaluate(seasons)
-    print(f"n uji         : {em['n']}")
-    print(f"{'metrik':12} {'fitur-model':>10} {'prior':>10}")
+    print(f"test n        : {em['n']}")
+    print(f"{'metric':12} {'feature-model':>10} {'prior':>10}")
     for k, label in (("brier", "brier"), ("log_loss", "log_loss"),
                      ("macro_f1", "macro_f1"), ("accuracy", "accuracy")):
         print(f"{label:12} {em[k]:>10.4f} {ep[k]:>10.4f}")

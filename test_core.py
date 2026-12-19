@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""test_core.py — smoke tests inti (tanpa framework, tanpa load CSV besar).
+"""test_core.py — core smoke tests (no framework, no large CSV loading).
 
-Jalankan: python test_core.py
-Mencakup: parsing tanggal, normalisasi odds, konvensi blend, proper scoring,
-Dixon-Coles dasar, dan pembagi walk-forward anti-leakage.
+Run: python test_core.py
+Covers: date parsing, odds normalisation, blend conventions, proper scoring,
+basic Dixon-Coles, and the anti-leakage walk-forward splitter.
 """
 
 import datetime
@@ -27,14 +27,14 @@ def test_parse_date():
     check("parse_date %Y-%m-%d", parse_date("2020-01-15") == datetime.date(2020, 1, 15))
     check("parse_date %d/%m/%Y", parse_date("15/01/2020") == datetime.date(2020, 1, 15))
     check("parse_date %d/%m/%y", parse_date("15/01/20") == datetime.date(2020, 1, 15))
-    check("parse_date kosong", parse_date("") is None)
+    check("parse_date empty", parse_date("") is None)
     check("parse_date None", parse_date(None) is None)
     check("parse_date invalid", parse_date("bukan-tanggal") is None)
 
 
 def test_norm():
     p = norm3((2.0, 3.4, 3.4))
-    check("norm3 jumlah ~1", p is not None and abs(sum(p) - 1.0) < 1e-9)
+    check("norm3 sums to ~1", p is not None and abs(sum(p) - 1.0) < 1e-9)
     check("norm3 berurutan", p is not None and p[0] > p[1] and abs(p[1] - p[2]) < 1e-9)
     check("norm3 invalid -> None", norm3((1.0, 0.0, 3.0)) is None)
 
@@ -42,7 +42,7 @@ def test_norm():
 def test_blend():
     p1 = (0.5, 0.3, 0.2)
     p2 = (0.4, 0.35, 0.25)
-    b0 = blend3(p1, p2, 0.0)  # murni pasar
+    b0 = blend3(p1, p2, 0.0)  # pure market
     b1 = blend3(p1, p2, 1.0)  # murni model
     check("blend w=0 => market", all(abs(b0[i] - p2[i]) < 1e-9 for i in range(3)))
     check("blend w=1 => model", all(abs(b1[i] - p1[i]) < 1e-9 for i in range(3)))
@@ -59,11 +59,11 @@ def test_scoring():
     check("eval n", sm["n"] == 3)
     check("eval brier >= 0", sm["brier"] >= 0.0)
     check("eval log_loss >= 0", sm["log_loss"] >= 0.0)
-    # semua prediksi = benar => F1 sempurna
-    check("eval macro_f1 sempurna", abs(sm["macro_f1"] - 1.0) < 1e-9)
-    check("eval per_class_f1 ada", set(sm["per_class_f1"]) == {"H", "D", "A"})
+    # all predictions = correct => perfect F1
+    check("eval macro_f1 perfect", abs(sm["macro_f1"] - 1.0) < 1e-9)
+    check("eval per_class_f1 present", set(sm["per_class_f1"]) == {"H", "D", "A"})
     cal = calibration_table([(0.8, 1), (0.7, 0), (0.9, 1)])
-    check("calibration menghasilkan bin", len(cal) >= 1)
+    check("calibration produces bins", len(cal) >= 1)
 
 
 def test_dc():
@@ -80,7 +80,7 @@ def test_dc():
     pr = m.probs(lh, la)
     s = pr["ph"] + pr["pd"] + pr["pa"]
     check("DC probs sum ~1", abs(s - 1.0) < 1e-9)
-    check("DC home kuat -> ph > pa", pr["ph"] > pr["pa"])
+    check("DC strong home -> ph > pa", pr["ph"] > pr["pa"])
     check("DC over ~ [0,1]", 0.0 <= pr["over"] <= 1.0)
 
 
@@ -103,7 +103,7 @@ def test_parse_date_page():
         '</a>'
     )
     games = ts.parse_date_page(html, "2026-10-20")
-    check("parse_date_page 1 laga", len(games) == 1)
+    check("parse_date_page 1 match", len(games) == 1)
     g = games[0]
     check("parse_date_page game_id", g["game_id"] == "950782")
     check("parse_date_page norm home", g["home"] == "tottenham")
@@ -126,10 +126,10 @@ def test_parse_match_page_corner():
         '</tr></tbody></table>'
     )
     rows = ts.parse_match_page(html, "950782", "https://tipsterarea.com/match/x")
-    check("parse_match_page 2 baris", len(rows) == 2)
+    check("parse_match_page 2 rows", len(rows) == 2)
     by_sel = {r["selection"]: r for r in rows}
-    check("parse_match_page over ada", "Over" in by_sel)
-    check("parse_match_page under ada", "Under" in by_sel)
+    check("parse_match_page over present", "Over" in by_sel)
+    check("parse_match_page under present", "Under" in by_sel)
     check("parse_match_page market", by_sel["Over"]["market"] == "Corners Over/Under")
     check("parse_match_page line", by_sel["Over"]["line"] == "9.5")
     check("parse_match_page odds over", by_sel["Over"]["odds"] == "1.95")
@@ -138,7 +138,7 @@ def test_parse_match_page_corner():
 
 
 def test_walk_forward_no_leakage():
-    # matches sintetis singkat: 2 musim, 2 divisi
+    # short synthetic matches: 2 seasons, 2 divisions
     dates = [datetime.date(2020, 1, 1), datetime.date(2020, 1, 20),
              datetime.date(2020, 2, 5), datetime.date(2020, 2, 25)]
     matches = [{"div": "E0", "season": "2019/20", "date": d} for d in dates]
@@ -150,8 +150,8 @@ def test_walk_forward_no_leakage():
         start = min(matches[i]["date"] for i in idxs)
         if any(matches[i]["date"] < start for i in idxs):
             ok = False
-    check("walk-forward grup anti-leakage", ok)
-    check("walk-forward setidaknya 1 grup", len(groups) >= 1)
+    check("walk-forward groups anti-leakage", ok)
+    check("walk-forward at least 1 group", len(groups) >= 1)
 
 
 if __name__ == "__main__":
@@ -165,6 +165,6 @@ if __name__ == "__main__":
     test_walk_forward_no_leakage()
     print()
     if FAILURES:
-        print(f"GAGAL: {len(FAILURES)} cek -> {FAILURES}")
+        print(f"FAILED: {len(FAILURES)} checks -> {FAILURES}")
         sys.exit(1)
-    print("SEMUA TES LULUS")
+    print("ALL TESTS PASSED")

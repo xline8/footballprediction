@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""model_state.py — Sistem persistensi dan caching untuk model Dixon-Coles.
+"""model_state.py — Persistence and caching system for the Dixon-Coles model.
 
-Menyimpan state model (rating tim, rho, konfigurasi) secara per divisi.
-Mendukung:
+Stores model state (team ratings, rho, configuration) per division.
+Supports:
 - Save/load model state
 - Incremental updates
 - Version control (timestamp, last fit date)
@@ -23,16 +23,16 @@ CACHE_DIR = MODEL_CACHE
 MAX_TRAIN = 4000
 RHO_GRID = (0.0, -0.05, -0.10, -0.15)
 
-# File data yang dikonsumsi fit DC: gol (all_matches_clean.csv di root
-# proyek) dan xG. File xG yang benar-benar dibaca fit adalah
-# xg_raw/xg_matches.csv — features.py membacanya dari sana dan
-# data_enrichment/build_xg_matches.py menulisnya di sana. Versi pertama
-# cap ini (PR #32) menunjuk xg_matches.csv di root, file yang tidak
-# pernah ada, sehingga komponen xG permanen "absent" dan revisi
-# xG-saja tidak pernah membatalkan cache (audit ronde 12, A12-1).
-# Path dinyatakan sebagai (label, path absolut) supaya tes bisa
-# memastikan setiap path benar-benar ter-resolve ke file yang
-# dikonsumsi, bukan sekadar nama yang mirip.
+# Data files consumed by the DC fit: goals (all_matches_clean.csv in the project
+# root) and xG. The xG file the fit actually reads is
+# xg_raw/xg_matches.csv — features.py reads it from there and
+# data_enrichment/build_xg_matches.py writes it there. The first version of
+# this stamp (PR #32) pointed at xg_matches.csv in the root, a file that never
+# existed, so the xG component was permanently "absent" and xG-only
+# revisions never invalidated the cache (round 12 audit, A12-1).
+# Paths are declared as (label, absolute path) so tests can
+# verify that each path really resolves to the file that is
+# consumed, not merely a similarly named one.
 _FP_FILES = (
     ("all_matches_clean.csv", os.path.join(PROJ_BASE, "all_matches_clean.csv")),
     ("xg_matches.csv", os.path.join(XGRAW, "xg_matches.csv")),
@@ -41,7 +41,7 @@ _fp_memo: Dict[str, Tuple[Tuple[int, int], str]] = {}
 
 
 def current_data_fingerprint() -> str:
-    """Hash konten file data latih; dimemo per (mtime, size) per file."""
+    """Hash of the training data file contents; memoised per (mtime, size) per file."""
     parts = []
     for name, p in _FP_FILES:
         try:
@@ -64,18 +64,18 @@ def current_data_fingerprint() -> str:
 
 
 class ModelState:
-    """Persistensi state model Dixon-Coles per divisi."""
+    """Dixon-Coles model state persistence per division."""
 
     def __init__(self, div: str):
         self.div = div
         self.version = "1.0"
         self.created_at = datetime.now().isoformat()
         self.updated_at = None
-        self.last_fit_date = None  # Tanggal terakhir model di-fit
-        self.last_update = None    # Tanggal update terakhir (setelah incremental)
-        self.half_life = 270.0     # Default dari config
-        self.dc_fit_mode = None    # mode fit DC yang menghasilkan state ("goals"/"blend")
-        self.data_fp = None        # fingerprint data latih saat state di-fit
+        self.last_fit_date = None  # Date the model was last fitted
+        self.last_update = None    # Date of the last update (after incremental)
+        self.half_life = 270.0     # Default from config
+        self.dc_fit_mode = None    # DC fit mode that produced the state ("goals"/"blend")
+        self.data_fp = None        # training data fingerprint when the state was fitted
 
         # Model parameters
         self.attack: Dict[str, float] = defaultdict(float)  # team -> attack strength
@@ -88,20 +88,20 @@ class ModelState:
         self.training_cutoff: Optional[date] = None
         self.training_window_days: int = 0
 
-        # Cache untuk hasil prediksi
+        # Cache for prediction results
         self._prediction_cache: Dict[Tuple[str, str], Dict] = {}  # (home, away) -> probs
         self._team_list: set = set()
         self._initialized = False
 
     def save(self, force: bool = False):
-        """Simpan state model ke file."""
+        """Save the model state to a file."""
         if not force and not self.updated_at:
-            return  # Hanya save jika ada update
+            return  # Only save if there is an update
 
         os.makedirs(CACHE_DIR, exist_ok=True)
         filepath = self._get_filepath()
 
-        # Extract defaultdict ke regular dict untuk serialisasi
+        # Extract defaultdicts to regular dicts for serialisation
         data = {
             "version": self.version,
             "div": self.div,
@@ -151,7 +151,7 @@ class ModelState:
                     pass
 
     def load(self) -> bool:
-        """Load state model dari file. Return True jika berhasil."""
+        """Load the model state from a file. Return True if successful."""
         filepath = self._get_filepath()
         if not os.path.exists(filepath):
             return False
@@ -178,11 +178,11 @@ class ModelState:
             self._initialized = data.get("initialized", False)
             return True
         except Exception as e:
-            print(f"Warning: Gagal load model state {self.div}: {e}")
+            print(f"Warning: Failed to load model state {self.div}: {e}")
             return False
 
     def update_from_model(self, dc_model, fit_date: date, hl: float):
-        """Update state dari objek model DC."""
+        """Update the state from a DC model object."""
         self.attack = defaultdict(float, dict(dc_model.a))
         self.defense = defaultdict(float, dict(dc_model.d))
         self.home_advantage = dc_model.h
@@ -194,22 +194,22 @@ class ModelState:
         except Exception:
             self.dc_fit_mode = None
         self.last_fit_date = fit_date
-        # Cap fingerprint data yang baru saja dikonsumsi fit ini —
-        # perubahan data berikutnya terdeteksi data_stale().
+        # Stamp the fingerprint of the data this fit has just consumed —
+        # the next data change is detected by data_stale().
         self.data_fp = current_data_fingerprint()
-        # Jumlah laga latih dari fit batch (DC.fit mencatatnya sejak
-        # audit ronde 6); sebelumnya field ini hanya bertambah lewat
-        # jalur online update_with_result yang tak dipakai batch,
-        # sehingga /api/models selalu menampilkan 0.
+        # Number of training matches from the batch fit (DC.fit has recorded it since
+        # the round 6 audit); previously this field only grew via the
+        # online update_with_result path, which the batch does not use,
+        # so /api/models always showed 0.
         _n = getattr(dc_model, "n_trained", None)
         if _n:
             self.n_matches_trained = _n
         self.last_update = datetime.now()
-        # updated_at WAJIB diset di sini: save() menolak menyimpan bila
-        # updated_at kosong, dan versi lama tidak pernah mengisinya di
-        # jalur ini — refit dari jalur prediksi (staleness/mode flip)
-        # terbuang diam-diam dan run berikutnya me-refit ulang dari
-        # state basi yang sama (audit ulang 2026-10-29).
+        # updated_at MUST be set here: save() refuses to save if
+        # updated_at is empty, and the old version never filled it on
+        # this path — refits from the prediction path (staleness/mode flip)
+        # were silently discarded and the next run refitted again from
+        # the same stale state (re-audit 2026-10-29).
         self.updated_at = datetime.now().isoformat()
         self._initialized = True
         self._team_list = set(self.attack.keys()) | set(self.defense.keys())
@@ -226,7 +226,7 @@ class ModelState:
 
     def incremental_update(self, team: str, opp: str, goals_for: int,
                            goals_against: int, is_home: bool, weight: float):
-        """Update rating tim secara inkremental berdasarkan hasil pertandingan baru."""
+        """Update team ratings incrementally based on a new match result."""
         if not self._initialized:
             return
 
@@ -256,23 +256,23 @@ class ModelState:
         return (lh, la) if is_home else (la, lh)
 
     def get_lambda(self, home: str, away: str) -> Tuple[float, float]:
-        """Dapatkan lambda (expected goals) untuk sebuah laga."""
+        """Get the lambda (expected goals) for a match."""
         import math
         lh = math.exp(self.attack[home] + self.defense[away] + self.home_advantage)
         la = math.exp(self.attack[away] + self.defense[home])
         return (max(lh, 0.03), max(la, 0.03))
 
     def get_known_teams(self) -> set:
-        """Dapatkan semua tim yang diketahui model."""
+        """Get all teams known to the model."""
         return self._team_list if self._team_list else (
             set(self.attack.keys()) | set(self.defense.keys()))
 
     def clear_prediction_cache(self):
-        """Hapus cache prediksi (dipanggil saat model di-update)."""
+        """Clear the prediction cache (called when the model is updated)."""
         self._prediction_cache.clear()
 
     def _get_filepath(self) -> str:
-        """Path file state model."""
+        """Model state file path."""
         return os.path.join(CACHE_DIR, f"model_{self.div}.pkl")
 
     @staticmethod
@@ -285,13 +285,13 @@ class ModelState:
             return None
 
     def is_stale(self, current_date: date, max_age_days: int = 10) -> bool:
-        """Cek apakah model sudah terlalu usang.
+        """Check whether the model is too outdated.
 
-        Basisnya updated_at (kapan state ini benar-benar ditulis oleh
-        fit terakhir), BUKAN last_fit_date: field itu memuat horizon
-        fit (mis. akhir musim), jadi perbandingan lama menyatakan
-        model basi secara permanen sepanjang musim (audit ronde 6).
-        Ambang 10 hari memberi ruang di atas cadence refit mingguan.
+        The basis is updated_at (when this state was actually written by
+        the last fit), NOT last_fit_date: that field holds the fit horizon
+        (e.g. end of season), so the old comparison declared the
+        model permanently stale throughout the season (round 6 audit).
+        A 10-day threshold gives headroom above the weekly refit cadence.
         """
         if not self.updated_at:
             return True
@@ -301,11 +301,11 @@ class ModelState:
         return (current_date - upd).days > max_age_days
 
     def mode_mismatch(self) -> bool:
-        """True bila mode fit DC yang tersimpan berbeda dari mode aktif.
+        """True if the stored DC fit mode differs from the active mode.
 
-        State lama (mode tak tercatat) dianggap mismatch hanya saat mode aktif
-        'blend' — supaya flip default memaksa refit, tapi perilaku 'goals' lama
-        (state tanpa stamp) tidak berubah.
+        Old state (mode unrecorded) is considered a mismatch only when the active mode is
+        'blend' — so a default flip forces a refit, but the old 'goals' behaviour
+        (state without a stamp) does not change.
         """
         try:
             from model_v2 import DC_FIT_MODE
@@ -316,12 +316,12 @@ class ModelState:
         return self.dc_fit_mode is not None or DC_FIT_MODE == "blend"
 
     def data_stale(self) -> bool:
-        """True bila data latih berubah sejak state ini di-fit (atau
-        state lama belum punya cap fingerprint sama sekali)."""
+        """True if the training data has changed since this state was fitted (or
+        the old state has no fingerprint stamp at all)."""
         return self.data_fp != current_data_fingerprint()
 
     def needs_fit(self, games_history: list, cutoff: date) -> bool:
-        """Cek apakah perlu refit (tim baru atau window training berubah)."""
+        """Check whether a refit is needed (new teams or a changed training window)."""
         if not self._initialized:
             return True
         if self.data_stale():
@@ -336,19 +336,19 @@ class ModelState:
 
 
 def load_model_state(div: str) -> ModelState:
-    """Load atau buat baru ModelState untuk divisi."""
+    """Load or create a new ModelState for a division."""
     state = ModelState(div)
     state.load()
     return state
 
 
 def save_model_state(state: ModelState):
-    """Simpan state model."""
+    """Save the model state."""
     state.save(force=True)
 
 
 def clear_model_cache(div: str = None):
-    """Hapus cache model untuk satu divisi atau semua."""
+    """Clear the model cache for one division or all of them."""
     if div:
         path = os.path.join(CACHE_DIR, f"model_{div}.pkl")
         if os.path.exists(path):
@@ -361,7 +361,7 @@ def clear_model_cache(div: str = None):
 
 
 def get_model_cache_info() -> dict:
-    """Dapatkan info cache model."""
+    """Get model cache info."""
     info = {}
     if not os.path.exists(CACHE_DIR):
         return {"exists": False}

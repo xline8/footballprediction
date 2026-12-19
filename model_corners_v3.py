@@ -1,7 +1,7 @@
-"""Corner v3: ablation mu berbasis rolling SHOTS (5 match terakhir per tim).
-gamma* (elastisitas) fit di validasi 19/20-20/21; test 21/22-25/26.
-Komparator: base-rate liga (per liga-month, r moment) = juara log-loss.
-Lulus jika NLL test model shot < NLL test base-rate.
+"""Corner v3: rolling-SHOTS-based mu ablation (last 5 matches per team).
+gamma* (elasticity) fitted on validation 19/20-20/21; test 21/22-25/26.
+Comparator: league base-rate (per league-month, moment r) = log-loss champion.
+Passes if the shot model test NLL < the base-rate test NLL.
 
 Mode:
   python model_corners_v3.py            # walk-forward validation (backtest)
@@ -10,11 +10,11 @@ Output:
   predictions_corners_shots.csv         # backtest results
   predictions_corners_upcoming.csv      # upcoming fixtures predictions
 
-Adopsi 2026-11-07 (audit §2C C-1, experiments/corner_territorial):
-predict_upcoming() mengalikan mu_cs dengan pengali dominasi teritorial
-exp(beta_poss*z_poss + beta_bc*z_bc) dari fitur gudang FotMob —
-gerbang eksperimen PASS (margin tipis; rincian di blok territorial
-di bawah). Skema output upcoming TIDAK berubah.
+Adoption 2026-11-07 (audit §2C C-1, experiments/corner_territorial):
+predict_upcoming() multiplies mu_cs by a territorial-dominance multiplier
+exp(beta_poss*z_poss + beta_bc*z_bc) from FotMob warehouse features —
+the experiment gate PASSED (thin margin; details in the territorial
+block below). The upcoming output schema does NOT change.
 """
 import os
 import csv
@@ -28,9 +28,9 @@ from datetime import datetime
 
 from product_stamp import stamp_product
 
-# Direktori dari paths (sumber kebenaran tunggal), pola yang sama
-# dengan download.py: hardcode ~/football-data hanya sama dengan
-# lokasi proyek berkat symlink deployment (audit ronde 9).
+# Directories from paths (single source of truth), the same pattern
+# as download.py: a hard-coded ~/football-data only matches
+# the project location thanks to the deployment symlink (round 9 audit).
 try:
     from paths import BASE, DATA_CLEAN as DATA, TA_DIR
     PARAMS_OUT = os.path.join(TA_DIR, "corner_params.json")
@@ -82,7 +82,7 @@ LINES = [6.5, 7.5, 8.5, 9.5, 10.5, 11.5]
 GAMMA_GRID = [0.0, 0.15, 0.3, 0.45, 0.6, 0.8]
 R_MIN = 1.02
 REL_LO, REL_HI = 0.6, 1.7
-# Kadens refit mingguan; dua kali kadens menjadi batas keras kesegaran.
+# Weekly refit cadence; twice the cadence is the hard freshness limit.
 MAX_PARAMS_AGE_DAYS = 14
 
 
@@ -98,7 +98,7 @@ def clamp(v, lo, hi):
 
 
 def _params_age_days(path):
-    """Kembalikan umur file parameter dalam hari, atau None bila hilang."""
+    """Return the parameter file age in days, or None if missing."""
     try:
         return (time.time() - os.path.getmtime(path)) / 86400.0
     except OSError:
@@ -106,12 +106,12 @@ def _params_age_days(path):
 
 
 def _check_params_fresh(path):
-    """Tolak parameter corner yang melewati batas umur keras."""
+    """Reject corner parameters past the hard age limit."""
     age_days = _params_age_days(path)
     if age_days is not None and age_days > MAX_PARAMS_AGE_DAYS:
         raise RuntimeError(
-            f"corner params basi: umur {age_days:.1f} hari > batas "
-            f"{MAX_PARAMS_AGE_DAYS} hari — jalankan refit model_corners_v3")
+            f"corner params are stale: age {age_days:.1f} days > limit "
+            f"{MAX_PARAMS_AGE_DAYS} days — run the model_corners_v3 refit")
     return age_days
 
 
@@ -120,7 +120,7 @@ by_div = None
 
 
 def _ensure_loaded():
-    """Muata data secara lazy (sekali saja) agar meng-import modul tidak berat."""
+    """Load data lazily (once only) so importing the module is not heavy."""
     global matches, by_div
     if by_div is not None:
         return
@@ -168,13 +168,13 @@ def stats_window(games, cutoff):
         wsum += 2 * w
         mu = (wh + wa) / wsum
         nry += w * (hc + ac) ** 2
-    # dmu = total corner terbobot FINAL (wh + wa). Versi lama mengakumulasi
-    # w * (wh + wa) di dalam loop memakai jumlah kumulatif berjalan,
-    # sehingga r_base bergantung pada urutan games dan bukan estimator
-    # yang dimaksud (audit ulang 2026-10-29).
+    # dmu = the FINAL weighted corner total (wh + wa). The old version accumulated
+    # w * (wh + wa) inside the loop using a running cumulative sum,
+    # so r_base depended on the games order and was not the intended
+    # estimator (re-audit 2026-10-29).
     if wsum == 0:
-        # Jendela kosong (divisi tanpa histori di backtest): kembalikan
-        # nol daripada ZeroDivisionError.
+        # Empty window (a division without history in the backtest): return
+        # zero rather than ZeroDivisionError.
         return 0.0, 0.0, 0.0, 0.0, 0.0
     dmu = wh + wa
     base_h = wh * 2 / wsum
@@ -199,8 +199,8 @@ def run_wf(seasons):
     for (div, yr, mo) in sorted(groups):
         idxs = groups[(div, yr, mo)]
         start = min(matches[i]["date"] for i in idxs)
-        # Anti-leakage: seluruh match dalam satu grup > berada setelah data training.
-        assert all(matches[i]["date"] >= start for i in idxs), "leakage dalam grup test"
+        # Anti-leakage: all matches in one test group are after the training data.
+        assert all(matches[i]["date"] >= start for i in idxs), "leakage in test group"
         lst = by_div[div]
         while ptr[div] < len(lst) and matches[lst[ptr[div]]]["date"] < start:
             j = lst[ptr[div]]
@@ -221,15 +221,15 @@ def run_wf(seasons):
                 "base_h": base_h, "base_a": base_a, "r_cb": r_base,
                 "fhp": fhp, "fhc": fhc, "fap": fap, "fac": fac,
             })
-    print(f"  [wf {sorted(seasons)}] pred={len(rows):,} waktu={time.time()-t0:.0f}s")
+    print(f"  [wf {sorted(seasons)}] pred={len(rows):,} time={time.time()-t0:.0f}s")
     return rows
 
 
 def _kickoff_in_future(dtf, now_naive):
-    """True bila datetime fixture Understat (UTC naif, sudah
-    ter-parse) masih di masa depan terhadap now_naive. Predikat
-    filter prematch loader (audit ronde 12, D12-10), diekstrak di
-    ronde 13 supaya teruji unit."""
+    """True if an Understat fixture datetime (naive UTC, already
+    parsed) is still in the future relative to now_naive. The loader
+    prematch filter predicate (round 12 audit, D12-10), extracted in
+    round 13 so it is unit-testable."""
     return dtf > now_naive
 
 
@@ -258,21 +258,21 @@ def mu_cs(row, gamma):
 
 
 # ------------------------------------------------- territorial multiplier
-# Adopsi eksperimen C-1 (experiments/corner_territorial, audit
+# Adoption of experiment C-1 (experiments/corner_territorial, audit
 # 2026-11-07 §2C): mu *= clamp(exp(beta_poss*z_poss + beta_bc*z_bc),
-# 0.70, 1.43), dengan z = selisih dominasi teritorial trailing-10
-# (min 5 laga) per tim dari gudang FotMob (shot_lineup_features.csv),
-# kandang minus tandang, dihitung ketat dari laga sebelum tanggal
-# fixture. Beta di-fit HANYA di 2022/23+2023/24; test 2024/25+2025/26
-# pada set identik (n=3.433): LL@9.5 0.6855 -> 0.6841 (perbaikan
-# +0.00135 vs ambang gerbang 0.001 — PASS margin tipis), kedua musim
-# test membaik, kalibrasi -0.78pp -> -0.76pp.
-# Beta tinggal di corner_params.json (beta_poss/beta_bc). Fit ulang
-# beta adalah langkah refit TERSENDIRI memakai skrip eksperimen
-# (jendela fit-nya butuh fitur warehouse); _run_backtest() tidak
-# mem-fit beta, hanya mempertahankannya saat menulis ulang params.
-# Bila params/fitur tidak tersedia, pengali = 1.0 (perilaku
-# incumbent) — lapisan ini tidak boleh menggagalkan prediksi corner.
+# 0.70, 1.43), with z = the trailing-10 territorial-dominance difference
+# (min 5 matches) per team from the FotMob warehouse (shot_lineup_features.csv),
+# home minus away, computed strictly from matches before the fixture
+# date. Beta was fitted ONLY on 2022/23+2023/24; test 2024/25+2025/26
+# on the identical set (n=3.433): LL@9.5 0.6855 -> 0.6841 (improvement
+# +0.00135 vs the gate threshold 0.001 — PASS by a thin margin), both test seasons
+# improved, calibration -0.78pp -> -0.76pp.
+# Beta lives in corner_params.json (beta_poss/beta_bc). Refitting
+# beta is a SEPARATE refit step using the experiment script
+# (its fit window needs warehouse features); _run_backtest() does not
+# fit beta, it only preserves it when rewriting the params.
+# If the params/features are unavailable, the multiplier = 1.0 (incumbent
+# behaviour) — this layer must not fail the corner prediction.
 TERR_MULT_LO, TERR_MULT_HI = 0.70, 1.43
 TERR_MIN_MATCHES = 5
 TERR_N = 10
@@ -287,9 +287,9 @@ def _num_or_none(x):
 
 
 def _territorial_index():
-    """Indeks trailing warehouse {(div, nama ternormalisasi): [laga]} —
-    konstruksi persis experiments/corner_territorial: baris fitur
-    hanya masuk bila xg/sot/possession/big_chances lengkap."""
+    """Trailing warehouse index {(div, normalised name): [matches]} —
+    exactly the experiments/corner_territorial construction: a feature row
+    only enters if xg/sot/possession/big_chances are complete."""
     global _terr_index
     if _terr_index is not None:
         return _terr_index
@@ -329,8 +329,8 @@ def _trailing_diff(idx, key, date, f_key, a_key):
 
 
 def territorial_multiplier(params, div, home, away, date_iso):
-    """Pengali dominasi teritorial satu fixture; 1.0 bila beta tak
-    terpasang, z tak lengkap, atau indeks gagal dibangun."""
+    """Territorial-dominance multiplier for one fixture; 1.0 if beta is not
+    installed, z is incomplete, or the index fails to build."""
     bp = params.get("beta_poss")
     bb = params.get("beta_bc")
     if bp is None or bb is None:
@@ -348,7 +348,7 @@ def territorial_multiplier(params, div, home, away, date_iso):
         return clamp(math.exp(bp * (ph - pa) + bb * (bh - ba)),
                      TERR_MULT_LO, TERR_MULT_HI)
     except Exception as e:
-        print(f"  ! territorial multiplier dilewati ({e!r}) — pengali 1.0")
+        print(f"  ! territorial multiplier skipped ({e!r}) — multiplier 1.0")
         return 1.0
 
 
@@ -359,7 +359,7 @@ def _run_backtest():
     rows_val = run_wf(VAL_SEASONS)
     rows_te = run_wf(TEST_SEASONS)
 
-    print("\n-- grid gamma di validasi (pooled, mean NLL) --")
+    print("\n-- gamma grid on validation (pooled, mean NLL) --")
     best = None
     for g in GAMMA_GRID:
         mus = [mu_cs(r0, g) for r0 in rows_val]
@@ -370,19 +370,19 @@ def _run_backtest():
             best = (g, v, r_g)
         print(f"gamma={g:.2f} NLL {v:.4f} (r={r_g:.3f})")
     gstar, vstar, rstar = best
-    print(f"-> gamma* = {gstar} (NLL validasi {vstar:.4f}, r={rstar:.3f})")
+    print(f"-> gamma* = {gstar} (validation NLL {vstar:.4f}, r={rstar:.3f})")
 
-    print("\n=== TEST: log-loss distribusi total ===")
+    print("\n=== TEST: total distribution log-loss ===")
     nll_cb = sum(nll_row(r0["base_h"] + r0["base_a"], r0["r_cb"], r0["y"])
                  for r0 in rows_te) / len(rows_te)
     mus_cs = [mu_cs(r0, gstar) for r0 in rows_te]
     nll_cs = sum(nll_row(mu, rstar, r0["y"]) for r0, mu in zip(rows_te, mus_cs)) / len(rows_te)
     nll_pois = sum(nll_row(mu, 1.0, r0["y"]) for r0, mu in zip(rows_te, mus_cs)) / len(rows_te)
-    print(f"base-rate liga (CB): {nll_cb:.4f}")
+    print(f"league base-rate (CB): {nll_cb:.4f}")
     print(f"shot-based  (CS)  : {nll_cs:.4f}  (gamma*={gstar}, r*={rstar:.3f})")
     print(f"CS Poisson        : {nll_pois:.4f}")
 
-    print("\n=== TEST: mean mu vs aktual per liga (CS) ===")
+    print("\n=== TEST: mean mu vs actual per league (CS) ===")
     agg = defaultdict(lambda: [0, 0.0, 0.0, 0.0, 0.0])
     for r0, mu in zip(rows_te, mus_cs):
         c = agg[r0["div"]]
@@ -391,7 +391,7 @@ def _run_backtest():
         c[2] += r0["y"]
         c[3] += (r0["y"] - mu) ** 2
         c[4] += (r0["y"] - (r0["base_h"] + r0["base_a"])) ** 2
-    print(f"{'Div':6s} {'n':>6s} {'muCS':>6s} {'akt':>6s} {'RMSE_CS':>8s} {'RMSE_CB':>8s}")
+    print(f"{'Div':6s} {'n':>6s} {'muCS':>6s} {'act':>6s} {'RMSE_CS':>8s} {'RMSE_CB':>8s}")
     for k in TOP5:
         n = int(agg[k][0])
         print(f"{k:6s} {n:6,d} {agg[k][1]/n:6.2f} {agg[k][2]/n:6.2f} "
@@ -412,7 +412,7 @@ def _run_backtest():
     acc_cb = buckets(rows_te, [r0["base_h"] + r0["base_a"] for r0 in rows_te],
                      lambda r0: r0["r_cb"])
     acc_cs = buckets(rows_te, mus_cs, lambda r0: rstar)
-    print(f"{'bucket':10s} {'n':>6s} | {'CB akt/pred':>12s} | {'CS akt/pred':>12s}")
+    print(f"{'bucket':10s} {'n':>6s} | {'CB act/pred':>12s} | {'CS act/pred':>12s}")
     for key in sorted(acc_cb):
         n, s, p = acc_cb[key]
         n2, s2, p2 = acc_cs.get(key, [0, 0.0, 0.0])
@@ -437,11 +437,11 @@ def _run_backtest():
                         + [round(sum(pmf_k(mu, k_of(rstar, mu))[int(ln) + 1:]), 4)
                            for ln in LINES])
     _atomic_text_write(OUT, write_backtest)
-    print("\ntersimpan:", OUT)
+    print("\nsaved:", OUT)
 
-    # --- simpan parameter yang sudah terfit — dipakai predict_upcoming() ---
-    # Tulis ulang TANPA membuang kunci adopsi yang tidak di-fit di sini
-    # (beta_poss/beta_bc teritorial; fit-nya langkah tersendiri dari
+    # --- save the fitted parameters — used by predict_upcoming() ---
+    # Rewrite WITHOUT dropping adoption keys not fitted here
+    # (territorial beta_poss/beta_bc; fitting them is a separate step from
     # experiments/corner_territorial).
     _params = {"gamma": gstar, "r": rstar, "hl": HL}
     if os.path.exists(PARAMS_OUT):
@@ -452,7 +452,7 @@ def _run_backtest():
         except Exception:
             pass
     _atomic_text_write(PARAMS_OUT, lambda f: json.dump(_params, f))
-    print("params disimpan:", PARAMS_OUT)
+    print("params saved:", PARAMS_OUT)
 
     return gstar, rstar
 
@@ -465,17 +465,17 @@ def predict_upcoming():
     _2026_fixtures.json (same source as predict_upcoming.py).
     """
     if not os.path.exists(PARAMS_OUT):
-        print("  ! params tidak ada — jalankan dulu model_corners_v3.py (tanpa --predict)")
+        print("  ! params do not exist — first run model_corners_v3.py (without --predict)")
         return 0
     params_age_days = _check_params_fresh(PARAMS_OUT)
     _ensure_loaded()
     with open(PARAMS_OUT) as f:
         params = json.load(f)
     gamma, r_star = params["gamma"], params["r"]
-    # Kesegaran parameter terlihat, bukan diam-diam basi selamanya:
-    # file ini hanya ditulis refit manual model_corners_v3.
+    # Parameter freshness is visible, not silently stale forever:
+    # this file is only written by a manual model_corners_v3 refit.
     if params_age_days is not None:
-        print(f"  corner params: {PARAMS_OUT} (umur {params_age_days:.0f} hari)")
+        print(f"  corner params: {PARAMS_OUT} (age {params_age_days:.0f} days)")
 
     # Load historical matches for training window + rolling shots
     hist = sorted(matches, key=lambda m: m["date"])
@@ -485,26 +485,26 @@ def predict_upcoming():
     games_hist = defaultdict(list)
     ptr = {d: 0 for d in TOP5}
 
-    # Load upcoming fixtures from Understat. Datetime fixture UTC —
-    # bandingkan dengan tanggal UTC (pola yang sama seperti
-    # football_etl.load_fixtures; tanggal lokal membuang fixture
-    # dini hari WIB pada run tengah malam).
+    # Load upcoming fixtures from Understat. Fixture datetimes are UTC —
+    # compare with the UTC date (the same pattern as
+    # football_etl.load_fixtures; the local date drops early-morning WIB
+    # fixtures on midnight runs).
     from datetime import timezone as _tz
     today = datetime.now(_tz.utc).date()
     upcoming = []
     for div, slug in FIX_MAP.items():
         p = os.path.join(BASE, "xg_raw", f"{slug}_2026_fixtures.json")
         if not os.path.exists(p):
-            print(f"  ! {p} tidak ada")
+            print(f"  ! {p} does not exist")
             continue
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
         for d in data:
             if d.get("isResult"):
                 continue
-            # D12-10: bandingkan datetime penuh (UTC naif), bukan
-            # tanggal saja — rerun sesudah kickoff di hari yang sama
-            # dulu tetap memprediksi laga yang sudah berjalan.
+            # D12-10: compare the full datetime (naive UTC), not
+            # the date alone — a rerun after kickoff on the same day
+            # used to still predict matches already under way.
             dtf = datetime.strptime(d["datetime"], "%Y-%m-%d %H:%M:%S")
             if not _kickoff_in_future(
                     dtf, datetime.now(_tz.utc).replace(tzinfo=None)):
@@ -519,7 +519,7 @@ def predict_upcoming():
                                  home=home, away=away))
 
     if not upcoming:
-        print("  ! tidak ada fixture upcoming")
+        print("  ! no upcoming fixtures")
         return 0
 
     # Feed all historical matches into rolling windows + games_hist
@@ -546,7 +546,7 @@ def predict_upcoming():
         fhp, fhc, fap, fac = rel_factors(fx["home"], fx["away"], L, dq)
         mu = mu_cs({"base_h": bh, "base_a": ba, "fhp": fhp, "fhc": fhc,
                      "fap": fap, "fac": fac}, gamma)
-        # Pengali dominasi teritorial (adopsi C-1; 1.0 = incumbent).
+        # Territorial-dominance multiplier (C-1 adoption; 1.0 = incumbent).
         mult = territorial_multiplier(params, d, fx["home"], fx["away"],
                                       fx["date"])
         if mult != 1.0:
@@ -556,9 +556,9 @@ def predict_upcoming():
         for ln in LINES_UPCOMING:
             k = k_of(r_star, mu)
             probs[f"p_gt_{ln}"] = round(sum(pmf_k(mu, k)[int(ln) + 1:]), 4)
-        # Rekomendasi: garis fair dalam band 8.5–10.5 — pilih line (L) yang
-        # meminimalkan |(L+0.5) − mu_shots_cs|; side Over bila p_gt_L >= 0.5,
-        # selain itu Under; rec_prob = probabilitas sisi terpilih.
+        # Recommendation: a fair line in the 8.5–10.5 band — choose the line (L) that
+        # minimises |(L+0.5) − mu_shots_cs|; side Over if p_gt_L >= 0.5,
+        # otherwise Under; rec_prob = the chosen side probability.
         rec_line = min((8.5, 9.5, 10.5), key=lambda L: abs((L + 0.5) - mu))
         p_l = probs[f"p_gt_{rec_line}"]
         rec_side = "Over" if p_l >= 0.5 else "Under"
@@ -573,7 +573,7 @@ def predict_upcoming():
         })
 
     if params.get("beta_poss") is not None:
-        print(f"  territorial multiplier aktif pada {n_terr}/{len(rows)} fixture")
+        print(f"  territorial multiplier active on {n_terr}/{len(rows)} fixtures")
     cols = ["div", "date", "home", "away", "mu_shots_cs", "r_cs",
             "rec_line", "rec_side", "recommendation", "rec_prob"] + \
            [f"p_gt_{ln}" for ln in LINES_UPCOMING]

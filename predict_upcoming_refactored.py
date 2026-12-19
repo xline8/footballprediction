@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """predict_upcoming_refactored.py — Refactored upcoming prediction using cached data.
 
-Dapat dipanggil oleh pipeline_orchestrator.py.
-Menggunakan:
-- MatchCache untuk load historical matches (pickle, ~10x lebih cepat)
-- ModelState untuk reuse rating tim (hindari refit penuh tiap kali)
-- data_loader.MatchLoader singleton untuk akses terpusat
+Can be called by pipeline_orchestrator.py.
+Uses:
+- MatchCache to load historical matches (pickle, ~10x faster)
+- ModelState to reuse team ratings (avoid a full refit every time)
+- data_loader.MatchLoader singleton for centralised access
 - football_etl shared utilities (tau, pois, blend functions)
 """
 
@@ -30,7 +30,7 @@ from model_state import ModelState
 from model_v2 import DC, norm3, norm2, blend3, blend2, xg_key  # Reuse existing implementation
 from features import build_feature_rows, _load_xg_map
 from product_stamp import stamp_product
-import model_features_1x2 as mf  # shadow T3 (fitur), side-by-side
+import model_features_1x2 as mf  # shadow T3 (features), side-by-side
 
 
 def generate_predictions(force_refit: bool = False, output_file: str = None) -> dict:
@@ -67,9 +67,9 @@ def generate_predictions(force_refit: bool = False, output_file: str = None) -> 
     print(f"  Loaded {len(fixtures)} fixtures, {len(odds)} odds entries")
 
     # --- T3 features: published in predictions_upcoming.csv.
-    # Kegagalannya dulu ditelan
-    # diam-diam sehingga status tetap 'success' (audit GPT 2026-10-31, H):
-    # sekarang status T3 dilaporkan eksplisit ke pemanggil.
+    # Its failure used to be swallowed
+    # silently so the status stayed 'success' (GPT audit 2026-10-31, H):
+    # now the T3 status is reported explicitly to the caller.
     t3_map = {}
     t3_status = "ok"
     t3_error = None
@@ -94,14 +94,14 @@ def generate_predictions(force_refit: bool = False, output_file: str = None) -> 
                 px = model3.predict_vector(pf)
                 ds = fx["date"].isoformat() if isinstance(fx["date"], date) else str(fx["date"])
                 t3_map[(fx["div"], ds, fx["home"], fx["away"])] = px
-            print(f"  T3 siap untuk {len(t3_map)} fixtures")
+            print(f"  T3 ready for {len(t3_map)} fixtures")
         else:
             t3_status = "skipped"
-            print("  ! T3 dilewati: data riwayat terlalu sedikit")
+            print("  ! T3 skipped: too little history data")
     except Exception as e:
         t3_status = "failed"
         t3_error = repr(e)
-        print(f"  ! T3 GAGAL (kolom T3 kosong, status dilaporkan): {e}")
+        print(f"  ! T3 FAILED (T3 columns empty, status reported): {e}")
 
     # Process fixtures per division
     out_rows = []
@@ -120,9 +120,9 @@ def generate_predictions(force_refit: bool = False, output_file: str = None) -> 
             yy, mm = int(d[:4]), int(d[5:7])
         groups[(fx["div"], yy, mm)].append(fx)
 
-    # Map xG + riwayat per divisi dimuat SEKALI di luar loop grup:
-    # sebelumnya _load_xg_map() mem-parse ulang ~18k baris CSV untuk
-    # setiap grup (divisi x bulan) — ~40x kerja redundan per run.
+    # The xG map + history per division are loaded ONCE outside the group loop:
+    # previously _load_xg_map() re-parsed ~18k CSV rows for
+    # every group (division x month) — ~40x redundant work per run.
     xg_map = _load_xg_map()
     _hist_by_div = {}
     for (div, yy, mm), fxs in sorted(groups.items()):
@@ -232,11 +232,11 @@ def generate_predictions(force_refit: bool = False, output_file: str = None) -> 
                     pass
 
     runtime = time.time() - t0
-    # Status jujur: versi lama selalu 'success' walau sebagian fixture
-    # gagal diam-diam (errors tidak pernah dibaca pemanggil) dan file
-    # output tidak ditimpa bila out_rows kosong, sehingga file basi
-    # terkonsumsi sebagai data segar. Run normal menghasilkan 0 errors,
-    # jadi 'partial' hanya muncul saat memang ada yang hilang.
+    # Honest status: the old version was always 'success' even though some fixtures
+    # failed silently (errors were never read by the caller) and the output
+    # file was not overwritten when out_rows was empty, so a stale file
+    # was consumed as fresh data. A normal run produces 0 errors,
+    # so 'partial' only appears when something really is missing.
     if fixtures and not out_rows:
         status = 'error'
     elif errors:
@@ -260,11 +260,11 @@ def _get_or_fit_model(loader, div: str, games: list, cutoff: date,
                       hl: float, force: bool = False) -> Tuple[DC, ModelState]:
     """Get cached model or fit new one.
 
-    Prioritaskan model state yang sudah ada. Hanya fit ulang jika:
+    Prioritise an existing model state. Only refit if:
     - Force fit (force=True)
-    - State belum pernah di-fit
-    - State lebih tua dari 7 hari
-    - Ada tim baru yang belum dikenal
+    - The state has never been fitted
+    - The state is older than 7 days
+    - There are new, unknown teams
 
     Uses ModelState to store/load model ratings and avoid full refit.
     """
@@ -273,10 +273,10 @@ def _get_or_fit_model(loader, div: str, games: list, cutoff: date,
 
     needs_fit = force or not was_loaded or not state._initialized or state.mode_mismatch()
     if was_loaded and state.half_life is not None:
-        # State yang di-fit dengan half-life berbeda dari konfigurasi
-        # aktif tidak boleh dipakai diam-diam (pola yang sama seperti
-        # mode_mismatch untuk DC_FIT_MODE, tapi dulu hanya mode yang
-        # diperiksa — audit ulang 2026-10-29).
+        # A state fitted with a different half-life from the active
+        # configuration must not be used silently (the same pattern as
+        # mode_mismatch for DC_FIT_MODE, but previously only the mode was
+        # checked — re-audit 2026-10-29).
         try:
             if abs(float(state.half_life) - float(hl)) > 1e-9:
                 needs_fit = True
@@ -284,8 +284,8 @@ def _get_or_fit_model(loader, div: str, games: list, cutoff: date,
             pass
 
     if was_loaded and state.data_stale():
-        # Data gol/xG berubah sejak state di-fit (koreksi skor, xG
-        # terisi belakangan): cache tidak boleh dipakai diam-diam
+        # Goal/xG data changed since the state was fitted (score corrections, xG
+        # filled in later): the cache must not be used silently
         # (audit GPT 2026-10-31, C).
         needs_fit = True
 
@@ -316,22 +316,22 @@ def _get_or_fit_model(loader, div: str, games: list, cutoff: date,
 
 
 def _state_needs_fit(cutoff: date, last_fit_date: date) -> bool:
-    """Tentukan apakah umur state memaksa fit ulang."""
+    """Determine whether the state age forces a refit."""
     fit_age_days = (cutoff - last_fit_date).days
-    # State dengan last_fit_date sesudah cutoff tidak pernah boleh dipakai
-    # ulang karena hasil laga masa depan akan bocor; state lebih tua dari
-    # 7 hari tetap fit ulang seperti sebelumnya.
+    # A state with last_fit_date after the cutoff must never be
+    # reused because future match results would leak; a state older than
+    # 7 days still refits as before.
     return fit_age_days < 0 or fit_age_days > 7
 
 
 def _model_from_state(state: ModelState) -> DC:
     """Reconstruct DC model from persisted state."""
     model = DC()
-    # defaultdict, BUKAN dict biasa: DC._lam mengindeks dengan [] dan
-    # tim yang absen dari state (mis. tim promosi sebelum refit mingguan)
-    # dulu melempar KeyError yang tertelan per-fixture sehingga baris
-    # prediksinya hilang diam-diam. Rating netral 0.0 adalah semantik
-    # yang sama seperti jalur fit segar (DC.a/DC.d memang defaultdict).
+    # defaultdict, NOT a plain dict: DC._lam indexes with [] and
+    # a team absent from the state (e.g. a promoted team before the weekly refit)
+    # used to throw a KeyError that was swallowed per-fixture so its prediction
+    # row silently disappeared. A neutral 0.0 rating is the same semantics
+    # as the fresh-fit path (DC.a/DC.d are indeed defaultdicts).
     model.a = defaultdict(float, state.attack)
     model.d = defaultdict(float, state.defense)
     model.h = state.home_advantage
@@ -345,8 +345,8 @@ def _load_fixtures_from_raw() -> List[Dict]:
                "I1": "Serie_A", "F1": "Ligue_1"}
     from datetime import timezone as _tz
     TODAY = datetime.now(_tz.utc).date()
-    # Samakan disiplin prematch loader utama (audit GPT 2026-10-31, A):
-    # fallback tidak boleh menghidupkan lagi laga selesai/sudah kickoff.
+    # Match the main loader prematch discipline (GPT audit 2026-10-31, A):
+    # the fallback must not revive finished/already-kicked-off matches.
     NOW_UTC = datetime.now(_tz.utc).replace(tzinfo=None)
 
     # Load name mapping
@@ -376,10 +376,10 @@ def _load_fixtures_from_raw() -> List[Dict]:
                 away = nmap.get(f"{div}|{d['a']['title']}")
                 if not home or not away:
                     continue
-                # Samakan dengan jalur utama: nama ternormalisasi.
-                # Nilai map mentah ("Man City", "M'gladbach") membuat
-                # lookup odds FD meleset total dan kolom B365 kosong
-                # diam-diam bila fallback ini aktif (audit ronde 3).
+                # Match the main path: normalised names.
+                # Raw map values ("Man City", "M'gladbach") made the
+                # FD odds lookup miss completely and the B365 columns silently
+                # empty when this fallback was active (round 3 audit).
                 home, away = normalize_name(home), normalize_name(away)
                 fixtures.append(dict(
                     div=div, uid=d["id"], date=dt.date().isoformat(),
@@ -395,7 +395,7 @@ def _load_fixtures_from_raw() -> List[Dict]:
 def _load_fd_odds(today: date) -> Dict[Tuple, Dict]:
     """Load odds from football-data raw CSVs.
 
-    Format output sama dengan load_fd_odds di football_etl.py:
+    Output format the same as load_fd_odds in football_etl.py:
     key = (div, date_iso, home_norm, away_norm)
     value = {
         'b365': (h, d, a),

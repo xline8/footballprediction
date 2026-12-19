@@ -1,6 +1,6 @@
-"""v2: DC + blend odds pembukaan + tuning knob (half-life, frekuensi fit).
-Tahap A (validasi 19/20-20/21): pilih HL, freq, w_1x2, w_ou -> v2_config.json
-Tahap B (test 21/22-25/26): walk-forward final, output pure + blended.
+"""v2: DC + opening odds blend + tuning knobs (half-life, fit frequency).
+Stage A (validation 19/20-20/21): choose HL, freq, w_1x2, w_ou -> v2_config.json
+Stage B (test 21/22-25/26): final walk-forward, pure + blended output.
 Usage: python model_v2.py [val|final|all]"""
 import os
 import sys
@@ -11,13 +11,13 @@ import time
 from collections import defaultdict
 from datetime import datetime
 
-# Konvensi kanonik untuk probabilitas & blending (lihat football_etl).
+# Canonical convention for probabilities & blending (see football_etl).
 from football_etl import pois, tau, norm3, norm2, blend3, blend2, normalize_name
 from paths import BASE
 
-# Mode fit DC: "goals" (gol saja) | "blend" (0.5*gol + 0.5*xG).
+# DC fit mode: "goals" (goals only) | "blend" (0.5*goals + 0.5*xG).
 # Overridable via env FOOTBALL_DC_FIT_MODE. Default "blend": gate
-# go-live lulus dan mode ini produksi sejak 2026-10-28.
+# go-live passed and this mode has been in production since 2026-10-28.
 DC_FIT_MODE = os.environ.get("FOOTBALL_DC_FIT_MODE", "blend")
 
 DATA = os.path.join(BASE, "all_matches_clean.csv")
@@ -45,12 +45,12 @@ by_div = None
 
 
 def _ensure_loaded():
-    """Muata data secara lazy (sekali saja) agar meng-import modul tidak berat."""
+    """Load data lazily (once only) so importing the module is not heavy."""
     global matches, by_div
     if by_div is not None:
         return
     loaded = []
-    # xG per match (Understat) utk mode blend; None bila tak ada (=> gol).
+    # Per-match xG (Understat) for blend mode; None if there is none (=> goals).
     from features import _load_xg_map
     xg = _load_xg_map()
     with open(DATA, encoding="utf-8", newline="") as f:
@@ -68,9 +68,9 @@ def _ensure_loaded():
                 "season": r["Season"], "home": r["HomeTeam"], "away": r["AwayTeam"],
                 "yh": int(yh), "ya": int(ya), "ftr": r["FTR"],
                 "xgh": xgh, "xga": xga,
-                # football-data mengganti nama kolom Pinnacle PSC* ->
-                # PPC* di file 2627; tanpa fallback ini "close" diam-
-                # diam selalu jatuh ke AvgC semusim penuh (audit r3).
+                # football-data renamed the Pinnacle columns PSC* ->
+                # PPC* in the 2627 file; without this fallback "close" silently
+                # always fell back to AvgC for a full season (audit r3).
                 "close": (num(r.get("PPCH") or r.get("PSCH")),
                           num(r.get("PPCD") or r.get("PSCD")),
                           num(r.get("PPCA") or r.get("PSCA"))),
@@ -122,7 +122,7 @@ def market_ah(m):
 
 
 def xg_key(div, date_iso, home, away):
-    """Kunci look-up xG: (div, yyyy-mm-dd, home_norm, away_norm)."""
+    """xG look-up key: (div, yyyy-mm-dd, home_norm, away_norm)."""
     return (div, str(date_iso)[:10], normalize_name(home), normalize_name(away))
 
 
@@ -141,8 +141,8 @@ class DC:
         games = games[-MAX_TRAIN:]
         self.n_trained = len(games)
         mode = DC_FIT_MODE
-        # Nilai observasi per laga sesuai mode: blend bila xG tersedia,
-        # selain itu gol (fallback aman — produksi tak boleh drop match).
+        # Per-match observation value by mode: blend if xG is available,
+        # otherwise goals (safe fallback — production must not drop matches).
         obs_vals = []
         for g in games:
             yh, ya = g[2], g[3]
@@ -152,7 +152,7 @@ class DC:
                                  0.5 * ya + 0.5 * g[5]))
             else:
                 obs_vals.append((float(yh), float(ya)))
-        # Bakukan ke 5-tuple (hi, ai, yh, ya, dt); terima 5/7.
+        # Standardise to a 5-tuple (hi, ai, yh, ya, dt); accept 5/7.
         five = [(g[0], g[1], g[2], g[3],
                  g[6] if len(g) >= 7 else g[4]) for g in games]
         for sweep in range(14):
@@ -174,8 +174,8 @@ class DC:
             for t in set(obs_def) | set(exp_def):
                 self.d[t] += 0.7 * math.log((obs_def[t] + 0.25) / (exp_def[t] + 0.25))
             self.h += 0.7 * math.log((sh_obs + 0.25) / (sh_exp + 0.25))
-        # Rho dipilih selalu pada FIT GOL (window latih sama) — sesuai eksperimen;
-        # untuk mode blend rho ini dipakai ulang (bukan dipilih dari "scoreline" xG).
+        # Rho is always chosen on the GOALS FIT (same training window) — per the experiment;
+        # for blend mode this rho is reused (not chosen from xG "scorelines").
         best_rho, best_ll = RHO_GRID[0], None
         for rho in RHO_GRID:
             ll = 0.0
@@ -219,11 +219,11 @@ class DC:
         comps = _ah_components(line)
         for x in range(MAXG + 1):
             for y in range(MAXG + 1):
-                # Garis seperempat terbelah dua garis: payoff rata-rata
-                # menentukan embernya (1=win, 0.5=push/setengah, 0=loss).
-                # Versi lama menilai garis seperempat sebagai satu garis
-                # penuh, jadi massa setengah-menang/setengah-push selalu
-                # terhitung win/loss penuh (audit ulang 2026-10-29).
+                # A quarter line splits into two lines: the average payoff
+                # determines its bucket (1=win, 0.5=push/half, 0=loss).
+                # The old version scored a quarter line as one full
+                # line, so half-win/half-push mass was always
+                # counted as a full win/loss (re-audit 2026-10-29).
                 pay = sum(_ah_payoff(x - y + c) for c in comps) / len(comps)
                 w = m[x][y] / s
                 exp_pay += w * pay
@@ -233,16 +233,16 @@ class DC:
                     loss += w
                 else:
                     push += w
-        # Nilai ke-4: payoff harapan EKSAK. Tripel (win, push, loss)
-        # tidak bisa mewakilinya untuk garis seperempat — massa payoff
-        # 0.25/0.75 terbenam di ember 'push', sehingga pw + 0.5*pp
-        # meleset ~0.25 * P(setengah) (~0.066 di garis -0.25).
+        # 4th value: the EXACT expected payoff. The (win, push, loss) triple
+        # cannot represent it for quarter lines — payoff mass
+        # 0.25/0.75 is buried in the 'push' bucket, so pw + 0.5*pp
+        # misses by ~0.25 * P(half) (~0.066 at the -0.25 line).
         return win, push, loss, exp_pay
 
 
 def _ah_components(line):
-    """Komponen garis AH: garis seperempat (x.25/x.75) terbelah menjadi
-    dua garis tetangga (line-0.25 dan line+0.25); garis lain tetap satu."""
+    """AH line components: a quarter line (x.25/x.75) splits into
+    two neighbouring lines (line-0.25 and line+0.25); other lines stay single."""
     q = line * 4
     if abs(q - round(q)) < 1e-9 and int(round(q)) % 2 == 1:
         return (line - 0.25, line + 0.25)
@@ -250,7 +250,7 @@ def _ah_components(line):
 
 
 def _ah_payoff(v):
-    """Payoff satu garis dari selisih yang sudah digeser: 1/0.5/0."""
+    """Payoff of one line from the already-shifted difference: 1/0.5/0."""
     if v > 0:
         return 1.0
     if v == 0:
@@ -266,8 +266,8 @@ YIDX = {"H": 0, "D": 1, "A": 2}
 
 
 def run_wf(seasons, hl, freq, with_extra=False):
-    """Walk-forward utk daftar musim. freq: 'm' bulanan | 'w' mingguan.
-    with_extra: tambahkan AH & market cols (untuk final)."""
+    """Walk-forward for a list of seasons. freq: 'm' monthly | 'w' weekly.
+    with_extra: add AH & market cols (for final)."""
     _ensure_loaded()
     models = {d: DC() for d in TOP5}
     ptr = {d: 0 for d in TOP5}
@@ -287,8 +287,8 @@ def run_wf(seasons, hl, freq, with_extra=False):
     for key in sorted(groups):
         idxs = groups[key]
         start = min(matches[i]["date"] for i in idxs)
-        # Anti-leakage: seluruh match dalam grup test ini berada setelah training.
-        assert all(matches[i]["date"] >= start for i in idxs), "leakage dalam grup test"
+        # Anti-leakage: all matches in this test group are after training.
+        assert all(matches[i]["date"] >= start for i in idxs), "leakage in test group"
         div = key[0]
         lst = by_div[div]
         while ptr[div] < len(lst) and matches[lst[ptr[div]]]["date"] < start:
@@ -323,7 +323,7 @@ def run_wf(seasons, hl, freq, with_extra=False):
                     row["pw"] = row["pp"] = row["pe"] = None
             rows.append(row)
     print(f"  [wf seasons={sorted(seasons)} hl={hl} freq={freq}] "
-          f"fits={nfits} pred={len(rows):,} waktu={time.time()-t0:.0f}s")
+          f"fits={nfits} pred={len(rows):,} time={time.time()-t0:.0f}s")
     return rows
 
 
@@ -347,14 +347,14 @@ def evaluate_1x2(rows):
 
 def main_val():
     _ensure_loaded()
-    print("=== TAHAP A: validasi (2019/20-2020/21) ===")
+    print("=== STAGE A: validation (2019/20-2020/21) ===")
     results = {}
     for hl in (270, 540, 900):
         for freq in ("m", "w"):
             key = f"hl{hl}_{freq}"
             rows = run_wf(VAL_SEASONS, hl, freq)
             results[key] = rows
-    print("\n-- grid knob (1X2 Brier, validasi) --")
+    print("\n-- knob grid (1X2 Brier, validation) --")
     best_key, best_b = None, None
     for key, rows in results.items():
         agg, cnt = evaluate_1x2(rows)
@@ -364,10 +364,10 @@ def main_val():
             best_key, best_b = key, b
     hl, freq = best_key.replace("hl", "").split("_")
     hl, freq = int(hl), freq
-    print(f"knob terpilih: {best_key}")
-    # grid w blend pada knob terpilih (butuh kolom odds -> ulangi wf dgn with_extra)
+    print(f"chosen knob: {best_key}")
+    # w blend grid on the chosen knob (needs odds columns -> repeat wf with with_extra)
     rows = run_wf(VAL_SEASONS, hl, freq, with_extra=True)
-    print("\n-- grid w blend (validasi) --")
+    print("\n-- w blend grid (validation) --")
     so = no_ = 0.0
     sc = nc_ = 0.0
     for r in rows:
@@ -378,8 +378,8 @@ def main_val():
         if r.get("mkt_close"):
             sc += brier3(r["mkt_close"], yi)
             nc_ += 1
-    print(f"referensi: opening sendirian {so/max(no_,1):.4f} (n={no_:,}) | "
-          f"closing sendirian {sc/max(nc_,1):.4f} (n={nc_:,})")
+    print(f"reference: opening alone {so/max(no_,1):.4f} (n={no_:,}) | "
+          f"closing alone {sc/max(nc_,1):.4f} (n={nc_:,})")
     for w in W_GRID:
         s1 = s0 = n1 = n0 = s_ou = n_ou = 0.0
         for r in rows:
@@ -420,12 +420,12 @@ def main_val():
     cfg = {"hl": hl, "freq": freq, "w_1x2": best_w, "w_ou": best_wou}
     with open(CFG, "w") as f:
         json.dump(cfg, f)
-    print("config tersimpan:", CFG)
+    print("config saved:", CFG)
 
 
 def main_final():
     _ensure_loaded()
-    print("=== TAHAP B: test final (2021/22-2025/26) ===")
+    print("=== STAGE B: final test (2021/22-2025/26) ===")
     with open(CFG) as f:
         cfg = json.load(f)
     print("config:", cfg)
@@ -469,12 +469,12 @@ def main_final():
         bt += (r["pr"]["btts"] - yb) ** 2
         bh += yb
         if r["ahh"] is not None and r.get("pw") is not None:
-            # Skor terhadap PAYOFF aktual (1/0.5/0, garis seperempat
-            # terbelah dua) dan payoff harapan model EKSAK (r["pe"]
-            # dari ah_probs; pw + 0.5*pp hanya aproksimasi yang
-            # meleset di garis seperempat).
-            # Versi lama menilai hasil garis seperempat sebagai
-            # win/loss penuh dan membuang baris push dari penilaian.
+            # Score against the actual PAYOFF (1/0.5/0, quarter lines
+            # split in two) and the EXACT model expected payoff (r["pe"]
+            # from ah_probs; pw + 0.5*pp is only an approximation that
+            # misses on quarter lines).
+            # The old version scored quarter-line outcomes as full
+            # win/loss and dropped push rows from the scoring.
             comps = _ah_components(r["ahh"])
             yc = sum(_ah_payoff(r["yh"] - r["ya"] + c)
                      for c in comps) / len(comps)
@@ -513,7 +513,7 @@ def main_final():
         wcsv = csv.DictWriter(f, fieldnames=list(out_rows[0].keys()))
         wcsv.writeheader()
         wcsv.writerows(out_rows)
-    print("tersimpan:", OUT)
+    print("saved:", OUT)
     n, nbl, nc = cnt["n"], cnt["nbl"], cnt["nc"]
     print("\n-- 1X2 (2021/22-2025/26) --")
     print(f"DC pure    : {agg['dc']/n:.4f} (acc {agg['acc']/n*100:.1f}%) n={n:,}")
@@ -526,10 +526,10 @@ def main_final():
     print(f"closing mkt: {agg['ou_c']/max(cnt['nouc'],1):.4f} n={cnt['nouc']:,}")
     print("\n-- BTTS (pure, vs base-rate) --")
     print(f"model {bt/n:.4f} | base {bh/n*(1-bh/n):.4f} | hit {bh/n*100:.1f}%")
-    print("\n-- AH (pure, push dikecualikan) --")
+    print("\n-- AH (pure, pushes excluded) --")
     print(f"model {ah['ahm']/max(ah['nah'],1):.4f} | market {ah['ahmm']/max(ah['nahm'],1):.4f} | n={ah['nah']:,}")
 
-    # Evaluasi proper scoring + per-kelas (draw = kelas paling sulit).
+    # Proper scoring + per-class evaluation (draw = the hardest class).
     from validation import eval_1x2, calibration_table
     pairs = [((r["pr"]["ph"], r["pr"]["pd"], r["pr"]["pa"]), YIDX[r["ftr"]])
              for r in rows]
@@ -542,9 +542,9 @@ def main_final():
               f"(n={sm['per_class_n'][k]})")
     cal = calibration_table([(r["pr"]["ph"], int(r["ftr"] == "H"))
                              for r in rows if r["pr"]["ph"] > 0.5])
-    print("  kalibrasi P(home) untuk laga favorit kandang:")
+    print("  P(home) calibration for home-favourite matches:")
     for lo, hi, n_, mp, fr in cal:
-        print(f"    [{lo:.1f},{hi:.1f}) n={n_:>5d} pred={mp:.3f} akt={fr:.3f}")
+        print(f"    [{lo:.1f},{hi:.1f}) n={n_:>5d} pred={mp:.3f} act={fr:.3f}")
 
 
 if __name__ == "__main__":

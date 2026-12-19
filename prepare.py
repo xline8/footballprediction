@@ -1,13 +1,13 @@
-"""Gabungkan & bersihkan semua CSV football-data -> all_matches.csv + laporan kualitas."""
+"""Combine & clean all football-data CSVs -> all_matches.csv + a quality report."""
 import os
 import csv
 import re
 from collections import Counter, defaultdict
 from datetime import datetime
 
-# Direktori dari paths (sumber kebenaran tunggal), pola yang sama
-# dengan download.py: hardcode ~/football-data hanya sama dengan
-# lokasi proyek berkat symlink deployment (audit ronde 9).
+# Directories from paths (single source of truth), the same pattern
+# as download.py: a hard-coded ~/football-data only matches
+# the project location thanks to the deployment symlink (round 9 audit).
 try:
     from paths import BASE as OUTD, RAW_DIR as RAW
 except Exception:
@@ -19,7 +19,7 @@ FRONT = ["Div", "Season", "Date", "Time", "HomeTeam", "AwayTeam",
          "HS", "AS", "HST", "AST", "HC", "AC", "HF", "AF",
          "HY", "AY", "HR", "AR", "Referee"]
 
-# padanan nama yang identik namun beda tulis (aman digabung)
+# equivalent names that are identical but spelled differently (safe to merge)
 CANON = {
     "spal": "Spal", "paris sg": "Paris SG", "paris s-g": "Paris SG",
     "nott'm forest": "Nottingham Forest", "nottm forest": "Nottingham Forest",
@@ -45,11 +45,11 @@ def rows_of(path):
 
 
 def prepare():
-    """Bangun ulang all_matches.csv dari CSV raw. Return dict ringkasan."""
+    """Rebuild all_matches.csv from the raw CSVs. Return a summary dict."""
     files = sorted(f for f in os.listdir(RAW) if f.endswith(".csv"))
     seen_headers = Counter()
     row_count_in = 0
-    name_groups = defaultdict(dict)                # div -> normalisasi-nama -> varian
+    name_groups = defaultdict(dict)                # div -> normalised-name -> variant
     btts_cols = set()
 
     records = []
@@ -91,7 +91,7 @@ def prepare():
                     break
                 except ValueError:
                     pass
-            # normalisasi nama tim
+            # normalise the team name
             pair = []
             for nm in (home, away):
                 key = re.sub(r"[^a-z0-9]", "", nm.lower())
@@ -103,7 +103,7 @@ def prepare():
             for c in FRONT[6:]:
                 if c not in rec:
                     rec[c] = col(r, c)
-            # seluruh kolom lain (odds dll) disimpan apa adanya
+            # all other columns (odds etc.) are stored as-is
             for i, h in enumerate(hdr):
                 if h and h not in rec:
                     rec[h] = r[i].strip() if i < len(r) else ""
@@ -118,12 +118,12 @@ def prepare():
     rest = sorted(c for c in all_cols if c not in FRONT and all_cols[c] >= max(5, n // 1000))
     master_header = FRONT + rest
 
-    # isi kolom yang hilang
+    # fill in missing columns
     for rec in records:
         for c in master_header:
             rec.setdefault(c, "")
 
-    # deteksi duplikat
+    # duplicate detection
     seen = set()
     dups = 0
     final = []
@@ -140,18 +140,18 @@ def prepare():
         w.writeheader()
         w.writerows(final)
 
-    # ===== laporan =====
-    print(f"baris dibaca {row_count_in:,} | lolos {len(records):,} | duplikat dibuang {dups:,} | FINAL {len(final):,}")
-    print(f"kolom master: {len(master_header)}")
-    print(f"kolom BTTS ternyata ada? -> {btts_cols if btts_cols else 'TIDAK ADA (sesuai dugaan)'}")
+    # ===== report =====
+    print(f"rows read {row_count_in:,} | passed {len(records):,} | duplicates dropped {dups:,} | FINAL {len(final):,}")
+    print(f"master columns: {len(master_header)}")
+    print(f"BTTS columns actually present? -> {btts_cols if btts_cols else 'NONE (as expected)'}")
 
     fill = []
     for c in ["HST", "HC", "Referee", "AHh", "AvgCH", "B365CH", "PSCH", "PPCH", "FTHG"]:
         k = sum(1 for r in final if r.get(c, "")) / max(len(final), 1)
         fill.append(f"{c} {k * 100:.0f}%")
-    print("kelengkapan kolom kunci:", " | ".join(fill))
+    print("key column completeness:", " | ".join(fill))
 
-    print("\nVarian nama tim per divisi (kelompok >1 varian, top 12):")
+    print("\nTeam name variants per division (groups with >1 variant, top 12):")
     shown = 0
     for div in sorted(name_groups):
         for key, variants in name_groups[div].items():
@@ -159,7 +159,7 @@ def prepare():
                 print(f"  {div}: {sorted(variants)}")
                 shown += 1
     if shown == 0:
-        print("  (tidak ada kelompok multi-varian -> nama tim konsisten)")
+        print("  (no multi-variant groups -> team names are consistent)")
 
     return {"read": row_count_in, "passed": len(records), "dups": dups,
             "final": len(final), "cols": len(master_header)}

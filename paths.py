@@ -1,7 +1,7 @@
-"""paths.py — lokasi file terpusat (hindari hardcode path per skrip).
+"""paths.py — centralised file locations (avoid hard-coding paths per script).
 
-Semua modul sebaiknya mengimpor konstanta ini daripada meng-hardcode
-`C:/Users/...` atau `os.path.expanduser("~")/football-data`.
+All modules should import these constants rather than hard-coding
+`C:/Users/...` or `os.path.expanduser("~")/football-data`.
 """
 
 import os

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""setup_cache.py — Inisialisasi dan verifikasi cache sistem.
+"""setup_cache.py — Cache system initialisation and verification.
 
-Menyiapkan:
+Sets up:
 1. Cache directory (.cache/models/)
 2. Match cache (all_matches_clean.csv → .cache/matches.pkl)
 3. Model state templates for TOP5 leagues
-4. Verifikasi integritas
+4. Integrity verification
 
 Usage:
     python setup_cache.py          # Build/maintain all caches
-    python setup_cache.py --clean  # Hapus semua cache (fresh start)
-    python setup_cache.py --check  # Cek status cache
+    python setup_cache.py --clean  # Delete all caches (fresh start)
+    python setup_cache.py --check  # Check cache status
 """
 
 import os
@@ -19,7 +19,7 @@ import json
 import shutil
 from datetime import datetime
 
-# Pastikan kita bisa import modul lokal
+# Make sure we can import local modules
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
@@ -31,7 +31,7 @@ CACHE_BASE = os.path.join(BASE_DIR, ".cache")
 
 
 def ensure_cache_dirs():
-    """Buat directory cache yang diperlukan."""
+    """Create the required cache directories."""
     os.makedirs(CACHE_BASE, exist_ok=True)
     os.makedirs(CACHE_DIR, exist_ok=True)
     os.makedirs(os.path.join(CACHE_BASE, "predictions"), exist_ok=True)
@@ -39,7 +39,7 @@ def ensure_cache_dirs():
 
 
 def build_match_cache(force_rebuild: bool = False) -> dict:
-    """Build atau refresh match cache."""
+    """Build or refresh the match cache."""
     print("Building match cache...")
 
     cache = MatchCache(force_reload=force_rebuild)
@@ -75,7 +75,7 @@ def build_match_cache(force_rebuild: bool = False) -> dict:
 
 
 def init_model_states() -> dict:
-    """Inisialisasi template model state untuk semua divisi TOP5."""
+    """Initialise model state templates for all TOP5 divisions."""
     print("Initializing model state templates...")
 
     TOP5 = ["E0", "D1", "I1", "SP1", "F1"]
@@ -105,7 +105,7 @@ def init_model_states() -> dict:
 
 
 def check_cache_status() -> dict:
-    """Cek status semua cache."""
+    """Check the status of all caches."""
     print("Checking cache status...")
 
     status = {
@@ -172,12 +172,12 @@ def check_cache_status() -> dict:
 
 
 def clean_cache():
-    """Hapus semua cache."""
+    """Delete all caches."""
     print("Cleaning all cache files...")
 
     if os.path.exists(CACHE_BASE):
         # Clear model states
-        clear_model_cache()  # Hapus semua model state
+        clear_model_cache()  # Delete all model states
         print("  Cleared model states")
 
         # Clear match cache
@@ -193,7 +193,7 @@ def clean_cache():
 
 
 def get_dir_size(path):
-    """Dapatkan total ukuran directory."""
+    """Get the total size of a directory."""
     if not os.path.exists(path):
         return 0
 

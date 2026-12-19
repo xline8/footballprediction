@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Ringkasan kesehatan pagi gabungan: API + rantai top-5 + runner liga.
+"""Combined morning health summary: API + top-5 chain + league runner.
 
-Satu-satunya pekerjaan skrip ini adalah MEMBACA keadaan yang sudah
-dihasilkan pipeline orang lain (endpoint health, logs/run_status_<tgl>.json,
-league/runner/run_log.jsonl, umur file kunci) dan mencetak satu ringkasan
-pendek berbahasa Indonesia. Tidak menulis apa pun, tidak menjalankan
-pipeline. Dipakai cron football-health-summary (±10:07 WIB, sesudah kedua
-laporan pagi terbit) dan bisa dijalankan manual kapan pun:
+The sole job of this script is to READ the state already
+produced by other pipelines (health endpoint, logs/run_status_<date>.json,
+league/runner/run_log.jsonl, key file ages) and print one short
+summary in English. It writes nothing and runs no
+pipeline. Used by the football-health-summary cron (±10:07 WIB, after both
+morning reports are published) and can be run manually at any time:
 
     .venv/bin/python health_summary.py
 """
@@ -19,9 +19,9 @@ from zoneinfo import ZoneInfo
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 WIB = ZoneInfo("Asia/Jakarta")
-CORNER_PARAMS_MAX_AGE_DAYS = 14.0   # gerbang fail-fast model_corners_v3
+CORNER_PARAMS_MAX_AGE_DAYS = 14.0   # model_corners_v3 fail-fast gate
 CORNER_PARAMS_WARN_DAYS = 11.0
-PREDICTIONS_MAX_AGE_HOURS = 48.0    # gerbang API MAX_PREDICTIONS_AGE_HOURS
+PREDICTIONS_MAX_AGE_HOURS = 48.0    # API MAX_PREDICTIONS_AGE_HOURS gate
 
 
 def _age_hours(path, now):
@@ -31,7 +31,7 @@ def _age_hours(path, now):
 def main():
     now = datetime.now(WIB)
     today = now.date()
-    lines = [f"RINGKASAN KESEHATAN SISTEM — {today.isoformat()}"]
+    lines = [f"SYSTEM HEALTH SUMMARY — {today.isoformat()}"]
     warnings = []
 
     # --- API -------------------------------------------------------------
@@ -40,16 +40,16 @@ def main():
                                     timeout=10) as resp:
             body = json.loads(resp.read().decode())
         if body.get("status") == "healthy":
-            lines.append("• API: sehat")
+            lines.append("• API: healthy")
         else:
-            lines.append(f"• API: menjawab tapi status={body.get('status')!r}")
-            warnings.append("API tidak melaporkan status healthy")
-    except Exception as exc:  # API mati / tidak menjawab
-        lines.append(f"• API: TIDAK MENJAWAB ({exc.__class__.__name__})")
-        warnings.append("API mati — watchdog 10 menit seharusnya "
-                        "menghidupkannya; cek service football-prediction")
+            lines.append(f"• API: responding but status={body.get('status')!r}")
+            warnings.append("API does not report healthy status")
+    except Exception as exc:  # API dead / not responding
+        lines.append(f"• API: NOT RESPONDING ({exc.__class__.__name__})")
+        warnings.append("API is dead — the 10-minute watchdog should "
+                        "revive it; check the football-prediction service")
 
-    # --- Rantai top-5 ------------------------------------------------------
+    # --- Top-5 chain ------------------------------------------------------
     status_path = os.path.join(BASE, "logs", f"run_status_{today}.json")
     if os.path.exists(status_path):
         st = json.load(open(status_path))
@@ -57,20 +57,20 @@ def main():
         failed = [name for name, p in products.items()
                   if p.get("status") != "OK"]
         if st.get("run_ok") and not failed:
-            lines.append(f"• Rantai top-5: OK — {len(products)}/"
-                         f"{len(products)} produk OK")
+            lines.append(f"• Top-5 chain: OK — {len(products)}/"
+                         f"{len(products)} products OK")
         else:
-            lines.append(f"• Rantai top-5: {len(products) - len(failed)}/"
-                         f"{len(products)} produk OK; gagal: "
+            lines.append(f"• Top-5 chain: {len(products) - len(failed)}/"
+                         f"{len(products)} products OK; failed: "
                          f"{', '.join(failed) if failed else '-'}")
-            warnings.append("produk top-5 gagal: "
+            warnings.append("top-5 products failed: "
                             + (", ".join(failed) if failed else "run_ok=false"))
     else:
-        lines.append("• Rantai top-5: status hari ini belum ada "
-                     "(run pagi belum selesai / belum jalan)")
-        warnings.append("run_status hari ini tidak ditemukan")
+        lines.append("• Top-5 chain: no status for today yet "
+                     "(morning run not finished / not started)")
+        warnings.append("today's run_status not found")
 
-    # --- Runner liga -------------------------------------------------------
+    # --- League runner -------------------------------------------------------
     log_path = os.path.join(BASE, "league", "runner", "run_log.jsonl")
     start_utc = datetime(today.year, today.month, today.day,
                          tzinfo=WIB).astimezone(timezone.utc)
@@ -93,48 +93,48 @@ def main():
                 n_settled += d.get("settled") or 0
     if leagues_done:
         n_pred_id = f"{n_pred:,}".replace(",", ".")
-        lines.append(f"• Runner liga: {len(leagues_done)} liga selesai, "
-                     f"{n_errors} error, {n_pred_id} prediksi baru, "
+        lines.append(f"• League runner: {len(leagues_done)} leagues finished, "
+                     f"{n_errors} errors, {n_pred_id} new predictions, "
                      f"{n_settled} settlement")
         if n_errors:
-            warnings.append(f"runner liga mencatat {n_errors} error hari ini")
+            warnings.append(f"league runner recorded {n_errors} errors today")
     else:
-        lines.append("• Runner liga: belum ada liga yang selesai hari ini")
-        warnings.append("runner liga belum menghasilkan summary hari ini")
+        lines.append("• League runner: no league has finished today yet")
+        warnings.append("league runner has not produced a summary today yet")
 
-    # --- Kesegaran file kunci ----------------------------------------------
+    # --- Key file freshness ----------------------------------------------
     pred_path = os.path.join(BASE, "predictions_upcoming.csv")
     if os.path.exists(pred_path):
         age_h = _age_hours(pred_path, now)
-        lines.append(f"• File prediksi top-5: umur {age_h:.1f} jam "
-                     f"(batas API {PREDICTIONS_MAX_AGE_HOURS:.0f} jam)")
+        lines.append(f"• Top-5 prediction file: age {age_h:.1f} hours "
+                     f"(API limit {PREDICTIONS_MAX_AGE_HOURS:.0f} hours)")
         if age_h > PREDICTIONS_MAX_AGE_HOURS:
-            warnings.append("file prediksi melewati batas basi API (48 jam)")
+            warnings.append("prediction file exceeds the API staleness limit (48 hours)")
     else:
-        lines.append("• File prediksi top-5: TIDAK ADA")
-        warnings.append("predictions_upcoming.csv hilang")
+        lines.append("• Top-5 prediction file: MISSING")
+        warnings.append("predictions_upcoming.csv is missing")
 
     cp_path = os.path.join(BASE, "ta", "corner_params.json")
     if os.path.exists(cp_path):
         age_d = _age_hours(cp_path, now) / 24.0
-        lines.append(f"• Parameter corner: umur {age_d:.1f} hari "
-                     f"(gerbang gagal pada {CORNER_PARAMS_MAX_AGE_DAYS:.0f} "
-                     "hari; refit manual)")
+        lines.append(f"• Corner parameters: age {age_d:.1f} days "
+                     f"(gate fails at {CORNER_PARAMS_MAX_AGE_DAYS:.0f} "
+                     "days; manual refit)")
         if age_d >= CORNER_PARAMS_MAX_AGE_DAYS:
-            warnings.append("parameter corner SUDAH melewati gerbang 14 hari "
-                            "— langkah corner akan gagal; refit manual sekarang")
+            warnings.append("corner parameters have ALREADY passed the 14-day gate "
+                            "— the corner step will fail; refit manually now")
         elif age_d >= CORNER_PARAMS_WARN_DAYS:
-            warnings.append(f"parameter corner berumur {age_d:.1f} hari — "
-                            "refit manual sebelum genap 14 hari")
+            warnings.append(f"corner parameters are {age_d:.1f} days old — "
+                            "refit manually before reaching 14 days")
     else:
-        lines.append("• Parameter corner: TIDAK ADA")
-        warnings.append("ta/corner_params.json hilang")
+        lines.append("• Corner parameters: MISSING")
+        warnings.append("ta/corner_params.json is missing")
 
-    # --- Peringatan ----------------------------------------------------------
+    # --- Warnings ----------------------------------------------------------
     if warnings:
-        lines.append("⚠ Peringatan: " + "; ".join(warnings))
+        lines.append("⚠ Warnings: " + "; ".join(warnings))
     else:
-        lines.append("✓ Tidak ada peringatan — semua jalur sehat.")
+        lines.append("✓ No warnings — all paths healthy.")
 
     print("\n".join(lines))
 

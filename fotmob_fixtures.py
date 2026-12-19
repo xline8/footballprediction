@@ -1,27 +1,27 @@
 # -*- coding: utf-8 -*-
-"""fotmob_fixtures.py — pengganti input Understat via FotMob.
+"""fotmob_fixtures.py — Understat input replacement via FotMob.
 
-Latar: understat.com down sejak 31 Okt (403 challenge) dan belum pulih.
-FotMob terbuka dari mesin ini dan punya xG per tembakan (Opta). Kontrak
-output: list laga dgn schema identik dump Understat (id / isResult /
-h / a / goals / xG / datetime UTC), sehingga semua konsumen
+Background: understat.com has been down since 31 Oct (403 challenge) and has not recovered.
+FotMob is reachable from this machine and has per-shot xG (Opta). Output contract:
+a list of matches with a schema identical to the Understat dump (id / isResult /
+h / a / goals / xG / datetime UTC), so all consumers
 (football_etl.load_fixtures, build_xg_matches,
 model_corners_v3, pipeline_orchestrator._refresh_understat_seasons)
-bekerja tanpa perubahan.
+work without changes.
 
 Endpoint:
 1. GET /api/data/leagues?id={lid}&ccode3={cc}
-   -> fixtures.allMatches: seluruh laga musim berjalan (hasil + jadwal).
-2. GET /api/data/matchDetails?matchId={mid} — HANYA utk laga selesai
-   yang belum punya xG (cache xg_raw/fotmob_xg.json) ->
-   content.shotmap.shots (xG per tembakan, teamId) disum per tim.
+   -> fixtures.allMatches: all matches of the current season (results + schedule).
+2. GET /api/data/matchDetails?matchId={mid} — ONLY for finished matches
+   that do not have xG yet (cache xg_raw/fotmob_xg.json) ->
+   content.shotmap.shots (per-shot xG, teamId) summed per team.
 
-Catatan konsistensi: xG lama (Understat) dan baru (FotMob/Opta) berasal
-dari model berbeda — biaya densitas kecil vs data beku diterima; hasil
-`build_xg_matches` membaca keduanya secara campur. Modul ini TIDAK
-menyentuh model/config/hasil; hanya menulis file input (pola
-refresh_fixtures). Pemetaan nama fotmob->understat dipersist di
-xg_raw/fotmob_names.json (mis. 'Coventry City' -> 'Coventry').
+Consistency note: old (Understat) and new (FotMob/Opta) xG come
+from different models — a small density cost versus frozen data is accepted; the
+`build_xg_matches` result reads both mixed together. This module does NOT
+touch the model/config/results; it only writes input files (the
+refresh_fixtures pattern). The fotmob->understat name mapping is persisted in
+xg_raw/fotmob_names.json (e.g. 'Coventry City' -> 'Coventry').
 """
 from __future__ import annotations
 
@@ -42,13 +42,13 @@ XG = os.path.join(PROJ, "xg_raw")
 
 NMAP_CACHE = os.path.join(XG, "fotmob_names.json")
 XG_CACHE = os.path.join(XG, "fotmob_xg.json")
-# Arsip lokal respons matchDetails penuh (gitignored; lihat
-# data_enrichment/FOTMOB_FULL_COVERAGE.md). Ditulis sebagai efek
-# samping oleh _fetch_xg — lihat _store_full_response.
+# Local archive of full matchDetails responses (gitignored; see
+# data_enrichment/FOTMOB_FULL_COVERAGE.md). Written as a side
+# effect by _fetch_xg — see _store_full_response.
 FULL_STORE = os.path.join(PROJ, "data_enrichment", "fotmob_full")
 API = "https://www.fotmob.com/api/data"
 
-# id liga internal FotMob (diverifikasi via api/data/matches, 3 Nov 2026).
+# Internal FotMob league ids (verified via api/data/matches, 3 Nov 2026).
 LEAGUES = {
     "EPL": (47, "ENG", "E0"),
     "La_liga": (87, "ESP", "SP1"),
@@ -57,8 +57,8 @@ LEAGUES = {
     "Ligue_1": (53, "FRA", "F1"),
 }
 
-# Max laga di-enrich xG per fetch() per liga; backfill=True mematikan
-# batas (dipakai sekali saat migrasi). Run harian biasanya butuh <20.
+# Max matches xG-enriched per fetch() per league; backfill=True disables
+# the limit (used once during migration). Daily runs usually need <20.
 XG_MAX_ENRICH_PER_RUN = 60
 
 LAST_SOURCES = {}
@@ -72,13 +72,13 @@ def _hdr():
 
 
 def _make_client(timeout):
-    """httpx.Client lewat proxy egress eksplisit (pola stealth/ta_scrape).
+    """httpx.Client via an explicit egress proxy (the stealth/ta_scrape pattern).
 
-    Client polos membaca env proxy sendiri dan di VM ini crash saat
-    mem-parse daftar no_proxy (entri IPv6 berkurung memicu bug parser
-    httpx: Invalid port ':1]') — fetch FotMob mati sebelum request
-    apa pun keluar. proxy_url() mengembalikan string proxy tunggal
-    yang menghindari jalur parse itu.
+    A plain client reads the proxy env itself and on this VM crashes when
+    parsing the no_proxy list (a bracketed IPv6 entry triggers an httpx parser
+    bug: Invalid port ':1]') — the FotMob fetch dies before any request
+    goes out. proxy_url() returns a single proxy string
+    that avoids that parse path.
     """
     import httpx
 
@@ -87,7 +87,7 @@ def _make_client(timeout):
 
 
 def _get(url, params=None, tries=3, timeout=45):
-    """GET JSON dengan retry sadar-status + jitter (pola stealth)."""
+    """GET JSON with status-aware retry + jitter (the stealth pattern)."""
     import httpx
 
     global _client
@@ -113,11 +113,11 @@ def _get(url, params=None, tries=3, timeout=45):
             raise
         except Exception as e:  # noqa: BLE001
             last = e
-    raise last or RuntimeError(f"GET gagal: {url}")
+    raise last or RuntimeError(f"GET failed: {url}")
 
 
 def _clean(name):
-    """Normalisasi nama tim: ascii-lower, pisaub token."""
+    """Normalise a team name: ascii-lower, split tokens."""
     s = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore")
     s = s.decode("ascii").lower()
     s = "".join(" " if not ch.isalnum() else ch for ch in s)
@@ -125,10 +125,10 @@ def _clean(name):
 
 
 def _token_match(cf, cu):
-    """Nama cocok bila string sama ATAU salah sat set token superset dari
-    yang lain dengan irisan tak kosong ('coventry' ⊂ 'coventry city',
-    'west ham' ⊂ 'west ham united'). Kembaran dgn prefiks sama ('sheffield
-    united' vs 'sheffield wednesday') tidak lolos: tak ada superset."""
+    """Names match if the strings are equal OR one token set is a superset of
+    the other with a non-empty intersection ('coventry' ⊂ 'coventry city',
+    'west ham' ⊂ 'west ham united'). Twins with the same prefix ('sheffield
+    united' vs 'sheffield wednesday') do not pass: there is no superset."""
     if not cf or not cu:
         return False
     if cf == cu:
@@ -139,8 +139,8 @@ def _token_match(cf, cu):
     return tf <= tu or tu <= tf
 
 
-# Alias satu klub yang tidak saling token-match per masalah antar-musim
-# data frozen (Understat 2025/26 memakai 'FC Cologne' & 'RasenBallsport
+# Single-club aliases that do not token-match each other, per the cross-season
+# frozen-data problem (Understat 2025/26 uses 'FC Cologne' & 'RasenBallsport
 # Leipzig', FotMob '1. FC Köln' & 'RB Leipzig').
 ALIAS_GROUPS = {
     "fc koln": {"fc cologne", "1 fc koln", "fc koln", "koln", "cologne"},
@@ -149,7 +149,7 @@ ALIAS_GROUPS = {
 
 
 def _club_key(title_clean):
-    """Kunci klub kanonik: anggota/keys ALIAS_GROUPS dinormalkan."""
+    """Canonical club key: ALIAS_GROUPS members/keys normalised."""
     for key, grp in ALIAS_GROUPS.items():
         if title_clean == key or title_clean in grp:
             return key
@@ -157,17 +157,17 @@ def _club_key(title_clean):
 
 
 def _name_match(cf, cu):
-    """Token match ATAU alias satu grup kanonik."""
+    """Token match OR alias within one canonical group."""
     return _token_match(cf, cu) or _club_key(cf) == _club_key(cu)
 
 
 def _ustat_titles(slug, yr4=None):
-    """Semua nama tim Understat yang pernah tercatat utk liga ini.
+    """All Understat team names ever recorded for this league.
 
-    Bila yr4 diberikan: hanya dari dump musim {slug}_{yr4}.json —
-    alias antar-musim ('FC Cologne' vs '1. FC Köln') TIDAK boleh
-    campur, karena pemetaan harian hanya mencocokkan payung musim
-    berjalan. Bila file musim itu kosong, fallback ke semua musim."""
+    If yr4 is given: only from that season's dump {slug}_{yr4}.json —
+    cross-season aliases ('FC Cologne' vs '1. FC Köln') must NOT
+    mix, because the daily mapping only matches the current-season
+    umbrella. If that season file is empty, fall back to all seasons."""
     titles = set()
     if yr4:
         p = os.path.join(XG, f"{slug}_{yr4}.json")
@@ -215,8 +215,8 @@ def _save_json(path, obj):
 
 
 def _shot_xg(md):
-    """(xgh_str, xga_str) dari matchDetails (shotmap + teamId), None
-    bila struktur tidak tersedia / tak ada tembakan ber-xG."""
+    """(xgh_str, xga_str) from matchDetails (shotmap + teamId), None
+    if the structure is unavailable / there are no shots with xG."""
     try:
         shots = md["content"]["shotmap"]["shots"]
         ht = md["header"]["teams"][0]["id"]
@@ -242,12 +242,12 @@ def _shot_xg(md):
 
 
 def _store_full_response(mid, md, div, season):
-    """Simpan respons matchDetails mentah ke arsip lokal
-    data_enrichment/fotmob_full/<div>/<musim-dash>/<mid>.json.
+    """Save the raw matchDetails response to the local archive
+    data_enrichment/fotmob_full/<div>/<season-dash>/<mid>.json.
 
-    Efek samping MURNI: file yang sudah ada tidak ditimpa, dan
-    pemanggil membungkus fungsi ini agar kegagalannya tidak pernah
-    mengganggu aliran fixtures/xG."""
+    PURE side effect: an existing file is not overwritten, and
+    the caller wraps this function so its failure never
+    disturbs the fixtures/xG flow."""
     if not div or not season:
         return
     dest_dir = os.path.join(FULL_STORE, div, season.replace("/", "-"))
@@ -259,7 +259,7 @@ def _store_full_response(mid, md, div, season):
 
 
 def _fetch_xg(mid, xg_cache, div=None, season=None):
-    """(xgh, xga) dari cache dulu, lalu GET matchDetails."""
+    """(xgh, xga) from the cache first, then GET matchDetails."""
     k = str(mid)
     if k in xg_cache:
         return tuple(xg_cache[k])
@@ -269,8 +269,8 @@ def _fetch_xg(mid, xg_cache, div=None, season=None):
         return None
     try:
         _store_full_response(k, md, div, season)
-    except Exception as exc:  # noqa: BLE001 — arsip tak boleh mematikan xG
-        print(f"[fotmob_full] simpan respons {k} gagal (diabaikan): {exc!r}")
+    except Exception as exc:  # noqa: BLE001 — the archive must not kill xG
+        print(f"[fotmob_full] saving response {k} failed (ignored): {exc!r}")
     vals = _shot_xg(md)
     if vals:
         xg_cache[k] = list(vals)
@@ -278,20 +278,20 @@ def _fetch_xg(mid, xg_cache, div=None, season=None):
 
 
 def _resolve_names(div, slug, names, nmap, yr4=None):
-    """Peta {name_fotmob: title_understat}; hasil difersist ke nmap.
-    div untuk kunci peta ('E0'|...), slug untuk lokasi file dump musim
-    ('EPL'|...). Pencocokan token-match & difflib >=0.74 terhadap nama
-    understat, alias satu grup (ALIAS_GROUPS) diperlakukan setara.
-    Bila judul terpilih bukan alias yang dipakai musim berjalan, tiada
-    diganti alias musim berjalan agar row gabungan konsisten. Return
-    ({nama: title|None}, {nama_gagal})."""
+    """Map {name_fotmob: title_understat}; the result is persisted to nmap.
+    div for the map key ('E0'|...), slug for the season dump file location
+    ('EPL'|...). Token-match & difflib >=0.74 matching against understat names,
+    single-group aliases (ALIAS_GROUPS) treated as equivalent.
+    If the chosen title is not the alias used in the current season, it is
+    replaced with the current-season alias so merged rows stay consistent. Return
+    ({name: title|None}, {failed_names})."""
     yr_titles = _ustat_titles(slug, yr4)
     all_titles = _ustat_titles(slug)
     title_lut = {_clean(t): t for t in all_titles | yr_titles}
     fails = set()
     for n in names:
         key = f"{div}|{n}"
-        if nmap.get(key):  # entri None dari run lama tetap dicoba lagi
+        if nmap.get(key):  # None entries from old runs are retried
             continue
         cand = _clean(n)
         got = None
@@ -305,7 +305,7 @@ def _resolve_names(div, slug, names, nmap, yr4=None):
             if r >= 0.74:
                 got = t
         if got is not None:
-            # samakan alias dgn yang dipakai musim berjalan
+            # align the alias with the one used in the current season
             gk = _club_key(_clean(got))
             sib = sorted(t for t in yr_titles
                          if _club_key(_clean(t)) == gk)
@@ -333,14 +333,14 @@ def _xg_year():
 
 
 def fetch(slug, backfill=False):
-    """Musim berjalan menyatu dengan dump lama (riwayat Understat tetap).
+    """The current season merged with the old dump (Understat history retained).
 
-    Return list rows Understat-schema (terurut datetime). Amber:
-    - baris lama dipertahankan identik bila tak ada informasi baru;
-    - baris lama 'bukan hasil' yang kini selesai di FotMob DIGANTIKAN
-      dgn baris FotMob (goals + xG);
-    - laga selesai tanpa xG dienrich dari matchDetails (batas
-      XG_MAX_ENRICH_PER_RUN per run, backfill=True mematikan batas).
+    Return a list of Understat-schema rows (sorted by datetime). Rules:
+    - old rows are kept identical if there is no new information;
+    - old 'not a result' rows now finished on FotMob are REPLACED
+      with the FotMob row (goals + xG);
+    - finished matches without xG are enriched from matchDetails (limit
+      XG_MAX_ENRICH_PER_RUN per run, backfill=True disables the limit).
     """
     lid, cc, div = LEAGUES[slug]
     yr4 = _xg_year()
@@ -348,11 +348,11 @@ def fetch(slug, backfill=False):
     fixtures = (lg.get("fixtures") or {})
     matches = fixtures.get("allMatches") or []
     if not matches:
-        raise ValueError(f"allMatches kosong u/ {slug} ({lid}/{cc})")
+        raise ValueError(f"allMatches empty for {slug} ({lid}/{cc})")
     season_now = (lg.get("allAvailableSeasons") or ["?"])[0]
     if str(season_now) != f"{yr4}/{yr4 + 1}":
         raise ValueError(
-            f"musim FotMob {season_now} != {yr4}/{yr4 + 1} utk {slug}")
+            f"FotMob season {season_now} != {yr4}/{yr4 + 1} for {slug}")
 
     base = _load_json(os.path.join(XG, f"{slug}_{yr4}.json"), [])
     base_by_key = {_row_key(r): r for r in base}
@@ -360,11 +360,11 @@ def fetch(slug, backfill=False):
     nmap = _load_json(NMAP_CACHE, {})
     xg_cache = _load_json(XG_CACHE, {})
 
-    # Nama payload: gunakan longName (nama panjang, 'Coventry City')
+    # Payload name: use longName (the long name, 'Coventry City')
     rows_new = []
 
     def _score(status):
-        """('3','0') dari status.scoreStr ('3 - 0'); None bila tak valid."""
+        """('3','0') from status.scoreStr ('3 - 0'); None if invalid."""
         ss = str(status.get("scoreStr") or "").strip()
         parts = [p for p in ss.replace("–", "-").split("-")]
         if len(parts) == 2:
@@ -408,14 +408,14 @@ def fetch(slug, backfill=False):
     out = list(base)
 
     def _pk(h, a):
-        """Kunci pasangan alias-aware: 'FC Cologne' ≡ '1. FC Köln'."""
+        """Alias-aware pair key: 'FC Cologne' ≡ '1. FC Köln'."""
         return (_club_key(_clean(h)), _club_key(_clean(a)))
 
-    # Pasangan (h, a) unik per musim (double round-robin) — basis
-    # rekonsiliasi: Understat beku bisa memuat pasangan ganda
-    # (jadwal placeholder vs reschedule) dgn jam berbeda dari FotMob;
-    # baris lama 'bukan hasil' dgn pasangan sama digantikan, sisa
-    # duplikat pasangan dibuang.
+    # Unique (h, a) pairs per season (double round-robin) — the basis for
+    # reconciliation: frozen Understat may contain duplicate pairs
+    # (placeholder schedule vs reschedule) with a different time from FotMob;
+    # old 'not a result' rows with the same pair are replaced, remaining
+    # duplicate pairs are dropped.
     pair_idx: dict[tuple, int] = {}
     extra_pairs: dict[tuple, list[int]] = {}
     for i, r in enumerate(out):
@@ -451,8 +451,8 @@ def fetch(slug, backfill=False):
         base_result = any(out[i].get("isResult") for i in base_ids)
 
         if base_ids and base_result:
-            # Understat sudah mencatat hasil (xG-nya): pertahankan,
-            # buang duplikat pasangan lain agar tak menumpuk.
+            # Understat already recorded the result (its xG): keep it,
+            # drop other duplicate pairs so they do not pile up.
             keep_i = next((i for i in base_ids if out[i].get("isResult")),
                           base_ids[0])
             for i in sorted(set(base_ids) - {keep_i}, reverse=True):
@@ -498,12 +498,12 @@ def fetch(slug, backfill=False):
 
 
 def main():
-    """Segarkan semua liga; return {div: sumber} (kontrak refresh_fixtures).
+    """Refresh all leagues; return {div: source} (the refresh_fixtures contract).
 
-    Sumber 'fotmob.com' = segar; 'fallback disk (...)' = fetch gagal dan
-    file ditulis ulang dari dump _all.json beku di disk. Menulis tiga
-    file per liga: {slug}_{yr}_fixtures.json, {slug}_{yr}.json,
-    {slug}_{yr}_all.json (semua berisi dump musim penuh yang sama).
+    Source 'fotmob.com' = fresh; 'fallback disk (...)' = the fetch failed and
+    the file was rewritten from the frozen _all.json dump on disk. Writes three
+    files per league: {slug}_{yr}_fixtures.json, {slug}_{yr}.json,
+    {slug}_{yr}_all.json (all containing the same full-season dump).
     """
     bdir = os.path.join(XG, "backup_fixtures")
     os.makedirs(bdir, exist_ok=True)
@@ -520,8 +520,8 @@ def main():
             allp = os.path.join(XG, f"{slug}_{yr4}_all.json")
             fresh = _load_json(allp, [])
             if not fresh:
-                print(f"[{div:>3}] GAGAL: fetch FotMob error & fallback "
-                      f"disk kosong ({e!r})")
+                print(f"[{div:>3}] FAILED: FotMob fetch error & fallback "
+                      f"disk empty ({e!r})")
                 continue
             src = f"fallback disk ({e})"
         old_keys = {_row_key(r) for r in old}
@@ -547,19 +547,19 @@ def main():
             try:
                 _save_json(p, fresh)
             except OSError as e:
-                print(f"[{div:>3}] tulis {os.path.basename(p)} gagal: {e!r}")
+                print(f"[{div:>3}] writing {os.path.basename(p)} failed: {e!r}")
         sources[div] = src
         LAST_SOURCES[div] = src
         print(f"[{div:>3}] {src}: {len(old)}->{len(fresh)} rows "
-              f"| baru>=H: +{len(add)} / -{len(drop)}")
+              f"| new>=H: +{len(add)} / -{len(drop)}")
         for d in add[:5]:
             print("  +", d[0], d[1][:16], "v", d[2])
         for d in drop[:5]:
             print("  -", d[0], d[1][:16], "v", d[2])
     fails = LAST_SOURCES.pop("_fails", None)
     if fails:
-        print("PERINGATAN: nama FotMob yang gagal dipetakan "
-              "(row tetap pakai nama mentah):")
+        print("WARNING: FotMob names that failed to map "
+              "(rows keep using the raw name):")
         for div, fs in fails.items():
             print(f"  [{div}] {fs}")
     return sources
@@ -568,6 +568,6 @@ def main():
 if __name__ == "__main__":
     _s = main()
     if any(str(s).startswith("fallback") for s in _s.values()):
-        print("PERINGATAN: sebagian liga disegarkan dari fallback disk "
-              "(konten beku), bukan dari FotMob")
+        print("WARNING: some leagues were refreshed from the disk fallback "
+              "(frozen content), not from FotMob")
         raise SystemExit(1)

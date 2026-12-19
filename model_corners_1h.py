@@ -1,31 +1,31 @@
-"""Model corner BABAK PERTAMA (1H) — produksi (prediksi saja).
+"""FIRST-HALF (1H) corner model — production (prediction only).
 
-Adopsi dari eksperimen C-2 (experiments/half_corners/, audit
-2026-11-07 §2C): model rating venue-split untuk corner babak pertama
-per tim (resep clone corner/SOT), total didistribusikan Negative
-Binomial. Gerbang pra-registrasi LOLOS secara formal — log loss
-pooled garis 4.5 di test 2024/25+2025/26 (n=3.503): model 0.6885 vs
-base-rate divisi 0.6901 vs baseline naif 0.472 x model corner FT
-0.6886, kalibrasi -0.36pp (<= 1pp). CATATAN KEJUJURAN: margin atas
-baseline naif hanya 0.0001 — praktis seri; gerbang memang tidak
-mensyaratkan margin minimum. Parameter dibekukan dari tuning musim
-2023/24 saja (satu-satunya musim tuning yang jujur; label 2022/23
-hanya 35,6% sehingga musim itu hanya riwayat trailing):
-HL=180 hari, K=24, NB r=43.03.
+Adopted from experiment C-2 (experiments/half_corners/, audit
+2026-11-07 §2C): a venue-split rating model for first-half corners
+per team (the corner/SOT clone recipe), the total distributed as a Negative
+Binomial. The pre-registration gate PASSED formally — pooled log loss
+on the 4.5 line in the 2024/25+2025/26 test (n=3.503): model 0.6885 vs
+division base-rate 0.6901 vs the naive baseline 0.472 x FT corner model
+0.6886, calibration -0.36pp (<= 1pp). HONESTY NOTE: the margin over the
+naive baseline is only 0.0001 — practically a tie; the gate simply did not
+require a minimum margin. Parameters frozen from tuning on the 2023/24
+season only (the only honest tuning season; 2022/23 labels are
+only 35,6% complete, so that season is trailing history only):
+HL=180 days, K=24, NB r=43.03.
 
-Label 1H berasal dari gudang respons FotMob (stats Periods.FirstHalf)
-dan di-cache inkremental di data_enrichment/labels_1h_corners.csv
-(baris baru di-parse dari JSON store; sisanya dibaca dari cache).
-Kunci rating memakai nama ternormalisasi (football_etl.normalize_name)
-untuk menjembatani nama FotMob (label) dan nama football-data
-(fixture); tim tanpa riwayat terdegradasi mulus ke rata-rata liga
-oleh konstruksi shrinkage.
+1H labels come from the FotMob response warehouse (stats Periods.FirstHalf)
+and are cached incrementally in data_enrichment/labels_1h_corners.csv
+(new rows are parsed from the JSON store; the rest are read from cache).
+Rating keys use normalised names (football_etl.normalize_name)
+to bridge FotMob names (labels) and football-data names
+(fixtures); teams without history degrade smoothly to the league average
+by the shrinkage construction.
 
-Belum ada sumber odds corner babak pertama di sistem — output ini
-prediksi probabilitas saja, bukan penilaian value.
+There is no first-half corner odds source in the system yet — this output is
+probability prediction only, not a value assessment.
 
-Output: predictions_corners_1h_upcoming.csv (file sendiri; tidak
-menimpa output model mana pun).
+Output: predictions_corners_1h_upcoming.csv (its own file; it does not
+overwrite any model output).
 """
 import csv
 import json
@@ -39,14 +39,14 @@ try:
 except Exception:
     BASE = os.path.join(os.path.expanduser("~"), "football-data")
 
-import model_sot as _msot  # _atomic_text_write bersama
+import model_sot as _msot  # shared _atomic_text_write
 from football_etl import normalize_name
 
 
 def _load_upcoming():
-    """Fixture mendatang dari dump xg_raw (pola sama seperti
-    model_sot/model_cards: kickoff UTC masih di masa depan, nama tim
-    dipetakan ke ruang nama football-data)."""
+    """Upcoming fixtures from the xg_raw dump (the same pattern as
+    model_sot/model_cards: UTC kickoff still in the future, team names
+    mapped into the football-data name space)."""
     now_naive = datetime.now(timezone.utc).replace(tzinfo=None)
     name_maps = {}
     for fn in ("map_full.json", "map_ext.json"):
@@ -76,7 +76,7 @@ def _load_upcoming():
 OUT = os.path.join(BASE, "predictions_corners_1h_upcoming.csv")
 INDEX = os.path.join(BASE, "data_enrichment", "fotmob_full_index.csv")
 LABELS_CACHE = os.path.join(BASE, "data_enrichment", "labels_1h_corners.csv")
-FIX_MAP = _msot.FIX_MAP  # div -> slug dump fixture (sumber sama)
+FIX_MAP = _msot.FIX_MAP  # div -> fixture dump slug (same source)
 
 TOP5 = ["E0", "D1", "I1", "SP1", "F1"]
 HL = 180.0
@@ -84,7 +84,7 @@ K_PRIOR = 24.0
 NB_R = 43.03
 FALLBACK_1H = (2.7, 2.1)
 LINES = [2.5, 3.5, 4.5, 5.5, 6.5]
-REC_LINES = [3.5, 4.5, 5.5]   # garis yang lolos verifikasi gerbang
+REC_LINES = [3.5, 4.5, 5.5]   # lines that passed gate verification
 CACHE_COLS = ["div", "season", "date", "home", "away", "fotmob_match_id",
               "corners_1h_h", "corners_1h_a", "corners_1h_total",
               "has_1h_corners"]
@@ -92,8 +92,8 @@ CACHE_COLS = ["div", "season", "date", "home", "away", "fotmob_match_id",
 
 # ------------------------------------------------------------------ labels
 def _period_corners(period):
-    """[home, away] corner dari satu entri Periods, atau None.
-    Persis probe audit/eksperimen: cocok pada key/title 'corners'."""
+    """[home, away] corners from one Periods entry, or None.
+    Exactly the audit/experiment probe: match on the key/title 'corners'."""
     if not period:
         return None
     for grp in period.get("stats", []) or []:
@@ -107,10 +107,10 @@ def _period_corners(period):
 
 
 def refresh_labels():
-    """Cache label 1H inkremental dari indeks gudang FotMob.
+    """Incremental 1H label cache from the FotMob warehouse index.
 
-    Mengembalikan list laga berlabel (dict) untuk divisi top-5.
-    Baris indeks yang sudah ada di cache tidak di-parse ulang.
+    Returns a list of labelled matches (dicts) for the top-5 divisions.
+    Index rows already in the cache are not re-parsed.
     """
     cached = {}
     if os.path.exists(LABELS_CACHE):
@@ -118,7 +118,7 @@ def refresh_labels():
             for r in csv.DictReader(fh):
                 cached[r["fotmob_match_id"]] = r
     if not os.path.exists(INDEX):
-        print(f"  ! indeks gudang tidak ada: {INDEX}")
+        print(f"  ! warehouse index does not exist: {INDEX}")
         return []
     new_rows = []
     with open(INDEX, newline="", encoding="utf-8") as fh:
@@ -154,7 +154,7 @@ def refresh_labels():
             w.writeheader()
             w.writerows(all_rows)
         _msot._atomic_text_write(LABELS_CACHE, _write)
-        print(f"  label 1H: +{len(new_rows)} baris baru di-parse dari gudang")
+        print(f"  1H labels: +{len(new_rows)} new rows parsed from the warehouse")
     labelled = []
     for r in cached.values():
         if r["div"] in TOP5 and int(r["has_1h_corners"] or 0):
@@ -170,7 +170,7 @@ def refresh_labels():
 
 
 # ------------------------------------------------------- decayed ratings
-# Port persis dari experiments/half_corners (Decayed + Ratings).
+# Exact port from experiments/half_corners (Decayed + Ratings).
 class Decayed:
     __slots__ = ("s", "w", "last", "hl")
 
@@ -198,7 +198,7 @@ class Decayed:
 
 
 class Ratings:
-    """Rating venue-split corner 1H for/against (resep clone SOT)."""
+    """Venue-split 1H corner for/against ratings (the SOT clone recipe)."""
 
     def __init__(self, hl, k):
         self.hl, self.k = hl, k
@@ -238,7 +238,7 @@ class Ratings:
 
 
 def nb_over(lam, r, line):
-    """P(X > line), X ~ NegBin(mean=lam, size=r) — port eksperimen."""
+    """P(X > line), X ~ NegBin(mean=lam, size=r) — experiment port."""
     k_max = int(math.floor(line))
     q = lam / (r + lam)
     term = (r / (r + lam)) ** r
@@ -253,20 +253,20 @@ def nb_over(lam, r, line):
 def predict_upcoming():
     labelled = refresh_labels()
     if not labelled:
-        print("  ! tidak ada label corner 1H — prediksi dilewati")
+        print("  ! no 1H corner labels — prediction skipped")
         return 0
     rt = Ratings(HL, K_PRIOR)
     for m in labelled:
         rt.update(m["div"], m["home"], m["away"], m["day"], m["c1h"], m["c1a"])
-    print(f"  state rating dibangun dari {len(labelled):,} laga berlabel 1H")
+    print(f"  rating state built from {len(labelled):,} 1H-labelled matches")
 
     upcoming = _load_upcoming()
     if not upcoming:
-        print("  ! tidak ada fixture upcoming")
+        print("  ! no upcoming fixtures")
         return 0
 
     rows = []
-    # Kronologis: state Decayed malas & sensitif urutan antar-tanggal.
+    # Chronological: the Decayed state is lazy & order-sensitive across dates.
     for fx in sorted(upcoming, key=lambda x: x["date"]):
         day = date.fromisoformat(fx["date"]).toordinal()
         exp_h, exp_a = rt.predict(fx["div"], normalize_name(fx["home"]),

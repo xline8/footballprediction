@@ -1,4 +1,4 @@
-"""Download CSV pertandingan + odds historis dari football-data.co.uk (divisi utama)."""
+"""Download match + historical odds CSVs from football-data.co.uk (main divisions)."""
 import os
 import concurrent.futures
 import sys
@@ -7,12 +7,12 @@ import urllib.error
 from stealth import urlopen_with_retry
 
 BASE = "https://www.football-data.co.uk/mmz4281/{season}/{league}.csv"
-# Direktori output dari paths (sumber kebenaran tunggal): dulu
-# hardcoded ~/football-data/raw, yang hanya sama dengan paths.RAW_DIR
-# berkat symlink deployment — tanpa symlink itu, backup/rollback
-# refresh memindai direktori lain dari yang ditulis unduhan
-# (audit ronde 8). Fallback mempertahankan perilaku lama bila
-# download.py dipakai di luar pohon proyek.
+# Output directory from paths (single source of truth): previously
+# hard-coded ~/football-data/raw, which only matched paths.RAW_DIR
+# thanks to a deployment symlink — without that symlink, backup/rollback
+# refresh scanned a different directory from the one downloads wrote to
+# (round 8 audit). The fallback preserves the old behaviour when
+# download.py is used outside the project tree.
 try:
     from paths import RAW_DIR as OUT
 except Exception:
@@ -24,7 +24,7 @@ os.makedirs(OUT, exist_ok=True)
 
 
 def get(url, tries=4):
-    """GET dengan retry utk gangguan jaringan reset; HTTPError (404) tidak di-retry."""
+    """GET with retry for network reset disruptions; HTTPError (404) is not retried."""
     data, _ = urlopen_with_retry(url, tries=tries, timeout=40)
     return data
 
@@ -47,16 +47,16 @@ def fetch(lg, se, force=False):
 
 
 def download(seasons=SEASONS, leagues=LEAGUES, force=False):
-    """Unduh CSV untuk daftar musim (default semua). Return dict ringkasan.
+    """Download CSVs for a list of seasons (default all). Return a summary dict.
 
-    Dipakai pipeline untuk refresh hanya musim berjalan (mis. ["2627"]).
-    force=True: re-unduh walau file sudah ada (refresh mingguan; tanpa force,
-    file yang ada dianggap segar dan dilewati).
+    Used by the pipeline to refresh only the current season (e.g. ["2627"]).
+    force=True: re-download even if the file already exists (weekly refresh; without force,
+    an existing file is considered fresh and skipped).
     """
-    # sanity check dulu: satu file yang pasti ada
+    # sanity check first: one file that definitely exists
     probe = get(BASE.format(season="2526", league="E0"), tries=2)
     if probe[:120].lstrip().lower().startswith(b"<"):
-        raise RuntimeError("Format balloon! Situs mengembalikan HTML, bukan CSV. Dibatalkan.")
+        raise RuntimeError("Format balloon! The site returned HTML, not CSV. Aborted.")
 
     jobs = [(lg, se) for lg in leagues for se in seasons]
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
@@ -79,4 +79,4 @@ if __name__ == "__main__":
         print(f"  {st}: {len(files)} -> {' '.join(files[:20])}"
               f"{' ...' if len(files) > 20 else ''}")
     total = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
-    print(f"Total ukuran raw: {total / 1e6:.1f} MB | folder: {OUT}")
+    print(f"Total raw size: {total / 1e6:.1f} MB | folder: {OUT}")

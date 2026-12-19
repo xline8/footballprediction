@@ -1,40 +1,40 @@
-"""Pecahan babak (1H/2H) dari prediksi corner produksi — pengurangan.
+"""Half split (1H/2H) of the production corner prediction — subtraction.
 
-Modul ini BUKAN model baru. Ia menyusun SATU file penyajian corner
-per babak dari dua output produksi yang sudah teradopsi:
+This module is NOT a new model. It assembles ONE per-half corner
+presentation file from two already-adopted production outputs:
 
-- Babak 1: output model corner babak pertama yang teradopsi
+- First half: the adopted first-half corner model output
   (model_corners_1h.py -> predictions_corners_1h_upcoming.csv),
-  dipakai ULANG apa adanya — ekspektasi per tim/total dan tangga
-  probabilitas 3.5/4.5/5.5 TIDAK dihitung ulang di sini.
-- Full-time: mu model corner FT produksi (model_corners_v3.py ->
-  predictions_corners_upcoming.csv, kolom mu_shots_cs, SUDAH termasuk
-  pengali dominasi teritorial yang teradopsi) beserta rasio
-  dispersinya r_cs.
-- Babak 2: DITURUNKAN DENGAN PENGURANGAN, bukan model tersendiri:
+  reused AS-IS — the per-team/total expectations and the
+  3.5/4.5/5.5 probability ladder are NOT recomputed here.
+- Full-time: the production FT corner model mu (model_corners_v3.py ->
+  predictions_corners_upcoming.csv, column mu_shots_cs, ALREADY including
+  the adopted territorial-dominance multiplier) together with its
+  dispersion ratio r_cs.
+- Second half: DERIVED BY SUBTRACTION, not a model of its own:
 
       exp_2h = max(mu_ft - exp_1h_total, 1.0)
 
-  Lantai 1.0 adalah pengaman semata (pada file berjalan 2026-11-08
-  selisih terkecil yang teramati 4.25, jadi lantai tidak pernah
-  mengikat; ia ada supaya baris yang rusak di masa depan tidak
-  menghasilkan ekspektasi babak 2 yang mustahil). Probabilitas tangga
-  babak 2 (4.5/5.5/6.5) dihitung dengan mesin negative binomial yang
-  sama persis dengan model FT (pmf_k/k_of dari model_corners_v3)
-  pada dispersi FT r_cs dan rata-rata hasil pengurangan itu.
+  The 1.0 floor is a safeguard only (on the running file of 2026-11-08
+  the smallest observed difference was 4.25, so the floor never
+  binds; it exists so a future corrupt row does not
+  produce an impossible second-half expectation). The second-half ladder
+  probabilities (4.5/5.5/6.5) are computed with exactly the same negative binomial
+  engine as the FT model (pmf_k/k_of from model_corners_v3)
+  at the FT dispersion r_cs and that subtracted mean.
 
-Konsekuensi yang harus dipahami pembaca output:
-- Angka babak 2 mewarisi kesalahan KEDUA model induknya; ia tidak
-  pernah di-fit dan tidak punya validasi walk-forward sendiri —
-  validasinya adalah validasi kedua model induknya.
-- Belum ada sumber odds corner per babak di sistem — output ini
-  probabilitas penyajian saja, bukan penilaian value.
+Consequences output readers must understand:
+- The second-half numbers inherit the errors of BOTH parent models; they are
+  never fitted and have no walk-forward validation of their own —
+  their validation is the validation of their two parent models.
+- There is no per-half corner odds source in the system yet — this output is
+  presentation probabilities only, not a value assessment.
 
 Mode:
   python model_corners_halves.py
 Input:
-  predictions_corners_upcoming.csv      # output produksi model FT
-  predictions_corners_1h_upcoming.csv   # output produksi model 1H
+  predictions_corners_upcoming.csv      # FT model production output
+  predictions_corners_1h_upcoming.csv   # 1H model production output
 Output:
   predictions_corners_halves_upcoming.csv
 """
@@ -42,8 +42,8 @@ import os
 import csv
 import sys
 
-# Direktori dari paths (sumber kebenaran tunggal), pola yang sama
-# dengan model_sot_halves_share.py.
+# Directories from paths (single source of truth), the same pattern
+# as model_sot_halves_share.py.
 try:
     from paths import BASE
 except Exception:
@@ -57,9 +57,9 @@ FT_IN = os.path.join(BASE, "predictions_corners_upcoming.csv")
 H1_IN = os.path.join(BASE, "predictions_corners_1h_upcoming.csv")
 HALVES_OUT = os.path.join(BASE, "predictions_corners_halves_upcoming.csv")
 
-FLOOR_2H = 1.0                 # lantai pengaman ekspektasi babak 2
-LINES_1H = [3.5, 4.5, 5.5]     # tangga dari file model 1H (dipakai ulang)
-LINES_2H = [4.5, 5.5, 6.5]     # tangga babak 2 (NB dispersi FT)
+FLOOR_2H = 1.0                 # safeguard floor for the second-half expectation
+LINES_1H = [3.5, 4.5, 5.5]     # ladder from the 1H model file (reused)
+LINES_2H = [4.5, 5.5, 6.5]     # second-half ladder (NB with FT dispersion)
 
 
 def _key(r):
@@ -68,19 +68,19 @@ def _key(r):
 
 
 def _nb_over(mu, r, line):
-    """P(total > line) dengan mesin NB model corner FT produksi."""
+    """P(total > line) with the production FT corner model NB engine."""
     return sum(pmf_k(mu, k_of(r, mu))[int(line) + 1:])
 
 
 def build_rows():
-    """Satu baris per laga yang ada di KEDUA file induk, mengikuti
-    urutan file corner FT. Laga yang hilang di salah satu file
-    dilewati (dihitung dan dilaporkan pemanggil)."""
+    """One row per match present in BOTH parent files, following
+    the FT corner file order. Matches missing from either file are
+    skipped (counted and reported by the caller)."""
     if not os.path.exists(FT_IN):
-        print(f"  ! {FT_IN} tidak ada — corner halves dilewati")
+        print(f"  ! {FT_IN} does not exist — corner halves skipped")
         return [], 0
     if not os.path.exists(H1_IN):
-        print(f"  ! {H1_IN} tidak ada — corner halves dilewati")
+        print(f"  ! {H1_IN} does not exist — corner halves skipped")
         return [], 0
     with open(H1_IN, newline="", encoding="utf-8") as fh:
         h1 = {_key(r): r for r in csv.DictReader(fh)}
@@ -115,7 +115,7 @@ def build_rows():
 def predict_upcoming():
     rows, skipped = build_rows()
     if skipped:
-        print(f"  ! {skipped} laga corner FT tanpa pasangan 1H — dilewati")
+        print(f"  ! {skipped} FT corner matches without a 1H pair — skipped")
     if not rows:
         return 0
     cols = ["date", "div", "home", "away",

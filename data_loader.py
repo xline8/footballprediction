@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""data_loader.py — Loader sumber data terpadu dengan caching.
+"""data_loader.py — Unified data source loader with caching.
 
-Menggantikan pembacaan file CSV berulang di setiap skrip dengan singleton cache.
-Dipakai oleh semua modul model untuk load matches, fixtures, dan odds.
+Replaces repeated CSV file reading in every script with a singleton cache.
+Used by all model modules to load matches, fixtures, and odds.
 """
 
 import os
@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from typing import List, Dict, Tuple
 from collections import defaultdict
 
-# Gunakan modul lokal yang sudah kita buat (tanpa fallback diam-diam).
+# Use the local module we already built (no silent fallback).
 from football_etl import *
 
 # Singleton loader instances
@@ -20,7 +20,7 @@ _cache_instance = None
 
 
 def get_match_cache() -> MatchCache:
-    """Dapatkan singleton MatchCache instance."""
+    """Get the singleton MatchCache instance."""
     global _cache_instance
     if _cache_instance is None:
         _cache_instance = MatchCache()
@@ -28,7 +28,7 @@ def get_match_cache() -> MatchCache:
 
 
 def get_loader() -> 'MatchLoader':
-    """Dapatkan singleton MatchLoader instance."""
+    """Get the singleton MatchLoader instance."""
     global _loader_instance
     if _loader_instance is None:
         _loader_instance = MatchLoader()
@@ -36,13 +36,13 @@ def get_loader() -> 'MatchLoader':
 
 
 class MatchLoader:
-    """Loader data terpadu untuk pipeline prediksi.
+    """Unified data loader for the prediction pipeline.
 
-    Fitur:
-    - Singleton pattern (load sekali, gunakan di semua modul)
-    - Caching otomatis via MatchCache
-    - Method untuk load matches, fixtures, odds
-    - Incremental loading (hanya muat data yang diminta)
+    Features:
+    - Singleton pattern (load once, use in all modules)
+    - Automatic caching via MatchCache
+    - Methods to load matches, fixtures, odds
+    - Incremental loading (only load the data requested)
     """
 
     def __init__(self):
@@ -51,31 +51,31 @@ class MatchLoader:
         self._odds_cache: Dict[str, Dict] = {}
 
     def get_all_matches(self) -> List[Dict]:
-        """Dapatkan semua match dari cache."""
+        """Get all matches from the cache."""
         return self.cache.matches
 
     def get_matches_by_div(self, div: str) -> List[Dict]:
-        """Dapatkan match untuk divisi tertentu."""
+        """Get matches for a specific division."""
         return self.cache.get_div_matches(div)
 
     def get_matches_in_season(self, div: str, season: str) -> List[Dict]:
-        """Dapatkan match untuk divisi dan musim tertentu."""
+        """Get matches for a specific division and season."""
         all_matches = self.get_matches_by_div(div)
         return [m for m in all_matches if m.get('season') == season and
                 m.get('ftr') in ('H', 'D', 'A')]
 
     def get_matches_in_date_range(self, div: str, start: date,
                                    end: date) -> List[Dict]:
-        """Dapatkan match dalam rentang tanggal untuk divisi."""
+        """Get matches within a date range for a division."""
         return self.cache.get_matches_in_date_range(div, start, end)
 
     def get_team_history(self, div: str, team: str, cutoff: date,
                           max_matches: int = 1000) -> List[Dict]:
-        """Dapatkan riwayat pertandingan tim hingga tanggal tertentu."""
-        # Gunakan cache untuk tim, lalu filter berdasarkan divisi
+        """Get a team's match history up to a specific date."""
+        # Use the cache for the team, then filter by division
         all_history = self.cache.get_team_history(team, cutoff)
 
-        # Filter hanya match di divisi ini (untuk akurasi)
+        # Filter only matches in this division (for accuracy)
         team_history = [
             m for m in all_history
             if m.get('div') == div and m.get('date') < cutoff and
@@ -87,7 +87,7 @@ class MatchLoader:
         return team_history[-max_matches:] if max_matches else team_history
 
     def get_walk_forward_groups(self, div: str, seasons: set, freq: str = "m") -> Dict:
-        """Buat kelompok match untuk walk-forward validation.
+        """Build match groups for walk-forward validation.
 
         freq: "m" = monthly, "w" = weekly
         """
@@ -112,7 +112,7 @@ class MatchLoader:
         return dict(groups)
 
     def get_matches_in_seasons(self, div: str, seasons: set) -> List[Dict]:
-        """Dapatkan semua match untuk divisi & musim tertentu."""
+        """Get all matches for a specific division & season."""
         all_matches = self.get_matches_by_div(div)
         return [
             m for m in all_matches
@@ -120,7 +120,7 @@ class MatchLoader:
         ]
 
     def load_fixtures(self, season: str = "2026") -> List[Dict]:
-        """Load fixture dari xg_raw dengan caching."""
+        """Load fixtures from xg_raw with caching."""
         cache_key = f"fixtures_{season}"
         if cache_key in self._fixtures_cache:
             return self._fixtures_cache[cache_key]
@@ -130,7 +130,7 @@ class MatchLoader:
         return fixtures
 
     def load_fd_odds(self, div: str, season: str = "2627") -> Dict[Tuple, Dict]:
-        """Load odds dari football-data CSV."""
+        """Load odds from a football-data CSV."""
         cache_key = f"odds_{div}_{season}"
         if cache_key in self._odds_cache:
             return self._odds_cache[cache_key]
@@ -140,16 +140,16 @@ class MatchLoader:
         return odds_map
 
     def get_config(self) -> dict:
-        """Load konfigurasi model."""
+        """Load the model configuration."""
         return get_config()
 
     def load_all_for_modeling(self, div: str, seasons: set,
                               freq: str = "m") -> Tuple[List[Dict], Dict]:
-        """Load semua data yang diperlukan untuk modeling walk-forward.
+        """Load all data needed for walk-forward modeling.
 
         Returns:
-            matches: List semua match (sorted by date)
-            groups: Dict kelompok per (div, year, month) untuk test seasons
+            matches: List of all matches (sorted by date)
+            groups: Dict of groups per (div, year, month) for test seasons
         """
         # Get all matches for this division
         matches = self.get_matches_in_seasons(div, seasons)
@@ -182,13 +182,13 @@ class MatchLoader:
 
     def get_team_matchup_history(self, div: str, home: str, away: str,
                                   cutoff: date) -> Dict:
-        """Dapatkan statistik head-to-head antar dua tim.
+        """Get head-to-head statistics between two teams.
 
-        Returns dict dengan:
-        - h2h_home: skor ketika home jadi tuan rumah
-        - h2h_away: skor ketika away jadi tamu
-        - last_n_home: N pertandingan terakhir home sebagai tuan rumah
-        - last_n_away: N pertandingan terakhir away sebagai tamu
+        Returns a dict with:
+        - h2h_home: scores when home was the host
+        - h2h_away: scores when away was the visitor
+        - last_n_home: home's last N matches as host
+        - last_n_away: away's last N matches as visitor
         """
         all_matches = self.get_matches_by_div(div)
 
@@ -230,9 +230,9 @@ class MatchLoader:
 
     def get_league_stats(self, div: str, cutoff: date,
                           lookback_days: int = 365) -> Dict:
-        """Dapatkan statistik liga (average goals, over rate, dll).
+        """Get league statistics (average goals, over rate, etc.).
 
-        Useful untuk baseline model atau calibration.
+        Useful for a baseline model or calibration.
         """
         start_date = cutoff - timedelta(days=lookback_days)
         matches = self.get_matches_in_date_range(div, start_date, cutoff)
@@ -263,14 +263,14 @@ class MatchLoader:
         }
 
     def reload_data(self, force: bool = True):
-        """Muat ulang cache matches setelah data latih direfresh (lihat
+        """Reload the matches cache after the training data is refreshed (see
         pipeline_orchestrator.step_refresh_training_data)."""
         self.cache = MatchCache(force_reload=force)
         self._fixtures_cache.clear()
         self._odds_cache.clear()
 
     def invalidate_fixture_cache(self, season: str = None):
-        """Hapus cache fixtures (dipanggil saat ada update jadwal)."""
+        """Clear the fixtures cache (called when there is a schedule update)."""
         if season:
             keys_to_remove = [k for k in self._fixtures_cache if season in k]
             for k in keys_to_remove:
@@ -279,7 +279,7 @@ class MatchLoader:
             self._fixtures_cache.clear()
 
     def get_data_summary(self) -> dict:
-        """Dapatkan ringkasan data yang tersedia."""
+        """Get a summary of the available data."""
         summary = {
             'total_matches': len(self.cache.matches),
             'divisions': list(self.cache.by_div.keys()),

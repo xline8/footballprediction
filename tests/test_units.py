@@ -83,13 +83,13 @@ def test_settle_ou_with_push_on_round_line():
     assert settle_ou(3, 2.5, "Over") == "hit"
     assert settle_ou(3, 2.5, "Under") == "lose"
     assert settle_ou(2, 2.5, "Under") == "hit"
-    # garis bulat: total == line -> push (kedua sisi)
+    # whole line: total == line -> push (both sides)
     assert settle_ou(3, 3.0, "Over") == "push"
     assert settle_ou(3, 3.0, "Under") == "push"
     assert settle_ou(4, 3.0, "Over") == "hit"
 
 
-# ------------------------------------------------- audit ronde 7
+# ------------------------------------------------- round 7 audit
 
 def test_cur_season_label_is_month_aware():
     from datetime import date as _date
@@ -97,7 +97,7 @@ def test_cur_season_label_is_month_aware():
     from pipeline_orchestrator import PipelineOrchestrator
     f = PipelineOrchestrator._cur_season_label
     assert f(_date(2026, 10, 30)) == "2026/27"
-    assert f(_date(2027, 1, 15)) == "2026/27"   # versi lama: "2027/28"
+    assert f(_date(2027, 1, 15)) == "2026/27"   # old version: "2027/28"
     assert f(_date(2027, 6, 30)) == "2026/27"
     assert f(_date(2027, 7, 1)) == "2027/28"
 
@@ -158,7 +158,7 @@ def test_pipeline_gates_dependents_on_failed_refresh():
     assert res["status"] == "failed"
     assert res["xg"]["status"] == "skipped"
     assert res["scoring"]["status"] == "skipped"
-    assert res["ta_model"]["status"] == "success"  # TA independen
+    assert res["ta_model"]["status"] == "success"  # TA is independent
     assert rec["status"] == "failed" and rec["failed_steps"] == ["refresh"]
 
 
@@ -174,14 +174,14 @@ def test_pipeline_gates_scoring_on_partial_xg_only():
         finally:
             po.BASE_DIR = old
     assert res["scoring"]["status"] == "skipped"
-    assert res["model"]["status"] == "success"       # fit tak butuh xg step
-    # Corner model TIDAK mengonsumsi output scoring liga — inputnya
-    # produk refresh (histori laga, fixture, params terfit) — jadi ia
-    # tetap jalan saat rantai scoring terblokir xG parsial. (PR #38
-    # sempat menggantungkannya ke scoring berdasar premis yang salah;
-    # audit ronde 17 mengembalikannya.)
+    assert res["model"]["status"] == "success"       # fitting does not need the xg step
+    # The corner model does NOT consume league scoring output — its inputs are
+    # refresh products (match history, fixtures, fitted params) — so it
+    # keeps running when the scoring chain is blocked by partial xG. (PR #38
+    # briefly hung it on scoring based on a wrong premise;
+    # the round 17 audit restored it.)
     assert res["corner_model"]["status"] == "success"
-    assert res["status"] == "failed"                  # partial = gagal
+    assert res["status"] == "failed"                  # partial = failed
 
 
 def test_pipeline_soft_partial_model_and_odds():
@@ -201,8 +201,8 @@ def test_pipeline_soft_partial_model_and_odds():
         with open(os.path.join(td, "last_full_pipeline.json"),
                   encoding="utf-8") as f:
             rec = json.load(f)
-    # Partial lunak: scoring tetap jalan, run tidak gagal,
-    # tapi partial-nya tercatat di hasil dan di file status.
+    # Soft partial: scoring keeps running, the run does not fail,
+    # but its partial is recorded in the result and in the status file.
     assert res["scoring"]["status"] == "success"
     assert res["status"] == "completed"
     assert sorted(res["partial_steps"]) == ["model", "odds"]
@@ -217,7 +217,7 @@ def test_pipeline_exception_step_is_named():
     orch, po = _stub_orchestrator({})
 
     def boom():
-        raise RuntimeError("data hilang")
+        raise RuntimeError("data missing")
 
     orch.step_check_data = boom
     with tempfile.TemporaryDirectory() as td:
@@ -233,7 +233,7 @@ def test_pipeline_exception_step_is_named():
     assert res["status"] == "failed"
     assert res["error_step"] == "data"
     assert rec["failed_steps"] == ["data"]
-    assert rec["error_step"] == "data" and "data hilang" in rec["error"]
+    assert rec["error_step"] == "data" and "data missing" in rec["error"]
 
 
 def test_cups_step_honors_inner_failed_status():
@@ -269,9 +269,9 @@ def test_download_out_is_paths_raw_dir():
 
 
 def _refresh_env(td):
-    """Arahkan paths ke tmp + stub modul refresh; kembalikan
-    (orchestrator, restore). Untuk tes step_refresh_training_data
-    tanpa menyentuh data asli."""
+    """Point paths at tmp + stub the refresh modules; return
+    (orchestrator, restore). For step_refresh_training_data tests
+    without touching real data."""
     import types
 
     import pipeline_orchestrator as po
@@ -318,17 +318,17 @@ def _refresh_env(td):
 
 
 def test_refresh_rollback_keeps_raw_files_when_stats_fail():
-    # Kegagalan SEBELUM fase backup selesai (di sini _clean_stats
-    # raise karena path file bersih berupa direktori) tidak boleh
-    # membuat rollback menghapus file raw yang sudah ada: catatan
-    # `existed` kini diisi lengkap sebelum try (audit ronde 9).
+    # A failure BEFORE the backup phase finishes (here _clean_stats
+    # raises because the clean-file path is a directory) must not
+    # make rollback delete existing raw files: the `existed` record
+    # is now filled in completely before the try (round 9 audit).
     import tempfile
     import types
 
     with tempfile.TemporaryDirectory() as td:
         orch, paths, restore = _refresh_env(td)
         try:
-            os.makedirs(paths.DATA_CLEAN)  # direktori -> stats raise
+            os.makedirs(paths.DATA_CLEAN)  # directory -> stats raise
             raws = {}
             for nm in ("E0_2627.csv", "D1_2627.csv"):
                 p = os.path.join(paths.RAW_DIR, nm)
@@ -338,7 +338,7 @@ def test_refresh_rollback_keeps_raw_files_when_stats_fail():
             r = orch.step_refresh_training_data()
             assert r["status"] == "failed"
             for p, content in raws.items():
-                assert os.path.exists(p), f"{p} terhapus rollback"
+                assert os.path.exists(p), f"{p} deleted by rollback"
                 with open(p, encoding="utf-8") as f:
                     assert f.read() == content
         finally:
@@ -346,9 +346,9 @@ def test_refresh_rollback_keeps_raw_files_when_stats_fail():
 
 
 def test_refresh_post_commit_failure_is_a_step_result():
-    # reload_data raise SETELAH data ter-commit: langkah harus
-    # mengembalikan failed dengan committed=True, bukan melempar
-    # exception keluar langkah (audit ronde 9).
+    # reload_data raises AFTER the data is committed: the step must
+    # return failed with committed=True, not throw the
+    # exception out of the step (round 9 audit).
     import tempfile
     import types
 
@@ -380,13 +380,13 @@ def test_refresh_post_commit_failure_is_a_step_result():
             sys.modules["clean"].clean = _clean
 
             def boom():
-                raise RuntimeError("loader rusak")
+                raise RuntimeError("broken loader")
 
             orch.loader = types.SimpleNamespace(reload_data=boom)
             r = orch.step_refresh_training_data()
             assert r["status"] == "failed" and r["committed"] is True
             with open(paths.DATA_CLEAN, encoding="utf-8") as f:
-                assert f.read() == grown  # data memang ter-commit
+                assert f.read() == grown  # the data really is committed
         finally:
             restore()
 
@@ -418,9 +418,9 @@ def test_fit_models_rollup_zero_divisions_fails():
 
 
 def test_load_fixtures_drops_results_and_started_matches():
-    # Loader liga hanya boleh memuat fixture prematch (audit GPT
-    # 2026-10-31, A): laga selesai (isResult) dan laga yang kickoff
-    # UTC-nya sudah tercapai pada tanggal yang sama harus gugur.
+    # The league loader may only load prematch fixtures (GPT audit
+    # 2026-10-31, A): finished matches (isResult) and matches whose UTC
+    # kickoff has already been reached on the same date must drop out.
     import json
     import tempfile
     from datetime import datetime, timedelta, timezone
@@ -436,10 +436,10 @@ def test_load_fixtures_drops_results_and_started_matches():
                 "h": {"title": "Arsenal"}, "a": {"title": "Chelsea"}}
 
     items = [
-        item(now + timedelta(days=2), False, 1),   # masa depan: lolos
-        item(now + timedelta(days=2), True, 2),    # sudah selesai: gugur
-        item(now - timedelta(hours=1), False, 3),  # kickoff lewat: gugur
-        item(now - timedelta(days=1), False, 4),   # kemarin: gugur
+        item(now + timedelta(days=2), False, 1),   # future: passes
+        item(now + timedelta(days=2), True, 2),    # already finished: drops out
+        item(now - timedelta(hours=1), False, 3),  # kickoff passed: drops out
+        item(now - timedelta(days=1), False, 4),   # yesterday: drops out
     ]
     with tempfile.TemporaryDirectory() as td:
         with open(os.path.join(td, "EPL_2026_fixtures.json"), "w",
@@ -458,8 +458,8 @@ def test_load_fixtures_drops_results_and_started_matches():
 
 
 def test_model_state_data_fingerprint_gate():
-    # State yang di-fit atas data yang kemudian berubah (koreksi skor /
-    # xG) harus dianggap basi lewat fingerprint (audit GPT, C).
+    # A state fitted on data that later changed (score /
+    # xG corrections) must be considered stale via the fingerprint (GPT audit, C).
     import tempfile
 
     import model_state
@@ -476,10 +476,10 @@ def test_model_state_data_fingerprint_gate():
             st.data_fp = model_state.current_data_fingerprint()
             assert st.data_stale() is False
             assert st.needs_fit([("Arsenal", "Chelsea")], None) is False
-            st.data_fp = "fingerprint-lama"
+            st.data_fp = "old-fingerprint"
             assert st.data_stale() is True
             assert st.needs_fit([("Arsenal", "Chelsea")], None) is True
-            # roundtrip save/load mempertahankan cap fingerprint
+            # save/load roundtrip preserves the fingerprint stamp
             st.data_fp = model_state.current_data_fingerprint()
             st.updated_at = "2026-10-31T00:00:00"
             st.save()
@@ -491,9 +491,9 @@ def test_model_state_data_fingerprint_gate():
 
 
 def test_refresh_clean_violations_block_commit():
-    # violations dari clean() adalah gerbang pra-commit (audit GPT, D):
-    # data cacat -> langkah gagal dan file bersih lama dipulihkan,
-    # bukan ter-commit.
+    # clean() violations are a pre-commit gate (GPT audit, D):
+    # defective data -> the step fails and the old clean file is restored,
+    # not committed.
     import tempfile
 
     hdr = "Date,Div,Season\n"
@@ -525,14 +525,14 @@ def test_refresh_clean_violations_block_commit():
             assert r["status"] == "failed", r
             assert not r.get("committed"), r
             with open(paths.DATA_CLEAN, encoding="utf-8") as f:
-                assert f.read() == before  # rollback, bukan commit
+                assert f.read() == before  # rollback, not commit
         finally:
             restore()
 
 
 def test_ta_parse_keeps_raw_status():
-    # Status mentah AET/PEN dipertahankan walau status kanonis tetap FT
-    # (audit GPT, E) — bukti untuk audit settlement 90 menit berikutnya.
+    # The raw AET/PEN status is preserved even though the canonical status stays FT
+    # (GPT audit, E) — evidence for later 90-minute settlement audits.
     import ta_scrape
 
     html = ('<span class="league-name"><span>England - EFL Cup</span>'
@@ -555,7 +555,7 @@ def test_ta_parse_keeps_raw_status():
 
 
 def test_shadow_fixture_age_thresholds():
-    # Umur fixture dinilai dari file liga paling basi (audit GPT, G).
+    # Fixture age is judged by the stalest league file (GPT audit, G).
     import tempfile
     import time as _time
 
@@ -583,11 +583,11 @@ def test_shadow_fixture_age_thresholds():
 
 
 def test_fingerprint_paths_point_at_consumed_files():
-    # A12-1: cap fingerprint PR #32 menunjuk xg_matches.csv di root
-    # proyek — file yang tidak pernah dibaca fit — sehingga komponen
-    # xG permanen "absent". Tes ini mengunci path ke lokasi yang
-    # benar-benar dikonsumsi: gol di root, xG di folder XGRAW (lokasi
-    # yang sama yang dibaca features.py).
+    # A12-1: the PR #32 fingerprint stamp pointed at xg_matches.csv in the project
+    # root — a file the fit never reads — so the xG component was
+    # permanently "absent". This test locks the paths to the locations actually
+    # consumed: goals in the root, xG in the XGRAW folder (the same
+    # location features.py reads).
     import model_state
     from paths import BASE as _BASE, XGRAW as _XGRAW
 
@@ -596,16 +596,16 @@ def test_fingerprint_paths_point_at_consumed_files():
         _BASE, "all_matches_clean.csv")
     assert by_label["xg_matches.csv"] == os.path.join(
         _XGRAW, "xg_matches.csv")
-    # Bila file xG nyata ada di mesin ini, komponennya tidak boleh
-    # "absent" — inilah persis kegagalan yang lolos di PR #32.
+    # If the real xG file exists on this machine, its component must not be
+    # "absent" — that is exactly the failure that slipped through in PR #32.
     if os.path.exists(by_label["xg_matches.csv"]):
         fp = model_state.current_data_fingerprint()
         assert "xg_matches.csv:absent" not in fp, fp
 
 
 def test_fingerprint_flips_on_xg_only_change():
-    # Revisi xG-saja (tanpa perubahan gol) harus membatalkan cache:
-    # fingerprint berubah dan data_stale() menyala.
+    # An xG-only revision (without goal changes) must invalidate the cache:
+    # the fingerprint changes and data_stale() fires.
     import tempfile
 
     import model_state
@@ -636,10 +636,10 @@ def test_fingerprint_flips_on_xg_only_change():
 
 
 def test_calibrate_falls_back_when_worse_than_raw():
-    # B12-1: laga favorit kuat (Barcelona vs Alaves, angka audit ronde
-    # 12). Matriks mentah di lambda DC sudah cocok dengan target dalam
-    # 0,003; kalibrasi lama berakhir di total gol 7,81 dan BTS Yes
-    # 0,8968. Pagar harus memakai matriks mentah dan menandainya.
+    # B12-1: a strong-favourite match (Barcelona vs Alaves, round 12 audit
+    # numbers). The raw matrix at the DC lambdas already matches the target within
+    # 0,003; the old calibration ended at total goals 7,81 and BTS Yes
+    # 0,8968. The guard must use the raw matrix and flag it.
     import ta_model as tm
 
     m, fell_back = tm.calibrate(2.957, 0.851, 0.7952, 0.1303, 0.0745)
@@ -651,8 +651,8 @@ def test_calibrate_falls_back_when_worse_than_raw():
 
 
 def test_calibrate_keeps_converged_result():
-    # Laga seimbang: kalibrasi yang konvergen ke target tidak boleh
-    # diganggu pagar.
+    # A balanced match: a calibration that converges to the target must not
+    # be disturbed by the guard.
     import ta_model as tm
 
     m, fell_back = tm.calibrate(1.60, 1.10, 0.50, 0.27, 0.23)
@@ -662,13 +662,13 @@ def test_calibrate_keeps_converged_result():
 
 
 def test_refresh_returns_per_league_source():
-    # A12-2 + rantai sumber 2026-11-03: pemanggil harus bisa
-    # membedakan konten segar dari fallback disk — main()
-    # mengembalikan {div: sumber}. Rantai sekarang: FotMob ->
-    # TipsterArea -> Understat -> disk. Stub FotMob mati total di
-    # tes ini, jadi E0 segar dari TA, SP1 segar dari Understat
-    # (TA stub gagal), sisanya fallback disk. Semantik A12-2 tidak
-    # berubah: hanya string sumber segar yang bertambah.
+    # A12-2 + the 2026-11-03 source chain: the caller must be able to
+    # distinguish fresh content from the disk fallback — main()
+    # returns {div: source}. The chain is now: FotMob ->
+    # TipsterArea -> Understat -> disk. The FotMob stub is completely dead in
+    # this test, so E0 is fresh from TA, SP1 fresh from Understat
+    # (the TA stub fails), the rest disk fallback. The A12-2 semantics do not
+    # change: only the fresh source strings increase.
     import tempfile
 
     import refresh_fixtures as rf
@@ -686,16 +686,16 @@ def test_refresh_returns_per_league_source():
             if slug == "EPL":
                 return ([{"datetime": "2099-01-01 20:00:00",
                           "h": {"title": "A"}, "a": {"title": "B"}}], [])
-            raise RuntimeError("TA mati (stub tes)")
+            raise RuntimeError("TA dead (test stub)")
 
         def fake_fetch(slug):
             if slug == "La_liga":
                 return [{"datetime": "2099-01-01 20:00:00",
                          "h": {"title": "A"}, "a": {"title": "B"}}]
-            raise RuntimeError("sumber mati (stub tes)")
+            raise RuntimeError("source dead (test stub)")
 
         def fake_fotmob(slug):
-            raise RuntimeError("FotMob mati (stub tes)")
+            raise RuntimeError("FotMob dead (test stub)")
 
         old_xg, old_fetch, old_ta = rf.XG, rf.fetch, rf.fetch_tipsterarea
         old_fm = rf.fetch_fotmob
@@ -710,13 +710,13 @@ def test_refresh_returns_per_league_source():
     assert srcs["SP1"] == "understat.com", srcs
     for div in ("D1", "I1", "F1"):
         assert srcs[div].startswith("fallback disk"), srcs
-    assert "TA mati" in srcs["I1"] and "sumber mati" in srcs["I1"], srcs
-    assert "FotMob mati" in srcs["I1"], srcs
+    assert "TA dead" in srcs["I1"] and "source dead" in srcs["I1"], srcs
+    assert "FotMob dead" in srcs["I1"], srcs
 
 
 def test_fetch_season_chain_prefers_fotmob():
-    # Rantai musim utk refit: FotMob dulu, Understat cadangan;
-    # label out_src harus menunjuk sumber yang benar-benar sukses.
+    # Season chain for refits: FotMob first, Understat as backup;
+    # the out_src label must point at the source that really succeeded.
     import refresh_fixtures as rf
 
     rows_fm = [{"datetime": "2099-01-01 20:00:00",
@@ -732,7 +732,7 @@ def test_fetch_season_chain_prefers_fotmob():
         assert tag[0] == "fotmob.com", tag
 
         def boom(slug):
-            raise RuntimeError("fotmob jatuh")
+            raise RuntimeError("fotmob down")
 
         rf.fetch_fotmob = boom
         tag = [None]
@@ -743,18 +743,18 @@ def test_fetch_season_chain_prefers_fotmob():
         try:
             rf.fetch_season("EPL")
         except RuntimeError as e:
-            assert "fotmob jatuh" in str(e), e  # error pertama diteruskan
+            assert "fotmob down" in str(e), e  # the first error is passed through
         else:
-            raise AssertionError("kedua sumber mati harus raise")
+            raise AssertionError("both sources dead must raise")
     finally:
         rf.fetch_fotmob, rf.fetch = old_fm, old_fetch
 
 
 def test_fotmob_client_constructs_under_proxy_env():
-    # Regresi bug VM 2026-11-03: httpx.Client polos crash mem-parse
-    # no_proxy (entri IPv6 berkurung -> Invalid port ':1]') sehingga
-    # fetch FotMob mati sebelum request apa pun. _make_client wajib
-    # lolos konstruksi di env seperti itu (proxy eksplisit stealth).
+    # Regression for the 2026-11-03 VM bug: a plain httpx.Client crashes parsing
+    # no_proxy (a bracketed IPv6 entry -> Invalid port ':1]') so the
+    # FotMob fetch died before any request. _make_client must
+    # pass construction in such an env (explicit stealth proxy).
     import fotmob_fixtures
 
     keys = ("NO_PROXY", "no_proxy", "HTTPS_PROXY", "HTTP_PROXY")
@@ -776,9 +776,9 @@ def test_fotmob_client_constructs_under_proxy_env():
 
 
 def test_main_fotmob_path_writes_season_dumps():
-    # Jalur FotMob di main(): selain file fixtures, dump musim
-    # {slug}_2026.json + {slug}_2026_all.json (stok refit) wajib ikut
-    # ditulis dari baris musim yang sama.
+    # The FotMob path in main(): besides the fixtures file, the season dumps
+    # {slug}_2026.json + {slug}_2026_all.json (the refit stock) must also be
+    # written from the same season rows.
     import json
     import tempfile
 
@@ -799,10 +799,10 @@ def test_main_fotmob_path_writes_season_dumps():
         rf.XG, rf.fetch_fotmob = td, lambda slug: list(season)
 
         def boom_ta(slug, old, all_entries):
-            raise RuntimeError("TA mati (stub tes)")
+            raise RuntimeError("TA dead (test stub)")
 
         def boom_fetch(slug):
-            raise RuntimeError("Understat mati (stub tes)")
+            raise RuntimeError("Understat dead (test stub)")
 
         rf.fetch_tipsterarea, rf.fetch = boom_ta, boom_fetch
         try:
@@ -859,10 +859,10 @@ def _fixture_entry(dt, home, away, hid="1", is_result=False):
 
 
 def test_ta_entries_from_sample_date_page():
-    # Parser halaman tanggal TA -> entri fixture: hanya laga NS liga
-    # yang benar; laga FT dan liga lain gugur; template file lama
-    # dipertahankan (id sama), datetime+numbers diganti dari TA.
-    # "Parma" (TA) harus ketemu "Parma Calcio 1913" (title file).
+    # TA date-page parser -> fixture entries: only the right league NS
+    # matches; FT matches and other leagues drop out; the old-file template is
+    # preserved (same id), datetime+numbers replaced from TA.
+    # "Parma" (TA) must meet "Parma Calcio 1913" (the file title).
     from datetime import date
 
     import refresh_fixtures as rf
@@ -896,10 +896,10 @@ def test_ta_entries_from_sample_date_page():
 
 
 def test_merge_fixtures_window_rules():
-    # Aturan jendela merge: TA menang untuk pasangan yang sama
-    # (termasuk koreksi laga yang di file lama bertanggal SEBELUM
-    # jendela), entri dalam jendela tanpa konfirmasi TA dibuang,
-    # masa lalu + luar jendela dipertahankan.
+    # Window merge rules: TA wins for the same pair
+    # (including a correction for a match dated BEFORE the window in the
+    # old file), in-window entries without TA confirmation are dropped,
+    # the past + outside the window are preserved.
     from datetime import date
 
     import refresh_fixtures as rf
@@ -928,16 +928,16 @@ def test_merge_fixtures_window_rules():
         ("2026-12-01 20:00:00", "Far", "Future"),
         ("2026-11-02 19:45:00", "Atalanta", "Parma Calcio 1913"),
     }, keys
-    assert dropped == 1, dropped  # hanya Uncon-Firmed yang dibuang
+    assert dropped == 1, dropped  # only Uncon-Firmed is dropped
     conf = [e for e in merged if e["h"]["title"] == "Conf"][0]
     assert conf.get("numbers") == {"marker": "dari-ta"}, conf
     pairs = [(e["h"]["title"], e["a"]["title"]) for e in merged]
-    assert len(pairs) == len(set(pairs)), pairs  # tak ada duplikat
+    assert len(pairs) == len(set(pairs)), pairs  # no duplicates
 
 
 def test_ta_unmapped_names_and_pairs_are_skipped():
-    # Tim tak dikenal dan pasangan yang tak ada templatenya harus
-    # dilewati + dilaporkan, tidak ditebak masuk file.
+    # Unknown teams and pairs without a template must be
+    # skipped + reported, not guessed into the file.
     from datetime import date
 
     import refresh_fixtures as rf
@@ -953,8 +953,8 @@ def test_ta_unmapped_names_and_pairs_are_skipped():
                           "Parma Calcio 1913", hid="31651"),
            _fixture_entry("2026-08-22 16:30:00", "Inter", "Monza",
                           hid="31560", is_result=True)]
-    games = [game("atalanta", "tim fiktif"),      # nama tak terpetakan
-             game("atalanta", "inter milan")]     # pasangan tak ada
+    games = [game("atalanta", "tim fiktif"),      # unmapped name
+             game("atalanta", "inter milan")]     # pair does not exist
     old_games = rf._ta_window_games
     rf._PAGE_CACHE.clear()
     rf._ta_window_games = lambda today: ({"2026-11-02": games},
@@ -967,15 +967,15 @@ def test_ta_unmapped_names_and_pairs_are_skipped():
         rf._PAGE_CACHE.clear()
     assert entries == [], entries
     assert len(unmapped) == 2, unmapped
-    assert any("nama tak terpetakan" in u for u in unmapped), unmapped
-    assert any("pasangan tak ada" in u for u in unmapped), unmapped
+    assert any("unmapped name" in u for u in unmapped), unmapped
+    assert any("pair not in the old file" in u for u in unmapped), unmapped
 
 
 def test_ta_empty_window_fails_when_old_has_window_entries():
-    # Halaman TA kosong untuk satu liga tidak boleh menghapus jadwal
-    # liga itu: fetch_tipsterarea harus raise (rantai jatuh ke
-    # Understat/disk). Bila file lama memang tak punya entri
-    # jendela, hasil kosong sah.
+    # An empty TA page for one league must not delete that league's
+    # schedule: fetch_tipsterarea must raise (the chain falls to
+    # Understat/disk). If the old file really has no window entries,
+    # an empty result is legitimate.
     from datetime import date
 
     import refresh_fixtures as rf
@@ -992,8 +992,8 @@ def test_ta_empty_window_fails_when_old_has_window_entries():
         except RuntimeError:
             pass
         else:
-            raise AssertionError("harus raise bila TA kosong & "
-                                 "file lama punya entri jendela")
+            raise AssertionError("must raise when TA is empty & "
+                                 "the old file has window entries")
         merged, unmapped = rf.fetch_tipsterarea(
             "Serie_A", [], [], date(2026, 11, 2))
         assert merged == [] and unmapped == []
@@ -1003,11 +1003,11 @@ def test_ta_empty_window_fails_when_old_has_window_entries():
 
 
 def test_ta_window_stops_at_stub_horizon():
-    # Halaman stub (200 tanpa blok laga) = tanggal di luar horizon
-    # terbit TA: jendela efektif berhenti di hari sebelumnya, BUKAN
-    # kegagalan. Stub di hari ini = kegagalan; error jaringan =
-    # kegagalan. (Kejadian nyata 2026-11-02: TA baru menerbitkan
-    # s/d +3 hari; halaman +4/+5 stub 4,9 KB.)
+    # A stub page (200 without match blocks) = a date outside the TA
+    # publication horizon: the effective window stops the day before, NOT a
+    # failure. A stub today = a failure; a network error =
+    # a failure. (Real incident 2026-11-02: TA had only published
+    # through +3 days; the +4/+5 pages were 4,9 KB stubs.)
     from datetime import date
 
     import refresh_fixtures as rf
@@ -1032,10 +1032,10 @@ def test_ta_window_stops_at_stub_horizon():
         except RuntimeError:
             pass
         else:
-            raise AssertionError("stub di hari ini harus raise")
+            raise AssertionError("a stub today must raise")
 
         def boom(url, cache_name=None):
-            raise RuntimeError("jaringan mati (stub tes)")
+            raise RuntimeError("network dead (test stub)")
 
         ta_scrape.fetch = boom
         rf._PAGE_CACHE.clear()
@@ -1044,33 +1044,33 @@ def test_ta_window_stops_at_stub_horizon():
         except RuntimeError:
             pass
         else:
-            raise AssertionError("kegagalan jaringan harus raise")
+            raise AssertionError("a network failure must raise")
     finally:
         ta_scrape.fetch = old_fetch
         rf._PAGE_CACHE.clear()
 
 
 def test_numbers_for_matches_real_fixture_entries():
-    # Blok numbers diturunkan dari tiga entri nyata file fixture
-    # (WIB = UTC+7 untuk komponen jam dinding, dateTime tetap UTC).
+    # The numbers block is derived from three real fixture-file entries
+    # (WIB = UTC+7 for wall-clock components, dateTime stays UTC).
     import refresh_fixtures as rf
 
     n = rf._numbers_for("2026-11-02 20:00:00")  # Newcastle v Everton
     assert n == {"dateTime": "2026-11-02T20:00:00.000Z", "year": 2026,
                  "month": 11, "week": 45, "day": 3, "hours": "03",
                  "minutes": "00"}, n
-    n = rf._numbers_for("2026-11-01 14:00:00")  # Atalanta v Parma (lama)
+    n = rf._numbers_for("2026-11-01 14:00:00")  # Atalanta v Parma (old)
     assert (n["week"], n["day"], n["hours"], n["minutes"]) == \
         (44, 1, "21", "00"), n
-    n = rf._numbers_for("2026-10-31 19:45:00")  # Lorient v Brest (lama)
+    n = rf._numbers_for("2026-10-31 19:45:00")  # Lorient v Brest (old)
     assert (n["month"], n["week"], n["day"], n["hours"], n["minutes"]) == \
         (11, 44, 1, "02", "45"), n
 
 
 def test_save_date_page_persists_status_raw():
-    # C12-2 + A12-5: status_raw tersimpan di fixtures.csv DAN
-    # results.csv; pengisian status_raw belakangan (skor sama)
-    # tetap memicu tulis ulang baris hasil.
+    # C12-2 + A12-5: status_raw is stored in fixtures.csv AND
+    # results.csv; a later status_raw fill (same score)
+    # still triggers a rewrite of the results row.
     import csv as _csv
     import tempfile
 
@@ -1121,8 +1121,8 @@ def _run_product(sr, fn, day, paths, out_attr):
 
 
 def test_ta_key_name_folds_alias_variants():
-    # C12-1: ejaan Understat dan TipsterArea untuk klub yang sama
-    # harus bertemu di kunci yang sama.
+    # C12-1: the Understat and TipsterArea spellings for the same club
+    # must meet at the same key.
     from refresh_fixtures import _ta_key_name
 
     assert _ta_key_name("FC Cologne") == _ta_key_name("FC Koln")
@@ -1131,14 +1131,14 @@ def test_ta_key_name_folds_alias_variants():
     assert _ta_key_name("Nottingham Forest") == _ta_key_name("Nottingham")
     assert _ta_key_name("RasenBallsport Leipzig") == \
         _ta_key_name("RB Leipzig")
-    # Klub berbeda tidak boleh terlipat jadi satu.
+    # Different clubs must not fold into one.
     assert _ta_key_name("FC Cologne") != _ta_key_name("RB Leipzig")
 
 
 def test_merge_bets_refreshes_open_rows_only():
-    # Ronde 13 (MEDIUM siklus hidup best_bets): bet_id yang terbit
-    # lagi memperbarui baris OPEN-nya; baris settle tidak berubah;
-    # bet baru ditambahkan.
+    # Round 13 (MEDIUM best_bets lifecycle): a republished bet_id
+    # updates its OPEN row; settled rows do not change;
+    # new bets are added.
     from ta_model import _merge_bets
 
     def winner(gid, pm, price, ev):
@@ -1168,8 +1168,8 @@ def test_merge_bets_refreshes_open_rows_only():
     by_id = {r["bet_id"]: r for r in rows}
     r1 = by_id["1|OU|2.5|Over"]
     assert r1["p_model"] == 0.61 and r1["price"] == 2.10, r1
-    assert r1["created_at"] == "T0", r1  # tanggal buat dipertahankan
-    # L13-3: kickoff ikut diperbarui (laga bisa saja ditunda)
+    assert r1["created_at"] == "T0", r1  # creation date preserved
+    # L13-3: kickoff is updated too (the match may have been postponed)
     assert r1["kickoff_utc"] == "2026-11-05T20:00", r1
     r2 = by_id["2|OU|2.5|Over"]
     assert r2["p_model"] == 0.5000 and r2["price"] == 2.50, r2
@@ -1178,12 +1178,12 @@ def test_merge_bets_refreshes_open_rows_only():
 
 
 def _undefined_names(path):
-    """Nama yang dirujuk di dalam fungsi/kelas tetapi tidak terikat
-    di mana pun: bukan lokal/parameter/impor di lingkupnya, bukan
-    nama bebas (closure), bukan terikat di level modul, bukan
-    builtin. Inilah kelas bug H13-1 (NameError dtf di loader corner):
-    nama yatim yang hanya meledak saat jalur file-driven dijalankan,
-    tak terlihat oleh tes yang hanya menguji predikatnya."""
+    """Names referenced inside a function/class but bound
+    nowhere: not a local/parameter/import in their scope, not a
+    free name (closure), not bound at module level, not a
+    builtin. This is the H13-1 bug class (the dtf NameError in the corner loader):
+    an orphan name that only explodes when the file-driven path runs,
+    invisible to tests that only test its predicate."""
     import builtins
     import symtable
 
@@ -1218,10 +1218,10 @@ def _undefined_names(path):
 
 
 def test_no_undefined_names_in_chain_modules():
-    # D14-2: sapuan symtable stdlib untuk modul-modul rantai harian —
-    # jaring murah bagi kelas bug nama-yatim yang lolos dari seluruh
-    # suite di ronde 13 (mutasi H13-1 yang dibuat ulang terdeteksi
-    # persis sebagai predict_upcoming:dtf saat audit ronde 14).
+    # D14-2: a stdlib symtable sweep for the daily-chain modules —
+    # a cheap net for the orphan-name bug class that slipped through the whole
+    # suite in round 13 (a recreated H13-1 mutation was detected
+    # exactly as predict_upcoming:dtf in the round 14 audit).
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     mods = ["run_daily_shadow.py", "ta_model.py",
             "model_corners_v3.py", "predict_cups.py",
@@ -1234,11 +1234,11 @@ def test_no_undefined_names_in_chain_modules():
 
 
 def test_undefined_names_helper_detects_orphans():
-    # D15-2: sweep tanpa positive control bisa hijau vakum — bila
-    # helper-nya rusak senyap (API symtable berubah, bug walk), tes
-    # rantai di atas lolos dengan daftar kosong. Paksa helper
-    # membuktikan ia MENANGKAP nama yatim yang diketahui, dan tidak
-    # menandai kode yang bersih.
+    # D15-2: a sweep without a positive control can be vacuously green — if
+    # its helper is silently broken (the symtable API changes, a walk bug), the
+    # chain test above passes with an empty list. Force the helper to
+    # prove it CATCHES a known orphan name, and does not
+    # flag clean code.
     import shutil
     import tempfile
 
@@ -1258,10 +1258,10 @@ def test_undefined_names_helper_detects_orphans():
 
 
 def test_archive_snapshots_write_once():
-    # C14-1: arsip adalah snapshot pra-kickoff untuk grading; rerun
-    # pasca-kickoff tidak boleh menimpanya (leg laga yang sudah main
-    # lenyap dari snapshot -> tak ter-generate -> ter-pangkas yatim
-    # tanpa dinilai). File yang hilang tetap dilengkapi.
+    # C14-1: the archive is a pre-kickoff snapshot for grading; a post-kickoff
+    # rerun must not overwrite it (a played match leg
+    # vanishes from the snapshot -> is not generated -> is orphan-pruned
+    # without being graded). Missing files are still completed.
     import shutil
     import tempfile
     from datetime import date
@@ -1282,18 +1282,18 @@ def test_archive_snapshots_write_once():
         try:
             r1 = mo._archive_snapshots(target_date=date(2026, 10, 30))
             assert sorted(r1["archived"]) == sorted([f1, f2]), r1
-            # sumber berubah (output pasca-kickoff) + satu file hilang
+            # the source changed (post-kickoff output) + one file missing
             with open(os.path.join(src, f1), "w") as f:
                 f.write("h\npostkickoff\n")
             dest = os.path.join(arc, "2026-10-30")
             os.remove(os.path.join(dest, f2))
             r2 = mo._archive_snapshots(target_date=date(2026, 10, 30))
-            assert r2["archived"] == [f2], r2      # hanya yang hilang
+            assert r2["archived"] == [f2], r2      # only the missing one
             assert r2["kept"] == [f1], r2
             with open(os.path.join(dest, f1)) as f:
-                assert f.read() == "h\nprematch\n"  # tak tertimpa
-            # L-2: arsip berisi header saja (run pertama terdegradasi)
-            # boleh diperbaiki sumber yang punya baris data
+                assert f.read() == "h\nprematch\n"  # not overwritten
+            # L-2: a header-only archive (a degraded first run)
+            # may be repaired by a source that has data rows
             with open(os.path.join(dest, f2), "w") as f:
                 f.write("h\n")
             with open(os.path.join(src, f2), "w") as f:
@@ -1360,12 +1360,12 @@ def test_archive_blank_rows_are_repaired():
 
 
 def test_corner_probs_freshness_gate():
-    # Residu ronde 17: _load_corner_probs membaca file corner
-    # tanpa cek kesegaran; peringatan orchestrator di PR #39
-    # tidak menjangkau rantai harian yang memanggil build()
-    # langsung. Kini gerbangnya di konsumen ini sendiri — satu
-    # muara kedua rantai: file >36 jam diabaikan (pasar corner
-    # kosong) dengan peringatan, pasar lain tak tersentuh.
+    # Round 17 residue: _load_corner_probs read the corner file
+    # without a freshness check; the orchestrator warning in PR #39
+    # did not reach the daily chain that calls build()
+    # directly. Now the gate is in this consumer itself — the single
+    # mouth of both chains: a file >36 hours old is ignored (empty corner
+    # markets) with a warning, other markets untouched.
     import contextlib
     import io
     import tempfile
@@ -1382,23 +1382,23 @@ def test_corner_probs_freshness_gate():
                 f.write("div,date,home,away,p_gt_6.5,p_gt_7.5,p_gt_8.5,"
                         "p_gt_9.5,p_gt_10.5,p_gt_11.5\n"
                         "D1,2027-01-10,alpha,beta,0.9,0.8,0.7,0.6,0.5,0.4\n")
-            # segar: probabilitas termuat seperti biasa
+            # fresh: probabilities load as usual
             probs = ta_model._load_corner_probs()
             key = ("D1", "2027-01-10", "alpha", "beta")
             assert key in probs and probs[key][9.5] == 0.6, probs
-            # basi (48 jam): diabaikan total + ada peringatan
+            # stale (48 hours): ignored completely + a warning
             old = _time.time() - 48 * 3600
             os.utime(path, (old, old))
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 probs = ta_model._load_corner_probs()
             assert probs == {}, probs
-            assert "basi" in buf.getvalue(), buf.getvalue()
-            # tepat di bawah ambang (35 jam): tetap termuat
+            assert "stale" in buf.getvalue(), buf.getvalue()
+            # just below the threshold (35 hours): still loads
             recent = _time.time() - 35 * 3600
             os.utime(path, (recent, recent))
             assert key in ta_model._load_corner_probs()
-            # file tidak ada: kosong, tanpa error (perilaku lama)
+            # file does not exist: empty, without error (the old behaviour)
             os.remove(path)
             assert ta_model._load_corner_probs() == {}
         finally:
@@ -1420,7 +1420,7 @@ def test_corner_params_freshness_hard_gate():
         os.utime(path, (old, old))
         try:
             mc._check_params_fresh(path)
-            raise AssertionError("parameter basi harus ditolak")
+            raise AssertionError("stale parameters must be rejected")
         except RuntimeError as exc:
             assert "20." in str(exc) and "14" in str(exc), str(exc)
 
@@ -1488,9 +1488,9 @@ def test_model_state_future_fit_refits_integration():
 
 
 def test_ta_model_step_warns_when_corners_not_refreshed():
-    # Ronde 17 (M-1 lanjutan): peringatan kesegaran corner di
-    # step_ta_model orchestrator. ta_model distub total supaya tes
-    # tidak menyentuh data nyata; log ditangkap via monkeypatch.
+    # Round 17 (M-1 continued): the corner freshness warning in the
+    # orchestrator step_ta_model. ta_model is fully stubbed so the test
+    # does not touch real data; the log is captured via monkeypatch.
     import types
 
     import pipeline_orchestrator as po
@@ -1507,15 +1507,15 @@ def test_ta_model_step_warns_when_corners_not_refreshed():
         orch = po.PipelineOrchestrator.__new__(po.PipelineOrchestrator)
         orch._run_results = {"corner_model": {"status": "skipped"}}
         assert orch.step_ta_model()["status"] == "success"
-        assert any("TIDAK diperbarui" in m for _, m in msgs), msgs
+        assert any("NOT updated" in m for _, m in msgs), msgs
         msgs.clear()
         orch._run_results = {"corner_model": {"status": "success"}}
         assert orch.step_ta_model()["status"] == "success"
-        assert not any("TIDAK diperbarui" in m for _, m in msgs), msgs
-        # di luar run_all (tanpa _run_results): diam, tetap sukses
+        assert not any("NOT updated" in m for _, m in msgs), msgs
+        # outside run_all (without _run_results): silent, still succeeds
         del orch._run_results
         assert orch.step_ta_model()["status"] == "success"
-        assert not any("TIDAK diperbarui" in m for _, m in msgs), msgs
+        assert not any("NOT updated" in m for _, m in msgs), msgs
     finally:
         po.log = old_log
         if old_mod is None:
@@ -1525,10 +1525,10 @@ def test_ta_model_step_warns_when_corners_not_refreshed():
 
 
 def test_atomic_writes_preserve_mode_and_original():
-    # D-L1 ronde 17 + L-A1/L-A2: penulisan atomik PR #38 tidak
-    # teruji; hasil mkstemp selalu 0600 sehingga mode file lama
-    # (0660) hilang pada penulisan atomik pertama, dan fd hasil
-    # mkstemp bocor bila os.fdopen yang gagal.
+    # D-L1 round 17 + L-A1/L-A2: the PR #38 atomic writing was not
+    # tested; mkstemp results are always 0600 so the old file mode
+    # (0660) was lost on the first atomic write, and the mkstemp
+    # fd leaked if os.fdopen was what failed.
     import stat as _stat
     import tempfile
 
@@ -1536,7 +1536,7 @@ def test_atomic_writes_preserve_mode_and_original():
     import model_state as ms
 
     with tempfile.TemporaryDirectory() as td:
-        # helper corner: mode lama dipertahankan, isi terganti utuh
+        # corner helper: the old mode is preserved, the content fully replaced
         p = os.path.join(td, "out.csv")
         with open(p, "w") as f:
             f.write("OLD\n")
@@ -1544,38 +1544,38 @@ def test_atomic_writes_preserve_mode_and_original():
         mc._atomic_text_write(p, lambda f: f.write("NEW\n"))
         with open(p) as f:
             assert f.read() == "NEW\n"
-        # Windows tidak punya mode POSIX (chmod di sana hanya
-        # mengatur bit read-only; stat melaporkan 0666), jadi
-        # asersi mode persis hanya berlaku di POSIX. CI repo
-        # berjalan di Ubuntu.
+        # Windows has no POSIX modes (chmod there only
+        # sets the read-only bit; stat reports 0666), so
+        # exact mode assertions only apply on POSIX. The repo CI
+        # runs on Ubuntu.
         if os.name != "nt":
             assert _stat.S_IMODE(os.stat(p).st_mode) == 0o664, oct(
                 _stat.S_IMODE(os.stat(p).st_mode))
-        # writer meledak di tengah: file asli utuh, nol temp tersisa
+        # the writer explodes midway: the original file intact, zero temp left
         def bad_writer(f):
             f.write("SEBAGIAN")
-            raise RuntimeError("mati di tengah")
+            raise RuntimeError("dies midway")
         with open(p, "w") as f:
             f.write("UTUH\n")
         try:
             mc._atomic_text_write(p, bad_writer)
-            raise AssertionError("harus raise")
+            raise AssertionError("must raise")
         except RuntimeError:
             pass
         with open(p) as f:
             assert f.read() == "UTUH\n"
         assert [x for x in os.listdir(td) if x.endswith(".tmp")] == []
-        # file baru (belum ada target): mode default 0644, bukan 0600
+        # a new file (no target yet): default mode 0644, not 0600
         p2 = os.path.join(td, "baru.csv")
         mc._atomic_text_write(p2, lambda f: f.write("X\n"))
         if os.name != "nt":
             assert _stat.S_IMODE(os.stat(p2).st_mode) == 0o644
-        # ModelState.save: roundtrip + mode default di direktori tmp
+        # ModelState.save: roundtrip + default mode in a tmp directory
         old_dir = ms.CACHE_DIR
         ms.CACHE_DIR = td
         try:
             st = ms.ModelState("E0")
-            st.save(force=True)  # instance segar belum punya updated_at
+            st.save(force=True)  # a fresh instance has no updated_at yet
             fp = os.path.join(td, "model_E0.pkl")
             assert os.path.exists(fp), os.listdir(td)
             if os.name != "nt":
@@ -1586,21 +1586,21 @@ def test_atomic_writes_preserve_mode_and_original():
 
 
 def test_api_prediction_missing_columns_and_corner_floats():
-    # D-L1 ronde 17: dua perubahan api_server PR #38 (penjaga
-    # r.get kolom blend + prob_over float) masuk titik buta API
-    # yang memang nol tes. Endpoint dipanggil in-process dengan
-    # BASE_DIR diarahkan ke direktori tmp.
+    # D-L1 round 17: two api_server PR #38 changes (the r.get blend-column
+    # guard + prob_over float) entered the API blind spot
+    # that indeed had zero tests. Endpoints are called in-process with
+    # BASE_DIR pointed at a tmp directory.
     import asyncio
     import json as _json
     import tempfile
     import types
 
-    # api_server memanggil get_loader() di level modul, yang
-    # membangun MatchCache dari all_matches_clean.csv — artefak
-    # runtime gitignored yang tidak ada di checkout bersih (CI
-    # merah di impor ini, bukan di asersinya). Stub data_loader
-    # selama impor lalu pulihkan; endpoint yang diuji membaca CSV
-    # dari BASE_DIR saja dan tidak menyentuh loader.
+    # api_server calls get_loader() at module level, which
+    # builds a MatchCache from all_matches_clean.csv — a gitignored
+    # runtime artefact that does not exist in a clean checkout (CI
+    # went red on this import, not on its assertions). Stub data_loader
+    # during the import, then restore it; the tested endpoints read CSVs
+    # from BASE_DIR only and do not touch the loader.
     stub_dl = types.ModuleType("data_loader")
     stub_dl.get_loader = lambda: None
     old_dl = sys.modules.get("data_loader")
@@ -1617,8 +1617,8 @@ def test_api_prediction_missing_columns_and_corner_floats():
     with tempfile.TemporaryDirectory() as td:
         api.BASE_DIR = td
         try:
-            # CSV prediksi TANPA kolom blend/ph_dc sama sekali:
-            # versi lama KeyError -> 500; kini semua None.
+            # a prediction CSV WITHOUT blend/ph_dc columns at all:
+            # the old version KeyErrored -> 500; now all None.
             with open(os.path.join(td, "predictions_upcoming.csv"),
                       "w", newline="") as f:
                 f.write("div,date,home,away,pd_dc,pa_dc\n"
@@ -1628,7 +1628,7 @@ def test_api_prediction_missing_columns_and_corner_floats():
             body = _json.loads(resp.body)
             assert body["ph_dc"] is None and body["pd_dc"] == 0.25, body
             assert body["ph_bl"] is None and "b365h" not in body, body
-            # corners: prob_over harus float, bukan string CSV
+            # corners: prob_over must be a float, not a CSV string
             with open(os.path.join(td, "predictions_corners_upcoming.csv"),
                       "w", newline="") as f:
                 f.write("div,date,home,away,mu_shots_cs,r_cs,rec_line,"
@@ -1637,7 +1637,7 @@ def test_api_prediction_missing_columns_and_corner_floats():
                         "Over 9.5,0.61,0.61\n")
             resp = asyncio.run(api.get_corner_predictions())
             body = _json.loads(resp.body)
-            assert body, "corner kosong"
+            assert body, "empty corners"
             po = body[0]["prob_over"]["9.5"]
             assert isinstance(po, float) and po == 0.61, body[0]
         finally:
@@ -1657,9 +1657,9 @@ def test_api_predictions_freshness_gate():
         try:
             try:
                 api.load_predictions()
-                raise AssertionError("file prediksi hilang harus 503")
+                raise AssertionError("a missing prediction file must 503")
             except api.HTTPException as exc:
-                assert exc.status_code == 503 and "tidak ada" in exc.detail
+                assert exc.status_code == 503 and "does not exist" in exc.detail
 
             with open(path, "w", newline="") as f:
                 f.write("div,date,home,away\nD1,2027-01-10,alpha,beta\n")
@@ -1667,7 +1667,7 @@ def test_api_predictions_freshness_gate():
             os.utime(path, (old, old))
             try:
                 api.load_predictions()
-                raise AssertionError("file prediksi 72 jam harus 503")
+                raise AssertionError("a 72-hour prediction file must 503")
             except api.HTTPException as exc:
                 assert exc.status_code == 503 and "72." in exc.detail
 
@@ -1703,8 +1703,8 @@ def test_api_predictions_freshness_gate():
 
 
 def test_data_summary_teams_per_division():
-    # D-L1 ronde 17: hitungan tim per divisi (fix data_loader PR
-    # #38; nilai lama selalu 0) tidak teruji. Cache palsu minimal.
+    # D-L1 round 17: per-division team counts (the data_loader PR
+    # #38 fix; the old value was always 0) were untested. A minimal fake cache.
     import datetime as _dt
 
     from data_loader import MatchLoader
@@ -1734,10 +1734,10 @@ def test_data_summary_teams_per_division():
 
 
 def test_archive_helpers_tolerate_non_utf8():
-    # D16-3: tangkapan UnicodeDecodeError di kedua pembaca arsip
-    # (lipatan L3 ronde 15) tidak punya tambat tes — mutasi yang
-    # membuangnya tetap hijau. File latin-1 harus diperlakukan
-    # tak-berdata / tanpa vonis, bukan meledak.
+    # D16-3: the UnicodeDecodeError catch in both archive readers
+    # (the round 15 L3 fold) had no test anchor — a mutation that
+    # dropped it stayed green. A latin-1 file must be treated as
+    # no-data / no-verdict, not explode.
     import tempfile
 
     import run_daily_shadow as mo
@@ -1751,11 +1751,11 @@ def test_archive_helpers_tolerate_non_utf8():
 
 
 def test_purge_bogus_spares_issued_and_settled_rows():
-    # Audit-diri ronde 13: purge harga mustahil tidak boleh membuang
-    # baris yang build saat ini terbitkan sendiri (produk > 1,02 di
-    # sana = ketidaksepakatan model-pasar yang sah; membuangnya
-    # membuat build berikutnya menerbitkan ulang — churn abadi) dan
-    # tidak boleh menyentuh riwayat settle.
+    # Round 13 self-audit: the impossible-price purge must not drop
+    # rows the current build published itself (a product > 1,02
+    # there = a legitimate model-market disagreement; dropping it
+    # makes the next build republish — eternal churn) and
+    # must not touch settled history.
     from datetime import datetime
 
     from ta_model import _purge_bogus
@@ -1766,38 +1766,38 @@ def test_purge_bogus_spares_issued_and_settled_rows():
 
     now = datetime(2026, 10, 31, 12, 0)
     rows = [
-        # 1,08, kickoff lewat > 2 hari, bukan terbitan kini: dibuang
+        # 1,08, kickoff passed > 2 days ago, not a current publication: dropped
         row("a", "OPEN", 4.50, 0.24, "2026-10-28T20:00"),
-        # 1,08 tapi diterbitkan build ini -> disimpan
+        # 1,08 but published by this build -> kept
         row("b", "OPEN", 4.50, 0.24, "2026-10-28T20:00"),
-        # riwayat settle -> tak pernah dibuang
+        # settled history -> never dropped
         row("c", "SETTLED", 4.50, 0.24, "2026-10-28T20:00"),
-        # 0,80: wajar
+        # 0,80: reasonable
         row("d", "OPEN", 2.00, 0.40, "2026-10-28T20:00"),
-        # A14-1: 1,08, berhenti diterbitkan ulang, tapi kickoff masih
-        # di masa depan -> posisi masih bisa dinilai, disimpan
+        # A14-1: 1,08, no longer republished, but kickoff still
+        # in the future -> the position can still be graded, kept
         row("e", "OPEN", 4.50, 0.24, "2026-11-05T20:00"),
-        # kickoff tak ter-parse -> tanpa pengecualian, dibuang
+        # unparseable kickoff -> no exception, dropped
         row("f", "OPEN", 4.50, 0.24, ""),
-        # L-1 audit-diri: kickoff baru lewat 16 jam — hasil mungkin
-        # belum tersinkron, grading belum sempat terjadi -> tenggang
-        # 2 hari menyimpannya
+        # L-1 round 15 self-audit: kickoff just passed 16 hours ago — results may
+        # not be synchronised yet, grading has not had a chance -> the 2-day
+        # grace period keeps it
         row("g", "OPEN", 4.50, 0.24, "2026-10-30T20:00"),
-        # F1 ronde 15: price non-numerik -> korup, dibuang (dulu
-        # TypeError dan build mati)
+        # F1 round 15: a non-numeric price -> corrupt, dropped (it used to
+        # TypeError and build died)
         row("h", "OPEN", "", 0.24, "2026-11-05T20:00"),
-        # F2 ronde 15: kickoff jauh di masa depan (> 14 hari) tidak
-        # memberi pengecualian tenggang -> dibuang
+        # F2 round 15: a far-future kickoff (> 14 days) gives
+        # no grace exception -> dropped
         row("i", "OPEN", 4.50, 0.24, "2027-06-01T20:00"),
-        # D15-1 ronde 15: tambat tenggang PERSIS 2 hari — 47 jam
-        # yang lalu masih di dalam tenggang (disimpan), 49 jam
-        # sudah di luar (dibuang). Apitan lama hanya 16 vs 64 jam,
-        # sehingga regresi tenggang ke 1 hari lolos tak tertangkap.
+        # D15-1 round 15: an EXACTLY-2-day grace anchor — 47 hours
+        # ago is still inside the grace period (kept), 49 hours
+        # is already outside (dropped). The old clamp was only 16 vs 64 hours,
+        # so a grace regression to 1 day slipped through uncaught.
         row("j", "OPEN", 4.50, 0.24, "2026-10-29T13:00"),
         row("k", "OPEN", 4.50, 0.24, "2026-10-29T11:00"),
-        # L5 audit-diri ronde 15: tambat batas horizon PERSIS —
-        # tepat now+14 hari masih terlindungi, semenit sesudahnya
-        # tidak.
+        # L5 round 15 self-audit: an EXACT horizon-limit anchor —
+        # exactly now+14 days is still protected, a minute after that
+        # is not.
         row("l", "OPEN", 4.50, 0.24, "2026-11-14T12:00"),
         row("m", "OPEN", 4.50, 0.24, "2026-11-14T12:01"),
     ]
@@ -1808,12 +1808,12 @@ def test_purge_bogus_spares_issued_and_settled_rows():
 
 
 def test_build_end_to_end_sandbox():
-    # Titik buta teratas grup D ronde 15: build() tidak pernah
-    # dipanggil suite — hanya unit-unitnya. Sandbox TA/PRED temporer:
-    # (1) fixtures kosong -> rc 1 dan model_markets tidak ditulis;
-    # (2) best_bets lama berisi baris OPEN korup non-numerik ->
-    # build TIDAK crash (F1 di jalur nyata) dan baris korup
-    # ter-purge dari file hasil, baris sehat bertahan.
+    # The top blind spot of round 15 group D: build() was never
+    # called by the suite — only its units. A temporary TA/PRED sandbox:
+    # (1) empty fixtures -> rc 1 and model_markets is not written;
+    # (2) old best_bets containing a non-numeric corrupt OPEN row ->
+    # build does NOT crash (F1 on the real path) and the corrupt row
+    # is purged from the result file, the healthy row survives.
     import csv
     import shutil
     import tempfile
@@ -1862,9 +1862,9 @@ def test_build_end_to_end_sandbox():
 
 
 def test_prematch_kickoff_predicates():
-    # D12-10/ronde 13: predikat filter prematch piala + corner liga
-    # diekstrak dari loader supaya teruji unit (wilayah kode ini
-    # menghasilkan temuan di dua ronde audit berurutan).
+    # D12-10/round 13: the cup + league-corner prematch filter predicates
+    # were extracted from the loaders so they are unit-testable (this code area
+    # produced findings in two consecutive audit rounds).
     from datetime import date, datetime
 
     from model_corners_v3 import _kickoff_in_future
@@ -1874,9 +1874,9 @@ def test_prematch_kickoff_predicates():
     d = date(2026, 10, 31)
     assert _fixture_still_open(d, "20:00", now) is True
     assert _fixture_still_open(d, "18:00", now) is False
-    assert _fixture_still_open(d, "19:00", now) is False  # tepat kickoff
-    assert _fixture_still_open(d, "", now) is True        # jam kosong
-    assert _fixture_still_open(d, "xx", now) is True      # jam rusak
+    assert _fixture_still_open(d, "19:00", now) is False  # exactly kickoff
+    assert _fixture_still_open(d, "", now) is True        # empty time
+    assert _fixture_still_open(d, "xx", now) is True      # corrupt time
     assert _fixture_still_open(d, None, now) is True
 
     assert _kickoff_in_future(datetime(2026, 10, 31, 20, 0), now) is True
@@ -1885,10 +1885,10 @@ def test_prematch_kickoff_predicates():
 
 
 def _shadow_env(pred_status):
-    """Stub semua langkah run_daily_shadow untuk tes gerbang.
+    """Stub all run_daily_shadow steps for gate tests.
 
-    Mengembalikan (modul shadow, daftar panggilan tercatat, restore).
-    Pola stub sys.modules yang sama dengan _refresh_env.
+    Returns (the shadow module, the recorded call list, restore).
+    The same sys.modules stub pattern as _refresh_env.
     """
     import types
 
@@ -1934,8 +1934,8 @@ def _shadow_env(pred_status):
 
     sh._run_py = fake_run_py
     sh._fixtures_age_h = lambda: 1.0
-    # Pemeriksaan kesegaran file corner membandingkan mtime dengan
-    # waktu mulai langkah: buat file corner terlihat baru ditulis.
+    # The corner-file freshness check compares mtime with the
+    # step start time: make the corner file look freshly written.
     orig_getmtime = os.path.getmtime
 
     def fake_getmtime(p):
@@ -1975,11 +1975,11 @@ def _run_shadow(sh):
 
 
 def test_shadow_gate_skips_consumers_when_predictions_fail():
-    # Gerbang pred_ok (audit GPT B) tidak pernah punya tes integrasi:
-    # sandbox PR #32 manual dan hilang. Prediksi gagal -> semua
-    # konsumen prediksi dilewati, arsip tidak dibuat, run keluar 1;
-    # langkah independen prediksi (corner/piala/sync TA/grading TA)
-    # tetap jalan.
+    # The pred_ok gate (GPT audit B) never had an integration test:
+    # the PR #32 sandbox was manual and is gone. A failed prediction -> all
+    # prediction consumers are skipped, no archive is made, the run exits 1;
+    # prediction-independent steps (corners/cups/TA sync/TA grading)
+    # keep running.
     sh, calls, restore = _shadow_env("error")
     try:
         code, _out = _run_shadow(sh)
@@ -1994,8 +1994,8 @@ def test_shadow_gate_skips_consumers_when_predictions_fail():
 
 
 def test_shadow_gate_runs_all_consumers_on_success():
-    # Jalur sukses: semua konsumen jalan, termasuk build ta_model
-    # harian SEBELUM arsip snapshot.
+    # The success path: all consumers run, including the daily ta_model
+    # build BEFORE the snapshot archive.
     sh, calls, restore = _shadow_env("success")
     try:
         code, _out = _run_shadow(sh)
@@ -2009,10 +2009,10 @@ def test_shadow_gate_runs_all_consumers_on_success():
 
 
 def test_shadow_ta_build_rc_failure_marks_run_failed():
-    # A14-2: build() mengembalikan 1 (ta/fixtures.csv kosong) tanpa
-    # menulis model_markets — shadow harus menandai run gagal, bukan
-    # mencetak selesai. Pipeline tetap lanjut ke arsip, sesuai
-    # desain langkahnya.
+    # A14-2: build() returns 1 (ta/fixtures.csv empty) without
+    # writing model_markets — the shadow must mark the run failed, not
+    # print done. The pipeline still continues to the archive, per
+    # its step design.
     sh, calls, restore = _shadow_env("success")
     try:
         sys.modules["ta_model"].build = lambda: 1
@@ -2025,14 +2025,14 @@ def test_shadow_ta_build_rc_failure_marks_run_failed():
 
 
 def test_shadow_product_status_stacked_failure():
-    # Status per produk corners/cups/ta_sync dulu dihitung dari delta
-    # `failed == _f0`: bila run SUDAH gagal di langkah lebih awal,
-    # kegagalan langkah-langkah itu tercatat OK di run_status JSON
-    # (baris FAILED tercetak dan exit code tetap benar — hanya JSON
-    # yang salah). Kini flag lokal per langkah. Tes ini menumpuk
-    # kegagalan: prediksi gagal lebih dulu, lalu corner (rc 1), piala
-    # (status failed), dan ta_sync (rc 1) ikut gagal — status JSON
-    # ketiganya harus FAILED.
+    # The corners/cups/ta_sync per-product status used to be computed from the
+    # `failed == _f0` delta: if the run had ALREADY failed at an earlier step,
+    # those steps' failures were recorded OK in the run_status JSON
+    # (the FAILED rows printed and the exit code stayed right — only the JSON
+    # was wrong). Now a local flag per step. This test stacks
+    # failures: the prediction fails first, then corners (rc 1), cups
+    # (failed status), and ta_sync (rc 1) also fail — all three JSON
+    # statuses must be FAILED.
     sh, calls, restore = _shadow_env("error")
     try:
         class _R1:
@@ -2062,17 +2062,17 @@ def test_shadow_product_status_stacked_failure():
         st = sh.PRODUCT_STATUS[name]["status"]
         assert st == "FAILED", (name, sh.PRODUCT_STATUS)
     banner = [ln for ln in out.splitlines()
-              if ln.startswith("# PRODUK GAGAL:")]
+              if ln.startswith("# FAILED PRODUCTS:")]
     assert banner, out[-2000:]
     for name in ("corners", "cups", "ta_sync"):
         assert name in banner[0], banner
 
 
 def test_shadow_prints_archive_skipped():
-    # D16-4: cabang cetak file ter-skip di langkah arsip tidak
-    # dicakup tes mana pun (semua stub gerbang mengembalikan hasil
-    # arsip tanpa "skipped"). Ganti stub arsip sesudah _shadow_env
-    # dan asersi baris peringatannya muncul di output run.
+    # D16-4: the skipped-file print branch in the archive step was
+    # covered by no test (all gate stubs return an archive result
+    # without "skipped"). Swap the archive stub after _shadow_env
+    # and assert its warning row appears in the run output.
     sh, calls, restore = _shadow_env("success")
     try:
         sh._archive_snapshots = (
@@ -2082,15 +2082,15 @@ def test_shadow_prints_archive_skipped():
     finally:
         restore()
     assert code is None, code
-    assert "file dilewati (generasi tanggal lain)" in out, out
+    assert "file skipped (different date generation)" in out, out
     assert "predictions_upcoming.csv" in out, out
 
 
 def test_shadow_fallback_flagged_when_refresh_raises_mid_loop():
-    # Ronde 13: refresh mati di tengah loop sesudah satu liga ditulis
-    # dari fallback disk -> run tetap ditandai gagal dan liga disebut,
-    # walau jalur sukses A12-2 tidak tercapai. Sumber per liga dibaca
-    # dari refresh_fixtures.LAST_SOURCES.
+    # Round 13: the refresh dies mid-loop after one league was written
+    # from the disk fallback -> the run is still marked failed and the league named,
+    # even though the A12-2 success path is not reached. Per-league sources are read
+    # from refresh_fixtures.LAST_SOURCES.
     import types
 
     sh, calls, restore = _shadow_env("success")
@@ -2098,7 +2098,7 @@ def test_shadow_fallback_flagged_when_refresh_raises_mid_loop():
         rf = types.ModuleType("refresh_fixtures")
 
         def _boom():
-            raise RuntimeError("jaringan mati di tengah loop")
+            raise RuntimeError("network dies mid-loop")
 
         rf.main = _boom
         rf.LAST_SOURCES = {"E0": "fallback disk (boom)"}
@@ -2116,15 +2116,15 @@ def test_shadow_fallback_flagged_when_refresh_raises_mid_loop():
     finally:
         restore()
     assert code == 1, code
-    assert "pred" in calls, calls  # prediksi tetap jalan (umur <= 48j)
+    assert "pred" in calls, calls  # prediction keeps running (age <= 48h)
     assert "E0" in out and "fallback" in out, out[-2000:]
 
 
 def test_corner_stats_window_golden():
-    # D12-1: fungsi corner yang tersaji tidak pernah tersentuh tes.
-    # Nilai golden dihitung dari implementasi saat ini pada histori
-    # sintetis tetap — perubahan rumus apa pun harus menabrak tes ini
-    # secara sadar.
+    # D12-1: the served corner functions were never touched by tests.
+    # Golden values are computed from the current implementation on fixed
+    # synthetic history — any formula change must hit this test
+    # deliberately.
     from datetime import date
 
     import model_corners_v3 as mc
@@ -2136,7 +2136,7 @@ def test_corner_stats_window_golden():
     assert abs(bh - 5.990688) < 1e-5, bh
     assert abs(ba - 4.009312) < 1e-5, ba
     assert abs(L - 10.662552) < 1e-5, L
-    # Jendela kosong: nol, bukan ZeroDivisionError.
+    # Empty window: zeros, not ZeroDivisionError.
     assert mc.stats_window([], date(2026, 1, 31)) == (0.0,) * 5
     mu = mc.mu_cs({"base_h": 5.2, "base_a": 4.6, "fhp": 1.1,
                    "fhc": 0.9, "fap": 1.05, "fac": 0.95}, 0.15)
@@ -2147,10 +2147,10 @@ def test_corner_stats_window_golden():
 
 
 def test_corner_cups_parity_golden():
-    # D12-2/B12-3: logika corner piala adalah duplikat logika liga —
-    # kunci fungsi bersama (pmf_k identik byte-for-byte hasilnya) dan
-    # mu piala pada histori sintetis tetap, supaya drift salah satu
-    # sisi tertangkap.
+    # D12-2/B12-3: the cup corner logic duplicates the league logic —
+    # lock the shared function (pmf_k results identical byte-for-byte) and
+    # the cup mu on fixed synthetic history, so drift on either
+    # side is caught.
     from datetime import date
 
     import model_corners_v3 as mc
@@ -2167,10 +2167,10 @@ def test_corner_cups_parity_golden():
           M(date(2026, 1, 12), "Liverpool", "Arsenal", 6, 5, 13, 12),
           M(date(2026, 1, 19), "Chelsea", "Liverpool", 4, 6, 10, 14),
           M(date(2026, 1, 26), "Arsenal", "Liverpool", 8, 4, 16, 11)]
-    # Golden dihitung pada gamma 0,15: pin eksplisit (ronde 13) —
-    # tanpa pin, refit corner_params.json yang ter-commit akan
-    # menggeser golden tanpa perubahan rumus apa pun dan kegagalannya
-    # terlihat seperti regresi rumus.
+    # The golden is computed at gamma 0,15: an explicit pin (round 13) —
+    # without the pin, a committed corner_params.json refit would
+    # shift the golden without any formula change and its failure would
+    # look like a formula regression.
     saved_gamma = pc._gamma_cache
     pc._gamma_cache = 0.15
     try:
@@ -2182,9 +2182,9 @@ def test_corner_cups_parity_golden():
 
 
 def test_feature_rows_do_not_leak_own_result():
-    # D12-3: baris fitur sebuah laga tidak boleh bergantung pada
-    # hasil laga itu sendiri. Bangun dua kali dengan skor laga kedua
-    # yang berbeda — fitur pra-laga untuk laga kedua harus identik.
+    # D12-3: a match's feature row must not depend on
+    # that match's own result. Build twice with a different second-match
+    # score — the pre-match features for the second match must be identical.
     from datetime import date
 
     import football_etl
@@ -2216,16 +2216,16 @@ def test_feature_rows_do_not_leak_own_result():
     ra, rb = rows_a[1], rows_b[1]
     for k in feat_keys:
         assert ra[k] == rb[k], (k, ra[k], rb[k])
-    # Dan nilainya memang hanya mencerminkan laga pertama:
-    # Chelsea kalah tandang -> 0 poin form, selisih gol -3, 1 laga.
+    # And their values really only reflect the first match:
+    # Chelsea lost away -> 0 form points, goal difference -3, 1 match.
     assert ra["form_pts_h"] == 0.0
     assert ra["goals_diff_h"] == -3.0
     assert ra["n_played_h"] == 1
 
 
 def test_fitmodel_stats_come_from_train_only():
-    # D12-4: imputasi/standarisasi T3 dihitung HANYA dari data latih
-    # (termasuk penanganan NaN-nya) dan tidak berubah saat prediksi.
+    # D12-4: T3 imputation/standardisation is computed ONLY from training data
+    # (including its NaN handling) and does not change at prediction time.
     import numpy as np
 
     from model_features_1x2 import FitModel
@@ -2234,10 +2234,10 @@ def test_fitmodel_stats_come_from_train_only():
                     [7.0, 40.0]])
     ytr = np.array([0, 1, 2, 0])
     m = FitModel(Xtr, ytr, epochs=2)
-    assert np.allclose(m.med, [4.0, 30.0])          # median train
+    assert np.allclose(m.med, [4.0, 30.0])          # train median
     imputed = np.array([[1.0, 10.0], [3.0, 30.0], [5.0, 30.0],
                         [7.0, 40.0]])
-    assert np.allclose(m.mu, imputed.mean(axis=0))  # mean sesudah imputasi
+    assert np.allclose(m.mu, imputed.mean(axis=0))  # mean after imputation
     assert np.allclose(m.sd, imputed.std(axis=0))
     mu0, med0, sd0 = m.mu.copy(), m.med.copy(), m.sd.copy()
     p = m.predict(np.array([[100.0, -50.0]]))
@@ -2300,10 +2300,10 @@ def test_grade_new_markets_settles_synthetic():
                         "6", "4", "2", "1"])
             w.writerow(["SP1", "2026-11-06", "Ath Bilbao", "Osasuna",
                         "5", "5", "3", "2"])
-        # Snapshot pasca-tanggal-laga tidak boleh dipakai: baris SOT
-        # yang sama dengan prob berbeda di arsip 2026-11-08 (laga
-        # 2026-11-07) harus diabaikan, dan laga yang HANYA muncul di
-        # arsip pasca-tanggal (Liverpool-Everton) tidak dinilai.
+        # A post-match-date snapshot must not be used: the same SOT row
+        # with a different prob in the 2026-11-08 archive (match
+        # 2026-11-07) must be ignored, and a match appearing ONLY in the
+        # post-date archive (Liverpool-Everton) is not graded.
         arch2 = os.path.join(td, "archive", "2026-11-08")
         os.makedirs(arch2)
         with open(os.path.join(arch2, "predictions_sot_upcoming.csv"),
@@ -2320,10 +2320,10 @@ def test_grade_new_markets_settles_synthetic():
                         "rec_side", "rec_prob"])
             w.writerow(["E0", "2026-11-07", "Liverpool", "Everton",
                         "3.5", "Over", "0.50"])
-        # Dedup alias: laga SP1 yang sama muncul sebagai "Ath Bilbao"
-        # di arsip 2026-11-05 dan "Athletic Bilbao" di arsip
-        # 2026-11-06 (keduanya <= tanggal laga) -> satu baris nilai,
-        # snapshot terakhir menang.
+        # Alias dedup: the same SP1 match appears as "Ath Bilbao"
+        # in the 2026-11-05 archive and "Athletic Bilbao" in the
+        # 2026-11-06 archive (both <= the match date) -> one grade row,
+        # the last snapshot wins.
         arch0 = os.path.join(td, "archive", "2026-11-05")
         os.makedirs(arch0)
         with open(os.path.join(arch0, "predictions_cards_upcoming.csv"),
@@ -2367,19 +2367,19 @@ def test_grade_new_markets_settles_synthetic():
         rows = [json.loads(l) for l in open(
             os.path.join(ledger, "new_market_grades.jsonl"))]
         by = {(r["product"], r["date"]): r for r in rows}
-        # SOT total aktual 10 > 8.5 Over -> hit; kartu total 3 < 3.5
-        # Under -> hit; corner 1H total 4 < 4.5 Over -> lose.
+        # Actual total SOT 10 > 8.5 Over -> hit; total cards 3 < 3.5
+        # Under -> hit; 1H corner total 4 < 4.5 Over -> lose.
         assert by[("sot", "2026-11-07")]["status"] == "hit"
         assert by[("sot", "2026-11-07")]["actual"] == 10.0
-        # Snapshot pasca-laga (prob 0.99) diabaikan: prob tetap 0.60.
+        # The post-match snapshot (prob 0.99) is ignored: prob stays 0.60.
         assert by[("sot", "2026-11-07")]["prob"] == 0.60
         assert by[("cards", "2026-11-07")]["status"] == "hit"
         assert by[("corners_1h", "2026-11-07")]["status"] == "lose"
         assert by[("sot", "2999-01-01")]["status"] == "pending"
-        # Laga yang hanya ada di snapshot pasca-tanggal tidak dinilai.
+        # A match only in a post-date snapshot is not graded.
         assert not any(r["home"] == "Liverpool" for r in rows)
-        # Dedup alias: satu baris SP1, snapshot 2026-11-06 menang,
-        # total kartu aktual 5 > 3.5 Over -> hit.
+        # Alias dedup: one SP1 row, the 2026-11-06 snapshot wins,
+        # actual total cards 5 > 3.5 Over -> hit.
         sp1 = [r for r in rows if r["div"] == "SP1"]
         assert len(sp1) == 1 and sp1[0]["prob"] == 0.50
         assert sp1[0]["status"] == "hit"
@@ -2393,10 +2393,10 @@ def test_grade_new_markets_settles_synthetic():
 
 
 def test_goals_halves_poisson_and_shares():
-    # model_goals_halves: Poisson murni pada total babak + porsi
-    # konstan beku per sisi. Probabilitas Over cocok dengan rumus
-    # Poisson tertutup; ekspektasi babak menjumlah kembali ke
-    # lambda FT; baris tanpa lambda terbaca dilewati.
+    # model_goals_halves: pure Poisson on the half total + a frozen
+    # constant share per side. Over probabilities match the closed-form
+    # Poisson formula; half expectations sum back to the
+    # FT lambda; rows without a readable lambda are skipped.
     import csv
     import math
     import tempfile
@@ -2438,9 +2438,9 @@ def test_goals_halves_poisson_and_shares():
 
 
 def test_shadow_goal_halves_wiring():
-    # Langkah [9/15] goal halves adalah konsumen prediksi murni:
-    # jalan pada run sukses, dilewati (DILEWATI) saat prediksi liga
-    # gagal — tidak boleh menulis pecahan dari lambda basi.
+    # Step [9/15] goal halves is a pure prediction consumer:
+    # it runs on a successful run and is skipped (SKIPPED) when the league prediction
+    # fails — it must not write a split from stale lambdas.
     sh, calls, restore = _shadow_env("success")
     try:
         code, _out = _run_shadow(sh)
@@ -2456,7 +2456,7 @@ def test_shadow_goal_halves_wiring():
         restore()
     assert code == 1, code
     assert "py:model_goals_halves.py" not in calls, calls
-    assert "[9/15] DILEWATI goal halves" in out, out
+    assert "[9/15] SKIPPED goal halves" in out, out
 
 
 if __name__ == "__main__":

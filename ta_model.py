@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-ta_model.py -- gabungkan prediksi model dengan harga pasar tipsterarea,
-pilih "bet terbaik" per laga, lalu nilai hasilnya setelah pertandingan.
+ta_model.py -- combine model predictions with tipsterarea market prices,
+choose the "best bet" per match, then grade its result after the match.
 
-Alur:
-  python ta_model.py --build   # buat kandidat bet dari prediksi + harga pasar
-  python ta_model.py --grade   # isi hasil & untung/rugi dari results.csv
-  python ta_model.py --report  # ringkasan performa (hit rate, ROI per pasar)
+Flow:
+  python ta_model.py --build   # build bet candidates from predictions + market prices
+  python ta_model.py --grade   # fill in results & profit/loss from results.csv
+  python ta_model.py --report  # performance summary (hit rate, ROI per market)
 
-Baca saja: predictions_upcoming.csv, ta/*.csv, predictions_corners_upcoming.csv
-Tulis:    ta/model_markets.csv, ta/best_bets.csv, ta/perf_summary.csv
+Reads only: predictions_upcoming.csv, ta/*.csv, predictions_corners_upcoming.csv
+Writes:     ta/model_markets.csv, ta/best_bets.csv, ta/perf_summary.csv
 
-Matriks skor memakai rumus Dixon-Coles yang sama dengan model_v2 (pois + tau),
-lalu dikalibrasi ulang supaya total 1X2-nya persis sama dengan kolom ph/pd/pa
-di predictions_upcoming.csv. Jadi pasar lain (DC, DNB, O/U, BTS) konsisten
-dengan angka 1X2 yang sudah tayang di situs.
+The score matrix uses the same Dixon-Coles formula as model_v2 (pois + tau),
+then is recalibrated so its 1X2 totals exactly match the ph/pd/pa columns
+in predictions_upcoming.csv. So the other markets (DC, DNB, O/U, BTS) are consistent
+with the 1X2 numbers already published on the site.
 """
 import csv
 import os
@@ -23,7 +23,7 @@ import sys
 import unicodedata
 from datetime import datetime, timedelta, timezone
 
-# Dixon-Coles PMF/tau kanonik (lihat football_etl).
+# Canonical Dixon-Coles PMF/tau (see football_etl).
 from football_etl import pois, tau
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,22 +57,22 @@ def outcomes(m):
 
 
 def calibrate(lh, la, th, td, ta, outer=12, inner=26):
-    """Cari lambda yang menghasilkan (ph,pd,pa) = target.
+    """Find lambdas that produce (ph,pd,pa) = target.
 
-    Dua parameter, dua target: total gol (T) mengatur peluang seri, selisih
-    (S) mengatur rasio menang kandang vs tandang. Diselesaikan bergantian
-    dengan bisection, jadi bentuk sebaran gol tetap Poisson (versi lama
-    men-skala sel diagonal berulang kali sehingga P(Under 1.5) meledak).
+    Two parameters, two targets: total goals (T) controls the draw chance, the difference
+    (S) controls the home-vs-away win ratio. Solved alternately
+    by bisection, so the goal distribution shape stays Poisson (the old version
+    repeatedly scaled the diagonal cells so P(Under 1.5) exploded).
 
-    Mengembalikan (matriks, fell_back). Pagar (audit ronde 12, B12-1):
-    pada laga favorit kuat, pd hampir datar terhadap total gol sehingga
-    pencocokan pd bersifat ill-posed — bisection pernah berakhir di
-    total gol 7,81 untuk laga yang lambda DC-nya berjumlah 3,81
-    (Barcelona vs Alaves), menggelembungkan turunan (BTS Yes 0,90 vs
-    0,55 matriks mentah) padahal matriks mentah di lambda DC sudah
-    cocok dengan target dalam 0,003. Bila error 1X2 hasil kalibrasi
-    tidak lebih baik dari matriks mentah, matriks mentah dipakai dan
-    fell_back=True supaya pemanggil bisa menandai laga itu.
+    Returns (matrix, fell_back). Guard (round 12 audit, B12-1):
+    in strong-favourite matches, pd is almost flat against total goals so
+    matching pd is ill-posed — bisection once ended at
+    total goals 7,81 for a match whose DC lambdas summed to 3,81
+    (Barcelona vs Alaves), inflating the derivatives (BTS Yes 0,90 vs
+    0,55 for the raw matrix) even though the raw matrix at the DC lambdas already
+    matched the target within 0,003. If the calibrated 1X2 error is
+    no better than the raw matrix, the raw matrix is used and
+    fell_back=True so the caller can flag that match.
     """
     raw = raw_matrix(lh, la)
     rh, rd, ra = outcomes(raw)
@@ -117,7 +117,7 @@ def calibrate(lh, la, th, td, ta, outer=12, inner=26):
     return m, False
 
 
-# ------------------------------------------------------------ pasar
+# ------------------------------------------------------------ markets
 def market_probs(m, market, line=0.0, corner_probs=None):
     """Return dict selection -> (p_win, p_push)."""
     ph, pd, pa = outcomes(m)
@@ -147,14 +147,14 @@ def market_probs(m, market, line=0.0, corner_probs=None):
 
 
 def fair_odds(p_win, p_push):
-    """Harga adil untuk pasar yang bisa push (stake kembali)."""
+    """Fair price for a market that can push (stake returned)."""
     denom = p_win
     if denom <= 1e-9:
         return 999.0
     return (1 - p_push) / denom
 
 
-# ------------------------------------------------------------ nama tim
+# ------------------------------------------------------------ team names
 ALIAS = {
     "man city": "manchester city", "man united": "manchester united",
     "man utd": "manchester united", "newcastle": "newcastle united",
@@ -211,7 +211,7 @@ def norm(name):
 
 
 def sim(a, b):
-    """Kemiripan 0..1: subset token, awalan token, atau rasio string."""
+    """Similarity 0..1: token subset, token prefix, or string ratio."""
     if a == b:
         return 1.0
     ta, tb = a.split(), b.split()
@@ -233,13 +233,13 @@ def sim(a, b):
                 best = max(best, difflib.SequenceMatcher(None, t, u).ratio() * 0.9)
         score += best
     score = score / max(len(ta), 1) if ta else 0.0
-    # token yang terkandung di nama lain: gladbach ~ monchengladbach
-    # Audit ronde 15: panjang token KEDUA sisi wajib >= 5. Versi lama
-    # hanya memeriksa sisi t, jadi token satu huruf "b" (sufiks tim
-    # cadangan: "auckland b", "wellington phoenix b") terkandung di
-    # "augsburg"/"freiburg"/"borussia"/"paderborn" dan memberi sim
-    # 0,88 untuk pasangan yang sama sekali tak berhubungan — grader
-    # rekomendasi sempat menilai 4 leg dari laga Selandia Baru itu.
+    # a token contained in another name: gladbach ~ monchengladbach
+    # Round 15 audit: the token length on BOTH sides must be >= 5. The old version
+    # only checked side t, so a one-letter token "b" (a reserve-team
+    # suffix: "auckland b", "wellington phoenix b") was contained in
+    # "augsburg"/"freiburg"/"borussia"/"paderborn" and gave a sim of
+    # 0,88 for completely unrelated pairs — the recommendation grader
+    # once graded 4 legs from those New Zealand matches.
     for t in ta:
         for u in tb:
             if len(t) >= 5 and len(u) >= 5 and (t in u or u in t):
@@ -284,30 +284,30 @@ def to_int(x, d=None):
 
 
 def _cap_key(s):
-    """Kunci urut captured_at berbasis waktu parsed (perbandingan
-    string mentah salah urutan lintas offset +0000/+0700)."""
+    """captured_at sort key based on parsed time (raw string
+    comparison sorts wrongly across +0000/+0700 offsets)."""
     try:
         return datetime.strptime(s or "", "%Y-%m-%dT%H:%M:%S%z")
     except (ValueError, TypeError):
         return datetime.min.replace(tzinfo=timezone.utc)
 
 
-# ------------------------------------------------------------ harga
+# ------------------------------------------------------------ prices
 def price_index():
     """(game_id, market, line, selection) -> list of (odds, bookmaker).
 
-    Hanya kutipan TERBARU per bandar yang disimpan. Versi lama menampung
-    semua snapshot sepanjang sejarah dan best_price mengambil maksimum
-    lintas waktu, sehingga bet dihargai pada odds yang mungkin sudah
-    tidak ditawarkan siapa pun (EV hantu, profit ter-grade terinflasi;
-    audit ulang 2026-10-29: 749 dari 19.145 kunci harga punya odds
-    terbaru != maksimum historis).
+    Only the LATEST quote per bookmaker is kept. The old version held
+    all snapshots across history and best_price took the maximum
+    across time, so a bet was priced at odds that might no longer be
+    offered by anyone (ghost EV, inflated graded profit;
+    re-audit 2026-10-29: 749 of 19.145 price keys had a latest
+    odds != the historical maximum).
 
-    Dua disiplin audit ronde 3: perbandingan 'terbaru' memakai waktu
-    parsed (bukan string — salah urutan lintas offset), dan kutipan
-    pada/setelah kickoff fixture dibuang (harga in-play bukan harga
-    prematch; build() versi lama bisa menghargai bet dari snapshot
-    pasca-kickoff pada run ulang malam hari).
+    Two round-3 audit disciplines: the 'latest' comparison uses parsed
+    time (not strings — wrong order across offsets), and quotes
+    at/after the fixture kickoff are dropped (in-play prices are not prematch
+    prices; the old build() could price a bet from a post-kickoff
+    snapshot on an evening rerun).
     """
     kickoff = {}
     for fr in read_csv(os.path.join(TA, "fixtures.csv")):
@@ -323,7 +323,7 @@ def price_index():
         ck = _cap_key(captured_at)
         ko = kickoff.get(key[0])
         if ko is not None and ck >= ko:
-            return  # in-play / pasca-kickoff: bukan harga prematch
+            return  # in-play / post-kickoff: not a prematch price
         cur = latest.get((key, bookie))
         if cur is None or ck >= cur[0]:
             latest[(key, bookie)] = (ck, odds)
@@ -348,7 +348,7 @@ def price_index():
             continue
         put((r["game_id"], m, line, r["selection"]), r["bookmaker"], o,
             r.get("captured_at") or "")
-    # 1X2 dari halaman tanggal (harga umum, tanpa nama bandar)
+    # 1X2 from date pages (general prices, without bookmaker names)
     for r in read_csv(os.path.join(TA, "odds_1x2_snapshots.csv")):
         for sel, col in (("1", "o1"), ("X", "ox"), ("2", "o2")):
             o = fnum(r[col])
@@ -362,13 +362,13 @@ def price_index():
 
 
 def prune_outliers(idx):
-    """Buang harga yang jelas salah label.
+    """Drop clearly mislabelled prices.
 
-    Parser kadang menempelkan harga satu pilihan ke pilihan lain (contoh
-    bet-at-home: harga X=4.10 tercatat sebagai "1"), sehingga "harga
-    terbaik" jadi 4.10 padahal semua bandar lain 1.64-1.71. Harga seperti
-    itu membentuk EV palsu. Kalau sebuah pilihan punya >=3 kutipan, kutipan
-    yang menyimpang >25% dari median dibuang (selama minimal 2 tersisa).
+    The parser sometimes attaches one selection's price to another (example
+    bet-at-home: an X=4.10 price recorded as "1"), so the "best
+    price" becomes 4.10 even though all other bookmakers are 1.64-1.71. Such a price
+    forms a fake EV. If a selection has >=3 quotes, quotes
+    deviating >25% from the median are dropped (as long as at least 2 remain).
     """
     groups = {}
     for (gid, m, line, sel), lst in idx.items():
@@ -396,7 +396,7 @@ def best_price(idx, gid, market, line, sel):
 
 
 def market_implied(idx, gid, market, line, sels):
-    """Harga pasar tanpa margin: p per pilihan (2 arah untuk pasar berpasangan)."""
+    """Margin-free market prices: p per selection (2-way for paired markets)."""
     prices = {}
     for s in sels:
         o, _, _ = best_price(idx, gid, market, line, s)
@@ -410,7 +410,7 @@ def market_implied(idx, gid, market, line, sels):
     return {s: v / tot for s, v in inv.items()}
 
 
-# ------------------------------------------------------------ pilih bet
+# ------------------------------------------------------------ choose bets
 MARKETS = [("1X2", ""), ("DC", ""), ("DNB", ""), ("OU", "1.5"),
            ("OU", "2.5"), ("OU", "3.5"), ("BTS", ""),
            ("Corners", "8.5"), ("Corners", "9.5"), ("Corners", "10.5")]
@@ -429,10 +429,10 @@ def tier_of(p_cond):
     return "agresif"
 
 
-# File corner ditulis ulang pada setiap run (rantai harian maupun
-# full-pipeline), beberapa menit sebelum build ini membacanya.
-# Batas 36 jam berarti minimal satu siklus harian penuh terlewat:
-# file setua itu bukan lagi produk run semasa.
+# The corner file is rewritten on every run (both the daily chain and
+# the full pipeline), a few minutes before this build reads it.
+# A 36-hour limit means at least one full daily cycle was missed:
+# a file that old is no longer a current-run product.
 CORNER_MAX_AGE_H = 36.0
 
 
@@ -447,15 +447,15 @@ def _load_corner_probs():
     age_h = (datetime.now(timezone.utc).timestamp()
              - os.path.getmtime(path)) / 3600.0
     if age_h > CORNER_MAX_AGE_H:
-        # Gerbang kesegaran di sisi konsumen (residu audit ronde
-        # 17): abaikan HANYA probabilitas corner dan beri tahu di
-        # log. Pasar DC/OU/BTTS dibangun dari matriks ta_model
-        # sendiri dan tidak boleh ikut gagal gara-gara input
-        # bantu ini. Penempatan di sini menjangkau kedua rantai
-        # (harian memanggil build() langsung, bukan lewat
-        # orchestrator) karena keduanya bermuara ke fungsi ini.
-        print(f"  ! file corner basi ({age_h:.0f} jam > "
-              f"{CORNER_MAX_AGE_H:.0f} jam) -- pasar corner dilewati")
+        # Consumer-side freshness gate (round 17 audit
+        # residue): ignore ONLY the corner probabilities and report it in
+        # the log. The DC/OU/BTTS markets are built from ta_model's own
+        # matrix and must not fail along with this auxiliary
+        # input. Placing it here reaches both chains
+        # (the daily chain calls build() directly, not via the
+        # orchestrator) because both end at this function.
+        print(f"  ! stale corner file ({age_h:.0f} hours > "
+              f"{CORNER_MAX_AGE_H:.0f} hours) -- corner markets skipped")
         return out
     for r in read_csv(path):
         # p_gt_8.5 etc are P(total corners > line)
@@ -469,17 +469,17 @@ def _load_corner_probs():
 
 
 def _merge_bets(old, winners, fixtures, captured):
-    """Gabungkan kandidat bet terbaik per laga ke baris best_bets lama.
+    """Merge the best bet candidate per match into the old best_bets rows.
 
-    Bet baru ditambahkan. Bet yang sudah ada dan masih OPEN diperbarui
-    harga/probabilitas/EV-nya dari kandidat hari ini (audit ronde 13):
-    build dulu melewatkan bet_id yang sudah ada, jadi baris membeku
-    dengan harga dan p_model saat pertama dibuat — termasuk baris
-    warisan build pra-perbaikan pagar kalibrasi. Yang dinilai grade()
-    akhirnya adalah
-    nilai pra-kickoff terakhir, konsisten dengan pandangan closing
-    file ini. Bet yang sudah settle tidak pernah diubah: itu riwayat.
-    Return (baris gabungan, n_baru, n_diperbarui).
+    New bets are added. Existing bets still OPEN have their
+    price/probability/EV updated from today's candidate (round 13 audit):
+    build used to skip existing bet_ids, so a row froze
+    with the price and p_model from when it was first created — including legacy
+    rows from builds before the calibration-guard fix. What grade() ultimately
+    grades is the
+    last pre-kickoff value, consistent with this file's closing
+    view. Settled bets are never changed: that is history.
+    Return (merged rows, n_new, n_updated).
     """
     merged = dict(old)
     n_new = n_ref = 0
@@ -511,7 +511,7 @@ def _merge_bets(old, winners, fixtures, captured):
 
 
 def _kickoff_utc(row):
-    """Parse kickoff_utc tersimpan (naif UTC) -> datetime atau None."""
+    """Parse a stored kickoff_utc (naive UTC) -> datetime or None."""
     try:
         ko = datetime.fromisoformat((row.get("kickoff_utc") or "").strip())
     except ValueError:
@@ -522,39 +522,39 @@ def _kickoff_utc(row):
 
 
 def _purge_bogus(rows, issued_ids, now):
-    """Buang baris OPEN yang harga x peluang pasarnya mustahil
-    (> 1,02) — sisa data korup/salah label dari build lama.
+    """Drop OPEN rows whose price x market chance is impossible
+    (> 1,02) — leftovers of corrupt/mislabelled data from old builds.
 
-    Tiga pengecualian: (1) baris yang diterbitkan atau diperbarui
-    build SAAT INI — kandidatnya lolos saringan build hari ini, jadi
-    produk di atas ambang di sana adalah ketidaksepakatan
-    model-pasar yang sah, bukan korupsi; tanpa pengecualian ini
-    purge di build berikutnya membuang baris yang build sebelumnya
-    terbitkan sendiri, lalu build yang sama menerbitkannya lagi
-    (churn abadi). (2) Baris OPEN yang kickoff-nya masih di masa
-    depan ATAU baru lewat dalam tenggang hasil 2 hari (audit ronde
-    14, A14-1 + audit-diri L-1): baris yang berhenti diterbitkan
-    ulang — snapshot odds ke-throttle, EV turun, kalah lomba per
-    laga — tadinya ter-purge sebelum kickoff dan tak pernah
-    ter-grade; dan grading sendiri baru bisa terjadi sesudah
-    sinkronisasi hasil pasca-kickoff, jadi perlindungan harus
-    melampaui kickoff-nya, bukan berhenti tepat di sana. Posisi
-    yang masih bisa dinilai tidak boleh lenyap.
-    (3) Baris settle tidak pernah dibuang: itu riwayat grading.
-    Kickoff yang tak ter-parse tidak memberi pengecualian (2) —
-    baris semacam itu memang kelas korup yang dibersihkan purge.
-    Return (baris tersisa, n_dibuang).
+    Three exceptions: (1) rows published or updated by the
+    CURRENT build — their candidates passed today's build filter, so an
+    above-threshold product there is a legitimate model-market
+    disagreement, not corruption; without this exception
+    the purge in the next build drops a row the previous build
+    published itself, then the same build publishes it again
+    (eternal churn). (2) OPEN rows whose kickoff is still in the
+    future OR only just past within a 2-day results grace period (round
+    14 audit, A14-1 + self-audit L-1): rows that stop being
+    republished — throttled odds snapshots, falling EV, losing the per-match
+    race — used to be purged before kickoff and never
+    graded; and grading itself can only happen after the
+    post-kickoff results synchronisation, so the protection must
+    extend beyond kickoff, not stop right there. A position
+    that can still be graded must not vanish.
+    (3) Settled rows are never dropped: that is grading history.
+    An unparseable kickoff gets no exception (2) —
+    such rows are exactly the corrupt class the purge cleans.
+    Return (remaining rows, n_dropped).
 
-    Audit ronde 15: (F1) price/p_market non-numerik dulu membuat
-    perkalian di syarat purge melempar TypeError dan build mati di
-    tengah — baris korup non-numerik kini dianggap mustahil dan
-    dibuang (pengecualian terbitan/settle di atas tetap berlaku).
-    (F2) pengecualian (2) kini juga dibatasi ke depan: kickoff
-    lebih dari 14 hari di masa depan tidak memberi perlindungan —
-    tenggang mempercayai kickoff_utc baris itu sendiri, jadi
-    kickoff korup yang jauh (mis. tahun 9999) tadinya kebal purge
-    selamanya; build hanya menerbitkan bet untuk jendela fixture
-    beberapa hari, jadi 14 hari adalah batas yang longgar.
+    Round 15 audit: (F1) a non-numeric price/p_market used to make
+    the multiplication in the purge condition throw a TypeError and build died in
+    the middle — non-numeric corrupt rows are now considered impossible and
+    dropped (the publication/settled exceptions above still apply).
+    (F2) exception (2) is now also bounded forward: a kickoff
+    more than 14 days in the future gives no protection —
+    the grace period trusts the row's own kickoff_utc, so a far-off
+    corrupt kickoff (e.g. year 9999) used to be purge-immune
+    forever; build only publishes bets for a fixture window of
+    a few days, so 14 days is a loose limit.
     """
     kept, n = [], 0
     grace = now - timedelta(days=2)
@@ -583,10 +583,10 @@ def build():
     preds = read_csv(PRED)
     fixtures = {r["game_id"]: r for r in read_csv(os.path.join(TA, "fixtures.csv"))}
     if not fixtures:
-        print("ta/fixtures.csv kosong -- jalankan ta_scrape.py dulu", file=sys.stderr)
+        print("ta/fixtures.csv is empty -- first run ta_scrape.py", file=sys.stderr)
         return 1
 
-    # indeks laga tipsterarea per tanggal, supaya pencocokan nama tidak liar
+    # tipsterarea match index by date, so name matching does not run wild
     by_date = {}
     for g in fixtures.values():
         by_date.setdefault(g["date"], []).append(g)
@@ -594,7 +594,7 @@ def build():
 
     idx = price_index()
     n_drop = prune_outliers(idx)
-    print(f"harga dibuang (salah label): {n_drop}")
+    print(f"prices dropped (mislabelled): {n_drop}")
     captured = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
     corner_probs = _load_corner_probs()
 
@@ -604,7 +604,7 @@ def build():
     calib_fallbacks = []
     for p in preds:
         k = (norm(p["home"]), norm(p["away"]))
-        # kandidat: laga di tanggal sama atau sehari sebelum/sesudah
+        # candidates: matches on the same date or a day before/after
         try:
             d0 = datetime.strptime(p["date"], "%Y-%m-%d").date()
         except ValueError:
@@ -632,9 +632,9 @@ def build():
                 continue
             g = best
         gid = g["game_id"]
-        # Disiplin kickoff: jangan buat bet untuk laga yang sudah
-        # mulai (mis. run ulang malam hari) — bet semacam itu
-        # terkontaminasi look-ahead di catatan performa ta_model.
+        # Kickoff discipline: do not create bets for matches already
+        # started (e.g. an evening rerun) — such bets are
+        # look-ahead-contaminated in the ta_model performance record.
         try:
             ko = datetime.strptime(f'{g["date"]} {g["time"]}',
                                    "%Y-%m-%d %H:%M").replace(
@@ -670,7 +670,7 @@ def build():
                 p_mkt = mp.get(sel)
                 if p_mkt is None:
                     continue
-                # pasar berpasangan: p_mkt dinormalkan, samakan basisnya
+                # paired markets: p_mkt is normalised, align its basis
                 p_shrunk = (1 - SHRINK) * p_cond + SHRINK * p_mkt
                 ev_sh = p_shrunk * o - 1.0
                 mk_rows.append({
@@ -687,12 +687,12 @@ def build():
                 })
 
     if calib_fallbacks:
-        print(f"  ! kalibrasi kalah dari matriks mentah di "
-              f"{len(calib_fallbacks)} laga; matriks DC mentah dipakai: "
+        print(f"  ! calibration lost to the raw matrix in "
+              f"{len(calib_fallbacks)} matches; the raw DC matrix was used: "
               + "; ".join(calib_fallbacks))
     write_csv(os.path.join(TA, "model_markets.csv"), MK_COLS, mk_rows)
 
-    # satu bet terbaik per laga: EV setelah penyusutan, harus lolos semua saringan
+    # one best bet per match: EV after shrinkage, must pass all filters
     per_game = {}
     for r in mk_rows:
         o = r["odds_best"]
@@ -709,30 +709,30 @@ def build():
     old = {r["bet_id"]: r for r in read_csv(os.path.join(TA, "best_bets.csv"))}
     rows, n_new, n_ref = _merge_bets(old, per_game.values(), fixtures,
                                      captured)
-    # Buang bet lama yang harganya mustahil (harga x peluang pasar
-    # > 1) SETELAH penggabungan, dengan pengecualian untuk bet yang
-    # build ini terbitkan/perbarui (_purge_bogus).
+    # Drop old bets with impossible prices (price x market chance
+    # > 1) AFTER the merge, with an exception for bets this
+    # build publishes/updates (_purge_bogus).
     issued = {f'{r["game_id"]}|{r["market"]}|{r["line"]}|{r["selection"]}'
               for r in per_game.values()}
     rows, bogus = _purge_bogus(
         rows, issued, datetime.now(timezone.utc).replace(tzinfo=None))
     if bogus:
-        print(f"bet mustahil dibuang: {bogus}")
+        print(f"impossible bets dropped: {bogus}")
     if n_new or n_ref or bogus:
         write_csv(os.path.join(TA, "best_bets.csv"), BET_COLS, rows)
     elif not os.path.exists(os.path.join(TA, "best_bets.csv")):
         write_csv(os.path.join(TA, "best_bets.csv"), BET_COLS, [])
 
-    print(f"laga cocok: {matched}/{len(preds)} | baris pasar: {len(mk_rows)} | "
-          f"bet baru: {n_new} | bet diperbarui: {n_ref} | "
-          f"tak cocok: {len(unmatched)}")
+    print(f"matched matches: {matched}/{len(preds)} | market rows: {len(mk_rows)} | "
+          f"new bets: {n_new} | updated bets: {n_ref} | "
+          f"unmatched: {len(unmatched)}")
     if unmatched and "--verbose" in sys.argv:
         for u in unmatched[:15]:
-            print("   tak cocok:", u)
+            print("   unmatched:", u)
     return 0
 
 
-# ------------------------------------------------------------ nilai hasil
+# ------------------------------------------------------------ grade results
 def settle(bet, sh, sa):
     """Return 'win'/'lose'/'push'."""
     i, j = int(sh), int(sa)
@@ -769,7 +769,7 @@ def settle(bet, sh, sa):
 
 
 def _fd_date(s):
-    """Tanggal football-data (DD/MM/YYYY) -> ISO; None bila tak dikenal."""
+    """Football-data date (DD/MM/YYYY) -> ISO; None if unrecognised."""
     s = (s or "").strip()
     for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
         try:
@@ -783,10 +783,10 @@ def _load_corner_counts():
     """Load actual corner counts from FD raw CSVs.
     Returns dict (iso_date, norm(home), norm(away)) -> (hc, ac).
 
-    Kunci harus sama persis dengan sisi bet di grade() (tanggal ISO +
-    nama ternormalisasi). Versi lama memakai tanggal mentah DD/MM/YYYY
-    dan nama mentah CSV, sehingga lookup tidak pernah cocok dan bet
-    corner dinilai dari skor gol.
+    The key must exactly match the bet side in grade() (ISO date +
+    normalised name). The old version used the raw DD/MM/YYYY date
+    and raw CSV names, so the lookup never matched and corner bets
+    were graded from goal scores.
     """
     out = {}
     raw_dir = os.path.join(HERE, "raw")
@@ -822,9 +822,9 @@ def grade():
         # For Corner market, use actual corner counts instead of scores
         if b["market"] == "Corners":
             dt = (b.get("kickoff_utc") or "")[:10]
-            # kickoff_utc dibangun dari tanggal PREDIKSI + jam fixture,
-            # sedangkan fixture yang cocok di build() boleh bergeser
-            # ±1 hari — cari di tiga tanggal (audit ulang: K2-G1).
+                # kickoff_utc is built from the PREDICTION date + fixture time,
+                # whereas the fixture matched in build() may shift by
+                # ±1 day — search across three dates (re-audit: K2-G1).
             cand_dates = {dt}
             try:
                 d0 = datetime.strptime(dt, "%Y-%m-%d").date()
@@ -839,10 +839,10 @@ def grade():
                 if counts is not None:
                     break
             if counts is None:
-                # Fallback fuzzy di tanggal kandidat (ambang produk sim
-                # 0.90, sama seperti pencocokan fixture di build()),
-                # plus margin di atas kandidat kedua supaya dua laga
-                # bernama mirip di tanggal berdekatan tidak tertukar.
+                # Fuzzy fallback on the candidate dates (sim product threshold
+                # 0.90, the same as fixture matching in build()),
+                # plus a margin over the second candidate so two similarly
+                # named matches on nearby dates are not swapped.
                 best, bs, second = None, 0.0, 0.0
                 for (cd, ch, ca), cc in corner_counts.items():
                     if cd not in cand_dates:
@@ -855,9 +855,9 @@ def grade():
                 if bs >= 0.90 and bs - second >= 0.02:
                     counts = best
             if counts is None:
-                # Tidak ada data corner aktual: biarkan OPEN. Menilai bet
-                # corner dari skor gol (perilaku lama) menghasilkan grade
-                # yang salah secara diam-diam.
+                # No actual corner data: leave it OPEN. Grading a corner bet
+                # from goal scores (the old behaviour) produces a silently
+                # wrong grade.
                 skipped_corners += 1
                 continue
             sh, sa = counts
@@ -879,9 +879,9 @@ def grade():
         b["graded_at"] = now
         changed += 1
     write_csv(os.path.join(TA, "best_bets.csv"), BET_COLS, bets)
-    print(f"dinilai: {changed} bet | sisa OPEN: "
+    print(f"graded: {changed} bets | remaining OPEN: "
           f"{sum(1 for b in bets if b['status'] == 'OPEN')}"
-          + (f" | corner dilewati (tak ada data aktual): {skipped_corners}"
+          + (f" | corners skipped (no actual data): {skipped_corners}"
              if skipped_corners else ""))
     return 0
 
@@ -890,7 +890,7 @@ def report():
     bets = [b for b in read_csv(os.path.join(TA, "best_bets.csv"))
             if b["status"] == "SETTLED"]
     if not bets:
-        print("belum ada bet yang selesai.")
+        print("no settled bets yet.")
         return 0
     rows = []
     for key in ("ALL", "1X2", "DC", "DNB", "OU", "BTS", "Corners"):
@@ -910,8 +910,8 @@ def report():
     write_csv(os.path.join(TA, "perf_summary.csv"),
               ["group", "n", "win", "push", "lose", "hit_rate", "profit_units",
                "roi", "avg_odds"], rows)
-    print(f"{'pasar':6} {'n':>4} {'menang':>7} {'seri':>5} {'kalah':>6} "
-          f"{'hit%':>7} {'unit':>8} {'ROI%':>7} {'harga':>6}")
+    print(f"{'market':6} {'n':>4} {'win':>7} {'push':>5} {'lose':>6} "
+          f"{'hit%':>7} {'units':>8} {'ROI%':>7} {'price':>6}")
     for r in rows:
         print(f"{r['group']:6} {r['n']:>4} {r['win']:>7} {r['push']:>5} "
               f"{r['lose']:>6} {r['hit_rate']*100:>6.1f}% "

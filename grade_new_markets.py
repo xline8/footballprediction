@@ -1,45 +1,45 @@
 #!/usr/bin/env python3
-"""grade_new_markets.py — grading produksi untuk pasar baru.
+"""grade_new_markets.py — production grading for the new markets.
 
-Menilai rekomendasi tiga produk yang sebelumnya hanya menulis prediksi
-tanpa histori kalibrasi produksi (audit Codex 2026-11-08, Minor 6):
+Grades the recommendations of three products that previously only wrote predictions
+without a production calibration history (Codex audit 2026-11-08, Minor 6):
 
   sot        predictions_sot_upcoming.csv       total SOT (HST+AST)
-  cards      predictions_cards_upcoming.csv     total kartu kuning (HY+AY)
-  corners_1h predictions_corners_1h_upcoming.csv total corner babak 1
+  cards      predictions_cards_upcoming.csv     total yellow cards (HY+AY)
+  corners_1h predictions_corners_1h_upcoming.csv total first-half corners
 
-Sumber prediksi: snapshot arsip harian (archive/<tanggal>/, write-once).
-Satu baris nilai per (produk, laga): snapshot yang dipakai adalah yang
-TERAKHIR terarsip pada atau sebelum tanggal laga — prediksi pra-kickoff
-paling segar untuk laga itu. Snapshot yang terarsip SESUDAH tanggal
-laga tidak pernah dipakai (bukan prediksi pra-kickoff; bocor waktu).
-Dedup antar-snapshot memakai kunci klub kanonik (alias-aware), jadi
-variasi ejaan nama tim antar-hari tidak menghitung satu laga dua kali.
+Prediction source: daily archive snapshots (archive/<date>/, write-once).
+One grade row per (product, match): the snapshot used is the
+LAST one archived on or before the match date — the freshest
+pre-kickoff prediction for that match. Snapshots archived AFTER the match date
+are never used (not a pre-kickoff prediction; time leakage).
+Dedup across snapshots uses canonical club keys (alias-aware), so
+team-name spelling variations across days do not count one match twice.
 
-Sumber aktual:
-  - SOT dan kartu: all_matches_clean.csv (football-data), kolom HST/AST
-    dan HY/AY. Bukan API-Football (hasil tidak pernah dari sana).
-  - Corner babak 1: data_enrichment/labels_1h_corners.csv — cache label
-    gudang FotMob yang sama dengan yang dipakai model_corners_1h
-    (stats Periods.FirstHalf), hanya liga top-5.
+Actuals source:
+  - SOT and cards: all_matches_clean.csv (football-data), columns HST/AST
+    and HY/AY. Not API-Football (results never come from there).
+  - First-half corners: data_enrichment/labels_1h_corners.csv — the same
+    FotMob warehouse label cache used by model_corners_1h
+    (stats Periods.FirstHalf), top-5 leagues only.
 
-Pencocokan nama tim memakai normalisasi + alias yang sama resepnya
-dengan fotmob_fixtures (_clean/_token_match/ALIAS_GROUPS) ditambah
-alias empiris spine<->FotMob dari data_enrichment/fill_halves_gaps.py
-('Ath Bilbao' vs 'Athletic Club', dst.).
+Team-name matching uses the same normalisation + alias recipe
+as fotmob_fixtures (_clean/_token_match/ALIAS_GROUPS) plus
+empirical spine<->FotMob aliases from data_enrichment/fill_halves_gaps.py
+('Ath Bilbao' vs 'Athletic Club', etc.).
 
-Keluaran ADITIF — file sendiri, tidak menyentuh ledger rekomendasi
-atau calibration_summary.json yang sudah ada:
-  ledger/new_market_grades.jsonl   satu baris per (produk, laga)
-  ledger/new_market_summary.json   ringkasan per produk
+ADDITIVE output — its own files, touching neither the recommendation ledger
+nor the existing calibration_summary.json:
+  ledger/new_market_grades.jsonl   one row per (product, match)
+  ledger/new_market_summary.json   summary per product
 
-Status per baris: hit / lose / push (sudah dinilai), pending (laga
-belum dimainkan), unmatched (laga sudah lewat tapi aktual belum
-ketemu — dinilai ulang otomatis pada run berikutnya karena seluruh
-store dihitung ulang dari arsip setiap run).
+Status per row: hit / lose / push (already graded), pending (match
+not yet played), unmatched (match already past but the actual has not been
+found yet — re-graded automatically on the next run because the whole
+store is recomputed from the archive on every run).
 
-Dijalankan sebagai langkah non-kritis terakhir di run_daily_shadow.py,
-atau standalone: .venv/bin/python grade_new_markets.py
+Run as the last non-critical step in run_daily_shadow.py,
+or standalone: .venv/bin/python grade_new_markets.py
 """
 
 import csv
@@ -81,9 +81,9 @@ PRODUCTS = {
 }
 
 
-# ------------------------------------------------------------ nama tim
+# ------------------------------------------------------------ team names
 def _clean(name):
-    """Normalisasi nama tim: ascii-lower, token (resep fotmob_fixtures)."""
+    """Normalise a team name: ascii-lower, tokens (the fotmob_fixtures recipe)."""
     s = unicodedata.normalize("NFKD", name or "").encode(
         "ascii", "ignore")
     s = s.decode("ascii").lower()
@@ -91,9 +91,9 @@ def _clean(name):
     return " ".join(s.split())
 
 
-# Grup alias satu klub: gabungan ALIAS_GROUPS fotmob_fixtures dan alias
-# empiris spine<->FotMob dari fill_halves_gaps.py. Kunci kanonik = nama
-# spine (football-data) bila ada.
+# Single-club alias groups: the union of fotmob_fixtures ALIAS_GROUPS and the empirical
+# spine<->FotMob aliases from fill_halves_gaps.py. The canonical key = the
+# spine (football-data) name if there is one.
 _ALIAS_GROUPS = [
     {"fc koln", "fc cologne", "1 fc koln", "koln", "cologne"},
     {"rb leipzig", "rasenballsport leipzig"},
@@ -117,8 +117,8 @@ def _club_key(clean_name):
 
 
 def _token_match(a, b):
-    """Satu set token menjadi superset yang lain dengan irisan tak
-    kosong (resep fotmob_fixtures._token_match)."""
+    """One token set is a superset of the other with a non-empty
+    intersection (the fotmob_fixtures._token_match recipe)."""
     if not a or not b:
         return False
     if a == b:
@@ -137,10 +137,10 @@ def _names_match(pred_name, actual_name):
 
 
 def _find_actual(index, date_iso, div, home, away):
-    """Cari aktual untuk satu laga di indeks (date, div) -> [entry].
+    """Find the actual for one match in the (date, div) -> [entry] index.
 
-    Urutan: kunci klub kanonik persis kedua sisi; lalu token-match
-    kedua sisi yang unik. None bila tidak ketemu / ambigu."""
+    Order: exact canonical club keys on both sides; then a unique
+    token-match on both sides. None if not found / ambiguous."""
     cands = index.get((date_iso, div), [])
     if not cands:
         return None
@@ -155,7 +155,7 @@ def _find_actual(index, date_iso, div, home, away):
     return None
 
 
-# ------------------------------------------------------------ indeks aktual
+# ------------------------------------------------------------ actuals index
 def _iso_date(s):
     s = (s or "").strip()
     if "/" in s:  # dd/mm/yyyy -> ISO
@@ -172,7 +172,7 @@ def _num(x):
 
 
 def _spine_index():
-    """(date, div) -> [{home, away, kh, ka, sot, cards}] dari file bersih."""
+    """(date, div) -> [{home, away, kh, ka, sot, cards}] from the clean file."""
     idx = {}
     if not os.path.exists(SPINE_CSV):
         return idx
@@ -195,7 +195,7 @@ def _spine_index():
 
 
 def _labels_1h_index():
-    """(date, div) -> [{home, away, kh, ka, total}] corner babak 1."""
+    """(date, div) -> [{home, away, kh, ka, total}] first-half corners."""
     idx = {}
     if not os.path.exists(LABELS_1H_CSV):
         return idx
@@ -220,8 +220,8 @@ def _labels_1h_index():
 
 # ------------------------------------------------------------ grading
 def _collect_predictions():
-    """Baca semua snapshot arsip -> {(product, date, div, home, away):
-    row} dengan snapshot terakhir pada/sebelum tanggal laga."""
+    """Read all archive snapshots -> {(product, date, div, home, away):
+    row} with the last snapshot on/before the match date."""
     chosen = {}
     if not os.path.isdir(ARCHIVE_DIR):
         return chosen
@@ -237,18 +237,18 @@ def _collect_predictions():
                 for r in csv.DictReader(f):
                     fdate = (r.get("date") or "")[:10]
                     if arch_date > fdate:
-                        # Snapshot terarsip sesudah tanggal laga bukan
-                        # prediksi pra-kickoff — jangan dinilai.
+                        # A snapshot archived after the match date is not a
+                        # pre-kickoff prediction — do not grade it.
                         continue
-                    # Kunci dedup kanonik: ejaan nama yang berbeda
-                    # antar-snapshot untuk laga yang sama tetap satu
-                    # baris nilai.
+                    # Canonical dedup key: different name spellings
+                    # across snapshots for the same match remain one
+                    # grade row.
                     key = (product, fdate, r.get("div", ""),
                            _club_key(_clean(r.get("home", ""))),
                            _club_key(_clean(r.get("away", ""))))
                     prev = chosen.get(key)
-                    # Snapshot pra-kickoff terakhir menang (arch_date
-                    # <= tanggal laga sudah dijamin guard di atas).
+                    # The last pre-kickoff snapshot wins (arch_date
+                    # <= match date is already guaranteed by the guard above).
                     if prev is None or arch_date >= prev["_archive"]:
                         r = dict(r)
                         r["_archive"] = arch_date
@@ -336,7 +336,7 @@ def main(argv=None):
                   json.dumps(payload, ensure_ascii=False, indent=1) + "\n")
     for product in PRODUCTS:
         s = summary[product]
-        print(f"[grade-new] {product}: {s['predictions']} prediksi, "
+        print(f"[grade-new] {product}: {s['predictions']} predictions, "
               f"settled {s['settled']} (hit {s['hit']}, lose {s['lose']}, "
               f"push {s['push']}), pending {s['pending']}, "
               f"unmatched {s['unmatched']}")

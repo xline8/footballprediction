@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-ta_scrape.py -- pengambil harga pasar (odds) + hasil pertandingan dari tipsterarea.com.
+ta_scrape.py -- market price (odds) + match results fetcher from tipsterarea.com.
 
-Sumber:
-  * /matches/date-DD-MM-YYYY  -> semua laga 1 hari: jam, tim, skor, status, odds 1X2
-  * /match/<slug>-<id>        -> pasar lengkap per bandar: 1X2, Double Chance,
-                                 Draw No Bet, Over/Under (banyak garis), BTS
+Sources:
+  * /matches/date-DD-MM-YYYY  -> all matches of 1 day: time, teams, score, status, 1X2 odds
+  * /match/<slug>-<id>        -> full markets per bookmaker: 1X2, Double Chance,
+                                 Draw No Bet, Over/Under (many lines), BTS
 
-Keluaran (append-only, di folder ta/):
-  fixtures.csv             satu baris per laga yang pernah terlihat
-  odds_1x2_snapshots.csv   riwayat harga 1X2 (dari halaman tanggal)
-  odds_markets_snapshots.csv riwayat harga pasar lain (dari halaman laga)
-  results.csv              skor akhir per laga
-  raw/                     cache HTML mentah (audit)
+Output (append-only, in the ta/ folder):
+  fixtures.csv             one row per match ever seen
+  odds_1x2_snapshots.csv   1X2 price history (from date pages)
+  odds_markets_snapshots.csv other-market price history (from match pages)
+  results.csv              final score per match
+  raw/                     raw HTML cache (audit)
 
-File ini TIDAK menyentuh model, CSV model, atau struktur data situs.
+This file does NOT touch the model, model CSVs, or the site data structure.
 """
 import asyncio
 import csv
@@ -44,12 +44,12 @@ DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ta")
 RAW = os.path.join(DIR, "raw")
 COOKIE_FILE = os.path.join(DIR, "session_cookies.json")
 
-DELAY = 1.2          # detik antar-request (sopan ke server)
+DELAY = 1.2          # seconds between requests (polite to the server)
 TIMEOUT = 30
 RETRIES = 3
 MAX_CONCURRENCY = 5  # async batch size
-CACHE_TTL_DATE = 60 * 20    # 20 menit cache HTML untuk halaman tanggal
-CACHE_TTL_MATCH = 60 * 30   # 30 menit cache HTML untuk halaman laga
+CACHE_TTL_DATE = 60 * 20    # 20-minute HTML cache for date pages
+CACHE_TTL_MATCH = 60 * 30   # 30-minute HTML cache for match pages
 
 FIX_COLS = ["game_id", "date", "time", "league", "country", "home", "away",
             "status", "score_h", "score_a", "url", "first_seen", "last_seen",
@@ -125,33 +125,33 @@ def _to_cache(cache_name, text):
 
 
 def _date_page_ok(cache_name, text):
-    """Validasi konten halaman TANGGAL: body harus memuat penanda blok
-    laga. TipsterArea bisa mengembalikan HTTP 200 berisi halaman
-    blokir/stub tanpa satu pun blok laga (kejadian 2026-10-28: fetch
-    --fresh 'berhasil' tapi 0 laga) — tanpa pemeriksaan ini body
-    semacam itu di-cache menimpa salinan bagus dan dianggap sukses.
-    Hanya berlaku untuk cache halaman tanggal (date-*)."""
+    """Validate DATE-page content: the body must contain a match-block
+    marker. TipsterArea can return HTTP 200 containing a block/stub
+    page without a single match block (the 2026-10-28 incident: a --fresh
+    fetch 'succeeded' but with 0 matches) — without this check such a body
+    would be cached over the good copy and considered a success.
+    Only applies to the date-page cache (date-*)."""
     if not cache_name or not cache_name.startswith("date-"):
         return True
     return bool(text) and '<a class="game"' in text
 
 
 def _sync_fetch(url, cache_name=None, ttl=CACHE_TTL_DATE):
-    """Sync fetch (fallback jika httpx tidak tersedia)."""
+    """Sync fetch (fallback if httpx is unavailable)."""
     cached = _from_cache(cache_name, ttl)
     if cached is not None and _date_page_ok(cache_name, cached):
         return cached, True
     text = _http_get(url)
     if not _date_page_ok(cache_name, text):
         raise RuntimeError(
-            f"halaman tanggal tanpa blok laga (blokir/stub?): {url}")
+            f"date page without match blocks (blocked/stub?): {url}")
     if cache_name:
         _to_cache(cache_name, text)
     return text, False
 
 
 def _load_cookie_jar():
-    """Muat cookie tersimpan -> httpx.Cookies (kosong bila file tak ada/rusak)."""
+    """Load saved cookies -> httpx.Cookies (empty if the file is missing/corrupt)."""
     jar = httpx.Cookies()
     try:
         with open(COOKIE_FILE, encoding="utf-8") as f:
@@ -164,7 +164,7 @@ def _load_cookie_jar():
 
 
 def _save_cookie_jar(client):
-    """Simpan cookie dari sesi terakhir ke disk (lintas-run)."""
+    """Save cookies from the last session to disk (across runs)."""
     try:
         entries = [{
             "name": c.name, "value": c.value, "domain": c.domain,
@@ -173,11 +173,11 @@ def _save_cookie_jar(client):
         with open(COOKIE_FILE, "w", encoding="utf-8") as f:
             json.dump(entries, f)
     except Exception as e:  # noqa: BLE001
-        print(f"  ! cookie save gagal: {e!r}", file=sys.stderr)
+        print(f"  ! cookie save failed: {e!r}", file=sys.stderr)
 
 
 async def _async_fetch(client, url, cache_name=None, ttl=CACHE_TTL_DATE):
-    """Async fetch: cek cache, retry sadar-status, jangan cache error page."""
+    """Async fetch: check the cache, status-aware retry, do not cache error pages."""
     cached = _from_cache(cache_name, ttl)
     if cached is not None and _date_page_ok(cache_name, cached):
         return cached, True
@@ -190,12 +190,12 @@ async def _async_fetch(client, url, cache_name=None, ttl=CACHE_TTL_DATE):
             if code == 200:
                 text = resp.text
                 if not _date_page_ok(cache_name, text):
-                    # 200 tapi tanpa blok laga = halaman blokir/stub:
-                    # JANGAN di-cache (menimpa salinan bagus) dan
-                    # perlakukan sebagai percobaan gagal (retry, lalu
-                    # RuntimeError seperti kegagalan jaringan).
+                    # 200 but without match blocks = a block/stub page:
+                    # do NOT cache it (overwriting the good copy) and
+                    # treat it as a failed attempt (retry, then
+                    # RuntimeError like a network failure).
                     last = RuntimeError(
-                        f"halaman tanggal tanpa blok laga: {url}")
+                        f"date page without match blocks: {url}")
                     if attempt < RETRIES - 1:
                         await asyncio.sleep(min(BACKOFF_BASE * (2 ** attempt),
                                                 BACKOFF_MAX))
@@ -209,7 +209,7 @@ async def _async_fetch(client, url, cache_name=None, ttl=CACHE_TTL_DATE):
                 if delay > 0:
                     await asyncio.sleep(delay)
                 continue
-            resp.raise_for_status()  # 403/404/dll -> hard-stop
+            resp.raise_for_status()  # 403/404/etc -> hard-stop
         except asyncio.CancelledError:
             raise
         except Exception as e:
@@ -222,7 +222,7 @@ async def _async_fetch(client, url, cache_name=None, ttl=CACHE_TTL_DATE):
                                         BACKOFF_MAX))
     if isinstance(last, httpx.Response):
         last.raise_for_status()
-    raise RuntimeError(f"gagal ambil {url}: {last}")
+    raise RuntimeError(f"failed to fetch {url}: {last}")
 
 
 def _http_get(url):
@@ -247,13 +247,13 @@ def _http_get(url):
             last = e
             if attempt < RETRIES - 1:
                 time.sleep(2.0 * (attempt + 1) + random.random())
-    raise RuntimeError(f"gagal ambil {url}: {last}")
+    raise RuntimeError(f"failed to fetch {url}: {last}")
 
 
 # ---------------------------------------------------------------- market completeness
 def _cap_key(s):
-    """Kunci urut captured_at berbasis waktu parsed (string mentah
-    salah urutan lintas offset +0000/+0700)."""
+    """captured_at sort key based on parsed time (raw strings
+    sort wrongly across +0000/+0700 offsets)."""
     try:
         return datetime.strptime(s or "", "%Y-%m-%dT%H:%M:%S%z")
     except (ValueError, TypeError):
@@ -261,7 +261,7 @@ def _cap_key(s):
 
 
 def market_last_snapshot_time(game_id):
-    """Waktu snapshot pasar terakhir per game_id (atau None)."""
+    """Last market snapshot time per game_id (or None)."""
     path = os.path.join(DIR, "odds_markets_snapshots.csv")
     if not os.path.exists(path):
         return None
@@ -275,7 +275,7 @@ def market_last_snapshot_time(game_id):
 
 
 def market_needs_refresh(game_id, refresh_hours=1.5):
-    """True bila perlu fetch market page: belum ada snapshot atau >refresh_hours."""
+    """True if a market-page fetch is needed: no snapshot yet or >refresh_hours."""
     ts = market_last_snapshot_time(game_id)
     if ts is None:
         return True
@@ -293,9 +293,9 @@ async def async_fetch_pages(urls_with_cache, ttl_map=None):
     Returns list of (text, from_cache) aligned to input order.
     """
     if not _HAS_HTTPX:
-        # Fallback: sync sequential. ttl per-tuple dihormati sama
-        # seperti jalur async (versi lama mengabaikannya dan selalu
-        # memakai ttl_map/default — --fresh bisa kalah di sini).
+        # Fallback: sync sequential. The per-tuple ttl is honoured the same
+        # as on the async path (the old version ignored it and always
+        # used ttl_map/default — --fresh could lose here).
         out = []
         for i, (u, c, t) in enumerate(urls_with_cache):
             ttl = t if t is not None else (
@@ -312,11 +312,11 @@ async def async_fetch_pages(urls_with_cache, ttl_map=None):
             try:
                 text, cached = await _async_fetch(client, url, cache_name, ttl)
             except Exception as e:  # noqa: BLE001
-                # satu URL gagal tidak boleh membatalkan seluruh batch
-                print(f"  ! fetch gagal {url}: {e!r}", file=sys.stderr)
+                # one failed URL must not cancel the whole batch
+                print(f"  ! fetch failed {url}: {e!r}", file=sys.stderr)
                 results[idx] = (None, True)
                 return
-            # Delay sopan setelah request asli (bukan cache)
+            # Polite delay after a real request (not cache)
             if not cached:
                 await asyncio.sleep(DELAY)
             results[idx] = (text, cached)
@@ -334,10 +334,10 @@ async def async_fetch_pages(urls_with_cache, ttl_map=None):
     ) as client:
         tasks = []
         for i, (url, cache_name, ttl) in enumerate(urls_with_cache):
-            # ttl=0 berarti "selalu segar" (--fresh) dan TIDAK boleh
-            # gugur ke default hanya karena 0 itu falsy (bug lama:
-            # sync --fresh di dalam jendela cache 20 menit diam-diam
-            # memakai halaman basi). None = pakai ttl_map/default.
+            # ttl=0 means "always fresh" (--fresh) and must NOT
+            # fall through to the default just because 0 is falsy (the old bug:
+            # a sync --fresh inside the 20-minute cache window silently
+            # used a stale page). None = use ttl_map/default.
             ttl_val = ttl if ttl is not None else ttl_map.get(i, CACHE_TTL_DATE)
             tasks.append(fetch_one(i, url, cache_name, ttl_val))
         await asyncio.gather(*tasks)
@@ -347,7 +347,7 @@ async def async_fetch_pages(urls_with_cache, ttl_map=None):
 
 
 def _sync_cache_check(cache_name, ttl):
-    """For fallback: cek apakah dari cache."""
+    """For the fallback: check whether it came from cache."""
     if not cache_name:
         return False
     cp = _cache_path(cache_name)
@@ -355,7 +355,7 @@ def _sync_cache_check(cache_name, ttl):
 
 
 def fetch(url, cache_name=None, ttl=CACHE_TTL_DATE):
-    """Wrapper: sync atau async fetch. Default sync (untuk backward compat)."""
+    """Wrapper: sync or async fetch. Default sync (for backward compat)."""
     return _sync_fetch(url, cache_name, ttl)
 
 
@@ -366,15 +366,15 @@ def _txt(s):
 
 
 def parse_date_page(html, iso_date):
-    """Halaman tanggal -> list dict per laga (1X2 + skor + status).
+    """Date page -> list of dicts per match (1X2 + score + status).
 
-    Markup (terverifikasi 17 Okt 2026):
+    Markup (verified 17 Oct 2026):
       <a class="game" href="/match/slug-949892" id="g_949892">
         <span class="time notime started">12:30</span>
-        <span class="status play">HT</span>            (opsional)
+        <span class="status play">HT</span>            (optional)
         <span class="teams">
           <span class="home"><span>Everton</span></span>
-          <span class="score scsm play">0 - 0</span>   (opsional)
+          <span class="score scsm play">0 - 0</span>   (optional)
           <span class="away"><span>Chelsea</span></span>
         </span>
         <span class="odds">
@@ -418,22 +418,22 @@ def parse_date_page(html, iso_date):
         for k in ("o1", "oX", "o2"):
             o[k] = pick(r'<span class="%s[^"]*">([\d.]+)</span>' % k)
         if not o["o1"]:
-            # Layout tabel lama: tiga sel harga berurutan = 1, X, 2
-            # (class "odd" beserta variannya). Versi lama memanggil
-            # pick() tiga kali dengan pola identik dari awal blok,
-            # sehingga ketiganya berisi odds PERTAMA.
+            # Old table layout: three consecutive price cells = 1, X, 2
+            # (class "odd" and its variants). The old version called
+            # pick() three times with an identical pattern from the block start,
+            # so all three contained the FIRST odds.
             tds = re.findall(r'<td class="odd[^"]*">([\d.]+)</td>', block)
             if len(tds) >= 3:
                 o["o1"], o["oX"], o["o2"] = tds[0], tds[1], tds[2]
 
-        # status: halaman lampau tidak punya <span class="status">, tapi ada skor
+        # status: past pages have no <span class="status">, but do have a score
         st = status_txt.strip().upper()
         if sh == "":
             status = "NS"
         elif st.startswith("FT") or st.startswith("AET") or st.startswith("PEN"):
             status = "FT"
         elif st in ("", "-"):
-            status = "FT"          # arsip: skor ada, penanda status tidak ada
+            status = "FT"          # archive: score present, no status marker
         else:
             status = "LIVE"        # HT, 67', 1H, 2H, ...
 
@@ -441,13 +441,13 @@ def parse_date_page(html, iso_date):
             "game_id": gid, "date": iso_date, "time": ttime,
             "league": league, "country": country,
             "home": home, "away": away, "status": status,
-            # Status mentah dipertahankan (audit GPT 2026-10-31, E):
-            # kanonisasi AET/PEN -> FT dulu membuang satu-satunya bukti
-            # apakah skor yang tersimpan skor 90 menit atau pasca-ET.
-            # Settlement tetap memakai skor tersimpan (bukti arsip EFL:
-            # laga adu penalti tersimpan sebagai skor seri regulasi),
-            # tapi kemunculan AET/PEN pertama kini bisa diaudit dari
-            # kolom ini, bukan hilang.
+            # The raw status is preserved (GPT audit 2026-10-31, E):
+            # canonicalising AET/PEN -> FT used to discard the only evidence of
+            # whether the stored score is a 90-minute or a post-ET score.
+            # Settlement still uses the stored score (EFL archive evidence:
+            # penalty-shootout matches are stored as the regulation drawn score),
+            # but the first AET/PEN appearance can now be audited from
+            # this column, instead of being lost.
             "status_raw": st,
             "score_h": sh, "score_a": sa,
             "o1": o["o1"], "ox": o["oX"], "o2": o["o2"],
@@ -460,7 +460,7 @@ RE_TABLE = re.compile(r'<table class="odds">(.*?)</table>', re.S)
 
 
 def parse_match_page(html, game_id, url):
-    """Halaman laga -> list baris pasar: market, line, selection, bookmaker, odds."""
+    """Match page -> list of market rows: market, line, selection, bookmaker, odds."""
     out = []
     for tbl in RE_TABLE.findall(html):
         head = re.search(r"<thead>(.*?)</thead>", tbl, re.S)
@@ -493,33 +493,33 @@ def parse_match_page(html, game_id, url):
                 line = _txt(lc.group(1))
                 if not re.match(r"^[\d.]+$", line):
                     line = ""
-            # Sel harga: class SELALU diawali "odd" tetapi punya varian
+            # Price cells: the class ALWAYS starts with "odd" but has variants
             # ("odd bold", "odd odd-up", "odd odd-down", "odd noodd").
-            # Regex lama menuntut class persis "odd" sehingga 17,9%
-            # harga numerik di halaman cache terlewat — dan sel yang
-            # terlewat menggeser pemetaan harga->label (akar anomali
-            # harga seri yang terbaca sebagai harga kandang). Sel
-            # placeholder "odd noodd" ("-") ikut ditangkap supaya
-            # POSISINYA tetap dihitung; nilainya non-numerik sehingga
-            # seleksi itu dilewati tanpa menggeser seleksi lain.
+            # The old regex required the class to be exactly "odd", so 17,9% of
+            # numeric prices on cached pages were missed — and a missed cell
+            # shifts the price->label mapping (the root of the anomaly where a
+            # draw price was read as a home price). Placeholder
+            # "odd noodd" cells ("-") are captured too so their
+            # POSITION still counts; their value is non-numeric so
+            # that selection is skipped without shifting other selections.
             cells = [_txt(x) for x in
                      re.findall(r'<td class="odd[^"]*">([^<]*)</td>', tr)]
-            # Over/Under: header [Goals][Under][Over] tapi kolom harga hanya 2,
-            # karena "Goals" menunjuk ke kolom garis (td.center).
+            # Over/Under: header [Goals][Under][Over] but only 2 price columns,
+            # because "Goals" points at the line column (td.center).
             labs = list(labels)
             if len(cells) == len(labs) - 1 and labs and \
                     labs[0].lower() in ("goals", "line", "total", "handicap"):
                 labs = labs[1:]
             if len(cells) != len(labs):
-                # Jumlah sel != jumlah label: pemetaan posisional tidak
-                # bisa dipercaya — harga berikutnya akan bergeser satu
-                # label. Lewati baris ini daripada menyimpan odds yang
-                # menempel ke pilihan yang salah.
+                # Cell count != label count: the positional mapping cannot
+                # be trusted — the next price would shift by one
+                # label. Skip this row rather than storing odds
+                # attached to the wrong selection.
                 continue
             for i, lab in enumerate(labs):
                 val = cells[i]
                 if not re.match(r"^\d+(\.\d+)?$", val):
-                    continue  # placeholder/suspensi: hanya seleksi ini
+                    continue  # placeholder/suspension: only this selection
                 out.append({
                     "game_id": game_id, "market": market, "line": line,
                     "selection": lab, "bookmaker": book,
@@ -528,7 +528,7 @@ def parse_match_page(html, game_id, url):
     return out
 
 
-# ---------------------------------------------------------------- simpan
+# ---------------------------------------------------------------- save
 def save_date_page(games, captured):
     ensure_dirs()
     fpath = os.path.join(DIR, "fixtures.csv")
@@ -537,11 +537,11 @@ def save_date_page(games, captured):
     for g in games:
         old = frows.get(g["game_id"])
         if old:
-            # status_raw ikut disimpan di fixtures (audit ronde 12,
-            # C12-2): halaman arsip tanggal lampau tidak memuat span
-            # status, jadi satu-satunya peluang menangkap teks status
-            # mentah (AET/PEN) adalah halaman hari berjalan saat laga
-            # masih terlihat di fixtures.
+            # status_raw is also saved in fixtures (round 12 audit,
+            # C12-2): past-date archive pages do not contain a status
+            # span, so the only chance to capture the raw status text
+            # (AET/PEN) is the current-day page while the match is
+            # still visible in fixtures.
             old.update({k: g[k] for k in ("date", "time", "league", "country",
                                           "home", "away", "status",
                                           "score_h", "score_a", "url",
@@ -558,7 +558,7 @@ def save_date_page(games, captured):
                       "score_a": g["score_a"]})
     _write(fpath, FIX_COLS, list(frows.values()))
 
-    # snapshot: tulis hanya kalau harga/status berubah dari snapshot terakhir
+    # snapshots: write only if the price/status changed from the last snapshot
     spath = os.path.join(DIR, "odds_1x2_snapshots.csv")
     prev = {}
     for r in _read(spath):
@@ -580,9 +580,9 @@ def save_date_page(games, captured):
     for g in games:
         if g["status"] == "FT" and g["score_h"] != "":
             cur = res.get(g["game_id"])
-            # A12-5: status_raw yang baru terisi juga memicu tulis
-            # ulang — tanpa ini, baris yang sudah ada dengan skor sama
-            # tidak pernah menerima status_raw yang tertangkap belakangan.
+            # A12-5: a newly filled status_raw also triggers a
+            # rewrite — without this, an existing row with the same score
+            # would never receive a later-captured status_raw.
             if (not cur or cur["score_h"] != g["score_h"]
                     or cur["score_a"] != g["score_a"] or cur["status"] != "FT"
                     or (g.get("status_raw")
@@ -639,16 +639,16 @@ def await_wrap(coro):
     except RuntimeError:
         loop = None
     if loop and loop.is_running():
-        # Already in async context (seharang ini tidak dipakai, tapi future-proof)
+        # Already in async context (currently unused, but future-proof)
         return asyncio.ensure_future(coro)
     return asyncio.run(coro)
 
 
 def sync_dates(days, with_markets=False, market_ids=None, verbose=True, fresh=False):
-    """days: list objek date. Return ringkasan.
+    """days: list of date objects. Return a summary.
 
-    fresh=True: paksa fetch jaring untuk halaman tanggal (ttl=0) — dipakai
-    sinkronisasi tanggal lampau yang status FT-nya belum lengkap.
+    fresh=True: force a network fetch for date pages (ttl=0) — used by
+    past-date synchronisation whose FT status is incomplete.
     """
     captured = now_iso()
     tot_snap = tot_res = 0
@@ -663,16 +663,16 @@ def sync_dates(days, with_markets=False, market_ids=None, verbose=True, fresh=Fa
     if _HAS_HTTPX:
         results = asyncio.run(async_fetch_pages(date_urls))
     else:
-        # Fallback sync: kegagalan per-tanggal ditelan menjadi
-        # (None, True) — sama seperti fetch_one di jalur async.
-        # Versi lama membiarkan exception merambat keluar dari
-        # comprehension dan meruntuhkan seluruh sync (audit r4).
+        # Sync fallback: per-date failures are swallowed into
+        # (None, True) — the same as fetch_one on the async path.
+        # The old version let the exception propagate out of the
+        # comprehension and collapse the whole sync (audit r4).
         results = []
         for u, c, ttl in date_urls:
             try:
                 results.append(_sync_fetch(u, c, ttl))
             except Exception as e:  # noqa: BLE001
-                print(f"  ! fetch gagal {u}: {e!r}", file=sys.stderr)
+                print(f"  ! fetch failed {u}: {e!r}", file=sys.stderr)
                 results.append((None, True))
 
     date_htmls = {}  # iso_date -> (html, cached)
@@ -682,63 +682,63 @@ def sync_dates(days, with_markets=False, market_ids=None, verbose=True, fresh=Fa
     for d, (html, cached) in zip(days, results):
         iso_d = iso(d)
         if html is None:
-            # Fetch gagal total untuk tanggal ini (jaringan/validasi).
-            # Catat sebagai tanggal GAGAL — versi lama membiarkannya
-            # jatuh ke TypeError parse yang tertelan except di bawah,
-            # sehingga run yang SEMUA tanggalnya gagal tetap terlihat
-            # sukses (games=0, empty_dates=[]) di exit code CLI.
-            # Pengecualian (audit ronde 13): tanggal MASA DEPAN yang
-            # halamannya stub (jadwal belum terbit di TipsterArea)
-            # gagal validasi blok laga persis seperti halaman blokir,
-            # jadi fetch-segarnya mendarat di sini sementara salinan
-            # cache-nya terparse 0 laga -> empty_dates. Untuk tanggal
-            # yang belum tiba keduanya berarti sama — belum ada
-            # apa-apa untuk disinkronkan — jadi klasifikasikan KOSONG,
-            # bukan gagal; tanggal hari ini/lampau tetap GAGAL keras.
+            # Total fetch failure for this date (network/validation).
+            # Record it as a FAILED date — the old version let it
+            # fall into a parse TypeError swallowed by the except below,
+            # so a run where ALL dates failed still looked
+            # successful (games=0, empty_dates=[]) in the CLI exit code.
+            # Exception (round 13 audit): a FUTURE date whose
+            # page is a stub (schedule not yet published on TipsterArea)
+            # fails match-block validation exactly like a block page,
+            # so its fresh fetch lands here while its cached copy
+            # parses to 0 matches -> empty_dates. For a date
+            # not yet arrived both mean the same — there is nothing
+            # to synchronise yet — so classify it as EMPTY,
+            # not failed; today/past dates remain hard FAILED.
             if iso_d > today_iso:
                 empty_dates.append(iso_d)
                 date_htmls[iso_d] = (None, True)
-                print(f"  ! {iso_d}: belum terbit di TipsterArea "
-                      f"(stub masa depan)", file=sys.stderr)
+                print(f"  ! {iso_d}: not yet published on TipsterArea "
+                      f"(future stub)", file=sys.stderr)
                 continue
             failed_dates.append(iso_d)
             date_htmls[iso_d] = (None, True)
-            print(f"  ! {iso_d}: fetch gagal (tak ada halaman)",
+            print(f"  ! {iso_d}: fetch failed (no page)",
                   file=sys.stderr)
             continue
         try:
             date_htmls[iso_d] = (html, cached)
             games = parse_date_page(html, iso_d)
             if not games:
-                # 0 laga tercatat apa adanya di empty_dates. Untuk
-                # tanggal +3/+4 hari ini NORMAL (TipsterArea menyajikan
-                # halaman stub sebelum jadwal terbit); untuk tanggal
-                # lampau/hari ini, ini sinyal markup berubah / blokir.
-                # Versi lama melaporkan sukses diam-diam (audit 2026-10-29).
+                # 0 matches recorded as-is in empty_dates. For
+                # dates +3/+4 today this is NORMAL (TipsterArea serves
+                # stub pages before the schedule is published); for past/
+                # today dates, this is a signal of changed markup / blocking.
+                # The old version reported success silently (audit 2026-10-29).
                 empty_dates.append(iso_d)
-                print(f"  ! {iso_d}: 0 laga terparse (stub masa depan "
-                      f"atau markup berubah/blokir)", file=sys.stderr)
+                print(f"  ! {iso_d}: 0 matches parsed (future stub "
+                      f"or changed markup/blocked)", file=sys.stderr)
             snap, res = save_date_page(games, captured)
             tot_snap += snap
             tot_res += res
             all_games.extend(games)
             if verbose:
                 tag = "cache" if cached else "net"
-                print(f"  {iso_d}  {len(games):3d} laga  "
-                      f"snapshot+{snap:3d}  hasil+{res:2d}  ({tag})")
+                print(f"  {iso_d}  {len(games):3d} matches  "
+                      f"snapshot+{snap:3d}  results+{res:2d}  ({tag})")
         except Exception as e:
             print(f"  ! {iso_d}: {e}", file=sys.stderr)
             failed_dates.append(iso_d)
             date_htmls[iso_d] = (None, True)
 
-    # --- Phase 2: market pages (hanya yang perlu, async) ---
+    # --- Phase 2: market pages (only those needed, async) ---
     if with_markets:
-        # Filter: hanya laga yang belum lengkap / perlu refresh
+        # Filter: only matches that are incomplete / need a refresh
         candidate_ids = market_ids if market_ids is not None else [g["game_id"] for g in all_games]
         byid = {g["game_id"]: g for g in all_games}
 
         if _HAS_HTTPX and verbose:
-            print(f"  memfilter {len(candidate_ids)} laga, mengambil yang perlu refresh...", end=" ")
+            print(f"  filtering {len(candidate_ids)} matches, fetching those needing a refresh...", end=" ")
 
         pending = []
         skipped = 0
@@ -754,7 +754,7 @@ def sync_dates(days, with_markets=False, market_ids=None, verbose=True, fresh=Fa
             pending.append((gid, g))
 
         if verbose:
-            print(f"{len(pending)} perlu fetch, {skipped} fresh/lewat")
+            print(f"{len(pending)} need fetching, {skipped} fresh/past")
 
         if pending:
             match_urls = [(g["url"], f"match-{gid}.html", CACHE_TTL_MATCH)
@@ -771,7 +771,7 @@ def sync_dates(days, with_markets=False, market_ids=None, verbose=True, fresh=Fa
             for (gid, g), (html, cached) in zip(pending, results):
                 try:
                     if not isinstance(html, str):
-                        print(f"  ! laga {gid}: html type={type(html).__name__}", file=sys.stderr)
+                        print(f"  ! match {gid}: html type={type(html).__name__}", file=sys.stderr)
                         continue
                     rows = parse_match_page(html, gid, g["url"])
                     n = save_markets(rows, captured)
@@ -779,14 +779,14 @@ def sync_dates(days, with_markets=False, market_ids=None, verbose=True, fresh=Fa
                     if verbose:
                         tag = "cache" if cached else "net"
                         print(f"  [{nrows}/{len(pending)}] {g['home']} v {g['away']}: "
-                              f"{len(rows)} harga, +{n} baru ({tag})")
+                               f"{len(rows)} prices, +{n} new ({tag})")
                 except Exception as e:
                     import traceback
-                    print(f"  ! laga {gid}: {e}", file=sys.stderr)
+                    print(f"  ! match {gid}: {e}", file=sys.stderr)
                     print(f"    {traceback.format_exc().splitlines()[-1]}", file=sys.stderr)
 
         if verbose:
-            print(f"  pasar lain: +{nrows} baris baru")
+            print(f"  other markets: +{nrows} new rows")
 
     return {"snapshots": tot_snap, "results": tot_res, "games": len(all_games),
             "markets": nrows, "empty_dates": empty_dates,
@@ -799,7 +799,7 @@ _RUN_LOG_COLS = ("ts", "games", "snapshots", "results", "markets", "corner_rows"
 
 
 def log_run_summary(r, corner_rows=0):
-    """Append satu baris ringkasan run ke scrape_runs.csv (audit cron)."""
+    """Append one run-summary row to scrape_runs.csv (cron audit)."""
     try:
         ensure_dirs()
         new = not os.path.exists(RUN_LOG)
@@ -814,11 +814,11 @@ def log_run_summary(r, corner_rows=0):
                 "markets": r.get("markets", 0), "corner_rows": corner_rows,
             })
     except Exception as e:  # noqa: BLE001
-        print(f"  ! log run gagal: {e!r}", file=sys.stderr)
+        print(f"  ! run log failed: {e!r}", file=sys.stderr)
 
 
 def matched_ids():
-    """game_id yang sudah dipasangkan dengan prediksi model (ta/model_markets.csv)."""
+    """game_ids already paired with model predictions (ta/model_markets.csv)."""
     path = os.path.join(DIR, "model_markets.csv")
     if not os.path.exists(path):
         return []
@@ -852,23 +852,23 @@ def main(argv):
         with_markets = True
         market_ids = matched_ids()
         if not market_ids:
-            print("ta/model_markets.csv kosong — jalankan dulu: "
+            print("ta/model_markets.csv is empty — first run: "
                   "python ta_model.py --build", file=sys.stderr)
             return 2
 
-    print(f"tipsterarea sync: {len(days)} tanggal "
+    print(f"tipsterarea sync: {len(days)} dates "
           f"({iso(min(days))} .. {iso(max(days))})"
           + (" [FRESH]" if fresh else "")
-          + (f", pasar lain untuk {len(market_ids)} laga model" if market_ids else ""))
+          + (f", other markets for {len(market_ids)} model matches" if market_ids else ""))
     r = sync_dates(sorted(set(days)), with_markets=with_markets,
                    market_ids=market_ids, fresh=fresh)
-    print(f"selesai: {r['games']} laga, snapshot +{r['snapshots']}, "
-          f"hasil +{r['results']}")
+    print(f"done: {r['games']} matches, snapshots +{r['snapshots']}, "
+          f"results +{r['results']}")
     log_run_summary(r, corner_rows=0)
     if r["games"] == 0 and (r.get("empty_dates") or r.get("failed_dates")):
-        print("GAGAL: semua halaman tanggal menghasilkan 0 laga "
-              "(kosong atau fetch gagal) — kemungkinan markup berubah, "
-              "akses diblokir, atau jaringan mati",
+        print("FAILED: all date pages produced 0 matches "
+              "(empty or fetch failed) — possible changed markup, "
+              "blocked access, or a dead network",
               file=sys.stderr)
         return 1
     return 0

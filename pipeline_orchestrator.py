@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pipeline_orchestrator.py - Orchestrator untuk pipeline prediksi sepakbola."""
+"""pipeline_orchestrator.py - Orchestrator for the football prediction pipeline."""
 
 import csv
 import glob
@@ -25,25 +25,25 @@ from model_state import ModelState, save_model_state
 CUP_LEAGUES = ("England - EFL Cup", "Germany - Cup Germany")
 
 XG_SLUGS = ("EPL", "La_liga", "Bundesliga", "Serie_A", "Ligue_1")
-# Refresh data latih hanya musim berjalan (2627). Override via env bila perlu.
+# Refresh training data for the current season only (2627). Override via env if needed.
 REFRESH_SEASON = os.environ.get("FOOTBALL_REFRESH_SEASON", "2627")
 
-# Langkah yang status 'partial'-nya LUNAK: tidak memblokir langkah
-# hilir dan tidak menggagalkan run, tapi tetap dicatat di
-# partial_steps + last_full_pipeline.json (audit ronde 8). Alasannya:
-# degradasi sebagian di kedua langkah ini meninggalkan artefak lama
-# yang masih sah — model: state divisi yang gagal fit tetap versi
-# sebelumnya (divisi lain segar); odds: sumber football-data memang
-# kosong di produksi, jadi exception di satu divisi tidak mengubah
-# output apa pun. Partial dari langkah LAIN (xg, scoring) tetap keras.
+# Steps whose 'partial' status is SOFT: it does not block downstream
+# steps and does not fail the run, but is still recorded in
+# partial_steps + last_full_pipeline.json (round 8 audit). The reason:
+# partial degradation in these two steps leaves old artefacts
+# that are still valid — model: a division state that failed to fit stays at the previous
+# version (other divisions are fresh); odds: the football-data source is indeed
+# empty in production, so an exception in one division changes no
+# output at all. A partial from OTHER steps (xg, scoring) remains hard.
 SOFT_PARTIAL_STEPS = {"model", "odds"}
 
 
 def _cup_fixture_ids(days):
-    """game_id fixture piala (EFL Cup / DFB Pokal) dalam jendela tanggal.
+    """Cup fixture game_ids (EFL Cup / DFB Pokal) within a date window.
 
-    Bila tidak ada fixture piala, return kosong (perilaku tanggal tanpa piala
-    tidak berubah). Dipakai untuk memastikan odds pasar piala tersedia.
+    If there are no cup fixtures, return empty (no-cup-date behaviour
+    is unchanged). Used to make sure cup market odds are available.
     """
     try:
         import csv
@@ -60,7 +60,7 @@ def _cup_fixture_ids(days):
                     ids.append(r["game_id"])
         return ids
     except Exception as exc:
-        print(f"WARNING: fixture piala tidak dapat dibaca: "
+        print(f"WARNING: cup fixtures could not be read: "
               f"{type(exc).__name__}: {exc}")
         return []
 
@@ -71,7 +71,7 @@ def log(msg: str, level: str = "INFO"):
 
 
 class PipelineOrchestrator:
-    """Orchestrator utama untuk pipeline prediksi sepakbola."""
+    """Main orchestrator for the football prediction pipeline."""
 
     def __init__(self, config: dict = None, verbose: bool = True):
         self.loader = get_loader()
@@ -85,24 +85,24 @@ class PipelineOrchestrator:
         self.stats = defaultdict(int)
 
     def run_full_pipeline(self) -> dict:
-        """Jalankan pipeline lengkap dari awal ke akhir."""
+        """Run the complete pipeline from start to finish."""
         self.start_time = time.time()
         results = {}
         log("=" * 60, "INFO")
         log("Starting Full Pipeline", "INFO")
         log("=" * 60, "INFO")
 
-        # Urutan + gerbang dependensi (audit ronde 7, MEDIUM): dulu
-        # kegagalan satu langkah TIDAK mengisolasi langkah berikutnya —
-        # refresh yang gagal (dan dirollback) tetap diikuti fit/scoring
-        # yang menimpa state & prediksi, jadi artefak di disk tampak
-        # segar dan satu-satunya jejak kegagalan adalah status akhir.
-        # Kini langkah yang hulunya 'failed'/'partial' dilewati dan
-        # dicatat 'skipped'. Corner berjalan SETELAH scoring agar guard
-        # file kosong/basinya membaca predictions_upcoming.csv run ini,
-        # bukan run sebelumnya. Langkah TA (scrape/model) independen
-        # dari data latih dan selalu jalan; validation selalu jalan
-        # (murni pelaporan).
+        # Order + dependency gates (round 7 audit, MEDIUM): a
+        # step failure used to NOT isolate the next steps —
+        # a failed (and rolled-back) refresh was still followed by fit/scoring
+        # overwriting state & predictions, so the artefacts on disk looked
+        # fresh and the only trace of failure was the final status.
+        # Now steps whose upstream is 'failed'/'partial' are skipped and
+        # recorded 'skipped'. Corners run AFTER scoring so their empty/stale
+        # file guard reads this run's predictions_upcoming.csv,
+        # not the previous run's. The TA steps (scrape/model) are independent
+        # of the training data and always run; validation always runs
+        # (pure reporting).
         steps = [
             ("refresh", self.step_refresh_training_data, ()),
             ("data", self.step_check_data, ()),
@@ -125,10 +125,10 @@ class PipelineOrchestrator:
         self._run_results = results
         try:
             for name, fn, blocked_by in steps:
-                # 'skipped' karena upstream gagal ikut memblokir:
-                # tanpa ini rantai skip berhenti di langkah pertama
-                # dan langkah hilir tetap mengonsumsi artefak basi.
-                # 'partial' hanya memblokir dari langkah non-lunak
+                # 'skipped' because of a failed upstream also blocks:
+                # without this the skip chain stops at the first step
+                # and downstream steps keep consuming stale artefacts.
+                # 'partial' only blocks from non-soft steps
                 # (SOFT_PARTIAL_STEPS).
                 def _blocks(step_name, v):
                     if not isinstance(v, dict):
@@ -143,7 +143,7 @@ class PipelineOrchestrator:
                 bad = [b for b in blocked_by
                        if _blocks(b, results.get(b))]
                 if bad:
-                    log(f"  ! {name} dilewati: langkah hulu gagal: {bad}",
+                    log(f"  ! {name} skipped: upstream step failed: {bad}",
                         "WARN")
                     results[name] = {
                         'status': 'skipped',
@@ -159,36 +159,36 @@ class PipelineOrchestrator:
             results['status'] = 'failed'
             results['error'] = str(e)
             if current:
-                # Langkah yang melempar tidak pernah tercatat di
-                # results, jadi agregasi di bawah tidak melihatnya dan
-                # last_full_pipeline.json menunjukkan failed_steps
-                # kosong untuk run yang jelas gagal (audit ronde 8).
+                # A step that throws was never recorded in
+                # results, so the aggregation below did not see it and
+                # last_full_pipeline.json showed empty failed_steps
+                # for a clearly failed run (round 8 audit).
                 results['error_step'] = current
 
-        # Kejujuran status (audit K4): langkah yang melaporkan 'failed'
-        # tidak boleh tertutup status 'completed'. Pemanggil (cron refit
-        # mingguan) membaca field ini dan exit code proses.
-        # 'partial' (mis. fallback legacy step_score_upcoming) juga
-        # kegagalan untuk agregasi — rantai harian menolak status
-        # selain 'success' dengan cara yang sama (audit ronde 3).
+        # Status honesty (audit K4): a step reporting 'failed'
+        # must not be covered by a 'completed' status. Callers (the weekly refit
+        # cron) read this field and the process exit code.
+        # 'partial' (e.g. the legacy step_score_upcoming fallback) is also
+        # a failure for the aggregation — the daily chain rejects any status
+        # other than 'success' the same way (round 3 audit).
         failed_steps = [k for k, v in results.items()
                         if isinstance(v, dict)
                         and (v.get('status') == 'failed'
                              or (v.get('status') == 'partial'
                                  and k not in SOFT_PARTIAL_STEPS))]
-        # 'skipped' karena modul hilang (ImportError) adalah kegagalan
-        # nyata, bukan skip sukarela — ikut gagalkan run. Skip karena
-        # upstream gagal tidak dobel-hitung: hulunya sudah tercatat.
+        # 'skipped' because of a missing module (ImportError) is a real
+        # failure, not a voluntary skip — it also fails the run. A skip because of a
+        # failed upstream is not double-counted: its upstream is already recorded.
         failed_steps += [k for k, v in results.items()
                          if isinstance(v, dict)
                          and v.get('status') == 'skip'
                          and v.get('reason') == 'module_not_found']
-        # Langkah yang melempar exception (error_step) juga gagal,
-        # walau dict hasilnya tidak pernah terbentuk.
+        # A step that throws an exception (error_step) also fails,
+        # even though its result dict was never formed.
         if (results.get('error_step')
                 and results['error_step'] not in failed_steps):
             failed_steps.append(results['error_step'])
-        # Partial lunak: tercatat dan terlihat, tidak menggagalkan.
+        # Soft partial: recorded and visible, does not fail the run.
         partial_steps = [k for k, v in results.items()
                          if isinstance(v, dict)
                          and v.get('status') == 'partial'
@@ -204,11 +204,11 @@ class PipelineOrchestrator:
             log(f"Pipeline finished with FAILED steps: {failed_steps}",
                 "ERROR")
 
-        # Jejak run lengkap terakhir untuk /api/status: is_stale model
-        # tidak bisa membedakan refit mingguan yang gagal dari fit
-        # harian yang sehat (fit harian menulis ulang updated_at), jadi
-        # keberhasilan --run-all dicatat eksplisit di file ini
-        # (audit ronde 7).
+        # Trace of the last complete run for /api/status: model is_stale
+        # cannot distinguish a failed weekly refit from a healthy daily
+        # fit (the daily fit rewrites updated_at), so
+        # --run-all success is recorded explicitly in this file
+        # (round 7 audit).
         try:
             rec = {"finished_at": datetime.now(timezone.utc).isoformat(),
                    "status": results.get('status'),
@@ -230,15 +230,15 @@ class PipelineOrchestrator:
         log(f"Stats: {dict(self.stats)}", "INFO")
         return results
 
-    # ---- refresh data latih (football-data.co.uk + xG Understat) ----
+    # ---- training data refresh (football-data.co.uk + Understat xG) ----
     @staticmethod
     def _cur_season_label(on=None) -> str:
-        """Label musim berjalan ("2026/27"): musim mulai Juli.
+        """Current-season label ("2026/27"): the season starts in July.
 
-        Versi lama memakai tahun kalender mentah, jadi mulai 1 Januari
-        labelnya melompat ke musim berikutnya (vakum: 0 baris) dan cek
-        susut musim-berjalan berhenti bekerja di tengah musim
-        (audit ronde 7).
+        The old version used the raw calendar year, so from 1 January
+        the label jumped to the next season (a vacuum: 0 rows) and the current-season
+        shrink check stopped working mid-season
+        (round 7 audit).
         """
         d = on or datetime.now().date()
         y = d.year if d.month >= 7 else d.year - 1
@@ -246,7 +246,7 @@ class PipelineOrchestrator:
 
     @staticmethod
     def _clean_stats(path):
-        """{total, max_date, cur_season, div_counts} dari all_matches_clean.csv."""
+        """{total, max_date, cur_season, div_counts} from all_matches_clean.csv."""
         total = max_date = cur = 0
         div_counts = {}
         if not os.path.exists(path):
@@ -285,10 +285,10 @@ class PipelineOrchestrator:
         return out
 
     def _refresh_understat_seasons(self, ts) -> bool:
-        """Segarkan dump musim ({League}_{yr}.json) via rantai musim
-        refresh_fixtures.fetch_season (FotMob -> Understat; sejak
-        2026-11-03 sumber utamanya FotMob). Return False bila ada
-        yang gagal."""
+        """Refresh the season dumps ({League}_{yr}.json) via the season chain
+        refresh_fixtures.fetch_season (FotMob -> Understat; since
+        2026-11-03 its main source is FotMob). Return False if anything
+        failed."""
         from refresh_fixtures import fetch_season
         ok = True
         yr = self._xg_year()
@@ -297,11 +297,11 @@ class PipelineOrchestrator:
             try:
                 fresh = fetch_season(slug)
             except Exception as e:
-                log(f"  ! season {slug} fetch gagal: {e!r}", "WARN")
+                log(f"  ! season {slug} fetch failed: {e!r}", "WARN")
                 ok = False
                 continue
             if not fresh:
-                log(f"  ! season {slug} kosong", "WARN")
+                log(f"  ! season {slug} empty", "WARN")
                 ok = False
                 continue
             if os.path.exists(p):
@@ -315,8 +315,8 @@ class PipelineOrchestrator:
         return ok
 
     def _rotate_clean_backups(self, clean_path):
-        """Simpan 3 backup file bersih terbaru. Tanpa ini setiap refit
-        menambah ~33 MB .bak tanpa batas (~1,7 GB/tahun)."""
+        """Keep the 3 newest clean-file backups. Without this every refit
+        adds ~33 MB of .bak without limit (~1,7 GB/year)."""
         try:
             _baks = sorted(glob.glob(clean_path + ".bak-*"))
             for _old in _baks[:-3]:
@@ -325,10 +325,10 @@ class PipelineOrchestrator:
             pass
 
     def _discard_run_backups(self, transient_baks, ts):
-        """Buang backup transien milik run ini (raw, all_matches.csv,
-        dump xG): asuransi rollback-nya sudah terpakai — entah
-        ter-restore (jalur gagal) atau tak lagi dibutuhkan (sukses).
-        Backup file bersih generasional tidak ikut dibuang; ia diatur
+        """Discard this run's transient backups (raw, all_matches.csv,
+        xG dumps): their rollback insurance has been used — either
+        restored (the failure path) or no longer needed (success).
+        Generational clean-file backups are not discarded; they are managed by
         _rotate_clean_backups."""
         for bak in transient_baks:
             try:
@@ -342,12 +342,12 @@ class PipelineOrchestrator:
                 os.remove(bak)
             except OSError:
                 pass
-        # Sapu sisa .bak dump xG dari run LAMA: discard di atas hanya
-        # tahu nama milik run ini, jadi backup peninggalan kode lama
-        # (yang membuat .bak tapi tidak pernah membuangnya) tertinggal
-        # selamanya. Discard berjalan setelah restore run ini selesai,
-        # jadi .bak yang tersisa hanya milik run yang sudah tuntas —
-        # tidak ada konsumennya (audit ronde 8).
+        # Sweep leftover xG-dump .bak files from OLD runs: the discard above only
+        # knows this run's names, so backups left by old code
+        # (which made .bak files but never discarded them) would remain
+        # forever. Discard runs after this run's restore finishes,
+        # so any remaining .bak belongs only to completed runs —
+        # it has no consumer (round 8 audit).
         for stale in glob.glob(os.path.join(paths.XGRAW, "*.json.bak-*")):
             try:
                 os.remove(stale)
@@ -355,31 +355,31 @@ class PipelineOrchestrator:
                 pass
 
     def step_refresh_training_data(self) -> dict:
-        """Segarkan data latih sebelum fit (musim berjalan saja).
+        """Refresh the training data before fitting (current season only).
 
-        Uri: unduh CSV football-data.co.uk musim 2627 (21 divisi) ->
-        agregasi (prepare) -> bersihkan (clean) -> segarkan dump xG Understat.
-        Backup bertimestamp sebelum menimpa; validasi baris tidak menurun; bila
-        gagal -> rollback ke file lama dan laporkan. Tanpa API-Football.
+        Order: download the football-data.co.uk 2627-season CSVs (21 divisions) ->
+        aggregate (prepare) -> clean (clean) -> refresh the Understat xG dumps.
+        Timestamped backups before overwriting; row validation must not decrease; on
+        failure -> roll back to the old files and report. Without API-Football.
         """
         log("\n[Step refresh] Refresh data latih (football-data + xG)...")
         clean_path = paths.DATA_CLEAN
-        # Resolusi mikrodetik: stempel 1 detik membuat dua refresh
-        # dalam detik yang sama berbagi nama backup, menggabungkan dua
-        # generasi backup jadi satu nama (audit ronde 8).
+        # Microsecond resolution: a 1-second stamp makes two refreshes
+        # in the same second share a backup name, merging two
+        # backup generations into one name (round 8 audit).
         ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
 
-        # Backup SEMUA file yang akan ditimpa langkah ini, bukan hanya
-        # file bersih: rollback lama hanya memulihkan
-        # all_matches_clean.csv, sementara unduhan raw, all_matches.csv
-        # (output prepare) dan dump xG tertinggal dalam keadaan
-        # baru/campuran sambil log mengklaim "dirollback"
-        # (audit ronde 7, MEDIUM). Backup file bersih bersifat
-        # generasional (dirotasi, simpan 3); sisanya transien — dipakai
-        # untuk rollback run ini lalu dibuang.
+        # Back up ALL files this step will overwrite, not only the
+        # clean file: the old rollback only restored
+        # all_matches_clean.csv, while the raw downloads, all_matches.csv
+        # (the prepare output) and the xG dumps were left in a new/mixed
+        # state while the log claimed "rolled back"
+        # (round 7 audit, MEDIUM). Clean-file backups are
+        # generational (rotated, keep 3); the rest are transient — used
+        # for this run's rollback, then discarded.
         baks = []
         transient_baks = []
-        existed = {}  # path -> ada sebelum run ini (untuk rollback)
+        existed = {}  # path -> existed before this run (for rollback)
 
         def _note(path):
             if path not in existed:
@@ -394,16 +394,16 @@ class PipelineOrchestrator:
                 if transient:
                     transient_baks.append(bak)
 
-        # Catat keberadaan SEMUA file yang bisa disentuh run ini
-        # SEBELUM try: loop hapus rollback memakai `existed` untuk
-        # mengenali file buatan run, jadi catatannya harus lengkap
-        # sejak awal. Dulu catatan diisi bertahap di dalam try —
-        # sesudah _clean_stats dan backup yang berurutan — sehingga
-        # kegagalan sebelum/selama fase backup membuat file raw yang
-        # sudah ada tampak seperti buatan run dan ikut terhapus oleh
-        # rollback, dalam run yang tidak menimpa apa pun (audit
-        # ronde 9, MEDIUM). _note hanya memanggil os.path.exists,
-        # yang tidak bisa raise.
+        # Record the existence of ALL files this run can touch
+        # BEFORE the try: the rollback delete loop uses `existed` to
+        # recognise run-created files, so the record must be complete
+        # from the start. The record used to be filled gradually inside the try —
+        # after _clean_stats and the sequential backups — so a
+        # failure before/during the backup phase made existing raw files
+        # look run-created and get deleted by the
+        # rollback, in a run that overwrote nothing (round
+        # 9 audit, MEDIUM). _note only calls os.path.exists,
+        # which cannot raise.
         _note(clean_path)
         _note(paths.DATA_RAW)
         for rp in sorted(glob.glob(os.path.join(
@@ -419,18 +419,18 @@ class PipelineOrchestrator:
         before = {"total": 0, "max_date": 0, "cur_season": 0,
                   "div_counts": {}}
         after = dict(before)
-        # Koreksi sah football-data (fixture duplikat dihapus, hasil
-        # dianulir) menyusutkan satu divisi dan akan menggagalkan
-        # SETIAP refresh berikutnya — rollback memulihkan file lama
-        # dan susut yang sama terdeteksi lagi minggu depan. Penerimaan
-        # manual satu kali: REFRESH_ACCEPT_SHRINK=1 memperlakukan isu
-        # susut sebagai peringatan untuk run itu saja (audit ronde 8).
+        # Legitimate football-data corrections (duplicate fixtures removed, results
+        # annulled) shrink one division and would fail
+        # EVERY subsequent refresh — rollback restores the old file
+        # and the same shrink is detected again next week. One-off manual
+        # acceptance: REFRESH_ACCEPT_SHRINK=1 treats shrink issues
+        # as warnings for that run only (round 8 audit).
         accept_shrink = os.environ.get("REFRESH_ACCEPT_SHRINK") == "1"
         try:
-            # Statistik awal + semua backup DI DALAM try: dulu di luar,
-            # jadi error filesystem saat backup lolos dari langkah ini
-            # dan membatalkan seluruh run_full_pipeline — termasuk
-            # langkah TA yang independen — tanpa rollback (ronde 8).
+            # Initial statistics + all backups INSIDE the try: they used to be outside,
+            # so a filesystem error during backup escaped this step
+            # and cancelled the whole run_full_pipeline — including the
+            # independent TA steps — without rollback (round 8).
             before = self._clean_stats(clean_path)
             after = dict(before)
             _backup(clean_path)
@@ -442,65 +442,65 @@ class PipelineOrchestrator:
             from download import download
             dl = download(seasons=[REFRESH_SEASON], force=True)
             log(f"  football-data {REFRESH_SEASON}: "
-                f"{dl['ok']}/{dl['total']} file", "INFO")
+                f"{dl['ok']}/{dl['total']} files", "INFO")
             if dl["ok"] < dl["total"]:
-                # download() tidak pernah raise per-file: file yang gagal
-                # tetap versi lama di disk, jadi tanpa cek ini refit bisa
-                # "sukses" di atas data basi seminggu — validasi susut di
-                # bawah tidak menangkapnya karena jumlah baris data basi
-                # sama (audit ronde 6, M1).
-                issues.append(f"unduhan football-data tidak lengkap: "
-                              f"{dl['ok']}/{dl['total']} file")
+                # download() never raises per file: a failed file
+                # stays at the old version on disk, so without this check a refit could
+                # "succeed" on week-old stale data — the shrink validation
+                # below does not catch it because the stale data row count is the
+                # same (round 6 audit, M1).
+                issues.append(f"incomplete football-data download: "
+                              f"{dl['ok']}/{dl['total']} files")
 
-            # Unduhan tidak lengkap = berhenti di sini: menjalankan
-            # prepare/clean di atas raw campuran hanya membuang kerja
-            # dan menimpa artefak sebelum rollback (audit ronde 7).
+            # An incomplete download = stop here: running
+            # prepare/clean over mixed raw data only wastes work
+            # and overwrites artefacts before rollback (round 7 audit).
             if not issues:
                 from prepare import prepare
                 from clean import clean
                 p = prepare()
                 c = clean()
-                # Hasil validasi clean() dulu tidak dibaca siapa pun
-                # (audit GPT 2026-10-31, D): pelanggaran sisa —
-                # termasuk sel gol yang tidak terparse — hanya
-                # tercetak, sementara data cacat tetap ter-commit dan
-                # backup transien dibuang. Sekarang pelanggaran adalah
-                # issue pra-commit dan mengikuti jalur rollback yang
-                # sama. Baseline data saat ini memang 0 pelanggaran,
-                # jadi nilai bukan-nol berarti sumber mengirim sel rusak.
+                # The clean() validation result used to be read by nobody
+                # (GPT audit 2026-10-31, D): remaining violations —
+                # including unparseable goal cells — were only
+                # printed, while the defective data was still committed and the
+                # transient backups discarded. Now a violation is a
+                # pre-commit issue and follows the same rollback
+                # path. The current data baseline is indeed 0 violations,
+                # so a non-zero value means the source sent corrupt cells.
                 if c.get("violations"):
                     issues.append(
-                        f"clean violations: {c['violations']} pelanggaran "
-                        f"sisa pada data bersih baru")
+                        f"clean violations: {c['violations']} remaining "
+                        f"violations in the new clean data")
                 after = self._clean_stats(clean_path)
 
                 if after["total"] < before["total"]:
                     shrink_issues.append(
-                        f"total baris menurun {before['total']}->{after['total']}")
+                        f"total rows decreased {before['total']}->{after['total']}")
                 if after["cur_season"] < before["cur_season"]:
                     shrink_issues.append(
-                        f"baris musim berjalan menurun "
+                        f"current-season rows decreased "
                         f"{before['cur_season']}->{after['cur_season']}")
-                # Cek susut PER DIVISI: cek agregat di atas menutupi
-                # satu divisi yang menyusut/basi bila divisi lain
-                # tumbuh (audit ronde 7).
+                # PER-DIVISION shrink check: the aggregate check above covers up
+                # one shrinking/stale division if other divisions
+                # grow (round 7 audit).
                 for dv, n0 in sorted(before["div_counts"].items()):
                     n1 = after["div_counts"].get(dv, 0)
                     if n1 < n0:
                         shrink_issues.append(
-                            f"baris divisi {dv} menurun {n0}->{n1}")
+                            f"division {dv} rows decreased {n0}->{n1}")
 
             if not issues:
                 xg_before = self._xg_dump_counts()
                 ok_xg = self._refresh_understat_seasons(ts)
                 xg_after = self._xg_dump_counts()
                 if not ok_xg:
-                    issues.append("refresh understat gagal (sebagian/total)")
+                    issues.append("understat refresh failed (partial/total)")
                 else:
                     for slug in XG_SLUGS:
                         if xg_after.get(slug, 0) < xg_before.get(slug, 0):
                             shrink_issues.append(
-                                f"dump {slug} menurun "
+                                f"dump {slug} decreased "
                                 f"{xg_before.get(slug)}->{xg_after.get(slug)}")
         except Exception as e:
             issues.append(f"exception: {e!r}")
@@ -518,11 +518,11 @@ class PipelineOrchestrator:
                 try:
                     shutil.copy2(bak, orig)
                 except Exception as e:
-                    log(f"  ! rollback {orig} gagal: {e!r}", "ERROR")
-            # Dump xG: _refresh_understat_seasons membuat
-            # {dump}.bak-{ts} sebelum menimpa tiap slug — pulihkan
-            # dari sana (dulu backup ini tidak pernah dipakai sama
-            # sekali, jadi dump tertinggal campuran baru/lama).
+                    log(f"  ! rollback {orig} failed: {e!r}", "ERROR")
+            # xG dumps: _refresh_understat_seasons creates
+            # {dump}.bak-{ts} before overwriting each slug — restore
+            # from there (this backup used to never be used at
+            # all, so dumps were left a new/old mix).
             yr = self._xg_year()
             for slug in XG_SLUGS:
                 dump = os.path.join(paths.XGRAW, f"{slug}_{yr}.json")
@@ -531,19 +531,19 @@ class PipelineOrchestrator:
                     try:
                         shutil.copy2(bak, dump)
                     except Exception as e:
-                        log(f"  ! rollback {dump} gagal: {e!r}", "ERROR")
-            # File yang TIDAK ada sebelum run tidak punya backup untuk
-            # dipulihkan — hapus versi buatan run ini (file bersih /
-            # all_matches.csv / dump xG baru), jangan tinggalkan sambil
-            # log mengklaim rollback (audit ronde 8).
+                        log(f"  ! rollback {dump} failed: {e!r}", "ERROR")
+            # Files that did NOT exist before the run have no backup to
+            # restore — delete this run's created version (clean file /
+            # all_matches.csv / new xG dump), do not leave it while the
+            # log claims rollback (round 8 audit).
             for path, was in existed.items():
                 if not was and os.path.exists(path):
                     try:
                         os.remove(path)
                     except OSError:
                         pass
-            # File raw musim berjalan yang baru dibuat unduhan run ini
-            # (tidak ada di glob awal) juga buatan run ini.
+            # Current-season raw files newly created by this run's download
+            # (not in the initial glob) are also this run's creations.
             for rp in glob.glob(os.path.join(
                     paths.RAW_DIR, f"*_{REFRESH_SEASON}.csv")):
                 if rp not in existed and os.path.exists(rp):
@@ -552,39 +552,39 @@ class PipelineOrchestrator:
                     except OSError:
                         pass
             self._discard_run_backups(transient_baks, ts)
-            # Rotasi juga di jalur gagal: dulu hanya jalur sukses yang
-            # merotasi, jadi refit yang gagal beruntun menumpuk backup
-            # file bersih tanpa batas (audit ronde 7).
+            # Rotation on the failure path too: only the success path used to
+            # rotate, so consecutive failed refits piled up clean-file backups
+            # without limit (round 7 audit).
             self._rotate_clean_backups(clean_path)
-            log(f"  X refresh data GAGAL & dirollback: {issues}", "ERROR")
+            log(f"  X data refresh FAILED & rolled back: {issues}", "ERROR")
             return {"status": "failed", "issues": issues,
                     "before": before, "after": after}
 
         self._discard_run_backups(transient_baks, ts)
         self._rotate_clean_backups(clean_path)
-        # Kerja pasca-commit (reload loader) dulu
-        # tanpa guard: exception di sana lolos dari langkah ini
-        # SETELAH data baru ter-commit dan backup transien dibuang,
-        # jadi run tercatat gagal lewat jalur error_step dengan data
-        # yang sebenarnya sudah segar, dan langkah independen ikut
-        # terbatalkan. Kini kegagalan pasca menjadi hasil langkah
-        # yang jujur — failed dengan committed=True — sehingga hilir
-        # tergerbang rapi dan langkah independen tetap jalan
-        # (audit ronde 9).
+        # Post-commit work (loader reload) used to be
+        # unguarded: an exception there escaped this step
+        # AFTER the new data was committed and the transient backups discarded,
+        # so the run was recorded failed via the error_step path with data
+        # that was actually already fresh, and independent steps were
+        # cancelled too. Now a post failure becomes an honest step
+        # result — failed with committed=True — so downstream is
+        # gated neatly and independent steps keep running
+        # (round 9 audit).
         post_issues = []
         try:
             self.loader.reload_data()
         except Exception as e:
-            post_issues.append(f"reload loader gagal: {e!r}")
+            post_issues.append(f"loader reload failed: {e!r}")
             traceback.print_exc()
         if not post_issues:
-            log(f"  OK all_matches_clean.csv: {before['total']}->{after['total']} baris "
-                f"(musim {REFRESH_SEASON}: {before['cur_season']}->{after['cur_season']})",
+            log(f"  OK all_matches_clean.csv: {before['total']}->{after['total']} rows "
+                f"(season {REFRESH_SEASON}: {before['cur_season']}->{after['cur_season']})",
                 "INFO")
             log(f"      max date: {before['max_date']} -> {after['max_date']}", "INFO")
 
         if post_issues:
-            log(f"  X refresh ter-commit tapi pasca-langkah gagal: "
+            log(f"  X refresh committed but the post-step failed: "
                 f"{post_issues}", "ERROR")
             return {"status": "failed", "issues": post_issues,
                     "before": before, "after": after, "committed": True}
@@ -593,7 +593,7 @@ class PipelineOrchestrator:
                 "before": before, "after": after}
 
     def step_check_data(self) -> dict:
-        """Validasi semua data input tersedia."""
+        """Validate that all input data is available."""
         log("\n[Step 1/6] Checking data availability...")
 
         # Check essential files directly
@@ -618,15 +618,15 @@ class PipelineOrchestrator:
         log(f"  OK Data OK: {total_matches:,} matches loaded", "INFO")
         self.stats['matches_loaded'] = total_matches
 
-        # Freshness guard (non-fatal): data/snapshot terlalu tua -> peringatan.
+        # Freshness guard (non-fatal): overly old data/snapshot -> a warning.
         warnings = []
         now_ts = time.time()
         age_days = lambda p: (now_ts - os.path.getmtime(p)) / 86400.0 if os.path.exists(p) else None
         match_age = age_days(os.path.join(BASE_DIR, "all_matches_clean.csv"))
         if match_age is not None and match_age > 7:
-            warnings.append(f"all_matches_clean.csv berumur {match_age:.1f} hari (>7)")
+            warnings.append(f"all_matches_clean.csv is {match_age:.1f} days old (>7)")
         if match_age is None:
-            warnings.append("all_matches_clean.csv tidak ditemukan")
+            warnings.append("all_matches_clean.csv not found")
         for w in warnings:
             log(f"  ! FRESHNESS: {w}", "WARN")
 
@@ -640,41 +640,41 @@ class PipelineOrchestrator:
 
     @staticmethod
     def _restore_xg_snap(xg_out, snap):
-        """Pulihkan xg_matches.csv dari snapshot pra-build (bila ada)."""
+        """Restore xg_matches.csv from the pre-build snapshot (if any)."""
         if not snap:
             return
         try:
             if os.path.exists(snap):
                 shutil.copy2(snap, xg_out)
                 os.remove(snap)
-                log("  ! xg_matches.csv dipulihkan dari snapshot "
-                    "(hasil build terdegradasi ditolak)", "WARN")
+                log("  ! xg_matches.csv restored from the snapshot "
+                    "(degraded build result rejected)", "WARN")
         except OSError:
             pass
 
     def step_build_xg(self) -> dict:
-        """Bangun xg_raw/xg_matches.csv dari dump Understat terversi (lokal)."""
-        log("\n[Step xg] Membangun xg_matches.csv dari dump Understat...")
+        """Build xg_raw/xg_matches.csv from the versioned Understat dumps (local)."""
+        log("\n[Step xg] Building xg_matches.csv from the Understat dumps...")
         xg_out = os.path.join(paths.XGRAW, "xg_matches.csv")
         snap = None
         try:
             from data_enrichment.build_xg_matches import build as build_xg
-            # build() menulis ulang xg_matches.csv SEBELUM langkah ini
-            # sempat menilai hasilnya, jadi status partial/failed saja
-            # tidak melindungi artefaknya: rantai harian tetap akan
-            # mengonsumsi file terdegradasi itu. Snapshot dulu;
-            # pulihkan bila hasil build terdegradasi (audit ronde 8).
+            # build() rewrites xg_matches.csv BEFORE this step
+            # can judge its result, so a partial/failed status alone
+            # does not protect its artefact: the daily chain will still
+            # consume that degraded file. Snapshot first;
+            # restore if the build result is degraded (round 8 audit).
             if os.path.exists(xg_out):
                 snap = xg_out + ".bak-snap"
                 shutil.copy2(xg_out, snap)
             r = build_xg()
-            # build() melewati dump yang hilang/rusak dengan senyap
-            # (daftar 'missing' di return dict-nya tidak pernah dibaca
-            # siapa pun) — satu liga hilang total dari xg_matches dulu
-            # tetap "success" dan blend jatuh ke goals-only diam-diam
-            # (audit ronde 7). Dump musim berjalan yang rusak atau
-            # divisi TOP5 yang kosong = partial (gagal untuk agregasi);
-            # dump historis yang rusak hanya dicatat.
+            # build() silently skips missing/corrupt dumps
+            # (the 'missing' list in its return dict was never read by
+            # anyone) — one league completely missing from xg_matches used to
+            # still be "success" and the blend fell back to goals-only silently
+            # (round 7 audit). A corrupt current-season dump or an
+            # empty TOP5 division = partial (a failure for the aggregation);
+            # a corrupt historical dump is only recorded.
             missing = r.get("missing") or []
             zero_divs = [d for d, n in (r.get("per_league") or {}).items()
                          if not n]
@@ -682,14 +682,14 @@ class PipelineOrchestrator:
             cur_missing = [nm for nm, _ in missing
                            if nm.endswith(f"_{yr}.json")]
             if zero_divs or cur_missing:
-                log(f"  X build_xg_matches: divisi kosong {zero_divs}, "
-                    f"dump musim berjalan rusak {cur_missing}", "ERROR")
+                log(f"  X build_xg_matches: empty divisions {zero_divs}, "
+                    f"corrupt current-season dumps {cur_missing}", "ERROR")
                 self._restore_xg_snap(xg_out, snap)
                 return {"status": "failed" if not r.get("n_rows") else "partial",
                         **r, "zero_divs": zero_divs}
             if missing:
-                log(f"  ! build_xg_matches: {len(missing)} dump historis "
-                    f"dilewati: {[nm for nm, _ in missing]}", "WARN")
+                log(f"  ! build_xg_matches: {len(missing)} historical dumps "
+                    f"skipped: {[nm for nm, _ in missing]}", "WARN")
             log(f"  OK xG matches: {r['n_rows']} rows", "INFO")
             if snap:
                 try:
@@ -698,17 +698,17 @@ class PipelineOrchestrator:
                     pass
             return {"status": "success", **r}
         except Exception as e:
-            log(f"  X build_xg_matches gagal: {str(e)}", "ERROR")
+            log(f"  X build_xg_matches failed: {str(e)}", "ERROR")
             traceback.print_exc()
             self._restore_xg_snap(xg_out, snap)
             return {"status": "failed", "error": str(e)}
 
     def step_fit_models(self) -> dict:
-        """Fit atau update model untuk semua divisi TOP5."""
+        """Fit or update the model for all TOP5 divisions."""
         log("\n[Step 2/6] Fitting/updating models...")
         results = {}
         today = datetime.now().date()
-        xg_map = None  # dimuat sekali, hanya bila ada divisi yang fit
+        xg_map = None  # loaded once, only if a division fits
 
         for div in TOP5:
             try:
@@ -740,10 +740,10 @@ class PipelineOrchestrator:
                     log(f"  Fitting {div} (cutoff: {cutoff})...", "INFO")
                     from model_v2 import DC, xg_key
                     if xg_map is None:
-                        # Dulu _load_xg_map() dipanggil di dalam loop
-                        # per divisi (parse CSV 18k baris sampai 5x);
-                        # pola yang sama yang di-hoist dari
-                        # predict_upcoming di ronde 6 (audit ronde 7).
+                        # _load_xg_map() used to be called inside the per-division
+                        # loop (parsing an 18k-row CSV up to 5x);
+                        # the same pattern hoisted from
+                        # predict_upcoming in round 6 (round 7 audit).
                         from features import _load_xg_map
                         xg_map = _load_xg_map()
                     model = DC()
@@ -772,23 +772,23 @@ class PipelineOrchestrator:
                 log(f"  X {div}: Failed to fit - {str(e)}", "ERROR")
                 results[div] = {'status': 'failed', 'error': str(e)}
 
-        # Rollup top-level: agregasi run_full_pipeline (audit K4) hanya
-        # membaca status di level atas dict langkah; tanpa ini kegagalan
-        # fit satu divisi tidak terlihat dan run tetap 'completed'
-        # (lubang yang ditemukan audit ulang 2026-10-29).
-        # Sebagian divisi gagal = 'partial', bukan 'failed': state
-        # divisi yang gagal tidak pernah ditimpa (save hanya terjadi
-        # setelah fit sukses), jadi versi lamanya tetap sah untuk
-        # scoring, dan gerbang memperlakukan partial model sebagai
-        # lunak (audit ronde 8). Semua divisi gagal tetap 'failed'.
+        # Top-level rollup: the run_full_pipeline aggregation (audit K4) only
+        # reads the status at the top level of the step dict; without this a single
+        # division fit failure is invisible and the run stays 'completed'
+        # (a hole found by the 2026-10-29 re-audit).
+        # Some divisions failing = 'partial', not 'failed': a failed
+        # division's state is never overwritten (save only happens
+        # after a successful fit), so its old version remains valid for
+        # scoring, and the gate treats a model partial as
+        # soft (round 8 audit). All divisions failing remains 'failed'.
         _div_statuses = [v.get('status') for v in results.values()
                          if isinstance(v, dict)]
         _n_failed = _div_statuses.count('failed')
         if not _div_statuses:
-            # Tak ada divisi yang masuk hitungan (semua <100 laga
-            # ber-skor, jadi di-skip sebelum tercatat): langkah ini
-            # tidak memfit dan tidak membaca cache apa pun — label
-            # 'success' di sini tidak jujur (audit ronde 9).
+            # No division entered the count (all <100 scored
+            # matches, so skipped before being recorded): this step
+            # fitted nothing and read no cache — a 'success'
+            # label here is dishonest (round 9 audit).
             results['status'] = 'failed'
         elif _n_failed and _n_failed == len(_div_statuses):
             results['status'] = 'failed'
@@ -852,8 +852,8 @@ class PipelineOrchestrator:
                 with open(corner_file, 'r') as f:
                     rows = list(csv.DictReader(f))
                 if not rows:
-                    # File segar tapi KOSONG padahal prediksi liga ada =
-                    # kegagalan diam (lolos sebagai sukses di versi lama).
+                    # A fresh but EMPTY file even though league predictions exist =
+                    # a silent failure (it passed as success in the old version).
                     pred_file = os.path.join(
                         BASE_DIR, "predictions_upcoming.csv")
                     n_pred = 0
@@ -872,11 +872,11 @@ class PipelineOrchestrator:
                     'file': corner_file
                 }
             else:
-                # File tidak dibuat sama sekali (mis. corner_params.json
-                # hilang sehingga script keluar rc=0 tanpa menulis).
-                # Bila prediksi liga ada, ini kegagalan diam yang bisa
-                # menghijaukan --run-all tanpa prediksi corner sama
-                # sekali — gagalkan, jangan skip.
+                # The file was not created at all (e.g. corner_params.json
+                # missing so the script exits rc=0 without writing).
+                # If league predictions exist, this is a silent failure that can
+                # green --run-all without any corner predictions at
+                # all — fail it, do not skip.
                 pred_file = os.path.join(
                     BASE_DIR, "predictions_upcoming.csv")
                 n_pred = 0
@@ -921,11 +921,11 @@ class PipelineOrchestrator:
                     fd_odds_updated += len(odds_map)
                     log(f"  OK {div}: Loaded {len(odds_map)} FD odds entries", "INFO")
             except Exception as e:
-                # Dulu kegagalan per divisi hanya log ERROR dan dict
-                # hasil tidak punya kunci 'status' sama sekali, jadi
-                # agregasi run tidak pernah melihatnya (audit ronde 7).
-                # Map kosong BUKAN error (gap file fixtures FD yang
-                # sudah dikenal) — hanya exception yang dihitung.
+                # Per-division failures used to only log ERROR and the result
+                # dict had no 'status' key at all, so the
+                # run aggregation never saw them (round 7 audit).
+                # An empty map is NOT an error (the known FD fixtures-file
+                # gap) — only exceptions count.
                 results['errors'][div] = str(e)
                 log(f"  X {div}: FD odds load failed - {str(e)}", "ERROR")
 
@@ -980,28 +980,28 @@ class PipelineOrchestrator:
     def step_ta_model(self) -> dict:
         """Build TA model markets & bets (uses scraped tipsterarea odds)."""
         log("\n[Step 12/6] Building TA model markets...")
-        # Kesegaran corner adalah urusan langkah corner sendiri:
-        # bila corner_model tidak sukses pada run ini, build di
-        # bawah membaca probabilitas corner run sebelumnya dari
-        # file — sah, tetapi harus terlihat di log, bukan diam.
+        # Corner freshness is the corner step's own business:
+        # if corner_model did not succeed on this run, the build
+        # below reads the previous run's corner probabilities from
+        # the file — legitimate, but it must be visible in the log, not silent.
         corner_res = getattr(self, "_run_results", {}).get("corner_model")
         if corner_res is not None and corner_res.get("status") != "success":
-            log("  ! Corner predictions TIDAK diperbarui run ini "
+            log("  ! Corner predictions NOT updated on this run "
                 f"(corner_model: {corner_res.get('status')}) — ta_model "
-                "memakai file corner run sebelumnya", "WARN")
+                "uses the previous run's corner file", "WARN")
         try:
             import ta_model
             rc = ta_model.build()
             if rc == 0:
-                # Nilai bet OPEN yang laganya sudah selesai. grade()
-                # ada sejak lama tapi tidak dipanggil rantai mana pun,
-                # jadi bet menumpuk tak dinilai (audit ronde 7).
-                # Idempoten; kegagalannya warning saja (pembukuan,
-                # bukan pembangunan pasar).
+                # Grade OPEN bets whose matches have finished. grade()
+                # has existed for a long time but was called by no chain,
+                # so bets piled up ungraded (round 7 audit).
+                # Idempotent; its failure is only a warning (bookkeeping,
+                # not market building).
                 try:
                     ta_model.grade()
                 except Exception as e:
-                    log(f"  ! TA bet grading gagal: {e!r}", "WARN")
+                    log(f"  ! TA bet grading failed: {e!r}", "WARN")
                 log("  OK TA model markets built", "INFO")
                 return {'status': 'success'}
             log(f"  ! TA model build rc={rc}", "WARN")
@@ -1016,11 +1016,11 @@ class PipelineOrchestrator:
     def step_predict_cups(self) -> dict:
         """Predict EFL Cup / DFB Pokal fixtures (predict_cups.main in-process).
 
-        Membaca ta/fixtures.csv + ta/odds_1x2_snapshots.csv (mengambil hasil
-        scrape pasar piala) dan menulis predictions_cups_upcoming.csv /
-        predictions_corners_cups.csv. Tanpa fixture piala di window -> file
-        header-only (bukan gagal), jadi konsumen tidak pernah membaca
-        baris sisa dari babak piala lalu.
+        Reads ta/fixtures.csv + ta/odds_1x2_snapshots.csv (taking the cup
+        market scrape results) and writes predictions_cups_upcoming.csv /
+        predictions_corners_cups.csv. No cup fixtures in the window -> header-only
+        files (not a failure), so consumers never read
+        leftover rows from a past cup round.
         """
         log("\n[Step cups] Predicting cup fixtures...")
         try:
@@ -1031,19 +1031,19 @@ class PipelineOrchestrator:
             n_gol = rc.get('n_gol', 0)
             n_corner = rc.get('n_corner', 0)
             if rc.get('status') == 'failed':
-                # predict_cups melaporkan gagal (fixture piala ada
-                # tapi nol yang terpetakan ke model liga) — status itu
-                # dulu dibuang di sini dan langkah selalu 'success',
-                # jadi gerbang cups di jalur --run-all tak pernah
-                # bisa trip untuk mode kegagalan ini; rantai
-                # harian sudah memeriksanya dengan benar (ronde 8).
-                log(f"  X Cup predictions GAGAL: fixture ada, "
-                    f"0 terpetakan (n_fixtures={rc.get('n_fixtures')})",
+                # predict_cups reports failure (cup fixtures exist
+                # but zero mapped to the league model) — that status
+                # used to be discarded here and the step was always 'success',
+                # so the cups gate on the --run-all path could never
+                # trip for this failure mode; the daily chain
+                # already checked it correctly (round 8).
+                log(f"  X Cup predictions FAILED: fixtures exist, "
+                    f"0 mapped (n_fixtures={rc.get('n_fixtures')})",
                     "ERROR")
                 return {'status': 'failed', 'n_gol': n_gol,
                         'n_corner': n_corner,
                         'n_fixtures': rc.get('n_fixtures', 0)}
-            log(f"  OK Cup predictions: {n_gol} gol, {n_corner} corner", "INFO")
+            log(f"  OK Cup predictions: {n_gol} goals, {n_corner} corners", "INFO")
             return {'status': 'success', 'n_gol': n_gol, 'n_corner': n_corner}
         except ImportError:
             log("  ! predict_cups not available", "WARN")
@@ -1054,7 +1054,7 @@ class PipelineOrchestrator:
             return {'status': 'failed', 'error': str(e)}
 
     def run_incremental(self, hours_back: int = 24) -> dict:
-        """Jalankan update inkremental."""
+        """Run an incremental update."""
         log(f"\n{'=' * 60}", "INFO")
         log(f"Incremental run (last {hours_back}h)", "INFO")
         log(f"{'=' * 60}", "INFO")
@@ -1070,13 +1070,13 @@ class PipelineOrchestrator:
             results['status'] = 'failed'
             results['error'] = str(e)
 
-        # Agregasi kejujuran yang sama seperti run_full_pipeline,
-        # termasuk aturan partial lunaknya (SOFT_PARTIAL_STEPS):
-        # kedua agregasi tadinya bisa berbeda diam-diam untuk status
-        # yang sama (audit ronde 9). Set langkah jalur incremental
-        # saat ini tidak memuat langkah lunak mana pun, jadi
-        # penyelarasan ini tidak mengubah perilaku hari ini — hanya
-        # mencegah divergensi bila langkah lunak ditambahkan ke sini.
+        # The same honesty aggregation as run_full_pipeline,
+        # including its soft-partial rule (SOFT_PARTIAL_STEPS):
+        # the two aggregations used to be able to differ silently for the
+        # same status (round 9 audit). The current incremental-path step
+        # set contains no soft steps, so
+        # this alignment does not change today's behaviour — it only
+        # prevents divergence if a soft step is added here.
         failed_steps = [k for k, v in results.items()
                         if isinstance(v, dict)
                         and (v.get('status') == 'failed'
@@ -1100,11 +1100,11 @@ class PipelineOrchestrator:
         return results
 
     def scrape_live_odds(self) -> dict:
-        """Scrape live odds dari tipsterarea (freshness-aware).
+        """Scrape live odds from tipsterarea (freshness-aware).
 
-        Date pages fetch sekali untuk semua tanggal. Market pages hanya
-        untuk laga yang ada di predictions_upcoming.csv (match via div+date+home+away),
-        dengan freshness check otomatis (1.5 jam) — hanya fetch yang perlu.
+        Date pages are fetched once for all dates. Market pages only
+        for matches in predictions_upcoming.csv (matched via div+date+home+away),
+        with an automatic freshness check (1.5 hours) — only fetch what is needed.
         """
         try:
             from ta_scrape import sync_dates, matched_ids
@@ -1114,12 +1114,12 @@ class PipelineOrchestrator:
             # Phase 1: fetch date pages (snapshots + results)
             result = sync_dates(days, with_markets=False, verbose=False)
 
-            # Phase 2: market pages — laga yang sudah dipasangkan model duluan
-            # (fresness check di sync_dates membuat fetch ulang hanya bila >1.5 jam).
-            # Run pertama (model_markets kosong) -> fetch semua laga di window.
+            # Phase 2: market pages — model-paired matches first
+            # (the freshness check in sync_dates makes it refetch only if >1.5 hours).
+            # First run (empty model_markets) -> fetch all matches in the window.
             market_ids = matched_ids()
-            # Sertakan fixture piala (EFL Cup / DFB Pokal) supaya odds pasar
-            # (DC/O-U/BTTS/corner)- tersedia untuk laga piala.
+            # Include cup fixtures (EFL Cup / DFB Pokal) so market odds
+            # (DC/O-U/BTTS/corner) are available for cup matches.
             market_ids = list(market_ids) + _cup_fixture_ids(days)
             result_m = sync_dates(days, with_markets=True,
                                   market_ids=market_ids or None, verbose=False)
@@ -1128,7 +1128,7 @@ class PipelineOrchestrator:
             log(f"  OK Scraped {result.get('games', 0)} games "
                 f"({days[0]}..{days[-1]}), {result.get('snapshots', 0)} snapshots, "
                 f"{result.get('results', 0)} results"
-                + (f", markets utk {len(market_ids)} laga model" if market_ids else ""), "INFO")
+                + (f", markets for {len(market_ids)} model matches" if market_ids else ""), "INFO")
             return {'status': 'success', 'scraped': result}
         except ImportError:
             log("  ! ta_scrape not available", "WARN")

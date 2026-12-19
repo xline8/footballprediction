@@ -1,47 +1,47 @@
-"""Model kartu kuning (total yellows per laga) untuk fixture mendatang.
+"""Yellow-card model (total yellows per match) for upcoming fixtures.
 
-Resep hasil eksperimen experiments/cards_model (audit
-MODEL_AUDIT_2026-11-07 §3C, keputusan menjalankan semua peluang
-2026-11-07): klon resep rating corner/SOT v1 — rating serang/bertahan
-kartu per venue yang ter-decay eksponensial, di-shrink ke rata-rata
-liga, probabilitas garis dari Negative Binomial. TANPA suku wasit:
-audit mengukur kelebihan varians antar-wasit ≈ 0,000 di E0 (satu-satunya
-divisi dengan nama wasit di file bersih).
+Recipe from the experiments/cards_model experiment (audit
+MODEL_AUDIT_2026-11-07 §3C, decision to run all opportunities
+2026-11-07): a clone of the corner/SOT v1 rating recipe — exponentially
+decayed per-venue card attack/defence ratings, shrunk toward the league
+average, line probabilities from a Negative Binomial. NO referee term:
+the audit measured between-referee excess variance ≈ 0.000 in E0 (the only
+division with referee names in the clean file).
 
-Parameter dibekukan dari jendela tuning SAJA (walk-forward musim
-2020/21–2022/23, pemanasan dari 2017/18):
-  HL = 270 hari (grid {180, 270, 365} — kurva tuning hampir datar:
-  LL@4.5 0.6367 / 0.6366 / 0.6369, jadi pilihan tidak sensitif);
-  r NB = 112.39 (method-of-moments dari residual tuning di sekitar
-  mean spesifik-laga; estimasi marginal ≈31–38 di audit adalah besaran
-  lain — rating menyerap sebagian besar overdispersi marginal, rute
-  estimasi yang sama dengan r SOT v5 = 79.94);
+Parameters frozen from the tuning window ONLY (walk-forward seasons
+2020/21–2022/23, warm-up from 2017/18):
+  HL = 270 days (grid {180, 270, 365} — the tuning curve is almost flat:
+  LL@4.5 0.6367 / 0.6366 / 0.6369, so the choice is not sensitive);
+  NB r = 112.39 (method-of-moments from tuning residuals around
+  match-specific means; the marginal estimate ≈31–38 in the audit is a different
+  quantity — the ratings absorb most of the marginal overdispersion, the same
+  estimation route as SOT v5 r = 79.94);
   prior shrinkage K = 8 match-equivalents.
 
-Verifikasi resep (run_cards_experiment.py, walk-forward musim uji
-2023/24–2025/26, n=5.255, garis utama 4.5, log loss pooled — makin
-kecil makin baik):
-  model 0.6555 | baseline laju dasar divisi 0.6634 | baseline naif
-  trailing-10 0.6623; kalibrasi @4.5 +0.90pp (batas gerbang ≤1pp);
-  divisi terburuk vs baseline (a): E0 +0.0001 (batas +0.003).
-  Garis konteks: @3.5 model 0.6705, @5.5 model 0.5225 — model juga
-  menang di kedua garis itu atas kedua baseline.
-Gerbang adopsi (pra-terdaftar di audit §3C): LL@4.5 mengalahkan KEDUA
-baseline, |kalibrasi| ≤ 1pp, tidak ada divisi lebih buruk dari
-baseline (a) > 0.003 — LOLOS.
+Recipe verification (run_cards_experiment.py, walk-forward test seasons
+2023/24–2025/26, n=5.255, main line 4.5, pooled log loss — smaller
+is better):
+  model 0.6555 | division base-rate baseline 0.6634 | naive trailing-10
+  baseline 0.6623; calibration @4.5 +0.90pp (gate limit ≤1pp);
+  worst division vs baseline (a): E0 +0.0001 (limit +0.003).
+  Context lines: @3.5 model 0.6705, @5.5 model 0.5225 — the model also
+  beats both baselines on those two lines.
+Adoption gate (pre-registered in audit §3C): LL@4.5 beats BOTH
+baselines, |calibration| ≤ 1pp, no division worse than
+baseline (a) by > 0.003 — PASSED.
 
-Catatan kejujuran yang ikut dari eksperimen: kalibrasi pooled lolos
-sempit dan bergantung musim (2023/24 −1.82pp, 2024/25 +2.81pp);
-kalibrasi per divisi I1 buruk untuk model DAN baseline (+4.47pp);
-E0 nyaris tidak menambah apa-apa atas laju dasar. Tidak ada tambalan
-per divisi tanpa backtest terpisah (pelajaran tetap program SOT).
-Dan seperti SOT/corner: belum ada odds kartu yang tertangkap sistem,
-jadi nilai taruhan model ini belum terbukti — akurasi dulu.
+Honesty notes carried over from the experiment: pooled calibration passes
+narrowly and is season-dependent (2023/24 −1.82pp, 2024/25 +2.81pp);
+per-division calibration for I1 is poor for the model AND the baseline (+4.47pp);
+E0 adds almost nothing over the base rate. No per-division patches
+without a separate backtest (a standing lesson of the SOT programme).
+And as with SOT/corners: no card odds are captured by the system yet,
+so the betting value of this model is unproven — accuracy first.
 
 Mode:
-  python model_cards.py --predict   # prediksi fixture mendatang
+  python model_cards.py --predict   # predict upcoming fixtures
 Output:
-  predictions_cards_upcoming.csv    # kolom sejajar predictions_sot_upcoming.csv
+  predictions_cards_upcoming.csv    # columns parallel to predictions_sot_upcoming.csv
 """
 import os
 import csv
@@ -52,8 +52,8 @@ import tempfile
 from collections import defaultdict
 from datetime import date, datetime, timezone
 
-# Direktori dari paths (sumber kebenaran tunggal), pola yang sama
-# dengan model_sot.py / model_corners_v3.py.
+# Directories from paths (single source of truth), the same pattern
+# as model_sot.py / model_corners_v3.py.
 try:
     from paths import BASE, DATA_CLEAN as DATA
 except Exception:
@@ -64,16 +64,16 @@ FIX_MAP = {"E0": "EPL", "SP1": "La_liga", "D1": "Bundesliga",
            "I1": "Serie_A", "F1": "Ligue_1"}
 TOP5 = tuple(FIX_MAP)
 
-HL = 270.0          # half-life decay (hari) — disetel 2020/21–2022/23
+HL = 270.0          # half-life decay (days) — tuned 2020/21–2022/23
 K_PRIOR = 8.0       # prior shrinkage (match-equivalents)
-NB_R = 112.39       # ukuran negative binomial (residual tuning, dibekukan)
-LINES = [2.5, 3.5, 4.5, 5.5, 6.5]   # garis terverifikasi: 3.5/4.5/5.5
-FB_MU_H, FB_MU_A = 2.15, 1.95       # fallback divisi tanpa histori
+NB_R = 112.39       # negative binomial size (tuning residuals, frozen)
+LINES = [2.5, 3.5, 4.5, 5.5, 6.5]   # verified lines: 3.5/4.5/5.5
+FB_MU_H, FB_MU_A = 2.15, 1.95       # fallback for a division without history
 
 
 def _atomic_text_write(path, writer, newline=""):
-    """Tulis artefak teks utuh sebelum diterbitkan ke pembaca
-    (pola yang sama dengan model_sot.py)."""
+    """Write a text artefact in full before publishing it to readers
+    (the same pattern as model_sot.py)."""
     out_dir = os.path.dirname(os.path.abspath(path))
     os.makedirs(out_dir, exist_ok=True)
     fd, tmp_path = tempfile.mkstemp(
@@ -103,9 +103,9 @@ def _atomic_text_write(path, writer, newline=""):
 
 # ------------------------------------------------------- decayed ratings
 class Decayed:
-    """(weighted sum, weight) dengan decay eksponensial malas; hl hari.
-    Disalin dari experiments/cards_model/run_cards_experiment.py agar
-    angka produksi sama dengan yang terverifikasi."""
+    """(weighted sum, weight) with lazy exponential decay; hl in days.
+    Copied from experiments/cards_model/run_cards_experiment.py so the
+    production numbers match the verified ones."""
 
     __slots__ = ("s", "w", "last", "hl")
 
@@ -136,8 +136,8 @@ class TeamState:
     __slots__ = ("att_h", "def_h", "att_a", "def_a")
 
     def __init__(self, hl):
-        self.att_h = Decayed(hl)   # kartu diterima saat kandang
-        self.def_h = Decayed(hl)   # kartu lawan (diberikan) saat kandang
+        self.att_h = Decayed(hl)   # cards received at home
+        self.def_h = Decayed(hl)   # opponent cards (conceded) at home
         self.att_a = Decayed(hl)
         self.def_a = Decayed(hl)
 
@@ -156,7 +156,7 @@ def _shrunk_rate(stat, day, mu):
 
 
 class CardsState:
-    """State rating kartu dari seluruh histori bersih (top-5)."""
+    """Card rating state from the full clean history (top-5)."""
 
     def __init__(self):
         self.leagues = defaultdict(lambda: LeagueState(HL))
@@ -171,9 +171,9 @@ class CardsState:
         return mu_h, mu_a
 
     def predict(self, div, home, away, day):
-        """(exp_home, exp_away) kartu kuning — rumus eksperimen persis:
-        exp_home = mu_h * att_h(home)/mu_h-ter-shrink relatif *
-        def_a(away) relatif; cermin untuk tandang."""
+        """(exp_home, exp_away) yellow cards — the exact experiment formula:
+        exp_home = mu_h * att_h(home)/mu_h shrunk relative *
+        def_a(away) relative; mirrored for away."""
         mu_h, mu_a = self.league_mu(div, day)
         th = self.teams[(div, home)]
         ta = self.teams[(div, away)]
@@ -196,8 +196,8 @@ class CardsState:
 
 
 def nb_over(mu, r, line):
-    """P(X > line) untuk X ~ NegBin(mean=mu, size=r):
-    Var = mu + mu^2/r (sama dengan eksperimen)."""
+    """P(X > line) for X ~ NegBin(mean=mu, size=r):
+    Var = mu + mu^2/r (the same as the experiment)."""
     k_max = int(math.floor(line))
     q = mu / (r + mu)
     term = (r / (r + mu)) ** r          # P(X = 0)
@@ -210,9 +210,9 @@ def nb_over(mu, r, line):
 
 # ------------------------------------------------------------------ state
 def _load_history():
-    """Seluruh laga bersih top-5 yang punya HY/AY, kronologis — urutan
-    dan filter yang sama dengan eksperimen (baris tanpa HY/AY
-    dilewati; tepat satu baris seperti itu di data saat adopsi)."""
+    """All clean top-5 matches that have HY/AY, chronological — the same order
+    and filter as the experiment (rows without HY/AY are
+    skipped; exactly one such row in the data at adoption)."""
     rows = []
     with open(DATA, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -239,8 +239,8 @@ def build_state():
 
 
 def _recommendation(probs):
-    """Garis/sisi dengan probabilitas paling dekat TAPI di atas 0.50;
-    fallback garis/sisi terdekat dari 0.50 (pola model_sot.py)."""
+    """The line/side with the probability closest to BUT above 0.50;
+    fallback to the line/side closest to 0.50 (the model_sot.py pattern)."""
     best = None
     closest = None
     for L in LINES:
@@ -269,11 +269,11 @@ def _load_name_map():
 
 
 def predict_upcoming():
-    """Prediksi probabilitas total kartu kuning untuk fixture mendatang.
+    """Predict total yellow-card probabilities for upcoming fixtures.
 
-    Membaca fixture dari dump musim {slug}_2026_fixtures.json (sumber
-    yang sama dengan model_sot.py --predict) dan memetakan nama tim ke
-    nama football-data lewat map_full/map_ext.
+    Reads fixtures from the season dump {slug}_2026_fixtures.json (the same source
+    as model_sot.py --predict) and maps team names to
+    football-data names via map_full/map_ext.
     """
     state = build_state()
     nmap = _load_name_map()
@@ -283,7 +283,7 @@ def predict_upcoming():
     for div, slug in FIX_MAP.items():
         p = os.path.join(BASE, "xg_raw", f"{slug}_2026_fixtures.json")
         if not os.path.exists(p):
-            print(f"  ! {p} tidak ada")
+            print(f"  ! {p} does not exist")
             continue
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
@@ -301,11 +301,11 @@ def predict_upcoming():
                                  home=home, away=away))
 
     if not upcoming:
-        print("  ! tidak ada fixture upcoming")
+        print("  ! no upcoming fixtures")
         return 0
 
-    # Urut kronologis: value_at menggerakkan jam decay state secara
-    # malas, jadi prediksi harus monoton naik tanggalnya (pola SOT).
+    # Chronological order: value_at advances the state decay clock
+    # lazily, so predictions must be monotonically increasing in date (the SOT pattern).
     rows = []
     for fx in sorted(upcoming, key=lambda x: (x["day"], x["div"], x["home"])):
         exp_h, exp_a = state.predict(fx["div"], fx["home"], fx["away"],
@@ -344,8 +344,8 @@ def predict_upcoming():
 
 
 if __name__ == "__main__":
-    # Validasi/backtest model ini hidup di experiments/cards_model
-    # (run_cards_experiment.py); modul produksi hanya memprediksi
-    # fixture mendatang.
+    # Validation/backtesting of this model lives in experiments/cards_model
+    # (run_cards_experiment.py); the production module only predicts
+    # upcoming fixtures.
     print("=== predict upcoming cards fixtures ===")
     predict_upcoming()

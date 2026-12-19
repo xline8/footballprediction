@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""features.py — lapisan fitur sepakbola berbasis data historis (anti-leakage).
+"""features.py — football feature layer based on historical data (anti-leakage).
 
-Fitur dihitung HANYA dari match yang tanggalnya < match yang diprediksi
-(state tim diperbarui setelah match, sehingga tidak pernah bocor ke depan).
-Fitur yang disediakan:
-- Elo strength (per tim) + selisih Elo
-- Form points (5 laga terakhir, weighted)
-- Rata-rata selisih gol (rolling)
-- Rata-rata xG for/against (rolling, jika xG tersedia)
-- Hari istirahat sejak laga terakhir (fatigue / schedule density)
+Features are computed ONLY from matches whose date is < the match being predicted
+(team state is updated after the match, so it never leaks forward).
+Features provided:
+- Elo strength (per team) + Elo difference
+- Form points (last 5 matches, weighted)
+- Average goal difference (rolling)
+- Average xG for/against (rolling, if xG is available)
+- Rest days since the last match (fatigue / schedule density)
 
-Komponen produksi: build_feature_rows dipakai jalur serving
-(predict_upcoming_refactored) untuk menghitung baris fitur fixture
-mendatang, yang diprediksi model T3 dan diteruskan ke stack meta.
-Lihat feature_analysis.py untuk perbandingan.
+Production component: build_feature_rows is used by the serving path
+(predict_upcoming_refactored) to compute feature rows for upcoming
+fixtures, which the T3 model predicts and passes to the meta stack.
+See feature_analysis.py for a comparison.
 """
 
 import csv
@@ -30,7 +30,7 @@ MAXG = 10
 
 # ------------------------------------------------------------------ Elo ----
 class Elo:
-    """Elo sederhana dengan keuntungan kandang tetap."""
+    """Simple Elo with a fixed home advantage."""
 
     K = 20.0
     HOME_ADV = 60.0
@@ -46,10 +46,10 @@ class Elo:
     def update(self, home, away, hg, ag):
         ra, rb = self.rating[home], self.rating[away]
         eh = self.expected(ra + self.HOME_ADV, rb)
-        # Ekspektasi tandang = komplemen kandang (dengan keunggulan
-        # kandang yang sama). Rumus lama menghitungnya dari
-        # ra - HOME_ADV sehingga eh + ea != 1 dan total rating
-        # terdeflasi K*(1 - eh - ea) di SETIAP laga (audit ronde 3).
+        # Away expectation = complement of home (with the same home
+        # advantage). The old formula computed it from
+        # ra - HOME_ADV so eh + ea != 1 and the total rating
+        # was deflated by K*(1 - eh - ea) in EVERY match (round 3 audit).
         ea = 1.0 - eh
         sh = 1.0 if hg > ag else (0.5 if hg == ag else 0.0)
         sa = 1.0 - sh
@@ -59,7 +59,7 @@ class Elo:
         self.played[away] += 1
 
 
-# ------------------------------------------------------------- muat xG ---
+# ------------------------------------------------------------- load xG ---
 def _load_xg_map():
     """(div, date_iso, home_norm, away_norm) -> (xgh, xga)."""
     nmap = {}
@@ -103,22 +103,22 @@ def to_float(x):
         return None
 
 
-# ----------------------------------------------------------------- fitur ----
+# ----------------------------------------------------------------- features ----
 def _rest_days(last_date, d):
     return (d - last_date).days if last_date else None
 
 
 def build_feature_rows(limit=None, pending=None):
-    """Bangun baris fitur untuk semua match (terurut tanggal), anti-leakage.
+    """Build feature rows for all matches (sorted by date), anti-leakage.
 
     Args:
-        limit: batasi jumlah match terakhir (untuk eksperimen kecil).
-        pending: list dict {div, date, home, away} untuk laga mendatang;
-            baris fiturnya dihitung dari state SETELAH seluruh riwayat
-            (bukan bocor, karena hasilnya belum ada) dan ditambahkan di akhir.
+        limit: cap the number of most recent matches (for small experiments).
+        pending: list of dicts {div, date, home, away} for upcoming matches;
+            their feature rows are computed from the state AFTER the full history
+            (not leakage, because their results do not exist yet) and appended at the end.
     Returns:
-        list of dict: fitur pra-match + hasil (yh, ya, ftr) untuk match,
-        dan tanpa hasil untuk laga pending.
+        list of dicts: pre-match features + result (yh, ya, ftr) for matches,
+        and without a result for pending matches.
     """
     xg = _load_xg_map()
     from football_etl import MatchCache
@@ -172,7 +172,7 @@ def build_feature_rows(limit=None, pending=None):
             "n_played_h": fh["n_played"], "n_played_a": fa["n_played"],
         })
 
-        # update state SETELAH match (anti-leakage)
+        # update state AFTER the match (anti-leakage)
         elo.update(home, away, yh, ya)
         form[home].append((NORM_POINTS[ftr], 1))
         form[away].append((NORM_POINTS["H" if ftr == "A" else ("A" if ftr == "H" else "D")], 1))
@@ -186,7 +186,7 @@ def build_feature_rows(limit=None, pending=None):
         last_date[home] = d
         last_date[away] = d
 
-    # Laga pending (mendatang): fitur dihitung dari state riwayat terkini.
+    # Pending (upcoming) matches: features computed from the latest history state.
     if pending:
         for p in pending:
             d = p["date"]
@@ -217,10 +217,10 @@ if __name__ == "__main__":
     import sys
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else None
     rows = build_feature_rows(limit=limit)
-    print(f"baris fitur: {len(rows)}")
+    print(f"feature rows: {len(rows)}")
     if rows:
         r = rows[-1]
-        print("contoh baris terakhir:", {k: r[k] for k in
+        print("example last row:", {k: r[k] for k in
               ("date", "home", "away", "ftr", "elo_diff", "form_pts_h", "rest_h")})
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "features_history.csv")
     with open(out, "w", newline="", encoding="utf-8") as f:
@@ -228,4 +228,4 @@ if __name__ == "__main__":
         if rows:
             w.writeheader()
             w.writerows(rows)
-    print("tersimpan:", out)
+    print("saved:", out)

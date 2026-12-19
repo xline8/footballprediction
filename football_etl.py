@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""football_etl.py — Shared ETL utilities, loaders, dan cache layer.
+"""football_etl.py — Shared ETL utilities, loaders, and cache layer.
 
-Fase 1 dari refactoring pipeline prediksi sepakbola.
-Menyamakan parsing, normalisasi, dan caching untuk semua modul model.
+Phase 1 of the football prediction pipeline refactoring.
+Unifies parsing, normalisation, and caching for all model modules.
 """
 
 import csv
@@ -23,7 +23,7 @@ CACHE_DIR = os.path.join(BASE, ".cache", "models")
 
 TOP5 = ["E0", "D1", "I1", "SP1", "F1"]
 
-# Konfigurasi default model
+# Default model configuration
 DEFAULT_CONFIG = {
     "hl": 270,
     "freq": "m",
@@ -33,7 +33,7 @@ DEFAULT_CONFIG = {
 
 
 def to_float(x) -> Optional[float]:
-    """Konversi aman ke float, mengembalikan None jika tidak valid."""
+    """Safe conversion to float, returning None if invalid."""
     try:
         if x is None or (isinstance(x, str) and not x.strip()):
             return None
@@ -44,7 +44,7 @@ def to_float(x) -> Optional[float]:
 
 
 def to_int(x) -> Optional[int]:
-    """Konversi aman ke int."""
+    """Safe conversion to int."""
     try:
         if x is None or (isinstance(x, str) and not x.strip()):
             return None
@@ -53,7 +53,7 @@ def to_int(x) -> Optional[int]:
         return None
 
 
-# --- Normalisasi Nama Tim ---
+# --- Team Name Normalisation ---
 ALIAS = {
     "man city": "man city",
     "manchester city": "man city",
@@ -194,37 +194,37 @@ DROP_TOKENS = {"fc", "cf", "sc", "ac", "as", "ss", "us", "ud", "rc", "afc", "clu
 
 
 def normalize_name(name: str) -> str:
-    """Normalisasi nama tim ke format standar."""
+    """Normalise a team name to the standard format."""
     if not name:
         return ""
     s = name.lower().strip()
-    # Hapus angka (misal "05", "04")
+    # Remove numbers (e.g. "05", "04")
     import re
     s = re.sub(r"\b\d+\b", " ", s)
     s = re.sub(r"[^a-z ]", " ", s)
     tokens = [t for t in s.split() if t not in DROP_TOKENS]
     s = " ".join(tokens) if tokens else s
     s = ALIAS.get(s, s)
-    # Coba lagi setelah alias
+    # Try again after aliasing
     tokens = [t for t in s.split() if t not in DROP_TOKENS]
     return " ".join(tokens) if tokens else s
 
 
 # --- Load Matches ---
 def load_matches(path: str = None) -> List[Dict[str, Any]]:
-    """Load semua match dari all_matches_clean.csv ke list of dict."""
+    """Load all matches from all_matches_clean.csv into a list of dicts."""
     if path is None:
         path = DATA
 
     if not os.path.exists(path):
-        raise FileNotFoundError(f"File data tidak ditemukan: {path}")
+        raise FileNotFoundError(f"Data file not found: {path}")
 
     records = []
     with open(path, encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         for row in reader:
             rec = dict(row)
-            # Parse tanggal
+            # Parse the date
             d = to_date(rec.get("Date", ""))
             rec["date"] = d
             rec["season"] = rec.get("Season", "")
@@ -238,7 +238,7 @@ def load_matches(path: str = None) -> List[Dict[str, Any]]:
             rec["hc"] = to_int(rec.get("HC"))
             rec["ac"] = to_int(rec.get("AC"))
             # Odds
-            # Pinnacle closing: PPC* di file 2627, PSC* di musim lama.
+            # Pinnacle closing: PPC* in the 2627 file, PSC* in older seasons.
             rec["ps_close"] = (
                 to_float(rec.get("PPCH") or rec.get("PSCH")),
                 to_float(rec.get("PPCD") or rec.get("PSCD")),
@@ -291,11 +291,11 @@ def load_matches(path: str = None) -> List[Dict[str, Any]]:
 
 
 def parse_date(s) -> Optional[date]:
-    """Parse tanggal dari beberapa format umum.
+    """Parse a date from several common formats.
 
-    Data football-data.co.uk memakai dd/mm/yyyy pada file raw, sedangkan
-    all_matches_clean.csv memakai YYYY-MM-DD. Satu parser untuk keduanya
-    menghilangkan risiko join yang gagal karena misformat.
+    football-data.co.uk data uses dd/mm/yyyy in the raw files, whereas
+    all_matches_clean.csv uses YYYY-MM-DD. One parser for both
+    removes the risk of a join failing through misformatting.
     """
     if s is None:
         return None
@@ -311,18 +311,18 @@ def parse_date(s) -> Optional[date]:
 
 
 def to_date(s) -> Optional[date]:
-    """Alias compat: parse tanggal (multi-format)."""
+    """Compat alias: parse a date (multi-format)."""
     return parse_date(s)
 
 
 # --- Cache Layer ---
-# Versi format cache matches.pkl — naikkan bila normalizer nama atau
-# bentuk record berubah. Penerimaan cache menuntut versi ini DAN sidik
-# data (mtime+ukuran CSV sumber) yang cocok; versi lama hanya
-# membandingkan mtime pickle vs CSV, sehingga pickle yang dibangun
-# kode usang (mis. sebelum perbaikan alias Gladbach) tetap dipakai
-# diam-diam, dan restore CSV .bak bermtime lama bisa dikalahkan oleh
-# pickle dari data yang ditolak (audit ronde 3).
+# matches.pkl cache format version — bump it when the name normaliser or
+# the record shape changes. Cache acceptance requires this version AND a matching
+# data stamp (source CSV mtime+size); the old version only
+# compared the pickle mtime against the CSV, so a pickle built by
+# outdated code (e.g. before the Gladbach alias fix) kept being used
+# silently, and a restored .bak CSV with an old mtime could be beaten by a
+# pickle from rejected data (round 3 audit).
 CACHE_FORMAT = "v2"
 
 
@@ -335,7 +335,7 @@ def _data_stamp():
 
 
 class MatchCache:
-    """Cache layer untuk match data dan lookup indexes."""
+    """Cache layer for match data and lookup indexes."""
 
     def __init__(self, force_reload: bool = False):
         self._cache_file = os.path.join(BASE, ".cache", "matches.pkl")
@@ -363,10 +363,10 @@ class MatchCache:
                     self._last_modified = os.path.getmtime(self._cache_file)
                     return
             except Exception:
-                # Cache rusak / format lama: build ulang di bawah.
+                # Corrupt cache / old format: rebuild below.
                 pass
 
-        # Build dari awal
+        # Build from scratch
         self._build_indexes()
         self._save_cache()
 
@@ -421,15 +421,15 @@ class MatchCache:
                     pass
 
     def get_div_matches(self, div: str) -> List[Dict]:
-        """Dapatkan semua match untuk divisi tertentu, terurut tanggal."""
+        """Get all matches for a specific division, sorted by date."""
         indices = self.by_div.get(div, [])
-        # Baris ber-Date tak terparse (date None) tidak boleh meruntuhkan
-        # pengurutan — dan dengan itu seluruh generate_predictions.
+        # Rows with an unparseable Date (date None) must not collapse
+        # the sorting — and with it all of generate_predictions.
         return [self.matches[i] for i in sorted(
             indices, key=lambda j: self.matches[j]['date'] or date.min)]
 
     def get_team_history(self, team: str, cutoff: date) -> List[Dict]:
-        """Dapatkan riwayat pertandingan tim hingga tanggal tertentu."""
+        """Get a team's match history up to a specific date."""
         norm_team = normalize_name(team)
         indices = self.by_team.get(norm_team, [])
         history = []
@@ -440,7 +440,7 @@ class MatchCache:
         return sorted(history, key=lambda x: x['date'])
 
     def get_matches_in_date_range(self, div: str, start: date, end: date) -> List[Dict]:
-        """Dapatkan semua match dalam range tanggal untuk divisi."""
+        """Get all matches within a date range for a division."""
         result = []
         indices = self.by_div.get(div, [])
         for i in indices:
@@ -452,15 +452,15 @@ class MatchCache:
 
 # --- Fixture & Odds Loading ---
 def load_fixtures(season_year: str = "2026") -> List[Dict]:
-    """Load fixture dari xg_raw/{slug}_{year}_fixtures.json (hanya >= hari ini)."""
-    # Datetime fixture Understat adalah UTC; membandingkannya dengan
-    # tanggal LOKAL membuang fixture dini hari WIB (00:00-07:00) dari
-    # prediksi pada run tengah malam (audit ronde 3). Pakai tanggal UTC.
+    """Load fixtures from xg_raw/{slug}_{year}_fixtures.json (only >= today)."""
+    # Understat fixture datetimes are UTC; comparing them with the
+    # LOCAL date drops early-morning WIB fixtures (00:00-07:00) from
+    # prediction on midnight runs (round 3 audit). Use the UTC date.
     today = datetime.now(timezone.utc).date()
-    # Produk prediksi bersifat prematch: fixture yang sudah selesai
-    # (isResult) atau yang kickoff-nya sudah tercapai pada tanggal UTC
-    # yang sama tidak boleh masuk prediksi/rekomendasi — filter tanggal
-    # saja meloloskannya pada rerun siang/malam (audit GPT 2026-10-31, A).
+    # The prediction product is prematch: fixtures already finished
+    # (isResult) or whose kickoff has already been reached on the same
+    # UTC date must not enter prediction/recommendation — a date filter
+    # alone let them through on afternoon/evening reruns (GPT audit 2026-10-31, A).
     now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
     slug_map = {"E0": "EPL", "SP1": "La_liga", "D1": "Bundesliga",
                 "I1": "Serie_A", "F1": "Ligue_1"}
@@ -487,13 +487,13 @@ def load_fixtures(season_year: str = "2026") -> List[Dict]:
             if not home or not away:
                 continue
             if item.get("isResult"):
-                continue  # laga sudah selesai — bukan fixture prematch
+                continue  # match already finished — not a prematch fixture
             dt_full = datetime.strptime(item["datetime"], "%Y-%m-%d %H:%M:%S")
             if dt_full <= now_utc:
-                continue  # kickoff sudah tercapai (UTC)
+                continue  # kickoff already reached (UTC)
             dt = dt_full.date()
             if dt < today:
-                continue  # jangan muat fixture yang sudah lewat
+                continue  # do not load fixtures already past
             fixtures.append({
                 "div": div,
                 "date": dt,
@@ -508,8 +508,8 @@ def load_fixtures(season_year: str = "2026") -> List[Dict]:
 
 
 def load_fd_odds(div: str, season: str = "2627") -> Dict[tuple, Dict]:
-    """Load odds dari raw/{div}_{season}.csv (football-data).
-    Kunci: (div, date_iso, home, away) -> odds dict
+    """Load odds from raw/{div}_{season}.csv (football-data).
+    Key: (div, date_iso, home, away) -> odds dict
     """
     path = os.path.join(RAW_DIR, f"{div}_{season}.csv")
     odds_map = {}
@@ -552,7 +552,7 @@ def load_fd_odds(div: str, season: str = "2627") -> Dict[tuple, Dict]:
 
 
 def get_config(path: str = None) -> dict:
-    """Load config dari v2_config.json atau gunakan default."""
+    """Load config from v2_config.json or use the defaults."""
     if path is None:
         path = os.path.join(BASE, "v2_config.json")
 
@@ -586,7 +586,7 @@ def tau(x: int, y: int, lh: float, la: float, rho: float) -> float:
 
 
 def norm3(odds_tuple) -> Optional[tuple]:
-    """Konversi odds 3-way ke probabilitas tanpa margin."""
+    """Convert 3-way odds to margin-free probabilities."""
     if not all(odds_tuple):
         return None
     inv = [1.0 / x for x in odds_tuple]
@@ -597,7 +597,7 @@ def norm3(odds_tuple) -> Optional[tuple]:
 
 
 def norm2(odds_tuple) -> Optional[float]:
-    """Konversi odds over/under pasangan ke probabilitas over."""
+    """Convert paired over/under odds to an over probability."""
     if not all(odds_tuple) or any(x <= 1.0 for x in odds_tuple):
         return None
     inv = [1.0 / x for x in odds_tuple]
@@ -608,9 +608,9 @@ def norm2(odds_tuple) -> Optional[float]:
 def blend3(p1: tuple, p2: tuple, w_model: float) -> tuple:
     """Blend model probs (p1) with market probs (p2) using log-linear weighting.
 
-    Konvensi kanonik seluruh codebase: `w_model` adalah bobot pada MODEL
-    (0 = murni pasar, 1 = murni model). Ini konsisten dengan tuning di
-    model_v2.main_val (config `w_1x2` = bobot model).
+    Canonical convention across the codebase: `w_model` is the weight on the MODEL
+    (0 = pure market, 1 = pure model). This is consistent with the tuning in
+    model_v2.main_val (config `w_1x2` = model weight).
 
     Args:
         p1: (ph, pd, pa) model probabilities
@@ -632,7 +632,7 @@ def blend3(p1: tuple, p2: tuple, w_model: float) -> tuple:
 def blend2(a: float, b: float, w_model: float) -> float:
     """Blend model over-prob (a) with market over-prob (b), log-linear.
 
-    `w_model` = bobot pada model (0 = murni pasar, 1 = murni model).
+    `w_model` = weight on the model (0 = pure market, 1 = pure model).
     """
     if b is None:
         return a

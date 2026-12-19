@@ -42,18 +42,18 @@ from model_state import ModelState
 
 app = FastAPI(title="Football Prediction API", version="1.0.0")
 loader = get_loader()
-# File prediksi lebih tua dari ini dianggap basi dan tidak dilayani.
+# A prediction file older than this is considered stale and is not served.
 MAX_PREDICTIONS_AGE_HOURS = 48.0
 
-# Kolom identitas yang dibaca langsung oleh endpoint; kolom probabilitas
-# memang boleh kosong (diwakili null di respons), jadi tidak diwajibkan.
+# Identity columns read directly by the endpoint; probability columns
+# may legitimately be empty (represented as null in the response), so they are not required.
 PREDICTION_REQUIRED_COLUMNS = {"div", "date", "home", "away"}
 CORNER_REQUIRED_COLUMNS = {"div", "date", "home", "away"}
 
-# /api/status memakai MatchCache bersama dengan TTL: konstruksi penuh
-# memakan ~2 detik (pickle ~105 MB), jadi instans segar per panggilan
-# (fix ronde 3 untuk singleton yang membeku) memblok event loop di
-# setiap request. TTL 120 detik cukup segar untuk status, dan murah.
+# /api/status uses a shared MatchCache with a TTL: full construction
+# takes ~2 seconds (pickle ~105 MB), so a fresh instance per call
+# (round 3 fix for a frozen singleton) blocks the event loop on
+# every request. A 120-second TTL is fresh enough for status, and cheap.
 _STATUS_TTL = 120.0
 _status_cache = {"obj": None, "ts": 0.0}
 
@@ -99,18 +99,18 @@ class ModelStatus(BaseModel):
 
 # --- Helper Functions ---
 def _require_fresh_product(path: str, product: str) -> None:
-    """Tolak file produk harian yang hilang atau basi (satu kontrak
-    untuk semua produk snapshot; audit senior 2026-11-13, temuan 6/11)."""
+    """Reject a missing or stale daily product file (one contract
+    for all snapshot products; senior audit 2026-11-13, finding 6/11)."""
     if not os.path.exists(path):
         raise HTTPException(
             status_code=503,
-            detail=f"file {product} tidak ada: {path}")
+            detail=f"file {product} does not exist: {path}")
     age_hours = (time.time() - _product_generated_epoch(path)) / 3600.0
     if age_hours > MAX_PREDICTIONS_AGE_HOURS:
         raise HTTPException(
             status_code=503,
-            detail=(f"file {product} basi: umur {age_hours:.1f} jam > batas "
-                    f"{MAX_PREDICTIONS_AGE_HOURS:.1f} jam ({path})"))
+            detail=(f"file {product} is stale: age {age_hours:.1f} hours > limit "
+                    f"{MAX_PREDICTIONS_AGE_HOURS:.1f} hours ({path})"))
 
 
 def _product_generated_epoch(path: str) -> float:
@@ -140,20 +140,20 @@ def _load_csv_product(path: str, product: str,
         if missing:
             raise HTTPException(
                 status_code=503,
-                detail=(f"file {product} kehilangan kolom wajib: "
+                detail=(f"file {product} is missing required columns: "
                         f"{', '.join(missing)} ({path})"))
         rows = list(reader)
     if not rows:
         raise HTTPException(
             status_code=503,
-            detail=f"file {product} kosong (tidak ada baris data): {path}")
+            detail=f"file {product} is empty (no data rows): {path}")
     return rows
 
 
 def load_predictions() -> List[Dict]:
     """Load predictions from CSV."""
     pred_file = os.path.join(BASE_DIR, "predictions_upcoming.csv")
-    return _load_csv_product(pred_file, "prediksi",
+    return _load_csv_product(pred_file, "prediction",
                              PREDICTION_REQUIRED_COLUMNS)
 
 
@@ -162,13 +162,13 @@ def load_corner_predictions() -> List[Dict]:
     corner_file = os.path.join(BASE_DIR, "predictions_corners_upcoming.csv")
     if not os.path.exists(corner_file):
         corner_file = os.path.join(BASE_DIR, "predictions_corners.csv")
-    return _load_csv_product(corner_file, "prediksi corner",
+    return _load_csv_product(corner_file, "corner prediction",
                              CORNER_REQUIRED_COLUMNS)
 
 
 def _manifest_summary():
-    """Ringkasan logs/run_manifest.json untuk /api/status; None bila
-    manifest belum ada (run lama), 'unreadable' bila rusak."""
+    """Summary of logs/run_manifest.json for /api/status; None if the
+    manifest does not exist yet (old run), 'unreadable' if it is corrupt."""
     path = os.path.join(BASE_DIR, "logs", "run_manifest.json")
     if not os.path.exists(path):
         return None
@@ -189,19 +189,19 @@ def _manifest_summary():
                 (time.time() - os.path.getmtime(path)) / 3600.0, 2),
         }
     except Exception as exc:
-        print(f"# WARNING: run_manifest.json tidak terbaca: "
+        print(f"# WARNING: run_manifest.json is unreadable: "
               f"{type(exc).__name__}: {exc}")
         return {"status": "unreadable"}
 
 
 def _sort_and_filter_upcoming(rows: List[Dict], day_key: str = "date") -> List[Dict]:
-    """Urutkan (date, div, home) dan saring hanya yang belum kickoff.
+    """Sort by (date, div, home) and keep only matches not yet kicked off.
 
-    Tanggal/jam di file prediksi adalah UTC, sedangkan versi lama
-    membandingkan tanggal file dengan tanggal LOKAL server (WIB):
-    laga yang kickoff 00:00-07:00 WIB (tanggal UTC = kemarin) hilang
-    dari API. Sekarang kickoff (date+time, UTC) dibandingkan dengan
-    sekarang (UTC); baris tanpa jam jatuh ke perbandingan tanggal UTC.
+    The date/time in the prediction file are UTC, whereas the old version
+    compared the file date with the server LOCAL date (WIB):
+    matches kicking off 00:00-07:00 WIB (UTC date = yesterday) disappeared
+    from the API. Now kickoff (date+time, UTC) is compared with
+    now (UTC); rows without a time fall back to a UTC date comparison.
     """
     now = datetime.now(timezone.utc)
     today_utc = now.date().isoformat()
@@ -229,8 +229,8 @@ def _sort_and_filter_upcoming(rows: List[Dict], day_key: str = "date") -> List[D
 @app.get("/api/status")
 async def get_pipeline_status():
     """Get overall pipeline status."""
-    # MatchCache lewat TTL bersama (_fresh_cache): segar tanpa
-    # membayar konstruksi ~2 detik di setiap panggilan.
+    # MatchCache via the shared TTL (_fresh_cache): fresh without
+    # paying the ~2-second construction on every call.
     fresh = _fresh_cache()
     status = {
         'timestamp': datetime.now().isoformat(),
@@ -243,20 +243,20 @@ async def get_pipeline_status():
             'exists': os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')),
             'file_size_kb': round(os.path.getsize(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) / 1024, 2)
             if os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) else 0,
-            # A12-4: umur file prediksi harus terlihat — endpoint
-            # menyajikan file apa adanya, jadi sesudah run yang
-            # gagal/sebagian, basi adalah satu-satunya sinyal bahwa
-            # yang tersaji bukan produk run terakhir.
+            # A12-4: the prediction file age must be visible — the endpoint
+            # serves the file as-is, so after a failed/partial run,
+            # staleness is the only signal that what is served is
+            # not the product of the latest run.
             'age_hours': round((time.time() - _product_generated_epoch(os.path.join(BASE_DIR, 'predictions_upcoming.csv'))) / 3600, 2)
             if os.path.exists(os.path.join(BASE_DIR, 'predictions_upcoming.csv')) else None
         },
         'cache': {'status_ttl_s': _STATUS_TTL}
     }
 
-    # Jejak run --run-all terakhir (ditulis pipeline_orchestrator):
-    # keberhasilan refit mingguan terbaca di sini. is_stale per model
-    # tidak bisa menunjukkan itu — fit harian menulis ulang updated_at
-    # setiap hari (audit ronde 7).
+    # Trace of the last --run-all run (written by pipeline_orchestrator):
+    # weekly refit success is readable here. is_stale per model
+    # cannot show that — the daily fit rewrites updated_at
+    # every day (round 7 audit).
     manifest = _manifest_summary()
     if manifest is not None:
         status['manifest'] = manifest
@@ -267,7 +267,7 @@ async def get_pipeline_status():
             with open(lfp, 'r') as f:
                 status['last_full_pipeline'] = json.load(f)
         except Exception as exc:
-            print(f"# WARNING: last_full_pipeline.json tidak terbaca: "
+            print(f"# WARNING: last_full_pipeline.json is unreadable: "
                   f"{type(exc).__name__}: {exc}")
             status['last_full_pipeline'] = {'status': 'unreadable'}
     else:

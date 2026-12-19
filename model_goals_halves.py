@@ -1,52 +1,52 @@
-"""Pecahan babak (1H/2H) dari prediksi GOL produksi — porsi konstan.
+"""Half split (1H/2H) of the production GOALS prediction — constant share.
 
-Modul ini BUKAN model baru dan BUKAN model per babak. Ia membaca
-lambda full-time produksi (predictions_upcoming.csv, kolom lam_h /
-lam_a dari model gol produksi) dan memecah ekspektasi tiap tim
-menjadi babak pertama dan babak kedua dengan PORSI KONSTAN yang
-dibekukan, per sisi:
+This module is NOT a new model and NOT a per-half model. It reads the
+production full-time lambdas (predictions_upcoming.csv, columns lam_h /
+lam_a from the production goals model) and splits each team's expectation
+into first half and second half with a frozen CONSTANT SHARE,
+per side:
 
     exp_1h_home = lam_h * 0.4419    exp_2h_home = lam_h * (1 - 0.4419)
     exp_1h_away = lam_a * 0.4440    exp_2h_away = lam_a * (1 - 0.4440)
 
-Probabilitas Over tangga 0.5/1.5/2.5 per babak dihitung Poisson murni
-pada total babak (jumlah dua Poisson independen adalah Poisson).
+Over probabilities for the 0.5/1.5/2.5 ladder per half are computed with a pure Poisson
+on the half total (the sum of two independent Poissons is Poisson).
 
-Kenapa polos begini — tanpa koreksi, tanpa pemodelan per laga?
-- Fit Dixon-Coles per babak KALAH dari pecahan porsi konstan ini
-  (eksperimen halves pertama, 2026-11-08).
-- Koreksi kalibrasi (skala per babak / rho per babak / NB) diuji dua
-  kali: di eksperimen 2 koreksinya mengejar bias fit statis yang
-  ternyata artefak harness; di eksperimen 3 — di bawah harness refit
-  yang setia ke produksi (refit bulanan, mesin blend produksi persis)
-  — kandidat terpilih dari jendela tuning GAGAL validasi di babak 1
-  (RESULTS_HALVES_GOALS_V3.md). Koreksi rho/NB yang ter-fit pun
-  praktis Poisson (rho 0,00/+0,02; r = 1200).
-- Produk yang tayang adalah desain nol (null) yang sudah ada sejak
-  studi pertama: parameternya (porsi beku di atas) TIDAK pernah
-  di-fit pada jendela validasi. Di bawah harness setia-produksi,
-  angka validasinya pada 2023/24–2025/26 (top-5, n = 5.255) adalah:
-  kalibrasi Over 1.5 babak 1 +0,22pp, babak 2 −0,71pp — di dalam
-  gerbang ±1pp yang sama dengan eksperimen-eksperimen itu.
-- Keputusan tayang diambil user 2026-11-08 (pola yang sama dengan
-  SOT v9: varian yang dimodelkan kalah, produk porsi konstan yang
-  tayang). Konfirmasi pada musim 2026/27 — jendela yang belum pernah
-  dipakai memilih apa pun — masih MENUNGGU (berarti sekitar
-  n ≈ 1.500, kurang-lebih Februari 2027); bila di sana produk ini
-  memburuk, ia ditarik. Catatan keputusan lengkap: addendum di
+Why so plain — no correction, no per-match modelling?
+- A per-half Dixon-Coles fit LOST to this constant-share split
+  (the first halves experiment, 2026-11-08).
+- Calibration corrections (per-half scale / per-half rho / NB) were tested
+  twice: in experiment 2 the correction chased a static-fit bias that
+  turned out to be a harness artefact; in experiment 3 — under a refit harness
+  faithful to production (monthly refit, exactly the production blend engine)
+  — the candidate chosen from the tuning window FAILED validation in the first half
+  (RESULTS_HALVES_GOALS_V3.md). The fitted rho/NB corrections were also
+  practically Poisson (rho 0,00/+0,02; r = 1200).
+- The product that ships is the null design that has existed since
+  the first study: its parameters (the frozen shares above) were NEVER
+  fitted on the validation window. Under the production-faithful harness,
+  its validation numbers on 2023/24–2025/26 (top-5, n = 5.255) are:
+  Over 1.5 calibration first half +0,22pp, second half −0,71pp — inside
+  the same ±1pp gate as those experiments.
+- The shipping decision was taken by the user on 2026-11-08 (the same pattern as
+  SOT v9: the modelled variant lost, the constant-share product
+  ships). Confirmation on the 2026/27 season — a window never yet
+  used to choose anything — is still PENDING (meaning around
+  n ≈ 1.500, roughly February 2027); if this product degrades
+  there, it is withdrawn. Full decision record: the addendum in
   RESULTS_HALVES_GOALS_V3.md.
 
-Konsekuensi yang harus dipahami pembaca output:
-- Angka babak hanyalah pecahan indikatif dari total full-time
-  produksi; TIDAK ada pemodelan babak per laga di sini, dan babak
-  secara inheren lebih berisik daripada full-time.
-- Belum ada sumber odds gol per babak di sistem — output ini
-  probabilitas penyajian saja, bukan penilaian value.
+Consequences output readers must understand:
+- The half numbers are merely an indicative split of the production
+  full-time total; there is NO per-match half modelling here, and halves
+  are inherently noisier than full-time.
+- There is no per-half goals odds source in the system yet — this output is
+  presentation probabilities only, not a value assessment.
 
 Mode:
   python model_goals_halves.py
 Input:
-  predictions_upcoming.csv    # output produksi model gol (lam_h/lam_a)
+  predictions_upcoming.csv    # goals model production output (lam_h/lam_a)
 Output:
   predictions_goals_halves_upcoming.csv
 """
@@ -55,8 +55,8 @@ import csv
 import sys
 import math
 
-# Direktori dari paths (sumber kebenaran tunggal), pola yang sama
-# dengan model_sot_halves_share.py.
+# Directories from paths (single source of truth), the same pattern
+# as model_sot_halves_share.py.
 try:
     from paths import BASE
 except Exception:
@@ -67,13 +67,13 @@ from model_sot import _atomic_text_write
 GOALS_IN = os.path.join(BASE, "predictions_upcoming.csv")
 HALVES_OUT = os.path.join(BASE, "predictions_goals_halves_upcoming.csv")
 
-SHARE_1H_HOME = 0.4419   # porsi babak 1 gol kandang, beku (studi halves 1)
-SHARE_1H_AWAY = 0.4440   # porsi babak 1 gol tandang, beku (studi halves 1)
-LINES = [0.5, 1.5, 2.5]  # tangga O/U per babak
+SHARE_1H_HOME = 0.4419   # first-half share of home goals, frozen (halves study 1)
+SHARE_1H_AWAY = 0.4440   # first-half share of away goals, frozen (halves study 1)
+LINES = [0.5, 1.5, 2.5]  # O/U ladder per half
 
 
 def pois_over(mu, line):
-    """P(X > line) untuk X ~ Poisson(mu): 1 - CDF(lantai(line))."""
+    """P(X > line) for X ~ Poisson(mu): 1 - CDF(floor(line))."""
     k_max = int(line)
     term = math.exp(-mu)
     total = term
@@ -84,13 +84,13 @@ def pois_over(mu, line):
 
 
 def build_rows():
-    """Baris pecahan babak untuk setiap baris predictions_upcoming
-    yang lambda-nya terbaca. Mengembalikan (rows, skipped): baris
-    tanpa lam_h/lam_a numerik dilewati dan dihitung.
+    """Half-split rows for every predictions_upcoming row
+    whose lambda is readable. Returns (rows, skipped): rows
+    without numeric lam_h/lam_a are skipped and counted.
 
-    Urutan baris mengikuti file input."""
+    Row order follows the input file."""
     if not os.path.exists(GOALS_IN):
-        print(f"  ! {GOALS_IN} tidak ada — pecahan dilewati")
+        print(f"  ! {GOALS_IN} does not exist — split skipped")
         return [], 0
     rows, skipped = [], 0
     with open(GOALS_IN, newline="", encoding="utf-8") as fh:
@@ -127,7 +127,7 @@ def build_rows():
 def predict_upcoming():
     rows, skipped = build_rows()
     if skipped:
-        print(f"  ! {skipped} baris tanpa lambda terbaca — dilewati")
+        print(f"  ! {skipped} rows without a readable lambda — skipped")
     if not rows:
         return 0
     cols = ["date", "div", "home", "away",
@@ -147,9 +147,9 @@ def predict_upcoming():
 
 
 if __name__ == "__main__":
-    # Validasi pecahan hidup di experiments/halves
+    # Split validation lives in experiments/halves
     # (run_halves_goals_v3.py, RESULTS_HALVES_GOALS_V3.md);
-    # modul produksi hanya menerapkan porsi beku ke output produksi.
+    # the production module only applies the frozen share to the production output.
     print("=== predict upcoming goal halves splits (constant share) ===")
     predict_upcoming()
     sys.exit(0)

@@ -1,45 +1,45 @@
 # -*- coding: utf-8 -*-
-"""refresh_fixtures.py — segarkan jadwal liga (INPUT DATA SAJA).
+"""refresh_fixtures.py — refresh the league schedule (INPUT DATA ONLY).
 
-Rantai sumber per liga (sejak 2026-11-03; TA masuk 2026-11-02,
-sebelumnya Understat saja):
-0. FotMob (fotmob_fixtures.fetch) — dump musim UTUH (hasil + jadwal
-   semusim + xG per laga dari shotmap), skema identik dump Understat
-   sehingga semua konsumen bekerja tanpa perubahan. Bila sukses,
-   ketiga file dump ditulis ({slug}_2026_fixtures.json,
-   {slug}_2026.json, {slug}_2026_all.json) — satu-satunya sumber yang
-   juga menyegarkan stok hasil/xG untuk refit sejak Understat mati.
-1. TipsterArea — halaman tanggal /matches/date-DD-MM-YYYY untuk jendela
-   hari ini s/d +5 hari (UTC; jam TA terbukti UTC). TA hanya menerbitkan
-   jadwal beberapa hari ke depan (halaman di luar horizon terbit berupa
-   stub tanpa blok laga — jendela efektif berhenti di hari terakhir
-   yang benar-benar terbit), jadi TA otoritatif DI DALAM jendela
-   efektif:
-   pasangan laga yang sama diambil dari TA (termasuk koreksi tanggal/jam
-   laga yang digeser), entri lama di dalam jendela yang tidak
-   dikonfirmasi TA dibuang, dan entri di luar jendela + masa lalu
-   dipertahankan dari file lama apa adanya. Nama tim TA dipetakan ke
-   title yang dipakai file fixture lewat peta berlapis yang dibangun
-   dari entri file fixture + {slug}_2026_all.json liga itu sendiri;
-   tim/pasangan yang tidak terpetakan dengan pasti LEWATI + dilaporkan
-   (LAST_UNMAPPED), tidak pernah ditebak.
-2. Understat getLeagueData (jalur lama, fungsi fetch) bila TA gagal
-   total untuk liga itu — termasuk bila satu halaman jendela saja
-   gagal/kosong, karena jendela TA yang bolong tidak boleh dipercaya
-   sebagai otoritas (entri hari yang hilang akan ikut terbuang).
-3. Fallback disk: dump {slug}_2026_all.json di disk (konten beku) bila
-   keduanya gagal — tercatat eksplisit sebagai "fallback disk (...)".
+Source chain per league (since 2026-11-03; TA joined 2026-11-02,
+previously Understat only):
+0. FotMob (fotmob_fixtures.fetch) — a WHOLE-season dump (results + a full
+   season schedule + per-match xG from the shotmap), with a schema identical to the Understat dump
+   so all consumers work without changes. On success,
+   all three dump files are written ({slug}_2026_fixtures.json,
+   {slug}_2026.json, {slug}_2026_all.json) — the only source that
+   also refreshes the results/xG stock for refits since Understat died.
+1. TipsterArea — date pages /matches/date-DD-MM-YYYY for the window
+   today through +5 days (UTC; TA times are proven UTC). TA only publishes
+   a schedule a few days ahead (pages outside the publication horizon are
+   stubs without match blocks — the effective window stops at the last day
+   actually published), so TA is authoritative INSIDE the effective
+   window:
+   the same match pair is taken from TA (including date/time corrections
+   for rescheduled matches), old entries inside the window not
+   confirmed by TA are dropped, and entries outside the window + the past
+   are kept from the old file as-is. TA team names are mapped to
+   the titles used by the fixture file through a layered map built
+   from the fixture-file entries + that league's own {slug}_2026_all.json;
+   teams/pairs not mapped with certainty are SKIPPED + reported
+   (LAST_UNMAPPED), never guessed.
+2. Understat getLeagueData (the old path, the fetch function) if TA fails
+   completely for that league — including if even one window page
+   fails/is empty, because a holed TA window must not be trusted
+   as an authority (the missing day's entries would be dropped too).
+3. Disk fallback: the {slug}_2026_all.json dump on disk (frozen content) if
+   both fail — recorded explicitly as "fallback disk (...)".
 
-Kontrak yang dipertahankan:
-- Hasil akhir selalu ditulis ulang ke xg_raw/{slug}_2026_fixtures.json
-  dengan bentuk entri yang sama (list dict Understat-shaped).
-- Backup lampau di xg_raw/backup_fixtures/ (rotasi 4), tulis atomik
+Contracts preserved:
+- The final result is always rewritten to xg_raw/{slug}_2026_fixtures.json
+  with the same entry shape (a list of Understat-shaped dicts).
+- Past backups in xg_raw/backup_fixtures/ (rotation of 4), atomic writes
   via tmp + os.replace.
-- main() mengembalikan {div: sumber}; LAST_SOURCES terisi per liga
-  SELAMA loop berjalan (jalur pengecualian shadow membacanya).
-- Run mandiri exit 1 bila ada liga yang hanya tersegar dari fallback.
-MODEL, config, hasil (xG) TIDAK disentuh.
-Output: laporan diff per liga (baris baru/hilang di >= hari ini).
+- main() returns {div: source}; LAST_SOURCES is filled per league
+  WHILE the loop runs (the shadow exception path reads it).
+- A standalone run exits 1 if any league was refreshed only from the fallback.
+The MODEL, config, and results (xG) are NOT touched.
+Output: a per-league diff report (new/missing rows on >= today).
 """
 import copy
 import gzip
@@ -60,7 +60,7 @@ LEAGUES = {
 }
 TODAY = datetime.now().date().isoformat()
 
-# Nama liga di TipsterArea per divisi (string persis seperti di
+# TipsterArea league names per division (the exact strings as in
 # ta/results.csv).
 TA_LEAGUES = {
     "E0": "England - Premier League",
@@ -69,15 +69,15 @@ TA_LEAGUES = {
     "I1": "Italy - Serie A",
     "F1": "France - Ligue 1",
 }
-WINDOW_DAYS = 5  # jendela otoritas TA: hari ini s/d +5 (UTC)
+WINDOW_DAYS = 5  # TA authority window: today through +5 (UTC)
 
 
 def fetch_fotmob(slug):
-    """Dump musim utuh dari FotMob (fotmob_fixtures.fetch).
+    """Whole-season dump from FotMob (fotmob_fixtures.fetch).
 
-    Mengembalikan list laga skema Understat musim berjalan yang sudah
-    digabung ke dump lama (baris lama dipertahankan identik bila tak
-    ada informasi baru; laga selesai diperbarui dgn hasil + xG FotMob).
+    Returns the current-season Understat-schema match list already
+    merged into the old dump (old rows kept identical if there is no
+    new information; finished matches updated with FotMob results + xG).
     """
     import fotmob_fixtures
 
@@ -85,10 +85,10 @@ def fetch_fotmob(slug):
 
 
 def fetch_season(slug, out_src=None):
-    """Rantai dump musim utuh untuk pipeline_orchestrator (refit):
-    FotMob -> Understat. TA bukan sumber musim (jadwal saja, tanpa
-    hasil/xG) jadi tidak masuk rantai ini. out_src (list 1 elemen)
-    diisi nama sumber yang sukses bila diberikan."""
+    """Whole-season dump chain for pipeline_orchestrator (refit):
+    FotMob -> Understat. TA is not a season source (schedule only, without
+    results/xG) so it does not enter this chain. out_src (a 1-element list)
+    is filled with the successful source name if given."""
     first = None
     for name, fn in (("fotmob.com", fetch_fotmob),
                      ("understat.com", fetch)):
@@ -103,20 +103,20 @@ def fetch_season(slug, out_src=None):
 
 
 def fetch(slug):
-    """Ambil datesData langsung dari API internal Understat (ditemukan 17 Okt:
-    halaman HTML jadi shell tanpa data, tapi endpoint getLeagueData terbuka)."""
+    """Fetch datesData directly from the internal Understat API (found 17 Oct:
+    the HTML page became a shell without data, but the getLeagueData endpoint is open)."""
     url = f"https://understat.com/getLeagueData/{slug}/2026"
     raw, _ = urlopen_with_retry(
         url, tries=3, timeout=45,
         extra_headers={"X-Requested-With": "XMLHttpRequest",
                        "Accept": "application/json"},
         referer=f"https://understat.com/league/{slug}/2026")
-    if raw[:2] == b"\x1f\x8b":  # server balas gzip walau Accept-Encoding tak diminta
+    if raw[:2] == b"\x1f\x8b":  # the server replies gzip even though Accept-Encoding was not requested
         raw = gzip.decompress(raw)
     data = json.loads(raw.decode("utf-8"))
-    matches = data.get("dates") or []  # endpoint memuat list fixture, bukan var datesData halaman
+    matches = data.get("dates") or []  # the endpoint holds the fixture list, not the page datesData var
     if not matches:
-        raise ValueError(f"dates kosong dari {url}")
+        raise ValueError(f"empty dates from {url}")
     return matches
 
 
@@ -124,32 +124,32 @@ def dkey(d):
     return (d["datetime"], d["h"]["title"], d["a"]["title"])
 
 
-# Sumber per liga dari run main() terakhir, diperbarui liga demi liga
-# SELAMA loop berjalan. Bila main() mati di tengah loop (pengecualian
-# sesudah sebagian liga ditulis), nilai kembali tidak pernah sampai ke
-# pemanggil — tapi liga yang sempat selesai, termasuk yang ditulis
-# dari fallback disk, tetap terbaca di sini (audit ronde 13: jalur
-# pengecualian shadow [1/16]).
+# Per-league sources from the last main() run, updated league by league
+# WHILE the loop runs. If main() dies mid-loop (an exception
+# after some leagues are written), the return value never reaches the
+# caller — but the leagues that did finish, including those written
+# from the disk fallback, remain readable here (round 13 audit: the shadow
+# exception path [1/16]).
 LAST_SOURCES = {}
-# Laga TA yang dilewati per liga pada run main() terakhir (nama tim /
-# pasangan tak terpetakan). String siap cetak.
+# TA matches skipped per league on the last main() run (unmapped team
+# names / pairs). Print-ready strings.
 LAST_UNMAPPED = {}
 
-# Cache halaman tanggal TA per run main(): {iso_date: [games]},
-# {iso_date: exception}, atau {iso_date: None} (halaman stub = di
-# luar horizon terbit TA). Dibersihkan di awal main() — proses
-# berumur panjang (shadow) tidak boleh menyajikan halaman basi.
+# TA date-page cache per main() run: {iso_date: [games]},
+# {iso_date: exception}, or {iso_date: None} (a stub page = outside
+# the TA publication horizon). Cleared at the start of main() — a long-lived
+# process (shadow) must not serve stale pages.
 _PAGE_CACHE = {}
 
 
 # ---------------------------------------------------------------- TA
 def _numbers_for(dt_str):
-    """Blok `numbers` gaya Understat untuk satu datetime UTC.
+    """Understat-style `numbers` block for one UTC datetime.
 
-    Diverifikasi dari entri nyata file fixture: dateTime = UTC (Z),
-    sedangkan year/month/week/day/hours/minutes adalah komponen jam
-    dinding WIB (UTC+7) — mis. kickoff 2026-11-02 20:00 UTC tercatat
-    day=3, hours="03", week=45 (tanggal WIB 3 Nov).
+    Verified from real fixture-file entries: dateTime = UTC (Z),
+    whereas year/month/week/day/hours/minutes are WIB (UTC+7) wall-clock
+    components — e.g. a 2026-11-02 20:00 UTC kickoff is recorded as
+    day=3, hours="03", week=45 (WIB date 3 Nov).
     """
     dt = datetime.strptime(dt_str, "%Y-%m-%d %H:%M:%S")
     wib = dt + timedelta(hours=7)
@@ -187,14 +187,14 @@ def _ta_key_name(name):
 
 
 def _build_name_map(entries):
-    """Peta berlapis nama TA -> title file fixture, dari title yang ada.
+    """Layered TA-name -> fixture-file-title map, from the existing titles.
 
-    Tiga lapis fungsi kunci, diterapkan simetris ke title dan ke nama
-    TA: (1) norm_team, (2) lipatan kanonis TA (_ta_key_name di bawah —
-    memang dibangun untuk mempertemukan ejaan Understat dengan
-    TipsterArea), (3) ta_model.norm. Kunci yang
-    dihasilkan dua title berbeda dalam satu lapis dibuang dari lapis
-    itu (ambigu = tidak pasti = jangan ditebak).
+    Three key-function layers, applied symmetrically to titles and to TA
+    names: (1) norm_team, (2) the TA canonical fold (_ta_key_name below —
+    built precisely to bring Understat spellings together with
+    TipsterArea), (3) ta_model.norm. Keys
+    produced by two different titles within one layer are dropped from that layer
+    (ambiguous = uncertain = do not guess).
     """
     from data_enrichment.utils import norm_team
     import ta_model
@@ -225,18 +225,18 @@ def _map_title(layers, ta_name):
 
 
 def _ta_window_games(today):
-    """({iso_date: [games]}, tanggal_horizon) halaman TA hari ini..+WINDOW_DAYS.
+    """({iso_date: [games]}, horizon_date) TA pages for today..+WINDOW_DAYS.
 
-    TA hanya menerbitkan jadwal beberapa hari ke depan; tanggal di
-    luar horizon terbit dijawab halaman stub (HTTP 200 tanpa satu pun
-    blok laga — penanda yang sama yang dipakai validasi
-    ta_scrape._date_page_ok). Halaman stub BUKAN kegagalan: jendela
-    efektif berakhir di hari sebelumnya dan entri lama di luar
-    jendela efektif tidak disentuh merge. Sebaliknya kegagalan
-    jaringan pada halaman mana pun menggagalkan sumber TA
-    keseluruhan — jendela yang bolong di tengah tidak boleh dipercaya
-    sebagai otoritas. Raise juga bila halaman HARI INI saja stub
-    (TA sedang blokir/mati, bukan horizon).
+    TA only publishes a schedule a few days ahead; dates outside
+    the publication horizon are answered with stub pages (HTTP 200 without a single
+    match block — the same marker used by the ta_scrape._date_page_ok
+    validation). A stub page is NOT a failure: the effective window
+    ends the day before and old entries outside the effective
+    window are not touched by the merge. Conversely, a network failure
+    on any page fails the TA source
+    as a whole — a window holed in the middle must not be trusted
+    as an authority. Also raise if even TODAY's page is a stub
+    (TA is blocking/dead, not a horizon).
     """
     import ta_scrape
 
@@ -250,7 +250,7 @@ def _ta_window_games(today):
             if isinstance(cached, Exception):
                 raise cached
             if cached is None:
-                break  # stub: horizon sudah berakhir sebelum hari ini
+                break  # stub: the horizon already ended before today
             out[iso] = cached
             horizon = d
             continue
@@ -258,7 +258,7 @@ def _ta_window_games(today):
             url = f"{ta_scrape.BASE}/matches/date-{d.strftime('%d-%m-%Y')}"
             text, _ = ta_scrape.fetch(url, cache_name=None)
             if '<a class="game"' not in text:
-                _PAGE_CACHE[iso] = None  # stub: di luar horizon terbit
+                _PAGE_CACHE[iso] = None  # stub: outside the publication horizon
                 break
             games = ta_scrape.parse_date_page(text, iso)
         except Exception as e:  # noqa: BLE001
@@ -267,24 +267,24 @@ def _ta_window_games(today):
         _PAGE_CACHE[iso] = games
         out[iso] = games
         horizon = d
-        time.sleep(ta_scrape.DELAY)  # sopan ke server, hanya saat fetch nyata
+        time.sleep(ta_scrape.DELAY)  # polite to the server, only on a real fetch
     if horizon is None:
         raise RuntimeError(
-            f"halaman TA {today.isoformat()} pun stub (di luar horizon "
-            "terbit / diblokir?) — TA dianggap gagal")
+            f"even the TA page for {today.isoformat()} is a stub (outside the publication "
+            "horizon / blocked?) — TA is considered failed")
     return out, horizon
 
 
 def _ta_entries(slug, old, all_entries, today):
-    """Entri fixture berbentuk Understat dari halaman TA liga ini.
+    """Understat-shaped fixture entries from this league's TA pages.
 
-    Mengembalikan (entries, unmapped, horizon): entries = list dict
-    siap merge; unmapped = list string laga yang dilewati
-    (nama/pasangan tak terpetakan, jam tak terbaca); horizon =
-    tanggal terakhir yang benar-benar diterbitkan TA. Template entri
-    diambil dari file lama (fixtures menang atas _all) supaya id
-    tim/judul persis sama; hanya datetime + numbers yang diganti
-    dari TA.
+    Returns (entries, unmapped, horizon): entries = a list of dicts
+    ready to merge; unmapped = a list of skipped-match strings
+    (unmapped name/pair, unreadable time); horizon =
+    the last date TA actually published. Entry templates are
+    taken from the old file (fixtures beats _all) so team ids/titles
+    are exactly the same; only datetime + numbers are replaced
+    from TA.
     """
     div = LEAGUES[slug]
     games_by_date, horizon = _ta_window_games(today)
@@ -302,47 +302,47 @@ def _ta_entries(slug, old, all_entries, today):
                 continue
             raw = (g.get("status_raw") or "").upper()
             if "POSTP" in raw or "CANC" in raw or "ABD" in raw:
-                continue  # ditunda/batal versi TA: jangan jadikan fixture
+                continue  # postponed/cancelled per TA: do not make it a fixture
             ht = _map_title(layers, g["home"])
             at = _map_title(layers, g["away"])
             if not ht or not at:
                 unmapped.append(
-                    f"{iso} {g['home']} v {g['away']} (nama tak terpetakan)")
+                    f"{iso} {g['home']} v {g['away']} (unmapped name)")
                 continue
             tpl = templates.get((ht, at))
             if tpl is None:
                 unmapped.append(
-                    f"{iso} {ht} v {at} (pasangan tak ada di file lama)")
+                    f"{iso} {ht} v {at} (pair not in the old file)")
                 continue
             tm = re.match(r"^(\d{1,2}):(\d{2})$", (g["time"] or "").strip())
             if not tm:
                 unmapped.append(
-                    f"{iso} {ht} v {at} (jam TA tak terbaca: {g['time']!r})")
+                    f"{iso} {ht} v {at} (unreadable TA time: {g['time']!r})")
                 continue
             dt_str = f"{iso} {int(tm.group(1)):02d}:{tm.group(2)}:00"
             ent = copy.deepcopy(tpl)
             ent["datetime"] = dt_str
             ent["numbers"] = _numbers_for(dt_str)
             if ent.get("isResult"):
-                # Template laga yang sudah ber-result tidak boleh
-                # menyeret skor/xG lama ke jadwal baru.
+                # A template for a match that already has a result must not
+                # drag an old score/xG into the new schedule.
                 ent["isResult"] = False
                 ent["goals"] = {"h": None, "a": None}
                 ent["xG"] = {"h": None, "a": None}
                 ent.pop("forecast", None)
-            by_pair[(ht, at)] = ent  # tanggal terbaru menang bila ganda
+            by_pair[(ht, at)] = ent  # the latest date wins if duplicated
     return list(by_pair.values()), unmapped, horizon
 
 
 def merge_fixtures(old, ta_entries, today, window_days=WINDOW_DAYS):
-    """Gabung entri lama dengan entri TA menurut aturan jendela.
+    """Merge old entries with TA entries under the window rules.
 
-    - Pasangan yang ada di TA: versi TA yang dipakai (koreksi geser
-      berlaku juga bila entri lama bertanggal SEBELUM jendela — laga
-      yang ternyata belum dimainkan tidak boleh jadi duplikat hantu).
-    - Entri lama di dalam jendela tanpa konfirmasi TA: dibuang.
-    - Sisanya (masa lalu + luar jendela): dipertahankan apa adanya.
-    Mengembalikan (merged terurut datetime, jumlah dibuang).
+    - Pairs present in TA: the TA version is used (a reschedule correction
+      applies even if the old entry is dated BEFORE the window — a match
+      that turns out not to have been played must not become a ghost duplicate).
+    - Old entries inside the window without TA confirmation: dropped.
+    - The rest (past + outside the window): kept as-is.
+    Returns (merged sorted by datetime, number dropped).
     """
     win_lo = today.isoformat()
     win_hi = (today + timedelta(days=window_days)).isoformat()
@@ -351,10 +351,10 @@ def merge_fixtures(old, ta_entries, today, window_days=WINDOW_DAYS):
     for e in old:
         pair = (e["h"]["title"], e["a"]["title"])
         if pair in ta_pairs:
-            continue  # digantikan versi TA di bawah
+            continue  # replaced by the TA version below
         if win_lo <= e["datetime"][:10] <= win_hi:
             dropped += 1
-            continue  # di dalam jendela, TA tidak menjadwalkannya
+            continue  # inside the window, TA does not schedule it
         kept.append(e)
     merged = kept + list(ta_entries)
     merged.sort(key=lambda e: (e["datetime"], e["h"]["title"], e["a"]["title"]))
@@ -362,16 +362,16 @@ def merge_fixtures(old, ta_entries, today, window_days=WINDOW_DAYS):
 
 
 def fetch_tipsterarea(slug, old, all_entries, today=None):
-    """Sumber utama: jadwal TA ter-merge. Mengembalikan (entries, unmapped).
+    """Main source: the merged TA schedule. Returns (entries, unmapped).
 
-    Raise bila jendela TA tidak utuh, atau TA tidak memberi satu pun
-    fixture untuk liga ini padahal file lama punya entri di jendela
-    (halaman kosong parsial tidak boleh menghapus jadwal satu liga).
+    Raise if the TA window is not whole, or TA gives not a single
+    fixture for this league even though the old file has entries in the window
+    (a partial empty page must not delete a league's schedule).
     """
     today = today or datetime.now(timezone.utc).date()
     ta_entries, unmapped, horizon = _ta_entries(
         slug, old, all_entries, today)
-    win_days = (horizon - today).days  # jendela efektif s/d horizon TA
+    win_days = (horizon - today).days  # effective window through the TA horizon
     if not ta_entries:
         win_lo = today.isoformat()
         win_hi = horizon.isoformat()
@@ -379,9 +379,9 @@ def fetch_tipsterarea(slug, old, all_entries, today=None):
                         if win_lo <= e["datetime"][:10] <= win_hi)
         if n_old_win:
             raise RuntimeError(
-                f"TA memberi 0 fixture untuk {slug} di jendela "
-                f"{win_lo}..{win_hi}, file lama punya {n_old_win} — "
-                "TA dianggap gagal untuk liga ini")
+                f"TA gives 0 fixtures for {slug} in the window "
+                f"{win_lo}..{win_hi}, the old file has {n_old_win} — "
+                "TA is considered failed for this league")
     merged, _dropped = merge_fixtures(old, ta_entries, today,
                                        window_days=win_days)
     return merged, unmapped
@@ -389,14 +389,14 @@ def fetch_tipsterarea(slug, old, all_entries, today=None):
 
 # ---------------------------------------------------------------- main
 def main():
-    """Segarkan semua liga; kembalikan {div: sumber} per liga.
+    """Refresh all leagues; return {div: source} per league.
 
-    Sumber "fotmob.com"/"tipsterarea.com"/"understat.com" berarti
-    konten segar; "fallback disk (...)" berarti semua sumber gagal dan file ditulis
-    ulang dari dump {slug}_2026_all.json di disk — kontennya bisa
-    berumur beberapa hari walau mtime file fixture baru. Pemanggil
-    yang menilai kesegaran dari mtime saja akan tertipu (audit ronde
-    12, A12-2), jadi status sumber dikembalikan secara eksplisit.
+    A source of "fotmob.com"/"tipsterarea.com"/"understat.com" means
+    fresh content; "fallback disk (...)" means all sources failed and the file was
+    rewritten from the {slug}_2026_all.json dump on disk — its content can
+    be days old even though the fixture file mtime is new. A caller
+    judging freshness from mtime alone would be fooled (round 12 audit,
+    A12-2), so the source status is returned explicitly.
     """
     bdir = os.path.join(XG, "backup_fixtures")
     os.makedirs(bdir, exist_ok=True)
@@ -424,7 +424,7 @@ def main():
             fails = (fotmob_fixtures.LAST_SOURCES.get("_fails")
                      or {}).get(div)
             if fails:
-                unmapped = [f"nama FotMob tak terpetakan: {f}"
+                unmapped = [f"unmapped FotMob name: {f}"
                             for f in fails]
         except Exception as fm_e:  # noqa: BLE001
             try:
@@ -445,11 +445,11 @@ def main():
         drop = sorted(old_ids - new_ids)
         add_fut = [d for d in add if d[0] >= TODAY]
         drop_fut = [d for d in drop if d[0] >= TODAY]
-        # backup lama lalu tulis baru (immutable backup, satu salinan per run)
+        # back up the old file, then write the new one (immutable backup, one copy per run)
         ts = datetime.now().strftime("%Y%m%d_%H%M")
         bpath = os.path.join(bdir, f"{slug}_2026_fixtures_{ts}.json")
         shutil.copy2(path, bpath)
-        # rotasi: simpan 4 backup terbaru per liga
+        # rotation: keep the 4 newest backups per league
         _old = sorted(f for f in os.listdir(bdir)
                       if f.startswith(f"{slug}_2026_fixtures_"))
         for _f in _old[:-4]:
@@ -462,9 +462,9 @@ def main():
             json.dump(fresh, f, ensure_ascii=False)
         os.replace(tmp, path)
         if season_fresh is not None:
-            # Sumber musim utuh (FotMob): segarkan juga dump musim yang
-            # dibaca jalur refit ({slug}_2026.json + {slug}_2026_all.json)
-            # dari baris yang sama, supaya stok hasil/xG ikut maju.
+            # Whole-season source (FotMob): also refresh the season dumps
+            # read by the refit path ({slug}_2026.json + {slug}_2026_all.json)
+            # from the same rows, so the results/xG stock advances too.
             for sname in (f"{slug}_2026.json", f"{slug}_2026_all.json"):
                 spath = os.path.join(XG, sname)
                 stmp = spath + ".tmp"
@@ -475,13 +475,13 @@ def main():
         total_del += [(div,) + d for d in drop_fut]
         sources[div] = src
         LAST_SOURCES[div] = src
-        print(f"[{div:>3}] {src}: {len(old)}->" f"{len(fresh)} rows | baru>=H: {len(add_fut)} "
-              f"| hilang>=H: {len(drop_fut)} | backup: {os.path.basename(bpath)}")
+        print(f"[{div:>3}] {src}: {len(old)}->" f"{len(fresh)} rows | new>=H: {len(add_fut)} "
+              f"| missing>=H: {len(drop_fut)} | backup: {os.path.basename(bpath)}")
         for u in unmapped[:10]:
-            print(f"      dilewati: {u}")
+            print(f"      skipped: {u}")
         if len(unmapped) > 10:
-            print(f"      ... dan {len(unmapped) - 10} laga TA lain dilewati")
-    print(f"TOTAL fixture >= {TODAY}: +{len(total_add)} / -{len(total_del)}")
+            print(f"      ... and {len(unmapped) - 10} other TA matches skipped")
+    print(f"TOTAL fixtures >= {TODAY}: +{len(total_add)} / -{len(total_del)}")
     for d in total_add[:10]:
         print("  +", d[0], d[1][:10], d[2], "v", d[3])
     for d in total_del[:10]:
@@ -492,10 +492,10 @@ def main():
 if __name__ == "__main__":
     _srcs = main()
     if any(str(s).startswith("fallback") for s in _srcs.values()):
-        # Run mandiri harus terlihat gagal bila ada liga yang hanya
-        # tersegar dari konten beku (audit ronde 13) — pemanggil
-        # in-process membaca peta sumbernya langsung.
-        print("PERINGATAN: sebagian liga disegarkan dari fallback "
-              "disk (konten beku), bukan dari sumber segar "
+        # A standalone run must visibly fail if any league was refreshed only
+        # from frozen content (round 13 audit) — in-process callers
+        # read the source map directly.
+        print("WARNING: some leagues were refreshed from the disk "
+              "fallback (frozen content), not from a fresh source "
               "(FotMob/TipsterArea/Understat)")
         raise SystemExit(1)

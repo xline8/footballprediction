@@ -1,54 +1,54 @@
-"""Model tembakan ke gawang (shots on target / SOT) untuk fixture mendatang.
+"""Shots-on-target (SOT) model for upcoming fixtures.
 
-Resep hasil eksperimen experiments/sot_model v5 (keputusan user
-2026-11-07): resep ramping v3 (rating + sinyal total tembakan +
-ensemble naif 50/50) ditambah tiga perbaikan dari proposal eksternal
-yang lolos gerbang adopsi v5:
+Recipe from the experiments/sot_model v5 experiment (user decision
+2026-11-07): the lean v3 recipe (ratings + total-shots signal +
+a naive 50/50 ensemble) plus three improvements from an external proposal
+that passed the v5 adoption gate:
 
-  R  — rating SOT diganti regresi Poisson log-linear GABUNGAN per
-       divisi: log(mu_kandang) = beta_kandang + A[home] + D[away],
-       log(mu_tandang) = beta_tandang + A[away] + D[home], dengan
-       ridge (lambda/2) * sum(A^2 + D^2), lambda = 100 (disetel HANYA
-       dari musim 2022/23). Refit malas per divisi: permintaan prediksi
-       pertama pada/setelah hari refit terjadwal me-refit divisi itu
-       dari laga-laga STRICTLY sebelum tanggal permintaan, bobot
-       sampel decay eksponensial 365 hari; refit berikutnya 7 hari
-       kemudian. Fallback rata-rata liga untuk baseline naif diambil
-       dari exp(beta) regresi ini.
-  BB — rasio on-target komponen total tembakan dihaluskan ala
-       Beta-Binomial: ratio = (S_sot + P * rho) / (S_shots + P),
-       P = 200 tembakan pseudo untuk kedua venue (disetel HANYA dari
-       2022/23), menggantikan prior lama K * mu_shots yang bergantung
-       venue (~104 kandang / ~88 tandang). Target shrink rho (rasio
-       liga ter-decay per venue) tidak berubah.
-  NB — probabilitas garis dihitung dari negative binomial dengan
-       ukuran r = 79.94 (estimasi method-of-moments dari residual
-       walk-forward model ramping musim 2019/20-2022/23), bukan
-       Poisson, untuk kedua total anggota ensemble.
+  R  — the SOT ratings are replaced by a JOINT log-linear Poisson regression per
+       division: log(mu_home) = beta_home + A[home] + D[away],
+       log(mu_away) = beta_away + A[away] + D[home], with
+       ridge (lambda/2) * sum(A^2 + D^2), lambda = 100 (tuned ONLY
+       on the 2022/23 season). Lazy refit per division: the first prediction
+       request on/after the scheduled refit day refits that division
+       from matches STRICTLY before the request date, with exponentially
+       decayed sample weights over 365 days; the next refit 7 days
+       later. The league-average fallback for the naive baseline is taken
+       from exp(beta) of this regression.
+  BB — the on-target ratio of the total-shots component is smoothed in
+       Beta-Binomial style: ratio = (S_sot + P * rho) / (S_shots + P),
+       P = 200 pseudo-shots for both venues (tuned ONLY on
+       2022/23), replacing the old venue-dependent prior K * mu_shots
+       (~104 home / ~88 away). The shrink target rho (the decayed league
+       ratio per venue) is unchanged.
+  NB — line probabilities are computed from a negative binomial with
+       size r = 79.94 (a method-of-moments estimate from the walk-forward
+       residuals of the lean model over the 2019/20-2022/23 seasons), not
+       Poisson, for both ensemble-member totals.
 
-Verifikasi resep (run_sot_v5.py, walk-forward 2023/24-2025/26, 21.461
-laga, garis utama 9.5, log loss pooled — makin kecil makin baik):
-  ramping 0.6312 | +R 0.6307 | +NB 0.6309 | +BB 0.6311 |
-  GABUNGAN (R+NB+BB) 0.6304, Brier 0.2198, calib err 0.2pp, MAE 2.44.
-Gerbang adopsi: gabungan mengalahkan ramping, kalibrasi tidak
-memburuk > 1.5pp, tidak ada divisi top-5 memburuk > 0.003.
+Recipe verification (run_sot_v5.py, walk-forward 2023/24-2025/26, 21.461
+matches, main line 9.5, pooled log loss — smaller is better):
+  lean 0.6312 | +R 0.6307 | +NB 0.6309 | +BB 0.6311 |
+  COMBINED (R+NB+BB) 0.6304, Brier 0.2198, calib err 0.2pp, MAE 2.44.
+Adoption gate: the combination beats the lean model, calibration does not
+worsen by > 1.5pp, no top-5 division worsens by > 0.003.
 
-Mesin-mesin pendukung (disalin dari eksperimen agar angka produksi
-sama dengan yang terverifikasi):
-- Komponen total tembakan: rating serang/bertahan TOTAL tembakan
-  (HS/AS) per venue dari laju ter-decay eksponensial (half-life 365
-  hari), di-shrink ke rata-rata liga ter-decay dengan prior K = 8
-  match-equivalents; exp tembakan tersirat SOT per tim = exp total
-  tembakan x rasio on-target (BB di atas); exp per tim final =
-  0.5 * exp regresi SOT + 0.5 * exp tersirat tembakan.
-- Ensemble: probabilitas final = 0.5 * P NB total model +
-  0.5 * P NB total baseline naif (rata-rata polos 10 laga terakhir
-  per tim).
+Supporting engines (copied from the experiment so the production numbers
+match the verified ones):
+- Total-shots component: TOTAL-shots (HS/AS) attack/defence ratings
+  per venue from exponentially decayed rates (half-life 365
+  days), shrunk toward the decayed league average with prior K = 8
+  match-equivalents; shot-implied SOT exp per team = total-shots
+  exp x on-target ratio (BB above); final per-team exp =
+  0.5 * SOT regression exp + 0.5 * shot-implied exp.
+- Ensemble: final probability = 0.5 * NB P of the model total +
+  0.5 * NB P of the naive baseline total (a plain average of the last 10 matches
+  per team).
 
 Mode:
-  python model_sot.py --predict   # prediksi fixture mendatang
+  python model_sot.py --predict   # predict upcoming fixtures
 Output:
-  predictions_sot_upcoming.csv    # kolom sejajar predictions_corners_upcoming.csv
+  predictions_sot_upcoming.csv    # columns parallel to predictions_corners_upcoming.csv
 """
 import os
 import csv
@@ -61,8 +61,8 @@ from datetime import date, datetime, timezone
 
 import numpy as np
 
-# Direktori dari paths (sumber kebenaran tunggal), pola yang sama
-# dengan model_corners_v3.py.
+# Directories from paths (single source of truth), the same pattern
+# as model_corners_v3.py.
 try:
     from paths import BASE, DATA_CLEAN as DATA
 except Exception:
@@ -72,24 +72,24 @@ UPCOMING_OUT = os.path.join(BASE, "predictions_sot_upcoming.csv")
 FIX_MAP = {"E0": "EPL", "SP1": "La_liga", "D1": "Bundesliga",
            "I1": "Serie_A", "F1": "Ligue_1"}
 
-HL = 365.0          # half-life decay (hari) — sistem tembakan + bobot regresi
-K_PRIOR = 8.0       # prior shrinkage sistem tembakan (match-equivalents)
-NAIVE_N = 10        # jendela baseline naif trailing
-ENS_W = 0.5         # bobot model dalam ensemble (sisanya naif)
-RIDGE_LAM = 100.0   # ridge regresi gabungan (disetel 2022/23, eksperimen v5)
-BB_PRIOR = 200.0    # prior Beta-Binomial rasio on-target, tembakan pseudo (v5)
-NB_R = 79.94        # ukuran negative binomial (residual 2019/20-2022/23, v5)
-REFIT_DAYS = 7      # kadens refit regresi per divisi (hari tanggal laga)
-ETA_LO, ETA_HI = -6.0, 4.0   # penjaga exp() regresi, sama di fit & prediksi
+HL = 365.0          # half-life decay (days) — shots system + regression weights
+K_PRIOR = 8.0       # shots-system prior shrinkage (match-equivalents)
+NAIVE_N = 10        # trailing naive-baseline window
+ENS_W = 0.5         # model weight in the ensemble (the rest naive)
+RIDGE_LAM = 100.0   # joint-regression ridge (tuned on 2022/23, v5 experiment)
+BB_PRIOR = 200.0    # Beta-Binomial on-target-ratio prior, pseudo-shots (v5)
+NB_R = 79.94        # negative binomial size (2019/20-2022/23 residuals, v5)
+REFIT_DAYS = 7      # per-division regression refit cadence (match-date days)
+ETA_LO, ETA_HI = -6.0, 4.0   # regression exp() guard, the same in fit & prediction
 LINES = [6.5, 7.5, 8.5, 9.5, 10.5, 11.5]
 
-# fallback divisi tanpa histori statistik (hanya laga-laga pertama)
+# fallback for a division without statistics history (only the first matches)
 FALLBACK = {"sot": (4.5, 3.5), "shots": (13.0, 11.0)}
 
 
 def _atomic_text_write(path, writer, newline=""):
-    """Tulis artefak teks utuh sebelum diterbitkan ke pembaca
-    (pola yang sama dengan model_corners_v3.py)."""
+    """Write a text artefact in full before publishing it to readers
+    (the same pattern as model_corners_v3.py)."""
     out_dir = os.path.dirname(os.path.abspath(path))
     os.makedirs(out_dir, exist_ok=True)
     fd, tmp_path = tempfile.mkstemp(
@@ -118,11 +118,11 @@ def _atomic_text_write(path, writer, newline=""):
 
 
 # ------------------------------------------------------- decayed ratings
-# Kelas Decayed/Ratings disalin dari experiments/sot_model/run_sot_v2.py
-# (yang mereproduksi run_sot_experiment.py) — jangan ubah rumusnya di
-# sini tanpa menjalankan ulang verifikasi eksperimennya. Satu-satunya
-# perubahan yang disengaja: on_target_ratio memakai penghalusan
-# Beta-Binomial eksperimen v5 (lihat BB_PRIOR).
+# The Decayed/Ratings classes are copied from experiments/sot_model/run_sot_v2.py
+# (which reproduces run_sot_experiment.py) — do not change their formulas
+# here without re-running the experiment verification. The only
+# deliberate change: on_target_ratio uses the v5 experiment
+# Beta-Binomial smoothing (see BB_PRIOR).
 class Decayed:
     __slots__ = ("s", "w", "last", "hl")
 
@@ -150,12 +150,12 @@ class Decayed:
 
 
 class Ratings:
-    """Rating serang/bertahan terpisah venue untuk satu statistik
-    per-laga (di produksi hanya dipakai untuk TOTAL tembakan):
-    exp_home = mu_h * att_h(home) * def_a(away) dengan rating =
-    laju ter-shrink / mu dan laju ter-shrink = (s + K*mu) / (w + K).
-    Dengan track_ratio=True juga melacak jumlah SOT ter-decay agar
-    rasio on-target bisa dibentuk (dipakai sistem total tembakan)."""
+    """Venue-separated attack/defence ratings for one per-match
+    statistic (in production used only for TOTAL shots):
+    exp_home = mu_h * att_h(home) * def_a(away) with rating =
+    shrunk rate / mu and shrunk rate = (s + K*mu) / (w + K).
+    With track_ratio=True it also tracks decayed SOT counts so the
+    on-target ratio can be formed (used by the total-shots system)."""
 
     def __init__(self, hl, k, stat, track_ratio=False):
         self.hl, self.k, self.stat = hl, k, stat
@@ -168,13 +168,13 @@ class Ratings:
         self.def_a = defaultdict(lambda: Decayed(hl))
         self.track_ratio = track_ratio
         if track_ratio:
-            self.sot_h = defaultdict(lambda: Decayed(hl))      # SOT tim, kandang
-            self.sot_a = defaultdict(lambda: Decayed(hl))      # SOT tim, tandang
-            self.lg_sot_h = defaultdict(lambda: Decayed(hl))   # SOT liga, kandang
-            self.lg_sot_a = defaultdict(lambda: Decayed(hl))   # SOT liga, tandang
+            self.sot_h = defaultdict(lambda: Decayed(hl))      # team SOT, home
+            self.sot_a = defaultdict(lambda: Decayed(hl))      # team SOT, away
+            self.lg_sot_h = defaultdict(lambda: Decayed(hl))   # league SOT, home
+            self.lg_sot_a = defaultdict(lambda: Decayed(hl))   # league SOT, away
 
     def league_mu(self, div, day):
-        """(mu_h, mu_a, w_h, w_a): rata-rata liga ter-decay + bobotnya."""
+        """(mu_h, mu_a, w_h, w_a): decayed league averages + their weights."""
         s_h, w_h = self.lg_h[div].value_at(day)
         s_a, w_a = self.lg_a[div].value_at(day)
         mu_h = s_h / w_h if w_h > 0 else self.fb_h
@@ -208,11 +208,11 @@ class Ratings:
             self.lg_sot_a[div].add(day, sot_a)
 
     def on_target_ratio(self, div, team, venue, day):
-        """Rasio SOT/tembakan trailing tim di satu venue, dihaluskan
-        ala Beta-Binomial (eksperimen v5): (S_sot + P * rho) /
-        (S_shots + P) dengan P = BB_PRIOR tembakan pseudo untuk
-        kedua venue; rho = rasio SOT/tembakan liga ter-decay di
-        venue itu."""
+        """A team's trailing SOT/shots ratio at one venue, smoothed
+        in Beta-Binomial style (v5 experiment): (S_sot + P * rho) /
+        (S_shots + P) with P = BB_PRIOR pseudo-shots for
+        both venues; rho = the decayed league SOT/shots ratio at
+        that venue."""
         if venue == "h":
             shots_stat = self.att_h[(div, team)]
             sot_stat = self.sot_h[(div, team)]
@@ -232,19 +232,19 @@ class Ratings:
 
 
 # ------------------------------------------------- joint regression ratings
-# Disalin dari experiments/sot_model/run_sot_v5.py (RegressionStore)
-# dengan lambda tunggal RIDGE_LAM — jangan ubah tanpa verifikasi ulang.
+# Copied from experiments/sot_model/run_sot_v5.py (RegressionStore)
+# with the single lambda RIDGE_LAM — do not change without re-verification.
 class RegressionStore:
-    """Rating SOT regresi Poisson log-linear gabungan per divisi.
+    """Joint log-linear Poisson regression SOT ratings per division.
 
-    Fit untuk refit di hari D: laga-laga divisi dengan day < D, bobot
-    sampel 0.5 ** ((D - day) / HL). Parameter per divisi:
-    theta = [beta_h, beta_a, A_1..A_T, D_1..D_T] atas indeks tim tetap
-    dari seluruh laga divisi di data (hanya pengindeksan — tim tanpa
-    laga sebelum D mempertahankan A = D = 0 lewat ridge). Refit malas:
-    permintaan prediksi pertama pada/setelah hari refit terjadwal
-    me-refit divisi itu dan menjadwalkan refit REFIT_DAYS hari
-    kemudian. Warm start membawa theta antar refit.
+    Fit for a refit on day D: division matches with day < D, sample
+    weights 0.5 ** ((D - day) / HL). Parameters per division:
+    theta = [beta_h, beta_a, A_1..A_T, D_1..D_T] over a fixed team index
+    from all division matches in the data (indexing only — teams without
+    matches before D keep A = D = 0 through the ridge). Lazy refit:
+    the first prediction request on/after the scheduled refit day
+    refits that division and schedules the next refit REFIT_DAYS days
+    later. A warm start carries theta across refits.
     """
 
     def __init__(self, matches, lambdas):
@@ -366,7 +366,7 @@ class RegressionStore:
 
 
 class NaiveTracker:
-    """Baseline naif: rata-rata polos trailing-10 laga per tim."""
+    """Naive baseline: a plain trailing-10-match average per team."""
 
     def __init__(self):
         self.hist = defaultdict(lambda: deque(maxlen=NAIVE_N))
@@ -388,8 +388,8 @@ class NaiveTracker:
 
 
 def nb_over(lam, r, line):
-    """P(X > line) untuk X ~ NegBin(mean=lam, size=r):
-    Var = lam + lam^2/r (disalin dari run_sot_v2.py)."""
+    """P(X > line) for X ~ NegBin(mean=lam, size=r):
+    Var = lam + lam^2/r (copied from run_sot_v2.py)."""
     k_max = int(math.floor(line))
     q = lam / (r + lam)
     term = (r / (r + lam)) ** r          # P(X = 0)
@@ -402,9 +402,9 @@ def nb_over(lam, r, line):
 
 # ------------------------------------------------------------------ state
 def _load_history():
-    """Seluruh laga bersih yang punya statistik tembakan, kronologis —
-    urutan dan filter yang sama dengan eksperimen (baris tanpa HST/AST
-    dilewati)."""
+    """All clean matches that have shot statistics, chronological —
+    the same order and filter as the experiment (rows without HST/AST
+    are skipped)."""
     rows = []
     with open(DATA, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -423,10 +423,10 @@ def _load_history():
 
 
 def build_state():
-    """Bangun state dari seluruh histori: sistem total tembakan +
-    baseline naif diperbarui per laga (update sesudah laga, tanpa
-    prediksi); RegressionStore menyimpan array mentah per divisi dan
-    me-fit secara malas saat prediksi diminta."""
+    """Build state from the full history: the total-shots system +
+    naive baseline updated per match (update after the match, without
+    prediction); RegressionStore stores the raw per-division arrays and
+    fits lazily when a prediction is requested."""
     rows = _load_history()
     shots = Ratings(HL, K_PRIOR, "shots", track_ratio=True)
     naive = NaiveTracker()
@@ -440,11 +440,11 @@ def build_state():
 
 
 def fixture_expectations(reg, shots, naive, div, home, away, day):
-    """(exp_h, exp_a, probs) resep v5 untuk satu fixture.
+    """(exp_h, exp_a, probs) of the v5 recipe for one fixture.
 
-    exp per tim = 0.5 * exp regresi SOT + 0.5 * exp tersirat tembakan;
+    per-team exp = 0.5 * SOT regression exp + 0.5 * shot-implied exp;
     probs[line] = 0.5 * NB_over(exp_total) + 0.5 * NB_over(total naif)
-    dengan ukuran NB_R yang dibekukan."""
+    with the frozen NB_R size."""
     reh, rea = reg.predict(div, home, away, day, RIDGE_LAM)
     seh, sea = shots.predict(div, home, away, day)
     imp_h = seh * shots.on_target_ratio(div, home, "h", day)
@@ -463,11 +463,11 @@ def fixture_expectations(reg, shots, naive, div, home, away, day):
 
 
 def _recommendation(probs):
-    """Garis/sisi dengan probabilitas paling dekat TAPI di atas 0.50
-    (garis paling fair yang masih favorit); fallback garis/sisi
-    terdekat dari 0.50 bila tidak ada yang di atasnya."""
-    best = None        # (jarak, line, side, prob) untuk prob > 0.50
-    closest = None     # fallback: jarak terkecil apa pun sisinya
+    """The line/side with the probability closest to BUT above 0.50
+    (the fairest line that is still a favourite); fallback to the line/side
+    closest to 0.50 if none is above it."""
+    best = None        # (distance, line, side, prob) for prob > 0.50
+    closest = None     # fallback: smallest distance on either side
     for L in LINES:
         for side, p in (("Over", probs[L]), ("Under", 1.0 - probs[L])):
             d = abs(p - 0.50)
@@ -480,8 +480,8 @@ def _recommendation(probs):
 
 
 def _kickoff_in_future(dtf, now_naive):
-    """True bila datetime fixture (UTC naif) masih di masa depan —
-    pola yang sama dengan model_corners_v3."""
+    """True if a fixture datetime (naive UTC) is still in the future —
+    the same pattern as model_corners_v3."""
     return dtf > now_naive
 
 
@@ -496,11 +496,11 @@ def _load_name_map():
 
 
 def predict_upcoming():
-    """Prediksi probabilitas SOT untuk fixture mendatang.
+    """Predict SOT probabilities for upcoming fixtures.
 
-    Membaca fixture dari dump musim {slug}_2026_fixtures.json (sumber
-    yang sama dengan model_corners_v3 --predict) dan memetakan nama tim
-    ke nama football-data lewat map_full/map_ext.
+    Reads fixtures from the season dump {slug}_2026_fixtures.json (the same source
+    as model_corners_v3 --predict) and maps team names
+    to football-data names via map_full/map_ext.
     """
     reg, shots, naive = build_state()
     nmap = _load_name_map()
@@ -510,7 +510,7 @@ def predict_upcoming():
     for div, slug in FIX_MAP.items():
         p = os.path.join(BASE, "xg_raw", f"{slug}_2026_fixtures.json")
         if not os.path.exists(p):
-            print(f"  ! {p} tidak ada")
+            print(f"  ! {p} does not exist")
             continue
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
@@ -528,12 +528,12 @@ def predict_upcoming():
                                  home=home, away=away))
 
     if not upcoming:
-        print("  ! tidak ada fixture upcoming")
+        print("  ! no upcoming fixtures")
         return 0
 
-    # Urut kronologis: panggilan value_at menggerakkan jam decay state
-    # dan refit regresi terjadwal per tanggal, jadi prediksi harus
-    # monoton naik tanggalnya.
+    # Chronological order: value_at calls advance the state decay clock
+    # and the scheduled per-date regression refits, so predictions must be
+    # monotonically increasing in date.
     rows = []
     for fx in sorted(upcoming, key=lambda x: (x["day"], x["div"], x["home"])):
         exp_h, exp_a, probs = fixture_expectations(
@@ -569,9 +569,9 @@ def predict_upcoming():
 
 
 if __name__ == "__main__":
-    # Validasi/backtest model ini hidup di experiments/sot_model
+    # Validation/backtesting of this model lives in experiments/sot_model
     # (run_sot_experiment.py, run_sot_v2.py, run_sot_v3.py,
-    # run_sot_v5.py); modul produksi hanya memprediksi fixture
-    # mendatang.
+    # run_sot_v5.py); the production module only predicts upcoming
+    # fixtures.
     print("=== predict upcoming SOT fixtures ===")
     predict_upcoming()
