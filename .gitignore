@@ -97,3 +97,33 @@ league/*/engine/**/results_*.csv
 xg_raw/
 raw/
 *.log
+
+# --- Data snapshot exceptions (state as of 2026-12-19) ---
+# A fresh clone must start from the same model state as the local
+# machine, so the exact state files the pipeline reads are tracked.
+# Big files go through Git LFS (see .gitattributes).
+!all_matches_clean.csv
+!xg_raw/
+xg_raw/*
+!xg_raw/xg_matches.csv
+!predictions_upcoming.csv
+!predictions_corners_upcoming.csv
+!predictions_corners_1h_upcoming.csv
+!predictions_corners_halves_upcoming.csv
+!predictions_sot_upcoming.csv
+!predictions_sot_halves_upcoming.csv
+!predictions_cards_upcoming.csv
+!predictions_goals_halves_upcoming.csv
+!ledger/
+ledger/*
+!ledger/new_market_grades.jsonl
+!ledger/new_market_summary.json
+!league/*/data/*.csv
+!league/*/predictions/
+league/*/predictions/*
+!league/*/predictions/ledger.jsonl
+!league/*/predictions/settled_keys.json
+!league/*/predictions/daily_2026-12-19*.csv
+!league/*/reports/
+league/*/reports/*
+!league/*/reports/grading_ledger.jsonl
