@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
   <img src="https://img.shields.io/badge/Model-Dixon--Coles%20%2B%20xG%20blend-0EA5E9?style=flat-square" alt="Dixon-Coles plus xG blend" />
   <img src="https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Tests-72%20Passing-0EA5E9?style=flat-square" alt="72 Tests Passing" />
+  <img src="https://img.shields.io/badge/Tests-94%20Passing-0EA5E9?style=flat-square" alt="94 Tests Passing" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -150,7 +150,7 @@ The loop at the bottom is the point of the committed snapshot: graded outcomes f
 
 ```sh
 git lfs install
-git clone https://github.com/xline8/footballprediction.git
+git clone -b feat/public-cleanup-2026-12 https://github.com/xline8/footballprediction.git
 cd footballprediction
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -248,7 +248,7 @@ One league, one model, one gate. Each league under `league/<CC>-<League>/` carri
 | `league/IMPROVEMENT_PROGRAM.md` | Improvement charter and gate rules |
 | `league/AUDIT.md` | Programme audit record |
 
-Per-league raw data, analysis scratch, and generated predictions stay in the local workspace. The engines rebuild from the FotMob warehouse pullers in `data_enrichment/`.
+The committed snapshot includes the per-league data tables and grading ledgers as of 19 December 2026, so the runner prices from the same state as the producing machine. Analysis scratch stays in the local workspace, and the engines can rebuild their data from the FotMob warehouse pullers in `data_enrichment/` when the snapshot needs refreshing.
 
 ---
 
@@ -292,7 +292,7 @@ footballprediction/
 
 ## ⚠️ Limitations
 
-The meta stack uses market-implied probabilities as one input, so its output is not independent of market prices; calibration numbers above are the honest measure of what that buys. Corner and shots-on-target models are assessed on calibration against actual counts, not against any price. League engines need their per-league data rebuilt from the warehouse before the runner can price a league. Live calibration drifts: promised probabilities have run a few points optimistic in some markets, and the daily grading files are the record to check, not this README.
+The meta stack uses market-implied probabilities as one input, so its output is not independent of market prices; calibration numbers above are the honest measure of what that buys. Corner and shots-on-target models are assessed on calibration against actual counts, not against any price. The league snapshot is dated 19 December 2026; pricing beyond it needs a data refresh from the warehouse pullers. Live calibration drifts: promised probabilities have run a few points optimistic in some markets, and the daily grading files are the record to check, not this README.
 
 ---
 
