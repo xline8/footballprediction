@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "football-data"
 version = "1.0.0"
-description = "Pipeline prediksi hasil pertandingan sepakbola (1X2 / O/U / AH / corner)."
+description = "Walk-forward football outcome prediction for the top five European leagues and a per-league model programme."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.12"

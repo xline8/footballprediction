@@ -1,397 +1,223 @@
-# Football 1X2 & Derivative Market Prediction
+<div id="top"></div>
 
-[![Tests](https://github.com/xline8/footballprediction/actions/workflows/tests.yml/badge.svg)](https://github.com/xline8/footballprediction/actions/workflows/tests.yml)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![License](https://img.shields.io/github/license/xline8/footballprediction)](https://github.com/xline8/footballprediction/blob/main/LICENSE)
-[![Release](https://img.shields.io/github/v/release/xline8/footballprediction)](https://github.com/xline8/footballprediction/releases)
-[![Model: Dixon-Coles + xG blend](https://img.shields.io/badge/model-Dixon--Coles%20%2B%20xG%20blend-555555)](#how-it-works)
-[![Markets: 1X2, O/U, BTTS, corners](https://img.shields.io/badge/markets-1X2%20%C2%B7%20O%2FU%20%C2%B7%20BTTS%20%C2%B7%20corners-555555)](#daily-recommendations-single-bet--slips)
+<div align="center">
 
-A quantitative research engine that predicts pre-match football outcomes for
-the top five European leagues (EPL, La Liga, Bundesliga, Serie A, Ligue 1),
-plus EFL Cup and DFB Pokal ties, and prices derivative markets (Over/Under
-goals, BTTS, corners) from a calibrated scoreline matrix.
+# ⚽ Football Prediction
 
-The engine is built for research, not for chasing returns. It tests whether
-bookmaker markets hide exploitable value. So far they do not, and the graded
-ledger below is the evidence. The same pipeline still runs every day: it
-publishes predictions, compares them with live 1xBet prices, and produces the
-deterministic daily recommendations described further down.
+<p align="center">
+  <em>Walk-forward football outcome prediction for the top five European leagues, plus a per-league model programme covering 156 leagues.</em>
+</p>
 
-## Contents
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/Model-Dixon--Coles%20%2B%20xG%20blend-0EA5E9?style=flat-square" alt="Dixon-Coles plus xG blend" />
+  <img src="https://img.shields.io/badge/API-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Tests-72%20Passing-0EA5E9?style=flat-square" alt="72 Tests Passing" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT License" /></a>
+</p>
 
-- [Measured results](#measured-results)
-- [Quick start](#quick-start)
-- [How it works](#how-it-works)
-- [Live shadow tracker](#live-shadow-tracker)
-- [Cups: EFL Cup & DFB Pokal](#cups-efl-cup--dfb-pokal)
-- [Reference](#reference)
-- [Daily recommendations (single bet + slips)](#daily-recommendations-single-bet--slips)
-- [Automation](#automation)
-- [Environment & dependencies](#environment--dependencies)
-- [Runtime data](#runtime-data)
-- [Credits](#credits)
-- [Testing](#testing)
+<p align="center">
+  <a href="#-overview">Overview</a> |
+  <a href="#-results">Results</a> |
+  <a href="#-how-it-works">How It Works</a> |
+  <a href="#-getting-started">Getting Started</a> |
+  <a href="#-cli-usage">CLI Usage</a> |
+  <a href="#-league-programme">League Programme</a> |
+  <a href="#-project-structure">Project Structure</a> |
+  <a href="#-testing">Testing</a>
+</p>
 
-## Measured results
+</div>
 
-- **Calibration.** On the stored walk-forward probabilities (records
-  schema v2), the meta stack scores a pooled Brier of 0.5766 and RPS of
-  0.1956 across the top five leagues — level with the opening market
-  (0.5764 / 0.1955). On 9,946 matches shared with FiveThirtyEight's SPI
-  (January 2018 – June 2023), it scores log loss 0.9740 against SPI's
-  0.9821. A Dixon-Coles bivariate Poisson model, a feature model, and
-  market odds are stacked into a multinomial logistic meta-model.
-- **xG blend fit.** Fitting Dixon-Coles on a 0.5 goals + 0.5 xG target beat
-  goals-only out of sample (log loss 0.98624 vs 0.99304, walk-forward
-  2021/22–2025/26, n = 8,889) and passed all three go-live gates, so `blend`
-  is the production default. See EXPERIMENT_XG_DC.md.
-- **Graded ledger.** 358 historical league picks are graded in
-  `ledger/ledger_summary.json`: ROI −5.79% at opening odds, mean CLV EV
-  −0.0773 against closing odds (Pinnacle, then AvgC, then B365C), beat-close
-  rate 53.6%, CLV coverage 100%. The model often takes a better price than
-  the close and still loses money. CLV, not settlement ROI, is the headline
-  metric.
-- **The live-pick edge band does not exist.** The policy engine only fires
-  at an edge of 0.20–0.22 over the market. An experiment over the full
-  2017/18–2025/26 walk-forward history (EXPERIMENT_EDGE_BAND.md) found that
-  band fires zero times: the meta model's edge over the Shin-fair market
-  maxes at about +0.08. Live picks are therefore 0, as a measured property
-  of this model against this market, not as a configuration choice.
-- **Corner model calibration.** A walk-forward calibration check against
-  actual corner counts (HC/AC, pooled n = 12,457) found per-division bias
-  between −0.06 and +0.23 corners and a ladder deviation of −0.0015 at the
-  9.5 line (Brier 0.2470). Both correction gates failed, so the corner model
-  ships unchanged.
-- **Discipline.** Every experiment runs leak-free walk-forward validation
-  with proper scoring metrics (log loss, Brier, per-class) and a dual gate:
-  a log-loss safety check plus a fixed-threshold yield check with a
-  bootstrap significance test. A de-vigging bug that inflated a false
-  +3.23% strategy was found and fixed; a small-sample +6.7% policy was kept
-  out because its bootstrap p-value was 0.216.
+---
 
-## Quick start
+> Pre-match prediction engine for the Premier League, La Liga, Bundesliga, Serie A, and Ligue 1, plus cup ties. It publishes calibrated probabilities for match outcome, goals totals, both teams to score, corners, shots on target, and cards. A separate programme builds and gates one model per league across 156 leagues worldwide.
 
-Run the end-to-end pipeline:
+## 📍 Overview
 
-```
-python setup_cache.py
-python pipeline_orchestrator.py --run-all
-```
+Every model here is validated walk-forward: predictions for a date use only matches played before it, and constants are chosen on development windows before sealed test windows are read. Experiments that fail their gates stay out of production, with the verdict recorded.
 
-Individual pieces also run standalone: `python model_v2.py final` fits and
-prints the scoring report, `python backtest_value.py` reruns the value-bet
-backtest, and `python refresh_fixtures.py` pulls fresh fixtures.
+The top-five pipeline runs daily: refresh fixtures and results, refit, score upcoming fixtures, and publish prediction files plus a small API. The league programme runs its own daily runner over the leagues whose models passed their gates.
 
-The optional API server serves the current predictions, picks, odds, and
-corners on port 8000:
+> [!IMPORTANT]
+> This is a prediction system, not a betting system. It publishes probabilities and their measured calibration. What anyone does with a probability is outside this repository.
 
-```
-python api_server.py
-```
+---
 
-The live deployment runs it under a systemd unit with Restart=always.
-That unit is kept with the deployment and is not part of this repository.
+## 📊 Results
 
-## How it works
+| Check | Result |
+| :--- | :--- |
+| **Top-five calibration** | Pooled Brier 0.5766, RPS 0.1956 on stored walk-forward probabilities, level with the opening market (0.5764 / 0.1955) |
+| **External benchmark** | Log loss 0.9740 vs FiveThirtyEight SPI 0.9821 on 9,946 shared matches (Jan 2018 to Jun 2023) |
+| **xG blend fit** | Dixon-Coles on a 0.5 goals + 0.5 xG target: log loss 0.98624 vs 0.99304 goals-only, walk-forward 2021/22 to 2025/26, n = 8,889. Production default |
+| **Corner calibration** | Walk-forward against actual counts, n = 12,457: per-division bias between -0.06 and +0.23 corners, ladder deviation -0.0015 at the 9.5 line |
+| **League programme** | 156 leagues completed through build and gate stages; per-league verdicts in `league/PROGRAM_STATUS.md` |
 
-Main pipeline order (`pipeline_orchestrator.py --run-all`):
+---
 
-```
-refresh training data → check data → build xG → fit models → score upcoming
-→ score corners → integrate odds → generate picks → validation → ta_model
-→ predict cups → status
+## ⚙️ How It Works
+
+| Layer | Details |
+| :--- | :--- |
+| **Goals model** | Dixon-Coles bivariate Poisson with attack/defence ratings, home advantage, low-score correction, and a 0.5 goals + 0.5 xG blend fit. Half-life decay 270 days. |
+| **Feature model** | Gradient-free feature stack for 1X2 from rolling form, rest, and shot statistics. |
+| **Meta stack** | Multinomial logistic blend of the goals model, the feature model, and market-implied probabilities. Market prices are a model input here; the output is a probability, and calibration is reported against outcomes. |
+| **Corners** | Poisson team corner counts from rolling shot statistics, with a territorial multiplier. Assessed on calibration against actual counts. |
+| **Shots on target** | Poisson ridge rates with a negative-binomial total and a beta-binomial on-target ratio. |
+| **Cards** | Total yellow cards from team card rates and match context. |
+| **Halves** | First-half goals and corners from frozen league shares of the full-time expectation. |
+| **Cups** | EFL Cup and DFB Pokal ties priced with cross-division rating offsets. |
+
+Fixtures, results, and shot data come from FotMob; historical results and xG from football-data.co.uk and Understat dumps rebuilt by the data scripts.
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+| Requirement | Notes |
+| :--- | :--- |
+| **Python** | 3.12 |
+| **Dependencies** | `requirements.txt`; API server extras in `pyproject.toml` |
+| **Data** | Downloaded and built by the setup scripts; raw dumps are not in the repo |
+
+### Install
+
+```sh
+git clone https://github.com/xline8/footballprediction.git
+cd footballprediction
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
-How the pieces connect:
+### First run
 
-```mermaid
-flowchart LR
-    FD[football-data.co.uk] --> HIST[all_matches_clean.csv]
-    UG[Understat xG] --> HIST
-    HIST --> FIT[Dixon-Coles + meta model]
-    FIT --> PRED[predictions + corners]
-    TA[TipsterArea] --> RES[results for grading]
-    TA --> MC[market_compare.csv]
-    RES --> LEDGER[ledger + CLV]
-    PRED --> LEDGER
-    MC --> REC[single bet + slips]
-    PRED --> API[API server :8000]
+```sh
+.venv/bin/python football.py demo     # bundled sample, no download needed
+.venv/bin/python football.py update   # download and prepare data
+.venv/bin/python football.py predict  # run the daily pipeline
+.venv/bin/python football.py results  # show upcoming fixtures
 ```
 
-| Component | File | Role |
-|---|---|---|
-| Dixon-Coles engine | `model_v2.py` | bivariate Poisson model with low-score dependency correction and decayed team ratings. Fit mode `DC_FIT_MODE` (`goals` or `blend`; default `blend` = 0.5·goals + 0.5·xG where xG exists) |
-| Meta model | `make_picks_live.py`, `backtest_picks.py` | walk-forward multinomial logistic stack of exactly nine logits: the Dixon-Coles 1X2 probabilities, the T3 feature-model probabilities, and logit(1/opening odds) per outcome. Fitted monthly on past records only; the same recipe is kept in `experiments/go_live_gates.py` |
-| Matrix pricing | `matrix_pricer.py` | builds the bivariate Poisson scoreline matrix and meta-calibrates it so summed 1X2 marginals match the meta model. Experiment-only: the daily O/U and BTTS probabilities come from the Dixon-Coles model (`model_v2.py`), not from this matrix |
-| Corner model | `model_corners_v3.py` | Poisson model predicting team corner counts and corner O/U lines from rolling shot statistics (fitted parameters in `ta/corner_params.json`). Beats league base-rate on walk-forward log loss, Brier, MAE, RMSE. Walk-forward calibration against actual corner counts is documented under Measured results. No bookmaker corner-odds feed is connected, so the corner model is assessed on calibration against actual counts, not on price value |
-| xG dataset | `data_enrichment/build_xg_matches.py` | builds `xg_raw/xg_matches.csv` (per-match xG keyed to the clean match data) from the raw Understat dumps; consumed by the blend fit and the feature model. The legacy exogenous-enrichment pipeline that once sat beside it (Pinnacle closing odds, fatigue flags, rolling xG differentials into `all_matches_enriched.csv`) was removed in the round-12 cleanup: nothing in production read its output |
-| Market orchestration | `market_orchestration.py` | syncs tipsterarea match-page odds for every model fixture in the today..+4 window during the daily run, then builds `market_compare.csv`: per fixture and market, the 1xBet price, the cross-bookmaker median, a normalised implied probability, and the bookmaker count. Also writes the daily archive — write-once per file, and a product file whose rows belong to another date's generation is refused and reported instead of freezing the wrong day's picks — and routes cup picks into the ledger |
-| Policy engine | `backtest_picks.py` | filters betting decisions after the model (edge thresholds, overlays, staking) so calibration stays intact; candidate policies must clear the dual gate before going live |
+---
 
-## Live shadow tracker
+## 💻 CLI Usage
 
-`run_daily_shadow.py` is the daily production chain: twenty-three numbered
-steps, each isolated with try/except. Two of them gate the rest. The
-fixture step checks freshness itself: it refreshes from Understat when
-the stalest league fixture file is over 12 hours old, marks the run
-failed when any league had to be served from the frozen on-disk
-fallback (that content is stale even though the rewritten file is
-new), and refuses to predict at all when fixtures remain over 48
-hours old. The prediction step regenerates league predictions; when
-it fails or returns a partial status, every prediction consumer —
-live picks, market sync and compare, the TA build, safest picks,
-recommendations, the daily archive — is skipped rather than run on
-yesterday's files, and the run exits 1. The remaining steps predict
-corners and cups, sync tipsterarea results and grade TA bets, sync
-market odds and build `market_compare.csv`, rebuild the TipsterArea
-model markets and bets daily (`ta_model.build()`; still-open bets are
-repriced from the day's candidates, and the safest-pick ranking reads
-the current build's probabilities rather than the stored bet rows —
-the stored values remain only as a fallback for selections with no
-current market row),
-build the safest picks and the three daily recommendations, grade
-them, archive the day's outputs under `archive/<date>/`, route cup
-picks into their per-competition ledger buckets, grade the money
-ledger (`score_ledger.py`, including CLV from closing odds), and
-resolve and monitor picks.
+There is an interactive menu. One command, then pick a number:
 
-The ledger grades two different things, and the README keeps them separate
-on purpose. Historical and shadow picks carry the ROI and CLV numbers under
-Measured results. Live picks from the policy engine are 0, for the
-edge-band reason given there. The daily recommendations further down are a
-separate, deterministic product built from model probabilities and real
-1xBet prices; they are not policy-engine picks and carry no edge claim.
-
-The recommendation-grading step grades the daily products themselves.
-`grade_recommendations.py`
-reads each archived date's safest picks, single, and slips from
-`archive/<date>/` and settles every leg on the 90-minute score in
-`ta/results.csv`. Before anything is pruned, rows that the current
-archives no longer regenerate (for example from an archive folder
-damaged after issue) are re-graded directly from the store, and an
-orphaned slip's legs are recovered exactly from the content hash
-that names the unit, so an issued selection is settled rather than
-silently deleted. League corner picks settle on the HC/AC counts in
-`all_matches_clean.csv` once those are published. A slip is graded as a
-unit: one losing leg loses it, a push leg drops out, and a pending leg
-keeps the unit pending. Cup corner picks are not graded, because
-tipsterarea publishes no corner counts, and they stay out of the
-statistics. Grades append to `ledger/daily_pick_grades.jsonl`;
-`ledger/calibration_summary.json` accumulates hit rate against stated
-probability overall, per product, per market, and per probability band,
-plus a Brier score for the safest picks. Both files are gitignored
-runtime state. This is the project's calibration history: it shows
-whether the probabilities the model prints match how often its picks
-actually land.
-
-## Cups: EFL Cup & DFB Pokal
-
-`predict_cups.py` predicts EFL Cup and DFB Pokal ties without API-Football.
-Fixtures come from the tipsterarea scrape (`ta/fixtures.csv`), market odds
-from tipsterarea match-page snapshots (summarised in `market_compare.csv`),
-and results for grading from `ta/results.csv`.
-
-Each team is mapped to its league division (E0–E3 in England, D1–D2 in
-Germany), and a tie is only predicted when both teams map. Goal lambdas come
-from the two divisions' league fits. The tie's total is then rescaled to the
-competition's own measured scoring rate, taken from scraped cup results, at
-full weight once 100 or more finished ties are on file and half weight below
-that. The rescale keeps the home:away split from the league fits. This is a
-known simplification. The model has no cup-specific team ratings, and the
-per-competition grading shows what that costs.
-
-Single-leg ties also get advance probabilities in the `p_adv_h` and
-`p_adv_a` columns, the chance of going through when a level score can be
-settled by extra time (lambdas scaled to 30 minutes) and penalties weighted
-by the two teams' 90-minute win probabilities. Both columns stay empty for
-two-legged ties.
-
-Corners use the home team's division corner base rate (HC/AC, half-life 270)
-times each team's relative rolling shots factor over its last 5 league
-matches. If either team has fewer than 3 league matches with shots data,
-corners are skipped for that tie and the goal prediction still runs. Cup
-corners are not graded, because no available results source records cup
-corner counts.
-
-Cup results never enter league training data, and cup rows never mix into
-`predictions_upcoming.csv` or `predictions_corners_upcoming.csv`. Predictions
-live in `predictions_cups_upcoming.csv` and `predictions_corners_cups.csv`,
-and cup picks are graded per competition in `ledger_summary.json`.
-
-## Reference
-
-[QUANT_RESEARCH_REPORT.md](docs/QUANT_RESEARCH_REPORT.md) contains the full
-scientific summary: the modeling milestones, the de-vigging and small-sample
-lessons, and the market-efficiency evidence.
-
-[EXPERIMENT_XG_DC.md](docs/EXPERIMENT_XG_DC.md) documents the xG-vs-goals
-Dixon-Coles fit experiment and the go-live gates (meta stack, derivatives,
-held-out seasons) behind the `blend` fit-mode default.
-
-[EXPERIMENT_EDGE_BAND.md](docs/EXPERIMENT_EDGE_BAND.md) documents the
-edge-band experiment and its UNVALIDATED verdict: the 0.20–0.22 band never
-fires in walk-forward history, which is why the live policy engine emits no
-picks.
-
-[EXPERIMENTS_LOG.md](docs/EXPERIMENTS_LOG.md) is the experiment register
-for the keep-or-revert loop. The scripts behind these documents live in
-[experiments](experiments/); they are research code, not part of the daily
-pipeline. Point-in-time working documents (audits, per-feature verification
-reports, backlog lists) are not kept in the tree; they stay readable in git
-history.
-
-## Daily recommendations (single bet + slips)
-
-`slip_recommender.py` builds three deterministic recommendation files per
-report date from real 1xBet odds in `market_compare.csv` joined to model
-probabilities (markets 1X2 / DC / OU / BTS; one leg per match). All three are
-produced in the daily shadow run (step 18) and archived daily.
-
-- **`recommended_single.csv`** — the day's single bet: highest EV
-  (`p_model * o_1xbet - 1`) among legs with `p_model >= 0.45` and
-  `o_1xbet >= 1.40` (tie-break: probability, then odds). Columns add `ev` and
-  `below_floor` (true only when the relaxed 0.40 / 1.30 floor had to be used).
-- **`recommended_slip.csv`** — slip with total odds in the 1.85–2.15 band
-  (target 2.0): 2–4 legs from the report date only, `p_model >= 0.50`,
-  `o_1xbet >= 1.20`, highest joint probability (tie-break total EV). Without
-  an in-band combo, the closest-to-2.0 combo of that date is emitted with
-  `in_band=false`. Columns: one row per leg plus `slip_total_odds`,
-  `slip_joint_prob`, `slip_ev`, `in_band`.
-- **`recommended_slip10.csv`** — slip with total odds in the 9.0–11.0 band
-  (target 10.0): 3–6 legs, `p_model >= 0.35`, `o_1xbet >= 1.30`, highest
-  joint probability. The pool starts at the report date and expands day by
-  day (max +4) only until an in-band combo exists; every leg row carries its
-  own match date and the extra column `pool_expanded_to` records how far the
-  pool reached. Without an in-band combo, the closest-to-10.0 combo is
-  emitted with `in_band=false`.
-
-## Automation
-
-Weekly refit runs every Monday at 04:00 WIB (Sunday 21:00 UTC) via
-`weekly_refit.sh`, the full `--run-all` pipeline, so team-rating decay and
-model parameters stay fresh:
-
-**Training-data refresh (`step_refresh_training_data`).** Before refitting,
-the pipeline refreshes league training data (no API-Football; histories come
-from football-data.co.uk + Understat only):
-
-- Re-downloads **current-season only** football-data.co.uk CSVs (21 divisions,
-  season `2627`, override via `FOOTBALL_REFRESH_SEASON`), then rebuilds
-  `all_matches_clean.csv` via `prepare.py` + `clean.py`.
-- Refreshes Understat season dumps (`xg_raw/{League}_{year}.json`) via
-  `getLeagueData` (same fetcher as `refresh_fixtures.py`), so `build_xg_matches`
-  picks up the latest xG.
-- Fails before rebuilding anything when the download is incomplete
-  (any of the 21 files), instead of reporting success on stale data.
-- Backs up everything the refresh overwrites — `all_matches_clean.csv`,
-  `all_matches.csv`, the raw season CSVs, and the xG dumps — to timestamped
-  `.bak-*` files, and rolls all of it back on failure (including deleting
-  files the failed run itself created). Validation checks
-  that total rows, current-season rows, and per-division rows never
-  decrease, then `records_cache` is rebuilt when the data fingerprint
-  (row counts, latest date, season count, file size) changes. A decrease
-  caused by a legitimate football-data correction can be accepted once
-  by running the refit with `REFRESH_ACCEPT_SHRINK=1`; without it the
-  same decrease keeps failing every week by design.
-- Records the run outcome in `last_full_pipeline.json`, exposed by
-  `/api/status` as `last_full_pipeline`. Per-model `is_stale` tracks the
-  last fit of any kind (daily fits included), so it cannot by itself
-  show whether the weekly refit succeeded. A `partial` result from the
-  model or odds step is recorded there as `partial_steps` without
-  failing the run: the divisions that failed to fit keep their previous
-  (valid) state, and the football-data odds source is empty in
-  production, so neither changes the run's output.
-
-**Daily run.** `run_daily_shadow.py` executes the chain described under
-Live shadow tracker, including the results sync with
-`ta_scrape.py <date> --fresh`, which forces a network fetch past the 20-min
-date-page cache (a network failure there is a warning, not a pipeline
-failure). Each run tees its output to `logs/shadow-<date>.log` and grades
-open TipsterArea bets from the freshly synced results.
-
-**Watchdog.** A check every 10 minutes curls `/api/health`; if the API is
-down it restarts the systemd service, reinstalling the unit first when the
-machine itself was replaced. It stays silent unless it had to act.
-
-Example crontab entries (the live deployment schedules the same jobs
-through its own scheduler):
-
-```
-0 21 * * 0 cd /path/to/football-data && ./weekly_refit.sh >> logs/weekly_refit.log 2>&1
+```sh
+python football.py
 ```
 
-## Environment & dependencies
-
-No API keys are required: results, training data, and market odds all
-come from tipsterarea, football-data.co.uk, and Understat. Optional
-overrides:
-`FOOTBALL_DC_FIT_MODE` (`goals`|`blend`, default `blend`) and
-`FOOTBALL_REFRESH_SEASON` (default `2627`).
-
-Dependencies: `numpy` (see `requirements.txt`). The optional API server
-(`api_server.py`) and scrapers use `fastapi`, `uvicorn`, `pydantic`,
-`requests`, and `httpx`.
-
-## Runtime data
-
-The repository carries code, the tracked Understat season dumps (`xg_raw/`),
-and documentation. Everything the pipeline generates is a per-machine
-runtime artifact and is gitignored: the ledger (`ledger/`, including the
-daily calibration grades and summary), tipsterarea
-results and odds snapshots (`ta/*.csv`), the daily archive (`archive/`),
-the prediction and recommendation CSVs, and `.env`.
-
-Those files are not synced between machines, so two machines running the
-same code can hold different ledgers and different cup scoring-rate
-samples. When a number from one machine disagrees with a number from
-another, check which machine produced it before treating either as wrong.
-
-## Credits
-
-Match data comes from three external sources, and each one feeds a
-different part of the pipeline:
-
-- **football-data.co.uk** — historical league results and odds for all 21
-  divisions, including the Pinnacle, market-average, and Bet365 closing
-  prices behind the CLV numbers. Its CSVs also carry the HC/AC corner counts
-  used to grade the corner model. The weekly refresh rebuilds them into
-  `all_matches_clean.csv`.
-- **Understat** — expected-goals data, kept as season dumps in `xg_raw/` and
-  rebuilt into the xG match cache that the `blend` Dixon-Coles fit consumes.
-- **TipsterArea** — fixtures and full-time results for grading, scraped by
-  `ta_scrape.py`. Its match pages carry the multi-bookmaker odds snapshots
-  behind `market_compare.csv`. The 1xBet prices in the daily recommendations
-  come from those pages; the project has no direct 1xBet feed. Cup fixtures
-  and cup results come from here too.
-
-## Testing
-
-Unit tests for the core math (Shin de-vigging, Dixon-Coles probabilities,
-cup advance probabilities, the slip search, push-market fair odds) and for
-the recommendation settlement rules (1X2, double chance, over/under, BTTS,
-corners, and slip units) and the money ledger's settle rules (including
-quarter-line halves) live in `tests/test_units.py`. They use fixed inputs and need no data files, so
-GitHub Actions runs them, plus a byte-compile of all sources, on every push
-and pull request:
-
-```
-python -m pytest tests/ -q
+```text
+  1. Update data
+  2. Predict upcoming fixtures
+  3. Show last predictions
+  4. Run the sample demo
+  0. Exit
 ```
 
-`test_core.py` holds the data-dependent smoke tests. It needs the generated
-data files, which are gitignored, so it runs in the full local environment
-rather than in CI:
+Direct commands work too: `python football.py update`, `predict`, `results`, `demo`.
 
+For scripts and automation:
+
+```sh
+.venv/bin/python setup_cache.py
+.venv/bin/python pipeline_orchestrator.py --run-all
+.venv/bin/python run_daily_shadow.py
+.venv/bin/python api_server.py        # predictions API on port 8000
 ```
-python test_core.py
+
+<details>
+<summary><strong>API endpoints</strong></summary>
+
+| Endpoint | Description |
+| :--- | :--- |
+| `/api/status` | Pipeline and product freshness |
+| `/api/predictions` | Upcoming fixture probabilities |
+| `/api/predictions/{div}/{date}` | Predictions for one division and date |
+| `/api/models` | Model inventory |
+| `/api/corners` | Corner predictions |
+| `/api/health` | Health check |
+
+</details>
+
+---
+
+## 🌍 League Programme
+
+One league, one model, one gate. Each league under `league/<CC>-<League>/` carries its config and per-market engines (goals, corners, shots on target, total shots, cards) with fitted parameters. A candidate model only joins the daily runner after passing pre-registered gates on sealed windows: calibration and log-loss legs, no retroactive passes.
+
+| Piece | Details |
+| :--- | :--- |
+| `league/runner/` | Daily runner and `active.yaml`, the list of gated league markets in production |
+| `league/gate_lib/` | Shared gate metrics, preregistration, and sealed-window guards |
+| `league/PROGRAM_STATUS.md` | Status ledger: 156 leagues completed, verdicts including failures |
+| `league/IMPROVEMENT_PROGRAM.md` | Improvement charter and gate rules |
+| `league/AUDIT.md` | Programme audit record |
+
+Per-league raw data, analysis scratch, and generated predictions stay in the local workspace. The engines rebuild from the FotMob warehouse pullers in `data_enrichment/`.
+
+---
+
+## 📁 Project Structure
+
+```text
+footballprediction/
+├── football.py            # Interactive menu CLI
+├── model_v2.py            # Dixon-Coles goals model
+├── model_corners_v3.py    # Corner model
+├── model_sot.py           # Shots-on-target model
+├── model_cards.py         # Cards model
+├── pipeline_orchestrator.py
+├── run_daily_shadow.py    # Daily prediction pipeline
+├── api_server.py          # FastAPI predictions service
+├── fotmob_fixtures.py     # Fixtures, results, xG from FotMob
+├── data_enrichment/       # Warehouse pullers and curated label datasets
+├── league/                # Per-league engines, runner, gate library
+├── demo/                  # Bundled sample prediction
+├── docs/                  # Experiment records that shipped
+├── tests/                 # Unit tests
+├── pyproject.toml
+├── requirements.txt
+└── LICENSE
 ```
 
-The xG cache is rebuilt from tracked Understat season dumps with
-`data_enrichment/build_xg_matches.py` (local, offline; missing season files
-are skipped without failing the pipeline).
+---
 
-## License
+## 🧪 Testing
 
-MIT. See [LICENSE](LICENSE).
+```sh
+.venv/bin/python tests/test_units.py
+.venv/bin/python demo/demo_predict.py
+```
+
+72 unit tests cover model math, pipeline contracts, and data handling. The demo fits the production goals model on the bundled sample and prints one fixture, which doubles as a behaviour check after refactors.
+
+---
+
+## ⚠️ Limitations
+
+The meta stack uses market-implied probabilities as one input, so its output is not independent of market prices; calibration numbers above are the honest measure of what that buys. Corner and shots-on-target models are assessed on calibration against actual counts, not against any price. League engines need their per-league data rebuilt from the warehouse before the runner can price a league. Live calibration drifts: promised probabilities have run a few points optimistic in some markets, and the daily grading files are the record to check, not this README.
+
+---
+
+## Contributing
+
+Changes are expected to arrive with tests, or a golden-output check when model behaviour is touched, documentation updated in the same commit, and green CI. Structural changes should be discussed in an issue before implementation.
+
+---
+
+## 📝 License
+
+Released under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+  <sub>Not affiliated with any league, club, or data provider.</sub>
+  <br /><br />
+  <a href="#top"><strong>Back to Top</strong></a>
+</div>
